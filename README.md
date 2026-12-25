@@ -4,7 +4,7 @@
 
 ## Play
 
-Open the link of this page's website, on a phone or a computer. On a phone, hold it sideways. On Android, Chrome's menu has "Add to Home screen": the games then open like an app, in the whole screen, and work without internet after the first time.
+Open the link of this page's website, on a phone or a computer. On a phone, hold it sideways. Press **Install** on the main page, best in Chrome: the games then open like an app, in the whole screen, and work without internet after the first time.
 
 Progress stays in your browser. Nothing is sent anywhere.
 
