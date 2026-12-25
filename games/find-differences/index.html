@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script src="../../web.js"></script>
+<title>Find the Differences</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; padding: 8px 12px 78px; text-align: center; color: #2f2745;
+    font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
+    background: radial-gradient(circle at 12% 18%, #ffe08a 0 90px, transparent 91px), radial-gradient(circle at 90% 78%, #9fd8ff 0 140px, transparent 141px), radial-gradient(circle at 85% 8%, #ffb3c9 0 70px, transparent 71px), #fff1d9;
+    background-attachment: fixed;
+  }
+  body.c2 { background: linear-gradient(#a8e6f7, #3d9cba) fixed; }
+  body.c3 { background: linear-gradient(#141b3f, #3a4a7e) fixed; }
+  body.c4 { background: linear-gradient(#2b2a63, #7a4a9c) fixed; }
+  body.c5 { background: linear-gradient(#ffd9b0, #c58be8) fixed; }
+  main { max-width: 1400px; margin: 0 auto; }
+  .panel { max-width: 1120px; margin: 0 auto; background: #fffdf9; border: 6px solid #e0672f; border-radius: 28px; padding: 10px 20px 14px; }
+  h1 { font-size: 40px; margin: 4px 0; color: #c44d18; }
+  h2 { font-size: 21px; margin: 2px 0 6px; }
+  p { font-size: 24px; margin: 8px 0; }
+  small { font-size: 16px; }
+  button {
+    font: inherit; font-size: 24px; font-weight: bold; cursor: pointer; border: 0; border-radius: 18px;
+    padding: 9px 22px; margin: 5px; color: #fff; background: #2b7d4f; box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+  button:focus-visible { outline: 5px solid #ffb400; outline-offset: 2px; }
+  button.blue { background: #2f66c4; }
+  button.grey { background: #6b6b78; }
+  button.small { font-size: 18px; padding: 6px 14px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .hello svg { width: 230px; height: 230px; }
+  .picture { stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+  .chapters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 8px 0; }
+  .chapter { border-radius: 18px; padding: 8px; background: #fbe6cf; }
+  .thumb { position: relative; display: block; width: min(100%, 22dvh); aspect-ratio: 4 / 3; margin: 0 auto 9px; padding: 0; overflow: hidden; border: 5px solid #b9772a; border-radius: 10px; background: #d9cfe0; font-size: 34px; }
+  .thumb svg { width: 100%; height: 100%; }
+  .thumb:disabled { cursor: default; color: #8d8199; border-color: #b8adc2; }
+  .thumb i { position: absolute; right: 2px; bottom: 0; font-style: normal; font-size: 24px; }
+
+  .play .bar { max-width: 1360px; margin: 0 auto; background: #fffdf9; border-radius: 18px; padding: 2px 10px; }
+  .task { font-size: 23px; font-weight: bold; }
+  .found { font-size: 23px; letter-spacing: 2px; }
+  /* Each picture is as big as fits next to the other one, or alone. */
+  .pair { display: flex; justify-content: center; gap: 14px; margin-top: 8px; --w: min(calc(50vw - 28px), calc((100dvh - 205px) * 4 / 3), 670px); }
+  .pair.one { display: grid; --w: min(calc(100vw - 32px), calc((100dvh - 245px) * 4 / 3), 900px); }
+  .pair.one figure { grid-area: 1 / 1; }
+  figure { margin: 0; width: var(--w); }
+  figcaption { display: inline-block; font-size: 18px; font-weight: bold; background: #fffdf9; border-radius: 12px 12px 0 0; padding: 1px 16px; }
+  .frame { position: relative; border: 7px solid #b9772a; border-radius: 12px; overflow: hidden; cursor: pointer; user-select: none; background: #fff; }
+  .mirror .frame { border-color: #9db4d6; box-shadow: 0 0 0 4px #e9f2ff; }
+  .frame svg { width: 100%; height: auto; }
+  .dark .frame { cursor: none; touch-action: none; }
+  .away { visibility: hidden; }
+  .blink { position: absolute; inset: 0; background: #2f2745; opacity: 0; pointer-events: none; }
+  .blinking .blink { opacity: 1; }
+  .ring { fill: none; stroke: #ff1f3d; stroke-width: 7; opacity: 0; }
+  .halo { fill: none; stroke: #fff; stroke-width: 13; opacity: 0; }
+  .got .ring, .got .halo { opacity: 1; }
+  .got .ring { stroke-dasharray: 100; animation: drawRing .5s; }
+  @keyframes drawRing { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  .hint { fill: #ffe14d; opacity: 0; pointer-events: none; }
+  .hint.on { animation: hint .7s 6 alternate; }
+  @keyframes hint { from { opacity: .1; } to { opacity: .65; } }
+  .miss { position: absolute; transform: translate(-50%, -50%); font-size: 40px; font-weight: bold; color: #fff; text-shadow: 0 0 5px #2f2745, 0 0 3px #2f2745; pointer-events: none; animation: miss .9s forwards; }
+  @keyframes miss { to { opacity: 0; margin-top: -30px; } }
+  #help.glow { animation: glow 1s infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 8px #ffc93c, 0 0 26px 10px #ffc93c; } }
+
+  /* Chapter 2: the same movement in both pictures. */
+  .bob { animation: bob 3s ease-in-out infinite alternate; } .bob2 { animation: bob 2.3s ease-in-out infinite alternate-reverse; }
+  .swim { animation: swim 5s ease-in-out infinite alternate; } .swim2 { animation: swim 6.5s ease-in-out infinite alternate-reverse; }
+  .walk { animation: walk 4s ease-in-out infinite alternate; }
+  .sway { animation: sway 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .rise { animation: rise 5s linear infinite; }
+  @keyframes bob { from { transform: translateY(-9px); } to { transform: translateY(9px); } }
+  @keyframes swim { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+  @keyframes walk { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+  @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  @keyframes rise { from { transform: translateY(40px); opacity: 1; } to { transform: translateY(-110px); opacity: 0; } }
+
+  .won { width: min(560px, 80vw, calc((100dvh - 330px) * 4 / 3)); margin: 6px 0; border: 9px solid #ffb400; border-radius: 12px; overflow: hidden; }
+  .won svg { width: 100%; height: auto; }
+  .side { display: flex; justify-content: center; align-items: center; gap: 14px; }
+  .side > svg { width: 130px; height: 150px; flex: none; }
+  .hop { animation: hop .5s 5; }
+  @keyframes hop { 50% { transform: translateY(-18px); } }
+  #subtitles {
+    position: fixed; z-index: 2; left: 345px; right: 175px; bottom: 14px; width: fit-content; margin: 0 auto;
+    background: rgba(24, 14, 48, .93); color: #fff; font-size: 27px; font-weight: bold; padding: 8px 22px; border-radius: 16px; border: 2px solid #fff6;
+  }
+  #subtitles:empty, #subtitles.old, #subtitles.off { display: none; }
+  #subtitles .now { color: #ffd54a; }
+  #switches, #again { position: fixed; z-index: 3; bottom: 14px; margin: 0; }
+  #switches { left: 10px; display: flex; gap: 8px; } #switches button { margin: 0; } #again { right: 10px; }
+  @media (max-width: 900px) {
+    body { padding-bottom: 150px; }
+    .chapters { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .play .bar { flex-wrap: wrap; justify-content: center; }
+    #subtitles { left: 8px; right: 8px; bottom: 62px; font-size: 20px; }
+    #subtitles-button span { display: none; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .pair:not(.one) { flex-wrap: wrap; --w: min(calc(100vw - 30px), calc((100dvh - 420px) * 2 / 3)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bob, .bob2, .swim, .swim2, .walk, .sway, .rise, .hop, .got .ring, #help.glow { animation: none; }
+    #help.glow { outline: 6px solid #ffc93c; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="subtitles"></div>
+<div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
+<button class="blue small" id="again">🔊 Say again</button>
+<script>
+"use strict";
+
+/* ---------- drawings (original) ----------
+   Each function returns SVG. Things that stand have 0,0 at the middle of their feet; things that float have it in the middle. */
+const INK = "#3a2b45";
+const line = (w) => (w ? ` stroke="${INK}" stroke-width="${w}"` : "");
+const P = (d, fill, w = 3) => `<path d="${d}" fill="${fill}"${line(w)}/>`;
+const E = (x, y, rx, ry, fill, w = 3) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"${line(w)}/>`;
+const R = (x, y, width, height, fill, r = 0, w = 3) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${r}" fill="${fill}"${line(w)}/>`;
+const L = (d, color = INK, w = 3) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+const at = (x, y, s, art) => `<g transform="translate(${x} ${y}) scale(${s})">${art}</g>`;
+const many = (list, fn) => list.map(fn).join("");
+
+const eyes = (x, y, gap, kind = "open", r = 5) => many([-1, 1], (side) => {
+  const cx = x + side * gap;
+  if (kind === "sleep") return L(`M${cx - r} ${y} q${r} ${r} ${2 * r} 0`);
+  if (kind === "happy" || (kind === "wink" && side === 1)) return L(`M${cx - r} ${y + 2} q${r} ${-r - 3} ${2 * r} 0`);
+  return E(cx, y, r, r * 1.15, "#222", 0) + E(cx + r * 0.3, y - r * 0.4, r * 0.36, r * 0.36, "#fff", 0);
+});
+const mouth = (x, y, kind = "smile", w = 9) => ({
+  smile: L(`M${x - w} ${y} q${w} ${w} ${2 * w} 0`),
+  sad: L(`M${x - w} ${y + 6} q${w} ${-w} ${2 * w} 0`),
+  open: P(`M${x - w} ${y} h${2 * w} q${-w * 0.2} ${w * 1.5} ${-w} ${w * 1.5} q${-w * 0.8} 0 ${-w} ${-w * 1.5}Z`, "#b5344c", 2.5),
+  o: E(x, y + 3, w * 0.45, w * 0.55, "#b5344c", 2.5),
+  tongue: L(`M${x - w} ${y} q${w} ${w} ${2 * w} 0`) + P(`M${x - 4} ${y + 4} h9 v7 q-4 5 -9 0Z`, "#ff7d95", 2),
+})[kind];
+
+/* A sitting animal, about 115 high. The top of its head is at -106. */
+function animal(kind, c, o = {}) {
+  const c2 = o.c2 || "#fff3dc", pair = (fn) => fn(-1) + fn(1);
+  const ears = {
+    cat: () => pair((s) => P(`M${s * 8} -100 L${s * 26} -124 L${s * 30} -86Z`, c)),
+    fox: () => pair((s) => P(`M${s * 6} -100 L${s * 28} -130 L${s * 32} -84Z`, c) + P(`M${s * 17} -106 L${s * 26} -120 L${s * 27} -98Z`, "#4a3040", 0)),
+    bunny: () => pair((s) => `<g transform="rotate(${s * 12} 0 -78)">${E(s * 10, -124, 9, 27, c)}${E(s * 10, -122, 4, 18, "#ffb3c7", 0)}</g>`),
+    bear: () => pair((s) => E(s * 23, -100, 11, 11, c) + E(s * 23, -100, 5, 5, c2, 0)),
+    mouse: () => pair((s) => E(s * 28, -100, 17, 17, c) + E(s * 28, -100, 10, 10, "#ffb3c7", 0)),
+    pig: () => pair((s) => P(`M${s * 8} -102 L${s * 30} -118 L${s * 30} -90Z`, c)),
+    cow: () => pair((s) => P(`M${s * 14} -102 Q${s * 18} -120 ${s * 27} -122 Q${s * 27} -108 ${s * 24} -96Z`, "#f3e3b8") + E(s * 37, -88, 13, 7, c)),
+    dog: () => "",
+    sheep: () => pair((s) => E(s * 33, -80, 12, 6, c2)),
+    frog: () => pair((s) => E(s * 16, -102, 12, 12, c)),
+    hedgehog: () => P("M-34 -56 L-46 -66 L-36 -76 L-46 -90 L-32 -94 L-32 -112 L-16 -106 L-6 -122 L6 -108 L20 -118 L24 -102 L40 -102 L36 -86 L48 -78 L36 -68 L44 -54Z", o.spikes || "#7a5238"),
+  }[kind];
+  const tail = { cat: L("M24 -14 Q54 -14 46 -46", INK, 12) + L("M24 -14 Q54 -14 46 -46", c, 7), fox: P("M20 -10 Q62 -4 54 -48 Q40 -36 24 -26Z", c), dog: L("M24 -20 Q44 -26 42 -44", INK, 12) + L("M24 -20 Q44 -26 42 -44", c, 7) }[kind] || "";
+  const wool = kind === "sheep" ? many([[-22, -100], [0, -108], [22, -100], [-30, -84], [30, -84]], ([x, y]) => E(x, y, 13, 12, "#fff", 2.5)) : "";
+  const front = {
+    pig: E(0, -72, 13, 9, "#ff9fb5") + E(-4, -72, 2, 3, INK, 0) + E(4, -72, 2, 3, INK, 0),
+    cow: E(0, -66, 21, 13, "#ffc2cf") + E(-7, -69, 2, 3, INK, 0) + E(7, -69, 2, 3, INK, 0),
+    frog: "",
+    bear: E(0, -70, 14, 11, c2, 0) + E(0, -75, 6, 4, "#222", 0),
+    dog: E(0, -70, 14, 11, c2, 0) + E(0, -75, 6, 4, "#222", 0) + pair((s) => P(`M${s * 20} -100 Q${s * 42} -104 ${s * 40} -66 Q${s * 28} -60 ${s * 24} -84Z`, o.ear || "#8a5a35")),
+    fox: P("M-29 -72 Q-14 -76 0 -68 Q14 -76 29 -72 Q20 -49 0 -49 Q-20 -49 -29 -72Z", "#fff", 0) + E(0, -72, 5, 4, "#222", 0),
+    sheep: E(0, -73, 5, 3.5, "#222", 0),
+  }[kind];
+  const eyeY = kind === "frog" ? -102 : kind === "cow" ? -86 : -83, eyeGap = kind === "frog" ? 16 : 13;
+  return `${tail}${kind === "hedgehog" ? ears() : ""}${E(-14, -4, 13, 7, c)}${E(14, -4, 13, 7, c)}${E(0, -30, 29, 29, kind === "sheep" ? "#fff" : c)}${E(0, -26, 17, 19, c2, 0)}
+    ${kind === "hedgehog" ? "" : ears()}${E(0, -78, 32, 29, kind === "sheep" ? c2 : c)}${wool}${o.spots ? P("M8 -105 Q32 -100 30 -80 Q14 -76 8 -105Z", o.spots, 0) + E(-22, -36, 8, 9, o.spots, 0) : ""}
+    ${front ?? E(0, -74, 5, 4, "#222", 0)}${eyes(0, eyeY, eyeGap, o.eyes)}${mouth(0, kind === "cow" ? -61 : -66, o.mouth, kind === "frog" ? 15 : 7)}
+    ${E(-28, -40, 7, 13, c)}${E(28, -40, 7, 13, c)}`;
+}
+/* Things to wear: 0,0 is the top of the head. */
+const hat = (kind, c) => ({
+  party: P("M-16 2 L0 -36 L16 2Z", c) + L("M-10 -10 L8 -16 M-13 -2 L12 -6", "#fff", 3) + E(0, -38, 6, 6, "#ffd23f"),
+  straw: E(0, 0, 34, 8, c) + P("M-18 0 Q-18 -24 0 -24 Q18 -24 18 0Z", c) + L("M-18 -4 Q0 2 18 -4", "#d8323c", 5),
+  top: R(-15, -34, 30, 34, c, 3) + R(-25, -3, 50, 7, c, 3) + R(-14, -12, 28, 6, "#fff", 0, 0),
+  crown: P("M-22 2 L-26 -24 L-12 -12 L0 -30 L12 -12 L26 -24 L22 2Z", c) + E(0, -6, 4, 4, "#d8323c", 0),
+  cap: P("M-24 2 Q-24 -24 0 -24 Q24 -24 24 2Z", c) + P("M20 -4 Q42 -4 44 5 L22 4Z", c),
+  wizard: P("M-26 0 Q-8 -8 -4 -52 Q14 -22 26 0Z", c) + E(0, 0, 36, 7, c) + E(-2, -20, 3, 3, "#ffd23f", 0) + E(8, -10, 3, 3, "#ffd23f", 0),
+  beret: E(4, -5, 27, 10, c) + L("M4 -14 v-8", INK, 4),
+  wool: P("M-24 4 Q-24 -28 0 -28 Q24 -28 24 4Z", c) + R(-27, -4, 54, 10, "#fff", 5) + E(0, -31, 7, 7, "#fff"),
+})[kind];
+const bow = (c) => P("M0 0 L-16 -9 V9Z M0 0 L16 -9 V9Z", c, 2.5) + E(0, 0, 5, 5, c, 2.5);
+const scarf = (c) => R(-24, -6, 48, 12, c, 6) + P("M8 4 h12 l3 26 h-13Z", c);
+const glasses = (c) => E(-13, 0, 11, 11, "rgba(255,255,255,.35)", 0) + E(13, 0, 11, 11, "rgba(255,255,255,.35)", 0) + `<g fill="none" stroke="${c}" stroke-width="4"><circle cx="-13" r="11"/><circle cx="13" r="11"/><path d="M-2 0h4"/></g>`;
+
+/* outside */
+const sun = (kind = "smile", c = "#ffd23f") => many([0, 45, 90, 135, 180, 225, 270, 315], (a) => `<g transform="rotate(${a})">${P("M-8 -36 L0 -54 L8 -36Z", "#ffab2e")}</g>`) + E(0, 0, 34, 34, c) + (kind === "sleep" ? eyes(0, -4, 12, "sleep") : eyes(0, -4, 12)) + mouth(0, 9, kind === "sleep" ? "o" : kind);
+const cloud = (c = "#fff") => P("M-44 14 Q-62 10 -54 -6 Q-46 -18 -32 -12 Q-26 -34 -2 -30 Q16 -34 24 -16 Q44 -24 52 -4 Q58 14 40 14Z", c, 2.5);
+const moon = (kind) => kind === "full" ? E(0, 0, 32, 32, "#fff1b8") + E(-10, -9, 6, 6, "#e8d48c", 0) + E(11, 8, 8, 8, "#e8d48c", 0) + E(6, -16, 4, 4, "#e8d48c", 0) : P("M10 -34 A34 34 0 1 0 30 18 A27 27 0 0 1 10 -34Z", "#fff1b8");
+const star = (c = "#ffd23f", r = 14) => P(many([...Array(10).keys()], (i) => { const q = i % 2 ? r * 0.48 : r, a = -Math.PI / 2 + i * Math.PI / 5; return `${i ? "L" : "M"}${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a)).toFixed(1)} `; }) + "Z", c, 2.5);
+const tree = (fruit = "", c = "#5fb85a") => P("M-12 0 Q-6 -40 -10 -70 H10 Q6 -40 12 0Z", "#96643c") + P("M-52 -84 Q-66 -118 -36 -128 Q-30 -164 4 -158 Q40 -160 42 -126 Q68 -112 50 -84 Q36 -60 4 -68 Q-34 -58 -52 -84Z", c) + (fruit ? many([[-32, -92], [0, -84], [30, -98], [-14, -126], [18, -134]], ([x, y]) => E(x, y, 8, 8, fruit, 2.5)) : "");
+const pine = (c = "#2f7d5b") => R(-7, -24, 14, 24, "#805234") + P("M-42 -20 L0 -80 L42 -20Z", c) + P("M-34 -56 L0 -112 L34 -56Z", c) + P("M-25 -90 L0 -138 L25 -90Z", c);
+const bush = (c = "#4faa50") => P("M-46 0 Q-58 -26 -32 -32 Q-20 -54 4 -42 Q32 -50 36 -26 Q56 -18 46 0Z", c);
+const flower = (c, tall = 34, mid = "#ffd23f") => L(`M0 0 V${-tall}`, "#3f8f45", 5) + P(`M0 -8 Q16 -12 18 -24 Q2 -24 0 -8Z`, "#5fb85a", 2) + many([0, 72, 144, 216, 288], (a) => `<g transform="translate(0 ${-tall}) rotate(${a})">${E(0, -10, 7, 9, c, 2.5)}</g>`) + E(0, -tall, 6, 6, mid, 2.5);
+const barn = (c, door) => R(-72, -84, 144, 84, c) + P("M-84 -82 L-50 -126 L0 -146 L50 -126 L84 -82Z", "#7b4a58") + E(0, -108, 13, 13, "#fff3dc") + R(-28, -58, 56, 58, door) + L("M-28 -58 L28 0 M28 -58 L-28 0", "#fff", 5) + L("M0 -58 V0", INK, 3);
+const fence = () => many([0, 34, 68, 102], (x) => P(`M${x} 0 V-36 L${x + 7} -44 L${x + 14} -36 V0Z`, "#fff6e4")) + R(-8, -30, 132, 8, "#fff6e4") + R(-8, -14, 132, 8, "#fff6e4");
+const duck = (c = "#ffd23f", beak = "#ff8c2e") => P("M-30 -14 Q-40 -30 -34 -34 Q-20 -26 -4 -28 Q22 -30 24 -10 Q18 4 -6 4 Q-28 4 -30 -14Z", c) + E(18, -36, 16, 15, c) + P("M31 -40 Q48 -38 46 -30 Q36 -28 30 -30Z", beak) + E(22, -39, 3.5, 4, "#222", 0) + L("M-16 -14 Q-4 -4 8 -14");
+const hen = (c = "#fff") => L("M-6 0 V-12 M8 0 V-12", "#ff8c2e", 4) + P("M-32 -52 Q-26 -36 -10 -40 Q4 -44 6 -62 Q22 -76 32 -58 Q36 -8 2 -8 Q-34 -8 -32 -52Z", c) + P("M10 -68 Q8 -82 17 -76 Q22 -86 26 -75 Q34 -76 30 -64Z", "#d8323c", 2.5) + P("M34 -58 L48 -52 L34 -47Z", "#ffab2e", 2.5) + E(24, -57, 3.5, 4, "#222", 0) + L("M-14 -26 Q-2 -14 10 -26");
+const bird = (c) => P("M-24 2 L-40 -8 L-36 10Z", c) + E(0, 0, 25, 17, c) + P("M-8 -4 Q-14 -32 -28 -28 Q-26 -4 -4 6Z", c) + P("M23 -4 L38 2 L22 7Z", "#ffab2e", 2.5) + E(13, -4, 3.5, 4, "#222", 0);
+const butterfly = (c) => many([-1, 1], (s) => P(`M0 0 Q${s * 10} -28 ${s * 28} -20 Q${s * 32} -2 0 2 Q${s * 26} 4 ${s * 20} 18 Q${s * 6} 22 0 4Z`, c, 2.5) + E(s * 17, -11, 4, 4, "#fff", 0)) + E(0, 2, 4, 14, INK, 0) + L("M-2 -10 Q-6 -20 -10 -20 M2 -10 Q6 -20 10 -20", INK, 2);
+const bucket = (c) => L("M-17 -30 Q0 -58 17 -30", INK, 3) + P("M-20 -32 H20 L14 0 H-14Z", c) + E(0, -32, 20, 6, "#dff2ff");
+const hay = () => R(-36, -40, 72, 40, "#f3c64f", 10) + L("M-26 -28 H20 M-18 -18 H28 M-28 -9 H12", "#c98f1e", 3) + L("M-14 -40 V0 M14 -40 V0", "#a86a20", 4);
+const kite = (c, c2) => P("M0 -40 L28 0 L0 46 L-28 0Z", c) + P("M0 -40 L28 0 H0Z M0 46 L-28 0 H0Z", c2, 2) + L("M0 46 Q16 62 2 78 Q-12 94 6 112", INK, 2.5) + at(4, 66, 0.6, bow(c)) + at(-2, 92, 0.6, bow(c2));
+const balloon = (c) => L("M0 34 Q8 56 0 80", INK, 2.5) + P("M-5 40 L0 32 L5 40Z", c, 2.5) + E(0, 0, 26, 34, c) + L("M-13 -12 Q-10 -22 -2 -24", "#fff", 5);
+const ball = (c, c2 = "#fff") => E(0, -20, 20, 20, c) + P("M-10 -37 Q6 -20 -10 -3 Q-20 -9 -20 -20 Q-20 -31 -10 -37Z M10 -37 Q0 -20 10 -3 Q20 -9 20 -20 Q20 -31 10 -37Z", c2, 2.5);
+const snail = (c) => P("M-34 0 Q-32 -10 -8 -10 H16 Q22 -14 22 -30 Q34 -40 40 -24 Q40 -2 22 0Z", "#ffe0b0") + E(-4, -22, 22, 21, c) + L("M-4 -22 q6 -6 9 1 q0 11 -11 10 q-13 -3 -10 -16 q6 -11 18 -8", INK, 3) + L("M28 -34 L24 -46 M35 -34 L38 -46", INK, 3) + E(24, -47, 3, 3, INK, 0) + E(38, -47, 3, 3, INK, 0) + L("M28 -17 q5 4 9 -1");
+
+/* food and garden */
+const cake = (c, top = "cherry") => R(-32, -26, 64, 26, "#f4c98a", 4) + P("M-34 -26 Q-34 -40 0 -40 Q34 -40 34 -26 Q28 -14 22 -24 Q14 -10 6 -24 Q-4 -12 -10 -24 Q-20 -12 -24 -24 Q-32 -16 -34 -26Z", c) + (top === "cherry" ? E(0, -46, 8, 8, "#d8323c") + L("M0 -53 Q4 -62 10 -62", "#3f8f45", 3) : many(top === "candle" ? [0] : [-16, 0, 16], (x) => R(x - 3, -60, 6, 20, "#6bb8f5", 0, 2.5) + P(`M${x} -76 Q${x + 8} -64 ${x} -61 Q${x - 8} -64 ${x} -76Z`, "#ffab2e", 2)));
+const melon = () => P("M-34 -26 H34 Q28 4 0 4 Q-28 4 -34 -26Z", "#3f9a4c") + P("M-28 -26 H28 Q22 -3 0 -3 Q-22 -3 -28 -26Z", "#ff5c6e", 0) + many([[-12, -18], [0, -12], [12, -18]], ([x, y]) => E(x, y, 2, 3.5, "#222", 0));
+const cup = (c, straw = "#d8323c") => (straw ? L("M4 -30 L10 -56 L22 -60", straw, 5) : "") + P("M-16 -36 H16 L12 0 H-12Z", c) + L("M-14 -24 H14", "#fff", 4);
+const basket = (c) => L("M-30 -34 Q0 -84 30 -34", INK, 10) + L("M-30 -34 Q0 -84 30 -34", "#c98a4a", 5) + P("M-38 -36 H38 L30 0 H-30Z", "#c98a4a") + P("M-40 -40 H40 L30 -22 L18 -34 L6 -20 L-8 -34 L-20 -20 L-30 -32Z", c);
+const apple = (c) => P("M0 -26 Q-22 -34 -22 -14 Q-18 2 -6 1 Q0 -2 6 1 Q18 2 22 -14 Q22 -34 0 -26Z", c) + L("M0 -26 Q0 -36 5 -39", INK, 4) + P("M4 -32 Q16 -42 20 -33 Q12 -26 4 -32Z", "#5fb85a", 2);
+const carrot = () => P("M-10 -4 Q0 -12 10 -4 L2 30 Q0 34 -2 30Z", "#ff8c2e") + P("M0 -6 Q-14 -16 -14 -28 Q-4 -24 0 -12 Q0 -28 6 -32 Q10 -22 4 -10 Q12 -20 18 -18 Q14 -8 0 -6Z", "#5fb85a", 2);
+const pumpkin = (c = "#ff9430", face = "") => E(-20, -22, 18, 22, c) + E(20, -22, 18, 22, c) + E(0, -23, 18, 24, c) + P("M-4 -44 Q-6 -56 4 -58 L8 -54 Q2 -50 5 -44Z", "#3f8f45") + (face ? eyes(0, -28, 13) + mouth(0, -17, "open", 11) : "");
+const wateringCan = (c) => L("M-4 -34 Q26 -54 28 -14", INK, 9) + L("M-4 -34 Q26 -54 28 -14", c, 4) + P("M-18 -12 L-44 -34 L-38 -40 L-16 -28Z", c) + P("M-52 -32 L-36 -48 L-34 -36 L-42 -30Z", c) + R(-20, -36, 42, 36, c, 5);
+const barrow = (c) => L("M34 -28 L62 -36 M20 -8 L30 0", INK, 6) + P("M-40 -40 H40 L26 -10 H-22Z", c) + E(-24, -10, 11, 11, "#6b6b78") + E(-24, -10, 3, 3, "#fff", 0);
+const sunflower = (kind = "open", tall = 90) => L(`M0 0 V${-tall}`, "#3f8f45", 7) + P("M0 -26 Q24 -34 28 -50 Q4 -50 0 -26Z M0 -40 Q-24 -48 -28 -62 Q-4 -64 0 -40Z", "#5fb85a", 2.5) + many([...Array(12).keys()], (i) => `<g transform="translate(0 ${-tall}) rotate(${i * 30})">${E(0, -24, 7, 12, "#ffd23f", 2.5)}</g>`) + E(0, -tall, 18, 18, "#8a5a35") + eyes(0, -tall - 2, 7, kind, 3) + mouth(0, -tall + 6, "smile", 5);
+const scarecrow = (c, patch = "#ffd23f") => R(-4, -60, 8, 60, "#96643c") + R(-58, -96, 116, 8, "#96643c") + P("M-52 -102 H52 V-84 L24 -80 V-36 H-24 V-80 L-52 -84Z", c) + R(-14, -66, 18, 18, patch, 0, 2.5) + L("M-56 -98 l-12 -6 M-56 -92 h-14 M56 -98 l12 -6 M56 -92 h14", "#f3c64f", 4) + E(0, -122, 24, 23, "#f7dba0") + eyes(0, -126, 9, "open", 4) + P("M-3 -120 L3 -120 L0 -112Z", "#ff8c2e", 2) + mouth(0, -110, "smile", 8);
+const shed = (c, win) => R(-46, -78, 92, 78, c) + P("M-56 -76 L0 -114 L56 -76Z", "#5b6f9e") + R(-34, -54, 30, 54, "#96643c") + E(-11, -26, 3, 3, "#ffd23f", 0) + R(8, -56, 28, 26, win) + L("M22 -56 V-30 M8 -43 H36", INK, 2.5);
+
+/* sea */
+const fish = (c, c2 = "#fff", kind = "plain") => P("M22 0 L46 -18 Q40 0 46 18Z", c2) + P("M-6 -18 Q6 -34 18 -14Z", c2) + E(0, 0, 32, 21, c) + (kind === "stripes" ? L("M4 -19 Q12 0 4 19 M16 -16 Q23 0 16 16", c2, 6) : kind === "dots" ? many([[4, -9], [14, 2], [3, 9]], ([x, y]) => E(x, y, 4, 4, c2, 0)) : L("M10 -7 q-6 7 0 14", c2, 4)) + E(-15, -5, 6, 7, "#fff", 2) + E(-16, -4, 3, 3.5, "#222", 0) + L("M-27 7 q6 5 11 1");
+const crab = (c, eye = "open") => many([-1, 1], (s) => L(`M${s * 24} -12 L${s * 42} -2 M${s * 22} -6 L${s * 34} 6`, INK, 5) + L(`M${s * 26} -22 L${s * 42} -34`, INK, 6) + P(`M${s * 40} -32 Q${s * 34} -56 ${s * 52} -56 L${s * 47} -44 L${s * 60} -50 Q${s * 62} -32 ${s * 40} -32Z`, c) + L(`M${s * 9} -32 V-42`, INK, 4)) + E(0, -16, 32, 20, c) + E(-9, -44, 7, 7, "#fff", 2.5) + E(9, -44, 7, 7, "#fff", 2.5) + eyes(0, -44, 9, eye, 3.5) + mouth(0, -14, "smile", 10);
+const seaweed = (c, tall = 80) => P(`M-8 0 Q-22 ${-tall * 0.3} -4 ${-tall * 0.55} Q8 ${-tall * 0.8} -4 ${-tall} Q22 ${-tall * 0.8} 12 ${-tall * 0.5} Q0 ${-tall * 0.25} 10 0Z`, c);
+const coral = (c) => L("M0 0 V-52 M0 -16 Q-26 -20 -26 -46 M0 -26 Q24 -28 24 -58 M-26 -34 L-38 -44 M24 -42 L36 -50", INK, 17) + L("M0 0 V-52 M0 -16 Q-26 -20 -26 -46 M0 -26 Q24 -28 24 -58 M-26 -34 L-38 -44 M24 -42 L36 -50", c, 11);
+const shell = (c) => P("M-22 0 Q-34 -30 0 -36 Q34 -30 22 0Z", c) + L("M0 -34 V0 M-6 0 Q-14 -18 -14 -30 M6 0 Q14 -18 14 -30");
+const starfish = (c, face) => at(0, 0, 2.1, star(c)) + eyes(0, -5, 7, face, 3.5) + mouth(0, 4, "smile", 5);
+const turtle = (c) => E(-30, 14, 13, 7, "#8fd07a") + E(22, 16, 13, 7, "#8fd07a") + E(-42, -6, 16, 14, "#8fd07a") + P("M-32 10 Q-30 -32 4 -32 Q38 -30 40 10Z", c) + L("M-14 8 L-6 -14 L16 -14 L24 8 M-6 -14 L-10 -26 M16 -14 L20 -26") + E(-47, -9, 3, 4, "#222", 0) + L("M-54 0 q5 4 9 0") + P("M40 6 L52 10 L38 13Z", "#8fd07a");
+const jelly = (c, eye) => L("M-18 4 q-8 14 0 26 t0 24 M-6 6 q-8 14 0 28 t0 26 M6 6 q8 14 0 28 t0 26 M18 4 q8 14 0 26 t0 24", c, 6) + P("M-32 6 Q-34 -34 0 -34 Q34 -34 32 6 Q24 -2 16 6 Q8 -2 0 6 Q-8 -2 -16 6 Q-24 -2 -32 6Z", c) + eyes(0, -14, 11, eye, 4) + mouth(0, -8, "smile", 6);
+const octopus = (c, eye, m = "smile") => many([-1, 1], (s) => L(`M${s * 8} -20 Q${s * 12} 2 ${s * 26} -2 M${s * 18} -24 Q${s * 34} 0 ${s * 50} -12 M${s * 24} -34 Q${s * 50} -20 ${s * 58} -40`, INK, 17) + L(`M${s * 8} -20 Q${s * 12} 2 ${s * 26} -2 M${s * 18} -24 Q${s * 34} 0 ${s * 50} -12 M${s * 24} -34 Q${s * 50} -20 ${s * 58} -40`, c, 11)) + P("M-28 -22 Q-46 -92 0 -94 Q46 -92 28 -22 Q0 -10 -28 -22Z", c) + eyes(0, -62, 13, eye, 7) + mouth(0, -44, m, 10);
+const bubbles = () => many([[0, 0, 11], [16, -22, 7], [-8, -34, 9]], ([x, y, r]) => E(x, y, r, r, "rgba(255,255,255,.35)", 2) + E(x - r / 3, y - r / 3, r / 4, r / 4, "#fff", 0));
+const chest = (c, open = true) => (open ? P("M-40 -34 L-46 -64 Q0 -84 46 -64 L40 -34Z", c) + many([[-22, -36], [0, -40], [20, -36], [-8, -34], [10, -34]], ([x, y]) => E(x, y, 9, 9, "#ffd23f", 2.5)) : P("M-40 -34 Q-40 -58 0 -58 Q40 -58 40 -34Z", c)) + R(-40, -36, 80, 36, c, 3) + L("M-26 -36 V0 M26 -36 V0", "#ffd23f", 5) + R(-7, -38, 14, 16, "#ffd23f", 2, 2.5);
+const anchor = (c) => L("M0 -66 V-4 M-16 -52 H16 M-28 -26 Q-24 -2 0 -3 Q24 -2 28 -26", INK, 13) + L("M0 -66 V-4 M-16 -52 H16 M-28 -26 Q-24 -2 0 -3 Q24 -2 28 -26", c, 7) + `<circle cy="-74" r="8" fill="none" stroke="${INK}" stroke-width="7"/><circle cy="-74" r="8" fill="none" stroke="${c}" stroke-width="3"/>`;
+const wreck = () => L("M10 -90 V-190 M-60 -84 V-150", INK, 13) + L("M10 -90 V-190 M-60 -84 V-150", "#96643c", 7) + P("M-130 -100 Q-40 -70 120 -110 Q116 -30 70 0 H-90 Q-124 -40 -130 -100Z", "#a8713d") + L("M-126 -74 Q-30 -48 116 -80 M-114 -42 Q-20 -24 100 -46", "#7a4c28", 4) + P("M34 -30 L48 -40 L58 -28 L66 -34 L62 -10 L40 -8Z", "#33405c", 2.5);
+const sail = (c) => P("M-2 -84 Q52 -60 40 -16 L-2 -10Z", c);
+const porthole = (c) => E(0, 0, 13, 13, "#ffd23f") + E(0, 0, 8, 8, c, 2);
+const seahorse = (c) => P("M-4 -44 Q-18 -46 -28 -38 L-26 -32 Q-14 -34 -8 -28 Q-18 -10 -4 6 Q8 20 -2 28 Q-12 28 -8 20 L-14 20 Q-18 36 0 36 Q20 30 12 8 Q22 -6 14 -24 Q16 -46 -4 -44Z", c) + P("M12 -16 Q28 -14 24 4 Q14 2 14 -4Z", "#fff3dc", 2.5) + E(-6, -36, 3, 4, "#222", 0);
+const whale = (c, eye = "open") => P("M70 -24 Q92 -44 88 -70 Q104 -66 108 -56 Q118 -66 132 -60 Q124 -34 96 -8Z", c) + P("M-84 -10 Q-84 -66 -20 -68 Q50 -68 100 -20 Q90 34 0 36 Q-80 36 -84 -10Z", c) + P("M-82 2 Q-40 24 44 14 Q30 36 0 36 Q-70 36 -82 2Z", "#e8f5ff", 2.5) + (eye === "sleep" ? L("M-56 -14 q7 7 14 0", INK, 4) : E(-48, -14, 6, 7, "#222", 0) + E(-46, -17, 2, 2, "#fff", 0)) + E(-34, 0, 7, 4, "#ff9db5", 0) + P("M-4 10 Q14 34 28 26 Q26 10 14 4Z", c);
+const submarine = (c, win = "#bfeaff") => R(-10, -66, 30, 32, c, 6) + L("M6 -66 V-86 H22", INK, 7) + P("M66 -14 L86 -30 V22 L66 8Z", "#ffab2e") + E(0, -4, 72, 34, c) + many([-34, 0, 34], (x) => E(x, -6, 12, 12, win));
+
+/* night */
+const tent = (c, c2) => P("M-80 0 L0 -100 L80 0Z", c) + P("M-26 0 L0 -100 L26 0Z", c2) + L("M0 -100 L6 -112 M0 -100 L-6 -112", INK, 4);
+const fire = (big = 1) => L("M-28 -2 L28 -14 M-28 -14 L28 -2", INK, 15) + L("M-28 -2 L28 -14 M-28 -14 L28 -2", "#96643c", 9) + at(0, -14, big, P("M0 -62 Q30 -34 22 -8 Q14 4 0 4 Q-14 4 -22 -8 Q-28 -28 -12 -40 Q-10 -28 -4 -28 Q-6 -46 0 -62Z", "#ff7a2e") + P("M2 -34 Q16 -18 10 -4 Q0 4 -10 -4 Q-12 -16 2 -34Z", "#ffd23f", 0));
+const owl = (c, eye = "open", c2 = "#f6dfb4") => P("M-24 -66 L-26 -84 L-8 -74 H8 L26 -84 L24 -66Z", c) + E(0, -38, 30, 38, c) + E(0, -28, 18, 24, c2, 0) + E(-11, -54, 12, 12, "#fff", 2.5) + E(11, -54, 12, 12, "#fff", 2.5) + eyes(0, -54, 11, eye, 6) + P("M-5 -46 H5 L0 -37Z", "#ffab2e", 2.5) + P("M-28 -48 Q-40 -26 -24 -10 Q-18 -30 -28 -48Z M28 -48 Q40 -26 24 -10 Q18 -30 28 -48Z", c) + L("M-10 0 v4 M-4 0 v4 M6 0 v4 M12 0 v4", "#ff8c2e", 4);
+const lantern = (c, light = "#ffe27a") => L("M-12 -44 Q0 -66 12 -44", INK, 4) + P("M-16 -38 L-10 -48 H10 L16 -38Z", c) + R(-14, -38, 28, 30, light) + R(-18, -9, 36, 9, c, 2) + (light === "#ffe27a" ? P("M0 -32 Q8 -20 0 -12 Q-8 -20 0 -32Z", "#ff7a2e", 0) : "");
+const mushroom = (c, dots = 1) => P("M-11 0 Q-6 -16 -9 -28 H9 Q6 -16 11 0Z", "#fff3dc") + P("M-34 -26 Q-30 -60 0 -60 Q30 -60 34 -26 Q0 -16 -34 -26Z", c) + (dots ? E(-14, -40, 6, 5, "#fff", 0) + E(6, -48, 6, 5, "#fff", 0) + E(18, -34, 5, 4, "#fff", 0) : "");
+const bat = (c) => P("M-8 -6 Q-26 -28 -48 -14 Q-40 -8 -40 4 Q-30 -2 -24 8 Q-14 2 -8 8 H8 Q14 2 24 8 Q30 -2 40 4 Q40 -8 48 -14 Q26 -28 8 -6Z", c) + P("M-14 -8 L-13 -24 L-4 -17 H4 L13 -24 L14 -8 Q14 12 0 12 Q-14 12 -14 -8Z", c) + E(-5, -5, 3.5, 4, "#fff", 0) + E(5, -5, 3.5, 4, "#fff", 0) + E(-5, -5, 1.7, 2, "#222", 0) + E(5, -5, 1.7, 2, "#222", 0) + L("M-4 3 q4 4 8 0", "#fff", 2);
+const log = () => R(-44, -26, 88, 26, "#a8713d", 13) + E(33, -13, 11, 13, "#f0cf9b") + E(33, -13, 5, 6, "#d5a566", 2) + L("M-30 -17 H4 M-22 -8 H12", "#7a4c28", 3);
+const backpack = (c, pocket) => L("M-10 -52 Q0 -68 10 -52", INK, 5) + R(-26, -54, 52, 54, c, 14) + R(-17, -24, 34, 20, pocket, 5) + L("M-22 -36 H22", INK, 3);
+const web = (spider) => L("M-40 -40 L30 30 M-40 -40 L44 -30 M-40 -40 L-28 44 M-12 -37 Q-10 -16 -36 -10 M10 -34 Q14 6 -32 16 M34 -31 Q36 32 -29 36", "#dfe6f5", 2.5) + (spider ? L("M4 0 l-12 -8 M4 4 h-14 M12 0 l12 -8 M12 4 h14 M5 8 l-9 8 M11 8 l9 8", INK, 2.5) + E(8, 4, 9, 9, spider, 2.5) + eyes(8, 3, 3.5, "open", 2.4) : "");
+const treeDoor = (c) => P("M-20 -2 V-40 Q-20 -60 0 -60 Q20 -60 20 -40 V-2Z", c) + E(12, -28, 3, 3, "#ffd23f", 0);
+const bigTree = () => P("M-60 0 Q-34 -30 -40 -90 Q-46 -150 -84 -190 L-60 -196 Q-40 -170 -26 -160 Q-20 -200 -30 -240 H20 Q14 -200 24 -160 Q44 -180 70 -200 L88 -186 Q46 -150 42 -90 Q38 -30 64 0Z", "#6d4a3a") + E(-6, -118, 11, 14, "#3a2530");
+const firefly = (c = "#eaff7a") => E(0, 0, 15, 15, c, 0).replace("/>", ' opacity=".35"/>') + E(0, 0, 6, 6, c, 2);
+
+/* old attic and castle rooms */
+const windowPane = (sky, extra = "") => R(-40, -50, 80, 100, sky, 0, 6) + extra + L("M0 -50 V50 M-40 0 H40", INK, 5) + R(-48, 48, 96, 9, "#c98a4a", 2);
+const clock = (hour, c) => { const a = (hour * 30 - 90) * Math.PI / 180; return E(0, 0, 30, 30, c, 4) + E(0, 0, 22, 22, "#fff", 2.5) + L(`M0 0 V-16 M0 0 L${(11 * Math.cos(a)).toFixed(1)} ${(11 * Math.sin(a)).toFixed(1)}`, INK, 4); };
+const lamp = (c, on = true) => R(-3, -62, 6, 56, "#8a6d5a", 0, 2.5) + E(0, -4, 20, 6, "#8a6d5a") + P("M-14 -92 H14 L28 -58 H-28Z", c) + (on ? P("M-26 -56 L-44 -14 H44 L26 -56Z", "#ffe27a", 0).replace("/>", ' opacity=".4"/>') : "");
+const broom = (c) => R(-3, -110, 6, 76, "#c98a4a", 2, 2.5) + P("M-9 -38 H9 L20 0 H-20Z", c) + L("M-8 -26 L-11 -4 M0 -26 V-4 M8 -26 L11 -4", INK, 2);
+const portrait = (inside, c) => R(-40, -34, 80, 68, c, 3, 3.5) + R(-31, -25, 62, 50, "#e6f3ff", 0, 2.5) + inside;
+const boxes = (c, tape) => R(-34, -44, 68, 44, c) + R(-7, -44, 14, 44, tape, 0, 2) + L("M-34 -32 H34", INK, 2);
+const chair = (c) => L("M-44 2 Q0 20 48 0", INK, 7) + L("M-24 6 V-30 M26 6 V-30", INK, 6) + R(-30, -40, 62, 13, c, 4) + P("M20 -38 L30 -108 H42 L34 -38Z", c) + L("M-26 -40 V-60 H26", INK, 6);
+const horseToy = (c) => L("M-46 2 Q0 22 46 2", INK, 7) + L("M-20 -24 L-28 6 M20 -24 L28 6", INK, 9) + P("M-34 -50 Q-20 -40 6 -44 L18 -78 Q34 -86 50 -62 Q50 -54 42 -54 L32 -58 L28 -24 Q0 -14 -28 -24Z", c) + P("M8 -48 L16 -84 L26 -82 Q16 -68 18 -46Z", "#fff3dc", 2.5) + E(35, -68, 3, 4, "#222", 0) + L("M-34 -50 Q-50 -44 -46 -24", "#fff3dc", 8);
+
+/* space */
+const rocket = (c, win = "#bfeaff", flame = true) => (flame ? P("M-14 0 Q-16 26 0 44 Q16 26 14 0Z", "#ff7a2e") + P("M-6 0 Q-6 14 0 24 Q6 14 6 0Z", "#ffd23f", 0) : "") + P("M-22 -40 L-46 -4 L-20 -10Z M22 -40 L46 -4 L20 -10Z", c) + P("M0 -140 Q34 -100 24 0 H-24 Q-34 -100 0 -140Z", "#f4f6fb") + P("M0 -140 Q18 -118 23 -92 H-23 Q-18 -118 0 -140Z", c) + E(0, -62, 14, 14, win, 4);
+const planet = (c, c2, ring) => E(0, 0, 32, 32, c) + L("M-29 -8 Q0 4 29 -10 M-28 12 Q0 22 28 8", c2, 6) + E(0, 0, 32, 32, "none") + (ring ? L("M-30 -9 Q-60 12 -46 16 Q-10 18 40 -10 Q60 -24 31 -15", INK, 9) + L("M-30 -9 Q-60 12 -46 16 Q-10 18 40 -10 Q60 -24 31 -15", ring, 4) : "");
+const alien = (c, n = 1, o = {}) => (o.ant === 0 ? "" : many([-1, 1], (s) => L(`M${s * 10} -80 Q${s * 12} -96 ${s * 20} -100`, INK, 4) + E(s * 21, -102, 6, 6, o.tip || "#ffd23f", 2.5))) + E(-12, -3, 12, 6, c) + E(12, -3, 12, 6, c) + P("M-32 -30 Q-36 -86 0 -86 Q36 -86 32 -30 Q28 -2 0 -2 Q-28 -2 -32 -30Z", c) + many({ 1: [0], 2: [-13, 13], 3: [-19, 0, 19] }[n], (x) => { const r = { 1: 16, 2: 11, 3: 9 }[n]; return E(x, -56, r, r, "#fff", 2.5) + E(x, -55, r / 2, r / 2, "#222", 0); }) + mouth(0, -34, o.mouth, 11) + (o.dots ? E(-19, -20, 6, 6, o.dots, 0) + E(19, -22, 7, 7, o.dots, 0) + E(3, -14, 6, 6, o.dots, 0) : "");
+const ufo = (c, light = "#ffd23f") => P("M-26 -8 Q-26 -40 0 -40 Q26 -40 26 -8Z", "#bfeaff") + E(0, 0, 58, 16, c) + many([-34, -12, 12, 34], (x) => E(x, 2, 5, 5, light, 2));
+const astronaut = (c, visor = "#33405c") => R(-34, -62, 68, 42, "#c9cfdc", 8) + R(-20, -16, 17, 18, "#fff", 6) + R(3, -16, 17, 18, "#fff", 6) + R(-25, -56, 50, 46, "#fff", 14) + E(-34, -36, 9, 15, "#fff") + E(34, -36, 9, 15, "#fff") + R(-11, -42, 22, 15, c, 3, 2.5) + E(0, -80, 30, 28, "#fff") + E(0, -79, 21, 18, visor) + L("M-12 -86 q4 -6 10 -7", "#fff", 4);
+const flag = (c, mark = "") => R(-3, -76, 6, 76, "#e8edf5", 0, 2.5) + P("M3 -76 Q22 -84 50 -74 V-44 Q26 -52 3 -44Z", c) + mark;
+const crater = () => E(0, 0, 34, 10, "#8c93b8") + E(0, 3, 26, 6, "#737aa3", 0);
+const dome = (c, door) => P("M-52 0 Q-52 -70 0 -70 Q52 -70 52 0Z", c) + P("M-15 0 V-22 Q-15 -36 0 -36 Q15 -36 15 0Z", door) + E(-30, -28, 8, 8, "#ffe27a", 2.5) + E(30, -28, 8, 8, "#ffe27a", 2.5) + L("M0 -70 V-88", INK, 4) + E(0, -90, 6, 6, "#ff5c6e", 2.5);
+const robot = (c, eye = "#5be0ff", o = {}) => L("M0 -112 V-126", INK, 4) + E(0, -129, 6, 6, o.tip || "#ff5c6e", 2.5) + R(-22, -16, 16, 16, "#8b94a8", 3) + R(6, -16, 16, 16, "#8b94a8", 3) + R(-32, -62, 64, 48, c, 8) + L("M-32 -50 Q-54 -44 -50 -24 M32 -50 Q54 -44 50 -24", INK, 8) + R(-28, -112, 56, 46, c, 10) + (o.eyes === 1 ? E(0, -92, 12, 12, eye) : E(-12, -92, 8, 8, eye, 2.5) + E(12, -92, 8, 8, eye, 2.5)) + (o.teeth === 0 ? mouth(0, -78, "smile", 10) : R(-13, -80, 26, 8, "#fff", 2, 2.5) + L("M-4 -80 v8 M4 -80 v8", INK, 2)) + (o.heart ? P("M0 -26 Q-18 -38 -10 -48 Q-3 -52 0 -44 Q3 -52 10 -48 Q18 -38 0 -26Z", "#ff5c6e", 2.5) : R(-16, -50, 32, 18, "#33405c", 3, 2.5));
+const screen = (inside, c = "#33405c") => R(-46, -34, 92, 68, "#aeb7ca", 8) + R(-37, -26, 74, 52, c, 4) + inside;
+const plant = (pot, c = "#5fb85a") => P("M0 -26 Q-34 -34 -32 -62 Q-6 -58 0 -30 Q-10 -62 4 -80 Q18 -58 4 -30 Q12 -54 34 -56 Q34 -30 0 -26Z", c) + P("M-20 -30 H20 L14 0 H-14Z", pot);
+const mug = (c) => `<circle cx="16" cy="-15" r="9" fill="none" stroke="${INK}" stroke-width="5"/>` + R(-16, -30, 32, 30, c, 4) + L("M-6 -36 q-5 -6 0 -12 M5 -36 q-5 -6 0 -12", "#fff", 3);
+const comet = (c) => P("M10 -10 L-66 -26 L-34 -8 L-74 2 L-30 6 L-54 22 L10 12Z", "#ffe9a8", 2.5) + E(14, 0, 16, 16, c);
+
+/* castle */
+const castle = (door, roof) => R(-96, -110, 192, 110, "#cfc6da") + many([-96, -48, 0, 48], (x) => R(x + 10, -126, 24, 18, "#cfc6da")) + many([-1, 1], (s) => R(s * 104 - 28, -160, 56, 160, "#bdb2cc") + P(`M${s * 104 - 38} -158 L${s * 104} -222 L${s * 104 + 38} -158Z`, roof) + P(`M${s * 104 - 9} -108 V-124 Q${s * 104} -138 ${s * 104 + 9} -124 V-108Z`, "#33405c")) + P("M-32 0 V-46 Q-32 -78 0 -78 Q32 -78 32 -46 V0Z", door) + L("M-12 0 V-72 M12 0 V-72 M-32 -28 H32", INK, 3);
+const pennant = (c) => L("M0 0 V-34", INK, 4) + P("M0 -34 L34 -24 L0 -13Z", c, 2.5);
+const dragon = (c, belly = "#ffe9a8", eye) => P("M30 -40 Q70 -90 96 -84 Q84 -66 92 -54 Q78 -54 76 -40 Q64 -46 56 -30Z", "#ffb35c") + P("M24 -10 Q70 6 92 -20 L98 -32 L106 -18 L98 -10 Q70 22 14 0Z", c) + E(-16, -4, 14, 7, c) + E(18, -4, 14, 7, c) + E(0, -38, 34, 36, c) + E(-3, -32, 20, 26, belly, 2) + P("M-8 -112 L-14 -128 L2 -118Z M14 -114 L20 -130 L28 -112Z", "#fff3dc", 2.5) + E(0, -92, 34, 26, c) + E(-20, -82, 18, 13, c) + E(-28, -86, 2, 3, INK, 0) + E(-18, -87, 2, 3, INK, 0) + eyes(2, -100, 12, eye) + L("M-32 -76 Q-14 -68 6 -76");
+const swan = (c) => P("M-34 -6 Q-44 -30 -34 -34 Q-20 -22 4 -26 Q22 -28 20 -44 Q8 -58 16 -72 Q32 -82 38 -66 Q36 -56 30 -58 Q28 -52 34 -42 Q44 6 0 6 Q-28 6 -34 -6Z", c) + P("M38 -68 L52 -62 L38 -58Z", "#ff8c2e", 2.5) + E(29, -68, 3, 3.5, "#222", 0) + L("M-18 -12 Q0 0 14 -14");
+const shield = (c, c2, mark = star("#ffd23f", 11)) => P("M-26 -32 H26 V-2 Q24 24 0 36 Q-24 24 -26 -2Z", c, 3.5) + P("M0 -32 H26 V-2 Q24 24 0 36Z", c2, 2.5) + mark;
+const banner = (c, mark) => R(-30, -4, 60, 7, "#c98a4a", 3) + P("M-24 2 H24 V78 L0 62 L-24 78Z", c) + at(0, 32, 1, mark);
+const candle = (c, lit = true) => (lit ? P("M0 -60 Q9 -46 0 -40 Q-9 -46 0 -60Z", "#ffab2e", 2.5) : "") + R(-7, -38, 14, 32, c, 2) + E(0, -4, 17, 6, "#ffd23f");
+const potion = (c, kind = "round") => (kind === "round" ? E(0, -18, 20, 18, c) + E(-7, -24, 4, 5, "rgba(255,255,255,.7)", 0) : P("M-6 -38 H6 L20 0 H-20Z", c)) + R(-6, -46, 12, 13, "#e6f3ff", 0, 2.5) + R(-8, -54, 16, 10, "#c98a4a", 2, 2.5);
+const book = (c, h = 46, w = 15) => R(0, -h, w, h, c, 2, 2.5) + L(`M2 ${-h + 9} h${w - 4} M2 -9 h${w - 4}`, "#ffe27a", 3);
+const cauldron = (c) => L("M-26 -4 L-32 6 M26 -4 L32 6", INK, 8) + E(0, -28, 44, 32, "#4c4a5e") + E(0, -52, 38, 10, "#4c4a5e") + E(0, -52, 31, 7, c, 2.5) + E(-12, -62, 8, 8, c, 2.5) + E(10, -68, 6, 6, c, 2.5) + E(4, -84, 4, 4, c, 2.5);
+const crystal = (c, inside = "") => E(0, -32, 26, 26, c) + inside + L("M-14 -42 q4 -9 13 -10", "#fff", 5) + P("M-22 -10 H22 L28 0 H-28Z", "#ffd23f");
+const knight = (c) => L("M46 -110 V0", INK, 5) + P("M38 -108 L46 -130 L54 -108Z", "#dfe6ee") + R(-20, -18, 16, 18, "#8b94a8", 3) + R(4, -18, 16, 18, "#8b94a8", 3) + R(-27, -62, 54, 46, "#b9c2d2", 10) + E(38, -44, 9, 9, "#8b94a8") + P("M-28 -66 V-88 Q-28 -112 0 -112 Q28 -112 28 -88 V-66Z", "#dfe6ee") + R(-19, -92, 38, 15, "#33405c", 5) + E(-8, -85, 3.5, 3.5, "#fff", 0) + E(8, -85, 3.5, 3.5, "#fff", 0) + P("M0 -112 Q-4 -138 -30 -130 Q-20 -122 -22 -112 Q-10 -118 0 -112Z", c);
+const fern = (o = {}) => animal("hedgehog", "#f2c894", o) + at(0, -104, 1, hat("beret", "#d8323c")) + L("M34 -34 L54 -66", INK, 8) + L("M34 -34 L54 -66", "#c98a4a", 4) + P("M50 -64 L58 -60 L64 -80 Z", "#ffd23f", 2.5);
+const blot = (o = {}) => P("M-40 -4 Q-48 -30 -30 -44 Q-34 -70 -8 -82 Q0 -104 8 -82 Q34 -72 30 -44 Q50 -30 40 -4 Q28 8 16 0 Q2 10 -10 0 Q-28 8 -40 -4Z", "#3f7fe8") + E(-15, -66, 5, 8, "#9cc4ff", 0) + eyes(0, -46, 12, o.eyes, 7) + mouth(0, -32, o.mouth || "smile", 11) + L("M36 -30 L56 -56", INK, 8) + L("M36 -30 L56 -56", "#c98a4a", 4) + P("M52 -54 L60 -50 L66 -70Z", "#ff5c6e", 2.5);
+
+/* ---------- pictures ----------
+   N(drawing, x, y, size, difference). Fern's picture has the drawing as it is. A difference changes Blot's copy:
+   to = another drawing, gone = not there, add = only there, at = another place or size (a minus size looks the other way).
+   "say" is what the voice says when it is found. "move" makes a thing move in both pictures.
+   Each game picks "find" differences at random; the others stay the same in both pictures.
+   After any change run: node games/find-differences/differences.test.js */
+const N = (art, x, y, s = 1, o = {}) => ({ art, x, y, s, ...o });
+const sky = (c, ground, line = 300) => R(0, 0, 640, 480, c, 0, 0) + P(`M0 ${line} Q160 ${line - 50} 330 ${line} T640 ${line - 10} V480 H0Z`, ground, 0);
+const room = (wall, floor, line = 330) => R(0, 0, 640, 480, wall, 0, 0) + R(0, line, 640, 480 - line, floor, 0, 0) + R(0, line - 10, 640, 12, "#fff6e4", 0, 2);
+const seaBg = (c, c2, sand) => R(0, 0, 640, 480, c, 0, 0) + P("M0 150 Q160 110 320 150 T640 150 V480 H0Z", c2, 0) + P("M0 410 Q150 370 330 405 T640 390 V480 H0Z", sand, 0);
+const dots = (list, c, r = 2.5) => many(list, ([x, y]) => E(x, y, r, r, c, 0));
+const SKYDOTS = [[40, 60], [95, 130], [150, 40], [215, 95], [280, 30], [335, 120], [390, 60], [450, 25], [500, 110], [560, 50], [610, 130], [30, 190], [180, 170], [420, 170], [585, 200]];
+
+const LEVELS = [
+  /* 1: farm */
+  { ch: 0, name: "The farm", find: 3, bg: sky("#a9defa", "#9bd67c") + P("M0 400 Q200 360 640 410 V480 H0Z", "#83c765", 0), nodes: [
+    N(sun(), 80, 80, 1, { to: sun("sleep"), say: "The sun is sleeping!" }),
+    N(cloud(), 235, 75, 1, { gone: 1, say: "One cloud is gone!" }),
+    N(tree("#e23b3b"), 575, 335, 1.25, { to: tree("#ffab2e"), say: "Red apples. Orange apples!" }),
+    N(barn("#d8493f", "#8a2f35"), 395, 330, 1.2, { to: barn("#4a86d8", "#8a2f35"), say: "Red barn. Blue barn!" }),
+    N(fence(), 20, 345, 1.1),
+    N(animal("cow", "#fff", { spots: "#4a3b52" }), 225, 385, 1.15),
+    N(animal("pig", "#ffb9c8"), 95, 440, 1.05, { to: animal("pig", "#ffb9c8", { eyes: "wink", mouth: "tongue" }), say: "The pig is funny!" }),
+    N(hat("top", "#3b3550"), 225, 263, 1.1, { add: 1, say: "The cow has a hat!" }),
+    N(hen("#fff"), 370, 450, 1.05, { to: hen("#c9793f"), say: "White hen. Brown hen!" }),
+    N(hay(), 545, 435, 1.25, { gone: 1, say: "The hay is gone!" }),
+  ] },
+  { ch: 0, name: "The picnic", find: 4, bg: sky("#c4ebff", "#a7dd83", 230) + P("M70 400 L190 300 H500 L600 400 L560 455 H110Z", "#ff8f8f") + L("M150 455 L230 300 M260 455 L300 300 M380 455 L380 300 M490 455 L450 300 M90 372 H575 M125 340 H545", "#fff", 7), nodes: [
+    N(tree("", "#4faa50"), 75, 290, 1.2, { at: [75, 290, 0.75], say: "Big tree. Small tree!" }),
+    N(kite("#ff6f61", "#ffd23f"), 320, 70, 0.95, { to: kite("#8a55c8", "#8fe0c0"), say: "Red kite. Purple kite!" }),
+    N(cloud(), 480, 60, 0.9),
+    N(animal("bear", "#b9773f"), 205, 330, 1.1, { to: animal("bear", "#b9773f", { mouth: "open", eyes: "happy" }), say: "The bear is laughing!" }),
+    N(animal("bunny", "#e9e2f2"), 455, 325, 1.1),
+    N(bow("#ff5c8d"), 455, 270, 1.4, { gone: 1, say: "No bow!" }),
+    N(basket("#6bb8f5"), 325, 345, 1.05, { to: basket("#ffd23f"), say: "Blue cloth. Yellow cloth!" }),
+    N(cake("#ffb3d1"), 260, 435, 1.15, { to: cake("#ffb3d1", "candle"), say: "A cherry. A candle!" }),
+    N(melon(), 400, 420, 1.2, { gone: 1, say: "Who ate the melon?" }),
+    N(cup("#5bc0a8"), 500, 420, 0.95),
+    N(flower("#fff"), 600, 340, 1.1),
+    N(butterfly("#ffab2e"), 560, 175, 1.1, { add: 1, say: "Look, a butterfly!" }),
+  ] },
+  { ch: 0, name: "The garden", find: 5, bg: sky("#bfe8ff", "#a4d97e", 260) + P("M40 400 Q320 350 610 395 L630 470 H10Z", "#a9734a"), nodes: [
+    N(shed("#f0b45c", "#bfeaff"), 90, 330, 1.35, { to: shed("#f0b45c", "#ffd23f"), say: "Look, a yellow window!" }),
+    N(cloud(), 200, 60, 0.9, { at: [300, 60, 0.9], say: "The cloud moved!" }),
+    N(scarecrow("#5b8fe0"), 330, 360, 1.15, { to: scarecrow("#58b368"), say: "Blue shirt. Green shirt!" }),
+    N(hat("straw", "#f3c64f"), 330, 200, 1.05, { to: hat("party", "#ff5c8d"), say: "It is a party hat!" }),
+    N(bird("#5a5f86"), 383, 238, 0.75, { gone: 1, say: "The bird is gone!" }),
+    N(sunflower("open", 90), 520, 355, 1.15, { to: sunflower("open", 45), say: "Tall flower. Short flower!" }),
+    N(sunflower("open", 60), 595, 370, 1.05),
+    N(carrot(), 110, 420, 1.15), N(carrot(), 160, 412, 1.15, { gone: 1, say: "One carrot is gone!" }), N(carrot(), 210, 408, 1.15),
+    N(pumpkin(), 430, 445, 1.15, { to: pumpkin("#ff9430", 1), say: "The pumpkin has a face!" }),
+    N(snail("#c58be8"), 540, 455, 0.95, { at: [540, 455, -0.95], say: "The snail looks the other way!" }),
+    N(wateringCan("#6bb8f5"), 280, 460, 0.95, { to: wateringCan("#ff6f61"), say: "Blue can. Red can!" }),
+  ] },
+  /* 2: sea, everything moves */
+  { ch: 1, name: "The reef", find: 4, bg: seaBg("#7fd4f0", "#5bbde4", "#f6e0a4"), nodes: [
+    N(seaweed("#3f9a4c", 130), 50, 440, 1.2, { move: "sway" }), N(seaweed("#5fb85a", 90), 95, 445, 1.2, { move: "sway" }),
+    N(coral("#ff7d95"), 560, 420, 1.5, { to: coral("#ffab2e"), say: "Pink coral. Orange coral!" }),
+    N(fish("#ff9430", "#fff", "stripes"), 190, 110, 1.25, { to: fish("#ff9430", "#fff", "dots"), move: "swim", say: "Lines. Dots!" }),
+    N(fish("#ffd23f", "#ff9430"), 440, 80, 1.05, { to: fish("#c58be8", "#ff9430"), move: "swim2", say: "Yellow fish. Purple fish!" }),
+    N(fish("#5bd0a0"), 350, 215, 0.95, { at: [350, 215, -0.95], move: "swim", say: "The fish looks the other way!" }),
+    N(turtle("#3f9a6c"), 520, 220, 1.2, { gone: 1, move: "bob", say: "The turtle is gone!" }),
+    N(crab("#ff5c4d"), 200, 430, 1.15, { to: crab("#a07be8"), move: "walk", say: "Red crab. Purple crab!" }),
+    N(starfish("#ffb35c"), 370, 425, 1.05), N(shell("#ffc2dd"), 460, 455, 0.9, { add: 1, say: "Look, a shell!" }),
+    N(bubbles(), 290, 330, 1.1, { move: "rise" }), N(bubbles(), 110, 270, 1, { move: "rise" }),
+  ] },
+  { ch: 1, name: "The old ship", find: 5, bg: seaBg("#4fb3c9", "#3d9cba", "#e9d59a"), nodes: [
+    N(wreck(), 400, 400, 1.35), N(sail("#fff3dc"), 416, 262, 1.15, { to: sail("#ff8f8f"), move: "sway", say: "White sail. Red sail!" }),
+    N(porthole("#bfeaff"), 315, 335, 1.15, { gone: 1, say: "No window!" }), N(porthole("#bfeaff"), 385, 345, 1.15),
+    N(chest("#a8713d"), 130, 440, 1.2, { to: chest("#a8713d", false), say: "Open box. Closed box!" }),
+    N(octopus("#b583e0", "open"), 560, 440, 1.05, { to: octopus("#b583e0", "sleep", "o"), move: "bob", say: "The octopus is sleeping!" }),
+    N(jelly("#ff9fd0"), 90, 95, 1.1, { to: jelly("#9fe0ff"), move: "bob", say: "Pink one. Blue one!" }),
+    N(jelly("#ffe27a"), 210, 160, 0.85, { gone: 1, move: "bob2", say: "The yellow one is gone!" }),
+    N(fish("#ff6f61", "#ffd23f"), 560, 120, 1.1, { at: [560, 120, 0.6], move: "swim", say: "Big fish. Small fish!" }),
+    N(seahorse("#ffab2e"), 170, 300, 1.05, { move: "bob" }), N(anchor("#9aa4b8"), 270, 455, 0.95, { to: anchor("#ffd23f"), say: "Look, it is gold!" }),
+    N(seaweed("#3f9a4c", 110), 30, 445, 1.1, { move: "sway" }), N(bubbles(), 300, 120, 1.1, { move: "rise" }),
+  ] },
+  { ch: 1, name: "The sea party", find: 6, bg: seaBg("#8edbf2", "#69c4e8", "#f8dfa8"), nodes: [
+    N(whale("#5b8fe0"), 210, 170, 1.25, { to: whale("#5b8fe0", "sleep"), move: "bob", say: "The whale is sleeping!" }),
+    N(hat("party", "#ff5c8d"), 175, 87, 1.1, { to: hat("top", "#3b3550"), move: "bob", say: "It is a black hat!" }),
+    N(submarine("#ffd23f"), 510, 110, 1.05, { to: submarine("#ff6f61"), move: "swim", say: "Yellow boat. Red boat!" }),
+    N(octopus("#ff9f5c", "open"), 330, 430, 1.1, { to: octopus("#ff9f5c", "happy", "open"), move: "bob2", say: "It is laughing!" }),
+    N(balloon("#ff5c6e"), 440, 260, 0.95, { to: balloon("#58c06a"), move: "sway", say: "Red balloon. Green balloon!" }),
+    N(balloon("#ffd23f"), 495, 285, 0.95, { gone: 1, move: "sway", say: "One balloon is gone!" }),
+    N(cake("#c9f0e0", "candles"), 500, 435, 1.3, { to: cake("#c9f0e0", "candle"), say: "Three candles. One candle!" }),
+    N(crab("#ff5c4d"), 110, 435, 1.05, { move: "walk" }), N(hat("cap", "#4a86d8"), 110, 385, 0.7, { add: 1, move: "walk", say: "The crab has a hat!" }),
+    N(fish("#c58be8", "#ffd23f", "dots"), 90, 300, 0.95, { move: "swim2" }),
+    N(starfish("#ff9fb5"), 220, 445, 0.8, { to: starfish("#ffd23f"), say: "Pink star. Yellow star!" }),
+    N(seaweed("#3f9a4c", 100), 600, 440, 1.2, { move: "sway" }), N(bubbles(), 590, 260, 1.1, { move: "rise" }),
+  ] },
+  /* 3: night, with a light */
+  { ch: 2, name: "The camp", find: 5, bg: sky("#3b4d8c", "#4f8a63") + dots(SKYDOTS, "#fff"), nodes: [
+    N(moon("half"), 555, 75, 1.1, { to: moon("full"), say: "Look, a big round moon!" }),
+    N(pine(), 60, 320, 1.3), N(pine("#3a8f68"), 590, 325, 1.35, { gone: 1, say: "One tree is gone!" }),
+    N(tent("#ff9430", "#ffd23f"), 200, 345, 1.35, { to: tent("#58b368", "#ffd23f"), say: "Orange tent. Green tent!" }),
+    N(fire(), 345, 425, 1.25, { to: fire(0.5), say: "Big fire. Small fire!" }),
+    N(animal("bear", "#a8683a"), 475, 400, 1.1, { to: animal("bear", "#a8683a", { eyes: "sleep", mouth: "o" }), say: "The bear is sleeping!" }),
+    N(scarf("#ff5c6e"), 475, 342, 1.1, { to: scarf("#5b9df0"), say: "Red scarf. Blue scarf!" }),
+    N(log(), 215, 455, 1.15), N(backpack("#4a86d8", "#ffd23f"), 80, 440, 1.05, { to: backpack("#4a86d8", "#ff7d95"), say: "Look, a pink pocket!" }),
+    N(lantern("#d8493f"), 590, 455, 1.15, { gone: 1, say: "The lamp is gone!" }),
+    N(star(), 330, 90, 1.2, { add: 1, say: "Look, a big star!" }),
+  ] },
+  { ch: 2, name: "The night wood", find: 6, bg: sky("#34467f", "#467a5d", 320) + dots(SKYDOTS, "#dfe6ff") + P("M-10 0 H40 Q50 200 60 330 H-10Z", "#4a3b4a", 0) + P("M650 0 H590 Q600 200 580 320 H650Z", "#4a3b4a", 0), nodes: [
+    N(bigTree(), 320, 370, 1.25), N(treeDoor("#d8493f"), 320, 370, 1.25, { to: treeDoor("#5b9df0"), say: "Red door. Blue door!" }),
+    N(owl("#b9773f"), 420, 148, 0.85, { to: owl("#b9773f", "sleep"), say: "The owl is sleeping!" }),
+    N(bat("#7a62a8"), 140, 90, 1.15, { gone: 1, say: "The bat is gone!" }), N(bat("#7a62a8"), 530, 90, 0.9),
+    N(web("#ff6f61"), 95, 220, 1.05, { to: web(""), say: "Where is the spider?" }),
+    N(mushroom("#e23b3b"), 175, 420, 1.15, { to: mushroom("#e23b3b", 0), say: "Dots. No dots!" }),
+    N(mushroom("#ffab2e"), 235, 440, 0.8, { to: mushroom("#5bc0e8"), say: "Orange one. Blue one!" }),
+    N(animal("hedgehog", "#f2c894"), 85, 445, 0.95),
+    N(animal("frog", "#6cc46a"), 540, 440, 1, { to: animal("frog", "#6cc46a", { mouth: "open", eyes: "happy" }), say: "The frog is laughing!" }),
+    N(animal("bunny", "#cbbfe0"), 440, 425, 0.9, { at: [440, 425, 0.6], say: "Big bunny. Small bunny!" }),
+    N(firefly(), 545, 260, 1.2, { gone: 1, say: "One light is gone!" }), N(firefly(), 200, 280, 1.2), N(firefly(), 490, 240, 1.2),
+  ] },
+  { ch: 2, name: "The old house", find: 7, bg: room("#6b5a8e", "#8a6248", 335) + many([60, 180, 300, 420, 540], (x) => R(x, 0, 14, 325, "#7768a0", 0, 0)), nodes: [
+    N(windowPane("#26356e", E(18, -24, 11, 11, "#fff1b8", 0)), 320, 120, 1.25, { to: windowPane("#26356e", at(18, -24, 0.8, star())), say: "A moon. A star!" }),
+    N(clock(3, "#ffab2e"), 200, 90, 1.45, { to: clock(9, "#ffab2e"), say: "Three o'clock. Nine o'clock!" }),
+    N(portrait(at(0, 24, 0.42, animal("cat", "#ffab5c")), "#ffd23f"), 480, 100, 1.2, { to: portrait(at(0, 24, 0.42, animal("mouse", "#b9bccb")), "#ffd23f"), say: "A cat. A mouse!" }),
+    N(web("#58c06a"), 60, 70, 1.1, { gone: 1, say: "The spider is gone!" }),
+    N(lamp("#ff8f8f"), 590, 345, 1.4, { to: lamp("#ff8f8f", false), say: "On. Off!" }),
+    N(chair("#c98a4a"), 480, 385, 1.2), N(animal("cat", "#5a5570", { c2: "#fff" }), 330, 400, 1.05, { to: animal("cat", "#5a5570", { c2: "#fff", eyes: "happy", mouth: "open" }), say: "The cat is laughing!" }),
+    N(bow("#ff5c6e"), 330, 345, 1.2, { to: bow("#ffd23f"), say: "Red bow. Yellow bow!" }),
+    N(boxes("#d8a566", "#fff3dc"), 90, 380, 1.3), N(boxes("#c9935a", "#ff8f8f"), 90, 323, 0.95, { gone: 1, say: "One box is gone!" }),
+    N(horseToy("#e08a4a"), 210, 455, 1.1, { to: horseToy("#7fa8e8"), say: "Brown horse. Blue horse!" }),
+    N(ball("#58b368"), 400, 460, 1, { at: [570, 455, 1], say: "The ball moved!" }),
+  ] },
+  /* 4: space, one picture at a time */
+  { ch: 3, name: "The moon", find: 6, bg: R(0, 0, 640, 480, "#2b2a63", 0, 0) + dots(SKYDOTS, "#fff") + P("M0 350 Q180 290 360 335 T640 320 V480 H0Z", "#b3b8d8"), nodes: [
+    N(planet("#ff9f5c", "#ffd23f", "#ffe9a8"), 110, 90, 1.3, { to: planet("#ff9f5c", "#ffd23f"), say: "Where is the ring?" }),
+    N(planet("#5b9df0", "#7fd86a"), 560, 80, 0.95, { to: planet("#d86fb0", "#ffc2dd"), say: "Blue planet. Pink planet!" }),
+    N(comet("#ff7a5c"), 340, 60, 0.9, { gone: 1, say: "It flew away!" }),
+    N(rocket("#e23b4d"), 200, 360, 1.3, { to: rocket("#e23b4d", "#bfeaff", false), say: "Fire. No fire!" }),
+    N(crater(), 80, 430, 1.4), N(crater(), 440, 455, 0.9),
+    N(astronaut("#5b9df0"), 340, 440, 1.2, { to: astronaut("#5b9df0", "#ffab2e"), say: "Black glass. Orange glass!" }),
+    N(flag("#ff5c6e", at(24, -61, 0.7, star("#fff", 13))), 450, 385, 1.4, { to: flag("#ff5c6e", E(24, -62, 9, 9, "#fff", 2.5)), say: "A star. A ball!" }),
+    N(alien("#7fd86a", 1), 560, 450, 1.1, { to: alien("#7fd86a", 2), say: "One eye. Two eyes!" }),
+    N(ufo("#c9cfdc"), 420, 170, 1.1, { add: 1, say: "Look, a new ship!" }),
+  ] },
+  { ch: 3, name: "The space town", find: 7, bg: R(0, 0, 640, 480, "#4b2f77", 0, 0) + dots(SKYDOTS, "#ffe9ff") + P("M0 310 Q180 270 340 310 T640 300 V480 H0Z", "#e8896a") + P("M0 400 Q220 370 640 410 V480 H0Z", "#d8755c", 0), nodes: [
+    N(planet("#7fd0c8", "#fff", "#ffd23f"), 540, 80, 1.3, { at: [540, 80, 0.75], say: "Big planet. Small planet!" }),
+    N(ufo("#8fd07a"), 130, 100, 1.2, { to: ufo("#ff8fc0"), say: "Green ship. Pink ship!" }),
+    N(star(), 300, 60, 1.3, { gone: 1, say: "One star is gone!" }),
+    N(dome("#9fc4ff", "#33405c"), 110, 330, 1.35, { to: dome("#9fc4ff", "#ffd23f"), say: "Look, a yellow door!" }), N(dome("#ffc2dd", "#33405c"), 330, 325, 1.2), N(rocket("#ffab2e", "#bfeaff", false), 520, 350, 1.05, { to: rocket("#58b368", "#bfeaff", false), say: "Orange rocket. Green rocket!" }),
+    N(alien("#6bb8f5", 3), 90, 455, 1.05, { to: alien("#6bb8f5", 3, { mouth: "open" }), say: "It is laughing!" }),
+    N(alien("#ffd23f", 2, { tip: "#ff5c6e" }), 250, 455, 1, { to: alien("#ffd23f", 2, { tip: "#ff5c6e", dots: "#e07a1f" }), say: "Dots! It has dots!" }),
+    N(alien("#ff8fc0", 1), 405, 455, 1.1, { to: alien("#ff8fc0", 1, { ant: 0 }), say: "Look at its head!" }),
+    N(hat("crown", "#ffd23f"), 250, 372, 1, { add: 1, say: "Look, a crown!" }), N(mushroom("#58c0b0"), 575, 455, 1.15, { gone: 1, say: "The mushroom is gone!" }),
+  ] },
+  { ch: 3, name: "The robot room", find: 8, bg: room("#cfd8ea", "#97a4c4", 340) + R(0, 40, 640, 8, "#aeb9d4", 0, 0), nodes: [
+    N(windowPane("#2b2a63", at(16, -22, 0.45, planet("#ff9f5c", "#ffd23f", "#ffe9a8"))), 320, 130, 1.4, { to: windowPane("#2b2a63", at(18, -18, 0.18, rocket("#e23b4d"))), say: "A planet. A rocket!" }),
+    N(screen(L("M-28 8 L-14 -10 L0 10 L14 -14 L28 2", "#5be08a", 5)), 110, 115, 1.3, { to: screen(eyes(0, -6, 14, "happy").replaceAll(INK, "#5be08a") + mouth(0, 6, "smile", 14).replaceAll(INK, "#5be08a")), say: "The screen is happy!" }),
+    N(screen(many([-22, 0, 22], (x) => E(x, 0, 8, 8, "#ff5c6e", 0)), "#1f3a4c"), 530, 115, 1.3, { to: screen(many([-11, 11], (x) => E(x, 0, 8, 8, "#ff5c6e", 0)), "#1f3a4c"), say: "Three dots. Two dots!" }),
+    N(robot("#ffab2e"), 150, 430, 1.35, { to: robot("#ffab2e", "#ff5c6e"), say: "Blue eyes. Red eyes!" }),
+    N(robot("#7fd0c8", "#ffd23f", { heart: 1 }), 320, 425, 1.2, { to: robot("#7fd0c8", "#ffd23f", { eyes: 1, heart: 1 }), say: "Two eyes. One eye!" }),
+    N(R(-70, -58, 140, 12, "#f4f6fb", 4) + L("M-56 -46 V0 M56 -46 V0", INK, 7), 510, 420, 1.3),
+    N(plant("#ff7d5c"), 465, 345, 0.95, { to: plant("#5b8fe0"), say: "Red pot. Blue pot!" }), N(mug("#58b368"), 530, 345, 1.1, { gone: 1, say: "The cup is gone!" }), N(apple("#e23b3b"), 580, 345, 0.95, { to: apple("#8fd04a"), say: "Red apple. Green apple!" }),
+    N(ball("#ff8fc0"), 510, 460, 1.1, { add: 1, say: "Look, a ball!" }), N(bow("#e23b4d"), 320, 357, 1.1, { gone: 1, say: "No bow!" }),
+  ] },
+  /* 5: castle, in a mirror */
+  { ch: 4, name: "The castle", find: 7, bg: sky("#ffd9b0", "#94cf7c", 280) + P("M0 385 Q300 350 640 390 V450 Q300 420 0 455Z", "#6bbde8"), nodes: [
+    N(sun("smile", "#ffb84d"), 70, 70, 0.9, { to: sun("open", "#ffb84d"), say: "The sun is laughing!" }),
+    N(castle("#96643c", "#d8493f"), 350, 330, 1.05, { to: castle("#96643c", "#7a55c0"), say: "Red roofs. Purple roofs!" }),
+    N(pennant("#ffd23f"), 241, 99, 1.1, { gone: 1, say: "One flag is gone!" }), N(pennant("#ffd23f"), 459, 99, 1.1),
+    N(cloud("#fff"), 555, 60, 0.9), N(cloud("#fff"), 345, 60, 0.75, { gone: 1, say: "One cloud is gone!" }),
+    N(tree("", "#5fb85a"), 575, 335, 1.05, { to: tree("#ff8f8f", "#5fb85a"), say: "No fruit. A lot of fruit!" }), N(bush("#4faa50"), 180, 335, 0.95),
+    N(dragon("#5fc08a"), 100, 370, 1.15, { to: dragon("#5fc08a", "#ffe9a8", "sleep"), say: "The dragon is sleeping!" }),
+    N(swan("#fff"), 260, 425, 0.95, { to: swan("#4a4560"), say: "White bird. Black bird!" }), N(swan("#fff"), 410, 415, 0.75, { gone: 1, say: "The little bird is gone!" }),
+    N(knight("#e23b4d"), 545, 445, 1.1, { to: knight("#4a86d8"), say: "Red feather. Blue feather!" }),
+    N(flower("#ff8fc0"), 40, 470, 0.9), N(flower("#fff"), 160, 472, 0.9, { to: flower("#8a6be0"), say: "White flower. Purple flower!" }),
+  ] },
+  { ch: 4, name: "The big dinner", find: 8, bg: room("#a9668a", "#c99a6a", 350) + many([0, 128, 256, 384, 512], (x) => P(`M${x} 0 h128 q-64 46 -128 0Z`, "#c07fa0", 0)), nodes: [
+    N(banner("#4a86d8", star("#ffd23f", 13)), 70, 60, 1.3, { to: banner("#4a86d8", moon("half").replace("<path", '<path transform="scale(.45)"')), say: "A star. A moon!" }),
+    N(windowPane("#bfeaff", at(-14, -20, 0.35, cloud())), 215, 125, 1.1), N(shield("#e23b4d", "#ffab2e"), 330, 115, 1.15, { to: shield("#58b368", "#ffab2e"), say: "Red. Now it is green!" }),
+    N(windowPane("#bfeaff"), 445, 125, 1.1, { to: windowPane("#bfeaff", at(14, 18, 0.55, bird("#ff6f61"))), say: "Look, a bird!" }), N(banner("#4a86d8", star("#ffd23f", 13)), 575, 60, 1.3),
+    N(animal("bear", "#b9773f"), 190, 355, 1.2), N(hat("crown", "#ffd23f"), 190, 229, 1.1, { gone: 1, say: "No crown!" }),
+    N(animal("fox", "#f0843c"), 330, 355, 1.2, { to: animal("fox", "#f0843c", { eyes: "happy", mouth: "open" }), say: "The fox is laughing!" }),
+    N(animal("sheep", "#5a5066", { c2: "#5a5066" }), 470, 355, 1.2), N(glasses("#e23b4d"), 470, 255, 1.15, { to: glasses("#ffd23f"), say: "Red glasses. Yellow glasses!" }),
+    N(P("M-270 -60 H270 L250 -6 H-250Z", "#fff6e4") + L("M-262 -40 H262", "#e23b4d", 6) + R(-230, -8, 18, 50, "#96643c") + R(212, -8, 18, 50, "#96643c"), 330, 420),
+    N(cake("#ffb3d1", "candles"), 330, 372, 1.15, { to: cake("#b98a5a", "candles"), say: "Pink cake. Brown cake!" }), N(apple("#e23b3b"), 240, 372, 0.95, { gone: 1, say: "The apple is gone!" }), N(cup("#ffd23f", ""), 415, 372, 0.8, { to: cup("#5b9df0", ""), say: "Yellow cup. Blue cup!" }),
+    N(candle("#fff"), 115, 374, 0.95, { to: candle("#fff", false), say: "On. Off!" }), N(candle("#fff"), 545, 374, 0.95),
+    N(animal("mouse", "#b9bccb"), 330, 472, 0.55, { add: 1, say: "Look, a mouse!" }),
+  ] },
+  { ch: 4, name: "The magic room", find: 10, bg: room("#54588f", "#7d5c6e", 350) + R(330, 92, 290, 12, "#a8713d") + R(330, 196, 290, 12, "#a8713d"), nodes: [
+    N(book("#e23b4d"), 345, 92, 1.1), N(book("#58b368", 54), 363, 92, 1.1, { to: book("#ffab2e", 54), say: "Green book. Orange book!" }), N(book("#5b9df0", 40), 381, 92, 1.1), N(book("#8a55c8", 50), 399, 92, 1.1, { gone: 1, say: "One book is gone!" }),
+    N(potion("#ff8fc0"), 480, 91, 1.1, { to: potion("#7fd86a"), say: "Pink water. Green water!" }), N(potion("#6bb8f5", "cone"), 540, 91, 1.1), N(clock(12, "#d88a4a"), 595, 58, 0.85, { to: clock(12, "#6bd0f5"), say: "Brown clock. Blue clock!" }),
+    N(owl("#c9a27a"), 370, 191, 0.9, { to: owl("#8fb0e8"), say: "Brown owl. Blue owl!" }), N(potion("#ffd23f", "cone"), 440, 195, 1.1, { to: potion("#ffd23f"), say: "Look, a round one!" }), N(crystal("#c9b8ff", at(0, -30, 0.7, star())), 520, 195, 1.05, { to: crystal("#c9b8ff", at(-2, -30, 0.45, moon("half"))), say: "A star. A moon!" }), N(candle("#ff8f8f"), 590, 194, 1),
+    N(windowPane("#26356e", at(-12, -18, 0.45, moon("half"))), 80, 110, 1.25), N(star(), 200, 60, 1, { add: 1, say: "Look, a star!" }), N(star("#fff", 9), 240, 120),
+    N(cauldron("#7fe07a"), 240, 435, 1.35, { to: cauldron("#d88ae8"), say: "Green soup. Purple soup!" }),
+    N(animal("cat", "#4a4560", { c2: "#8d86a8" }), 90, 440, 1.2), N(hat("wizard", "#6a4fc0"), 90, 314, 1.05, { to: hat("wizard", "#e0559a"), say: "Purple hat. Pink hat!" }),
+    N(broom("#ffd23f"), 610, 400, 1.35, { gone: 1, say: "Where is the broom?" }), N(animal("frog", "#6cc46a"), 480, 440, 1.05, { to: animal("frog", "#6cc46a", { mouth: "open" }), say: "The frog is singing!" }),
+    N(hat("top", "#3b3550"), 480, 319, 0.8, { gone: 1, say: "No hat!" }), N(mushroom("#e23b3b"), 365, 455, 0.85, { at: [365, 455, 1.3], say: "Small one. Big one!" }),
+  ] },
+];
+/* end of pictures */
+
+/* ---------- chapters: story, way to play and tune ----------
+   mode: "" two pictures side by side, "dark" with a light, "one" one picture at a time, "mirror" the copy is turned round.
+   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
+const _ = null;
+const CHAPTERS = [
+  {
+    name: "Sunny day", mode: "", story: "Fern paints a picture. Blot paints it too. But Blot makes mistakes! Can you find them?",
+    tune: { beat: 0.17, bar: 8, volume: 0.22, voice: "pluck", minor: [9, 2, 4],
+      notes: [
+        7, _, 4, 7, 12, _, 7, _, 9, _, 5, 9, 12, _, _, _, 11, _, 7, 11, 14, _, 11, _, 12, 14, 12, 7, 4, _, _, _,
+        7, _, 4, 7, 12, _, 16, _, 17, 16, 14, 12, 9, _, _, _, 11, 9, 7, _, 11, _, 14, _, 12, _, _, 7, 12, _, _, _,
+        9, _, 12, 9, 16, _, 12, _, 11, _, 7, _, 4, _, 7, _, 9, _, 5, 9, 12, _, 9, _, 7, 9, 11, 14, 11, _, _, _],
+      bass: [0, 5, 7, 0, 0, 5, 7, 0, 9, 4, 5, 7] },
+  },
+  {
+    name: "Under the sea", mode: "", story: "Now we are under the sea. Look! Everything moves. Find Blot's mistakes.",
+    tune: { beat: 0.25, bar: 6, volume: 0.3, voice: "bubble", minor: [2, 7],
+      notes: [
+        9, _, 12, 17, _, 16, 14, _, 10, 14, _, _, 12, _, 16, 19, _, 16, 17, _, 12, 9, _, _,
+        9, _, 14, 17, _, 14, 14, _, 10, 7, _, 10, 12, _, 10, 7, _, 4, 5, _, 9, 5, _, _,
+        14, _, 17, 21, _, 17, 19, _, 14, 10, _, 14, 16, _, 12, 10, _, 7, 9, _, 5, _, _, _],
+      bass: [5, 10, 0, 5, 2, 7, 0, 5, 2, 7, 0, 5] },
+  },
+  {
+    name: "Dark night", mode: "dark", story: "It is night. It is very dark! Move your light and look.",
+    tune: { beat: 0.21, bar: 8, volume: 0.3, voice: "sneaky", minor: [9, 2],
+      notes: [
+        9, _, _, 12, _, _, 16, _, 14, _, 12, _, 9, _, _, _, 2, _, _, 5, _, _, 9, _, 8, _, 11, _, 4, _, _, _,
+        9, _, _, 12, _, _, 16, _, 17, _, 16, _, 12, _, _, _, 14, _, 11, _, 8, _, 4, _, 9, _, _, 4, 9, _, _, _,
+        5, _, 9, _, 12, _, _, 9, 7, _, 4, _, 0, _, _, _, 2, _, 5, 9, _, 5, _, _, 4, _, 8, _, 11, _, _, _],
+      bass: [9, 9, 2, -8, 9, 5, -8, 9, 5, 0, 2, -8] },
+  },
+  {
+    name: "In space", mode: "one", story: "Here is one picture. Press the button. Now you see the other picture! What is different?",
+    tune: { beat: 0.23, bar: 8, volume: 0.2, voice: "bell", minor: [4, 11],
+      notes: [
+        2, _, 9, _, 14, _, 18, _, 16, _, _, 11, _, _, 7, _, 11, _, 14, _, 19, _, 14, _, 13, _, _, 9, _, _, 4, _,
+        6, _, 11, _, 14, _, 18, _, 19, _, _, 14, _, _, 11, _, 16, _, 11, _, 7, _, 4, _, 9, _, 13, _, 16, _, _, _,
+        18, _, 14, _, 9, _, _, _, 16, _, 11, _, 7, _, _, _, 14, _, 11, _, 7, _, 13, _, 14, _, _, _, _, _, _, _],
+      bass: [2, 4, 7, 9, 11, 7, 4, 9, 2, 4, 7, 2] },
+  },
+  {
+    name: "Magic mirror", mode: "mirror", story: "Blot looks in a mirror. Left is right! Right is left! Look very well.",
+    tune: { beat: 0.2, bar: 6, volume: 0.21, voice: "harp", minor: [2, 9, 4],
+      notes: [
+        2, _, 5, 9, _, 14, 12, _, 9, 7, _, 4, 5, _, 9, 12, _, 9, 11, 9, 7, 2, _, _,
+        2, _, 5, 9, _, 14, 16, _, 12, 7, _, 12, 14, 12, 9, 5, _, 9, 9, _, 4, 9, _, _,
+        17, _, 14, 9, _, 14, 16, _, 12, 7, _, 12, 14, _, 11, 7, _, 11, 9, _, 5, 2, _, _],
+      bass: [2, 0, 5, 7, 2, 0, 5, 9, 2, 0, 7, 2] },
+  },
+];
+
+/* ---------- saved progress (stays on this computer) ---------- */
+const KEY = "find-differences-v1";
+const fresh = () => ({ musicOff: false, done: [], open: false });
+let save = fresh();
+const PER_CHAPTER = 3;   // pictures in each chapter
+const levelId = (i) => `${LEVELS[i].ch + 1}-${i % PER_CHAPTER + 1}`;   // later chapters don't change old saves
+/* Fills in anything missing or damaged, so an old or edited save still opens. */
+function clean(data) {
+  const s = Object.assign(fresh(), data), ids = LEVELS.map((l, i) => levelId(i));
+  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => ids.includes(d)))] : [];
+  s.open = s.open === true;
+  s.musicOff = s.musicOff === true;
+  return s;
+}
+const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
+
+/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
+   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
+   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
+const RETRIES = 4;
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
+if (!stored && location.protocol === "file:" && retry < RETRIES) {
+  location.replace(`#retry${retry + 1}`);
+  location.reload();
+} else if (retry) location.replace("#");
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+
+/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
+let screenNow = "";
+function sync() {
+  try {
+    const other = localStorage.getItem(KEY);
+    if (!other || other === JSON.stringify(save)) return;
+    save = clean(JSON.parse(other));
+  } catch (e) { return; }
+  labelMusic();
+  ({ home, map, grown: grownUps })[screenNow]?.();
+}
+window.addEventListener("storage", sync);
+window.addEventListener("focus", sync);
+
+/* ---------- voice and sounds ---------- */
+/* Every spoken line goes through say(), so every spoken line has a subtitle. */
+const $ = (id) => document.getElementById(id);
+const subtitles = $("subtitles");
+/* ---------- subtitles: on or off, and how long they stay ---------- */
+/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
+const SUBTITLES_KEY = "games-subtitles-v1";
+const subtitlesButton = document.getElementById("subtitles-button");
+let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+function keepSubtitle(ms) {
+  subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
+  subtitles.classList.remove("old");
+  clearTimeout(subtitleTimer);
+  subtitleTimer = setTimeout(() => subtitles.classList.add("old"), subtitleUntil - performance.now());
+}
+function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text)); }
+function setSubtitles(on) {
+  subtitlesOn = on;
+  subtitles.classList.toggle("off", !on);
+  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+}
+function readSubtitles() {
+  try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
+}
+subtitlesButton.addEventListener("click", () => {
+  setSubtitles(!subtitlesOn);
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  subtitlesButton.blur();
+});
+window.addEventListener("storage", readSubtitles);
+window.addEventListener("focus", readSubtitles);
+readSubtitles();
+
+let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+function say(text) {
+  lastLine = text;
+  subtitles.replaceChildren();
+  const words = [...text.matchAll(/\S+/g)].map((m) => {
+    const el = document.createElement("span");
+    el.textContent = m[0];
+    subtitles.append(el, " ");
+    return { el, start: m.index };
+  });
+  newSubtitle(text);
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
+  u.lang = u.voice ? u.voice.lang : "en-GB";
+  u.rate = 0.85;
+  /* Highlights the word being said, on voices that report it. */
+  const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
+  u.onboundary = (e) => {
+    if (e.name === "word") mark(e.charIndex);
+    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+  };
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
+  voice = u;
+  voiceUntil = performance.now() + 1500 + text.length * 120;
+  speechSynthesis.speak(u);
+}
+$("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
+
+let audio;
+function chime(notes, volume = 0.15) {
+  try {
+    audio = audio || new AudioContext();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.1;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch (e) { /* no sound */ }
+}
+
+/* ---------- background music ---------- */
+let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
+/* Overtones as [times the note, how loud, how long], played with a wave shape. */
+const VOICES = {
+  pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
+  bubble: ["sine", 0.7, [[1, 1, 1], [2, 0.25, 0.5]]],
+  sneaky: ["triangle", 0.28, [[1, 1, 1], [3, 0.2, 0.4]]],
+  bell: ["sine", 1, [[1, 1, 1], [2.76, 0.18, 0.4], [4, 0.12, 0.6]]],
+  harp: ["triangle", 0.7, [[1, 1, 1], [2, 0.5, 0.7], [4, 0.12, 0.3]]],
+};
+function note(step, t, volume, longer = 1) {
+  const f = 261.63 * 2 ** (step / 12), [wave, length, parts] = VOICES[CHAPTERS[tuneNow].tune.voice];
+  for (const [times, part, long] of parts) {
+    const o = audio.createOscillator(), g = audio.createGain(), end = t + length * long * longer;
+    o.type = wave;
+    o.frequency.value = f * times;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume * part, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g).connect(tuneOut);
+    o.start(t); o.stop(end);
+  }
+}
+function playMusic() {
+  if (!musicOut || audio.state !== "running") return;
+  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+    if (tuneOut) tuneOut.disconnect();
+    tuneOut = audio.createGain();
+    tuneOut.connect(musicOut);
+    tuneNow = chapterNow; tick = 0; nextTime = 0;
+  }
+  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
+  const quiet = save.musicOff || document.hidden;
+  musicOut.gain.setTargetAtTime(quiet ? 0 : performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
+  if (quiet) return;
+  if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
+  const { notes, bass, bar, beat, volume, minor } = CHAPTERS[tuneNow].tune;
+  while (nextTime < audio.currentTime + 1.5) {
+    const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
+    if (n !== null) note(n + 12, nextTime, volume, 1.5);
+    if (at === 0) note(root - 12, nextTime, volume, 2);
+    if (at === bar / 2) { note(root + (minor.includes(root) ? 3 : 4), nextTime, volume * 0.35); note(root + 7, nextTime, volume * 0.35); }
+    if (bar === 8 && at === 6) note(root - 5, nextTime, volume * 0.5);
+    tick++;
+    nextTime += beat;
+  }
+}
+/* Browsers only allow sound after the first click or key. */
+function wakeMusic() {
+  if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
+  try {
+    audio = audio || new AudioContext();
+    musicOut = audio.createGain();
+    musicOut.gain.value = 0;
+    musicOut.connect(audio.destination);
+    audio.resume();
+    setInterval(playMusic, 200);
+  } catch (e) { /* no music */ }
+}
+document.addEventListener("click", wakeMusic);
+document.addEventListener("keydown", wakeMusic);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
+const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+$("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
+labelMusic();
+
+/* ---------- screens ---------- */
+const app = $("app");
+let game = null, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function show(name, html) {
+  timers.forEach(clearTimeout); timers = [];
+  if (name !== "play") game = null;
+  screenNow = name;
+  document.body.className = ["play", "story", "done"].includes(name) ? `c${chapterNow + 1}` : "";
+  app.innerHTML = html;
+  subtitles.replaceChildren(); lastLine = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  voiceUntil = 0;
+  window.scrollTo(0, 0);
+}
+const on = (id, fn) => $(id).addEventListener("click", fn);
+const person = (art, name) => `<svg class="picture" viewBox="-75 -145 150 160" role="img" aria-label="${name}">${art}</svg>`;
+
+function home() {
+  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><button class="grey small" id="grown">Grown-ups</button></div>
+    <h1>Find the Differences</h1>
+    <div class="row hello"><div>${person(fern(), "Fern the hedgehog")}<b>Fern</b></div><div>${person(blot(), "Blot the paint drop")}<b>Blot</b></div></div>
+    <p>Two pictures. What is different?</p>
+    <button id="go">▶ Play</button></div>`);
+  on("games", () => { location.href = "../../"; });
+  on("grown", grownUps);
+  on("go", map);
+}
+
+function map() {
+  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
+    <h1>Pick a picture</h1>
+    <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter"><h2>${ch + 1}. ${c.name}</h2>${LEVELS.map((l, i) => l.ch !== ch ? "" :
+      `<button class="thumb" data-level="${i}" aria-label="${l.name}" ${isOpen(i) ? "" : "disabled"}>${isOpen(i) ? picture(l, [], 0, false) : "🔒"}<i>${save.done.includes(levelId(i)) ? "⭐" : ""}</i></button>`).join("")}</div>`).join("")}</div></div>`);
+  on("home", home);
+  for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
+  say("Pick a picture.");
+}
+
+/* The first picture of a chapter starts with its story. */
+function begin(i) {
+  chapterNow = LEVELS[i].ch;
+  playMusic();
+  if (i % PER_CHAPTER) return play(i);
+  const c = CHAPTERS[chapterNow];
+  show("story", `<div class="panel"><h1>${c.name}</h1>
+    <div class="row hello">${person(fern(), "Fern the hedgehog")}${person(blot({ mouth: "o" }), "Blot the paint drop")}</div><p>${c.story}</p><button id="go">▶ Go!</button></div>`);
+  on("go", () => play(i));
+  say(c.story);
+}
+
+function done(i) {
+  const l = LEVELS[i], last = i === LEVELS.length - 1, all = LEVELS.every((_l, n) => save.done.includes(levelId(n)));
+  const next = !last && isOpen(i + 1);
+  const text = last && all ? "You found them all! Now Blot paints very well. Thank you!" : "You did it! You found them all!";
+  show("done", `<div class="panel"><h1>You did it! ⭐</h1>
+    <div class="side">${person(fern({ eyes: "happy", mouth: "open" }), "Fern is happy")}<div class="won">${picture(l, [], 0, false)}</div><span class="hop">${person(blot({ eyes: "happy", mouth: "open" }), "Blot is happy").replace("<svg", '<svg width="130" height="150"')}</span></div>
+    <h2>${l.name}</h2>${next ? '<button id="next">Next picture ▶</button>' : ""}<button class="blue" id="replay">🔁 Play again</button><button class="blue" id="map">🖼️ Pictures</button></div>`);
+  if (next) { on("next", () => begin(i + 1)); $("next").focus(); }
+  on("replay", () => play(i));
+  on("map", map);
+  chime([523, 659, 784, 1047, 1319]);
+  say(text);
+}
+
+/* ---------- drawing the two pictures ---------- */
+const place = ([x, y, s], inside) => `<g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})">${inside}</g>`;
+/* Both versions of a difference are in both pictures and one is see-through. So the game can always
+   measure where to click and where to put the circle, also when a thing is gone or has moved. */
+function picture(level, differences, side, playing = true) {
+  let rings = "";
+  const body = level.nodes.map((n, k) => {
+    const home = [n.x, n.y, n.s], first = place(home, n.art), moving = playing && n.move ? ` class="${n.move}"` : "";
+    if (!differences.includes(k)) return n.add ? "" : `<g${moving}>${first}</g>`;
+    const second = n.to || n.at ? place(n.at || home, n.to || n.art) : "";
+    const seen = side === 0 ? !n.add : !n.gone;   // side 0 is Fern's picture, side 1 is Blot's
+    const now = side === 1 && second ? second : first, other = !second ? "" : side === 1 ? first : second;
+    rings += `<g${moving}><g data-ring="${k}"></g></g>`;
+    return `<g${moving}><g data-now="${k}"${seen ? "" : ' opacity="0"'}>${now}</g>${other ? `<g data-other="${k}" opacity="0">${other}</g>` : ""}</g>`;
+  }).join("");
+  const dark = playing && CHAPTERS[level.ch].mode === "dark";
+  const inside = `${level.bg}${body}${dark ? `<rect data-dark width="640" height="480" fill="url(#light${side})"/>` : ""}<circle class="hint" r="95"/>${rings}`;
+  const mirror = side === 1 && CHAPTERS[level.ch].mode === "mirror";
+  return `<svg class="picture" viewBox="0 0 640 480" aria-hidden="true">${dark ? `<defs><radialGradient id="light${side}" gradientUnits="userSpaceOnUse" cx="320" cy="240" r="${lightSize(level)}"><stop offset=".72" stop-color="#070b1f" stop-opacity="0"/><stop offset="1" stop-color="#070b1f" stop-opacity=".96"/></radialGradient></defs>` : ""}${mirror ? `<g transform="translate(640 0) scale(-1 1)">${inside}</g>` : inside}</svg>`;
+}
+/* The light gets smaller in each picture of the dark chapter. */
+const lightSize = (level) => [150, 130, 112][LEVELS.indexOf(level) % PER_CHAPTER];
+
+/* ---------- playing ---------- */
+const YES = ["Yes!", "Good!", "Well done!", "Great!"];
+const CLOSE = 26, SMALLEST = 42;   // in screen pixels: a click this near counts, and nothing is smaller than this from its middle
+
+function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function play(i) {
+  const level = LEVELS[i], mode = CHAPTERS[level.ch].mode;
+  chapterNow = level.ch;
+  const differences = shuffled(level.nodes.map((n, k) => (n.say ? k : -1)).filter((k) => k >= 0)).slice(0, level.find);
+  const names = mode === "one" ? ["Picture 1", "Picture 2"] : ["Fern", mode === "mirror" ? "Blot's mirror" : "Blot"];
+  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🖼️ Pictures</button>
+    <span class="task">Find ${level.find} differences.</span><span class="found" id="found" role="status"></span><button class="small" id="help">✨ Help</button></div>
+    <div class="pair ${mode}">${[0, 1].map((side) => `<figure data-side="${side}"${mode === "one" && side ? ' class="away"' : ""}><figcaption>${names[side]}</figcaption><div class="frame" role="img" aria-label="${level.name}, ${names[side]}">${picture(level, differences, side)}<div class="blink"></div></div></figure>`).join("")}</div>
+    ${mode === "one" ? '<button id="flip">🔄 See the other picture</button>' : ""}</div>`);
+  game = { i, level, mode, left: new Set(differences), side: 0, misses: 0, flipping: false };
+  on("map", map);
+  on("help", help);
+  for (const figure of app.querySelectorAll("figure")) {
+    const side = Number(figure.dataset.side), frame = figure.querySelector(".frame");
+    for (const k of differences) ring(frame, k);
+    frame.addEventListener("click", (e) => clicked(frame, e));
+    if (mode === "dark") for (const type of ["pointerdown", "pointermove"]) frame.addEventListener(type, (e) => shine(frame, e));
+    if (side === 1 && mode === "mirror") figure.classList.add("mirror");
+  }
+  if (mode === "one") { on("flip", flip); $("flip").focus({ preventScroll: true }); }
+  count();
+  nudge();
+  say(`Find ${level.find} differences.${mode === "one" ? " Press the button to see the other picture." : ""}`);
+}
+function count() {
+  const total = game.level.find, got = total - game.left.size;
+  $("found").textContent = "⭐".repeat(got) + "⚪".repeat(total - got);
+  $("found").setAttribute("aria-label", `${got} of ${total}`);
+}
+/* After some time with nothing found, the Help button glows. */
+let nudgeTimer = 0;
+function nudge() {
+  clearTimeout(nudgeTimer);
+  $("help")?.classList.remove("glow");
+  nudgeTimer = setTimeout(() => { if (game) $("help").classList.add("glow"); }, 25000);
+}
+
+/* Draws the circle for a difference, hidden until it is found. */
+function ring(frame, k) {
+  const thing = frame.querySelector(`[data-now="${k}"]`), b = thing.getBBox();
+  const shape = (name) => `<ellipse class="${name}" pathLength="100" cx="${b.x + b.width / 2}" cy="${b.y + b.height / 2}" rx="${Math.max(26, b.width / 2 + 10)}" ry="${Math.max(26, b.height / 2 + 10)}"/>`;
+  frame.querySelector(`[data-ring="${k}"]`).innerHTML = shape("halo") + shape("ring");
+}
+/* The difference at this place of the screen, or null. Near is enough; if two are near, the nearest one counts. */
+function differenceAt(frame, x, y) {
+  let best = null, nearest = 1;
+  for (const k of game.left) for (const el of frame.querySelectorAll(`[data-now="${k}"], [data-other="${k}"]`)) {
+    const b = el.getBoundingClientRect();
+    const away = Math.max(Math.abs(x - b.x - b.width / 2) / Math.max(SMALLEST, b.width / 2 + CLOSE), Math.abs(y - b.y - b.height / 2) / Math.max(SMALLEST, b.height / 2 + CLOSE));
+    if (away <= nearest) { nearest = away; best = k; }
+  }
+  return best;
+}
+function clicked(frame, e) {
+  if (!game || !game.left.size || game.flipping) return;
+  const k = differenceAt(frame, e.clientX, e.clientY);
+  if (k === null) return miss(frame, e);
+  game.left.delete(k);
+  game.misses = 0;
+  for (const r of app.querySelectorAll(`[data-ring="${k}"]`)) r.classList.add("got");
+  for (const h of app.querySelectorAll(".hint")) h.classList.remove("on");
+  count();
+  nudge();
+  chime([659, 880, 1175]);
+  const line = game.level.nodes[k].say;
+  if (game.left.size) return say(`${YES[game.left.size % YES.length]} ${line}`);
+  /* All found: save now, turn on the light, and show the finished picture after a moment. */
+  const i = game.i;
+  if (!save.done.includes(levelId(i))) save.done.push(levelId(i));
+  store();
+  clearTimeout(nudgeTimer);
+  for (const d of app.querySelectorAll("[data-dark]")) d.remove();
+  say(`Yes! ${line}`);
+  later(() => done(i), 3200);
+}
+/* A wrong place is not a problem: a small "?" and, after three, some words. */
+function miss(frame, e) {
+  const box = frame.getBoundingClientRect(), mark = document.createElement("span");
+  mark.className = "miss";
+  mark.textContent = "?";
+  mark.style.left = `${e.clientX - box.x}px`;
+  mark.style.top = `${e.clientY - box.y}px`;
+  frame.append(mark);
+  setTimeout(() => mark.remove(), 900);
+  chime([330], 0.06);
+  if (++game.misses % 3 === 0) { say("Not here. Look again!"); $("help").classList.add("glow"); }
+}
+function help() {
+  if (!game || !game.left.size) return;
+  const k = [...game.left][0];
+  nudge();
+  for (const frame of app.querySelectorAll(".frame")) {
+    const el = frame.querySelector(`[data-ring="${k}"] .ring`), h = frame.querySelector(".hint");
+    h.setAttribute("cx", Number(el.getAttribute("cx")) + (k % 2 ? 22 : -22));   // near it, not exactly on it
+    h.setAttribute("cy", Number(el.getAttribute("cy")) + 14);
+    h.classList.remove("on");
+    h.getBoundingClientRect();   // starts the blinking again
+    h.classList.add("on");
+  }
+  say("Look here!");
+}
+
+/* Dark chapter: the light is at the same place in both pictures. */
+function shine(frame, e) {
+  const box = frame.querySelector("svg").getBoundingClientRect();
+  for (const light of app.querySelectorAll("radialGradient")) {
+    light.setAttribute("cx", (e.clientX - box.x) / box.width * 640);
+    light.setAttribute("cy", (e.clientY - box.y) / box.height * 480);
+  }
+}
+
+/* Space chapter: changes the picture, with a short dark moment, so that the player must remember. */
+function flip() {
+  if (!game || game.mode !== "one" || game.flipping) return;
+  const now = game, pair = app.querySelector(".pair");
+  now.flipping = true;
+  pair.classList.add("blinking");
+  chime([440, 554], 0.06);
+  later(() => {
+    now.side = 1 - now.side;
+    for (const f of app.querySelectorAll("figure")) f.classList.toggle("away", Number(f.dataset.side) !== now.side);
+  }, 180);
+  later(() => { pair.classList.remove("blinking"); now.flipping = false; }, 380);
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== " " || !game || game.mode !== "one" || e.target.closest?.("button")) return;
+  e.preventDefault();
+  if (!e.repeat) flip();
+});
+
+/* ---------- grown-ups ---------- */
+const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "picture" : "pictures"}`;
+function saveBackup() {
+  const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
+  link.download = `find-differences-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  $("backup-note").textContent = `Backup file made: ${link.download}`;
+}
+async function loadBackup(file) {
+  if (!file) return;
+  const note = $("backup-note");
+  let loaded;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.game !== KEY || !data.save) throw new Error("not a backup");
+    loaded = clean(data.save);
+  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
+  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  const use = document.createElement("button");
+  use.className = "small";
+  use.textContent = "Use the backup";
+  use.addEventListener("click", () => {
+    save = loaded; store(); labelMusic(); grownUps();
+    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+  });
+  note.append(use);
+}
+function grownUps() {
+  show("grown", `<div class="panel"><h1>Grown-ups</h1>
+    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
+    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+    <p id="backup-note" role="status"></p><p id="sound-note"></p>
+    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all pictures</button><button class="grey small" id="reset">Erase progress</button></div>`);
+  on("home", home);
+  on("open", () => { save.open = true; store(); map(); });
+  on("backup", saveBackup);
+  on("load", () => $("file").click());
+  $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
+  /* Says why the music can or can't be heard. */
+  later(() => {
+    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
+    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+  }, 1500);
+  let sure = false;
+  on("reset", (e) => {
+    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    save = fresh(); store(); labelMusic(); home();
+  });
+}
+
+/* Start with the tune of the newest chapter reached. */
+chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
+home();
+</script>
+</body>
+</html>

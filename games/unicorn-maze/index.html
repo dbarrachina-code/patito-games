@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script src="../../web.js"></script>
+<title>Unicorn Star Maze</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; padding: 8px 12px 84px; text-align: center; color: #33245c;
+    font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
+    background: linear-gradient(#8fd0f7, #f3e3ff 75%, #ffe9f4); background-attachment: fixed;
+    transition: background-color .3s;
+  }
+  body.wood { background: linear-gradient(#2c5a63, #7fb39a 80%, #cfe6c4); background-attachment: fixed; }
+  main { max-width: 1240px; margin: 0 auto; }
+  .panel { max-width: 980px; margin: 0 auto; background: #fffdf9; border: 6px solid #8a55c8; border-radius: 28px; padding: 10px 20px 14px; }
+  h1 { font-size: 38px; margin: 0; color: #8a55c8; }
+  h2 { font-size: 26px; margin: 4px 0; }
+  p { font-size: 22px; margin: 6px 0; }
+  small { font-size: 17px; }
+  button {
+    font: inherit; font-size: 24px; font-weight: bold; cursor: pointer; border: 0; border-radius: 18px;
+    padding: 9px 22px; margin: 5px; color: #fff; background: #2b7d4f; box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+  button:focus-visible { outline: 5px solid #ffb400; outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.blue { background: #2f66c4; }
+  button.grey { background: #6b6b78; }
+  button.small { font-size: 18px; padding: 6px 14px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .pick { color: #33245c; background: #fff; border: 5px solid #dccff0; padding: 6px 12px; }
+  .pick.on { border-color: #ffb400; background: #fff4d0; }
+  .pick svg { display: block; }
+  .chapters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 8px 0; }
+  .chapter { border-radius: 20px; padding: 8px; background: #dff4cf; }
+  .chapter.c2 { background: #cfe5df; }
+  .soon { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 18px; }
+  .soon span { background: #ece6f5; border-radius: 14px; padding: 6px 14px; }
+  .level { width: 84px; padding: 6px 0; line-height: 1.15; background: #8a55c8; }
+  .play { background: #fffdf9; border-radius: 22px; padding: 6px 12px 10px; display: inline-block; max-width: 100%; }
+  .play .bar { font-size: 22px; font-weight: bold; }
+  .board { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; }
+  canvas { display: block; border-radius: 14px; touch-action: manipulation; }
+  .side { width: 238px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 74px); gap: 8px; justify-content: center; }
+  .pad button { margin: 0; padding: 4px 0; height: 78px; font-size: 32px; line-height: 1; background: #8a55c8; }
+  .pad button.off { visibility: hidden; }   /* only the ways he can go are shown */
+  .pad small { display: block; margin-top: 4px; pointer-events: none; }
+  .side p { font-size: 16px; }
+  #help.glow { animation: glow 1s infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 8px #ffc93c, 0 0 26px 10px #ffc93c; } }
+  .sky { border-radius: 20px; background: radial-gradient(circle at 93% 50%, #fff3b0 0 22px, transparent 23px), linear-gradient(#1c1f56, #6a55a8); padding: 10px; color: #ffd54a; font-size: 50px; }
+  .hop { display: inline-block; animation: hop .5s 5; }
+  @keyframes hop { 50% { transform: translateY(-20px); } }
+  #subtitles {
+    position: fixed; z-index: 2; left: 345px; right: 175px; bottom: 14px; width: fit-content; margin: 0 auto;
+    background: rgba(24, 14, 48, .93); color: #fff; font-size: 27px; font-weight: bold; padding: 8px 22px; border-radius: 16px;
+  }
+  #subtitles:empty, #subtitles.old, #subtitles.off { display: none; }
+  #subtitles .now { color: #ffd54a; }
+  #switches, #again { position: fixed; z-index: 3; bottom: 14px; margin: 0; }
+  #switches { left: 10px; display: flex; gap: 8px; } #switches button { margin: 0; } #again { right: 10px; }
+  @media (max-width: 900px) {
+    body { padding-bottom: 150px; }
+    #subtitles { left: 8px; right: 8px; bottom: 62px; font-size: 20px; }
+    #subtitles-button span { display: none; }
+  }
+  @media (max-width: 760px) {
+    .chapters { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hop, #help.glow { animation: none; } #help.glow { outline: 6px solid #ffc93c; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="subtitles"></div>
+<div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
+<button class="blue small" id="again">🔊 Say again</button>
+<script>
+"use strict";
+
+/* ---------- mazes ----------
+   Squares are on the odd rows and columns; what is between two squares is a wall (#), a gap or a door.
+   U start, G gate, S star, r b y keys, R B Y doors.
+   After any change run: node games/unicorn-maze/maze.test.js */
+const LEVELS = [
+  { ch: 0, map: [
+    "###############",
+    "#U  #         #",
+    "# # ######### #",
+    "# #         # #",
+    "# ######### # #",
+    "#       #   # #",
+    "### ### # ### #",
+    "#S  #     #   #",
+    "##### ##### # #",
+    "#S          #G#",
+    "###############"] },
+  { ch: 0, map: [
+    "#################",
+    "#U           S#S#",
+    "# ####### ##### #",
+    "#       #S#     #",
+    "##### # ### # ###",
+    "#   # #     #   #",
+    "### ########### #",
+    "#   #       #   #",
+    "# ### # ### # ###",
+    "#     #        G#",
+    "#################"] },
+  { ch: 0, map: [
+    "###################",
+    "#U          #S    #",
+    "# # ### ######### #",
+    "# # #       #   # #",
+    "# ### ##### # # # #",
+    "# #       #   #   #",
+    "# # ############# #",
+    "# # #S#S      #   #",
+    "# # # ### # ### ###",
+    "#   #     #      G#",
+    "###################"] },
+  { ch: 0, map: [
+    "###################",
+    "#U#   #  S#     #S#",
+    "# ### # ### ### # #",
+    "#     #   # # # # #",
+    "# ####### # # # # #",
+    "#   #       #   # #",
+    "### # ####### ### #",
+    "#   #       # #   #",
+    "# ####### # # # # #",
+    "#       # # #   # #",
+    "# ### # ### ##### #",
+    "#     #        S#G#",
+    "###################"] },
+  { ch: 1, map: [
+    "#################",
+    "#U  #           #",
+    "### ### # # ### #",
+    "#   #   # # # # #",
+    "# ### ##### # ###",
+    "#   R   #     # #",
+    "### ##### ##### #",
+    "#r# #   #       #",
+    "# # # # ####### #",
+    "#   #S#    S#   #",
+    "# ##### # ### ###",
+    "#S#     #      G#",
+    "#################"] },
+  { ch: 1, map: [
+    "###################",
+    "#U       S#     #S#",
+    "# ### # ### ### # #",
+    "#   # #     #   # #",
+    "### # ####### ### #",
+    "#   #   #   #   # #",
+    "# ####### ##### # #",
+    "# #S#           # #",
+    "# # # ########### #",
+    "#   # #           #",
+    "### #R####### # ###",
+    "#r  #         #  G#",
+    "###################"] },
+  { ch: 1, map: [
+    "#####################",
+    "#U#       #         #",
+    "# # #R### # ####### #",
+    "#   # # #   #       #",
+    "# ### # ##### # ###B#",
+    "#   # #   #   #S#   #",
+    "### # ### # ##### ###",
+    "#r# #     #   #S    #",
+    "# # ##### ### ##### #",
+    "# #   #   #S# #     #",
+    "# ### # ### # # #####",
+    "# #   #     # # #   #",
+    "# # ### # ##### # # #",
+    "#   #   #b#       #G#",
+    "#####################"] },
+  { ch: 1, map: [
+    "#######################",
+    "#U#        r# #       #",
+    "# # # ### ### # ##### #",
+    "#   # #y#     #   R # #",
+    "### ### ##### ##### # #",
+    "#   B # #       #   # #",
+    "# ### # ####### # ### #",
+    "#S#S#   #         #   #",
+    "### # ### ######### ###",
+    "#S    # # #       #   #",
+    "### ### # ####### ### #",
+    "# #     # #       #b  #",
+    "# ####### # ##### #####",
+    "#         Y #        G#",
+    "#######################"] },
+];
+/* end of mazes */
+const LEVEL_COUNT = 4;   // levels in each chapter
+const COLORS = { r: ["red", "#d8323c"], b: ["blue", "#2867d8"], y: ["yellow", "#f2b200"] };
+
+/* ---------- unicorns (original drawings) ---------- */
+const UNICORNS = {
+  maple: {
+    name: "Maple", coat: "#ffefcf", line: "#a8713d", mane: "#e8622a", mane2: "#c8323c", trail: ["#e8622a", "leaf"],
+    horn: `<path d="M80 24 Q78 6 94 0 Q90 12 93 25Z" fill="#ffc93c" stroke="#c78a10" stroke-width="2"/>`,
+    hair: `<path d="M84 22 Q58 14 58 40 Q48 46 56 56 Q44 64 54 78 Q68 70 66 56 Q72 44 84 34Z" fill="#e8622a"/><path d="M76 24 Q62 26 64 44 Q58 52 62 62" fill="none" stroke="#c8323c" stroke-width="6" stroke-linecap="round"/>`,
+  },
+  dot: {
+    name: "Dot", coat: "#ffffff", line: "#6d8fc4", mane: "#2f7fe0", mane2: "#8ec6ff", trail: ["#6bb8f5", "bubble"],
+    horn: `<path d="M81 25 L85 6 Q89 -2 93 6 L95 25Z" fill="#ffd9ec" stroke="#d57fae" stroke-width="2"/>`,
+    hair: `<g fill="#2f7fe0"><circle cx="76" cy="24" r="10"/><circle cx="64" cy="33" r="11"/><circle cx="59" cy="48" r="11"/><circle cx="56" cy="63" r="10"/></g><g fill="#8ec6ff"><circle cx="66" cy="31" r="4"/><circle cx="58" cy="48" r="4"/><circle cx="55" cy="63" r="4"/></g>`,
+    body: `<g fill="#5b9df0"><circle cx="36" cy="72" r="5"/><circle cx="50" cy="83" r="4"/><circle cx="30" cy="85" r="3"/><circle cx="62" cy="76" r="3"/></g>`,
+  },
+  ziggy: {
+    name: "Ziggy", coat: "#ffe45c", line: "#a88400", mane: "#1f9a5a", mane2: "#7fd86a", trail: ["#ffb400", "spark"],
+    horn: `<path d="M80 25 L92 -2 L95 26Z" fill="#fff" stroke="#8a55c8" stroke-width="2"/><path d="M83 19 L95 15 M87 10 L94 7" stroke="#8a55c8" stroke-width="4"/>`,
+    hair: `<path d="M86 24 L74 12 L70 24 L54 22 L60 37 L44 42 L56 52 L42 62 L57 68 L54 80 L70 64 L70 44Z" fill="#1f9a5a"/><path d="M74 26 L64 36 L68 44 L58 52 L63 60" fill="none" stroke="#7fd86a" stroke-width="4"/>`,
+  },
+  plum: {
+    name: "Plum", coat: "#b98be8", line: "#6b3fa0", mane: "#ff7fbd", mane2: "#ffd0e6", trail: ["#ff7fbd", "petal"],
+    horn: `<path d="M81 25 L95 -4 L95 26Z" fill="#dfe6ee" stroke="#8795a8" stroke-width="2"/>`,
+    hair: `<path d="M86 24 Q60 8 56 38 Q46 60 42 92 Q54 100 62 84 Q74 64 70 46 Q74 34 86 32Z" fill="#ff7fbd"/><path d="M72 24 Q60 38 60 56 Q56 74 51 88" fill="none" stroke="#ffd0e6" stroke-width="5" stroke-linecap="round"/>`,
+  },
+};
+const WEAR = {
+  crown: { name: "Flower crown", icon: "🌸", art: `<path d="M70 26 Q84 18 102 28" fill="none" stroke="#3f9a4c" stroke-width="5"/><g stroke="#fff" stroke-width="1.5"><circle cx="71" cy="26" r="6" fill="#ff5c8d"/><circle cx="82" cy="22" r="6" fill="#ffb400"/><circle cx="93" cy="23" r="6" fill="#5b9df0"/><circle cx="102" cy="29" r="5" fill="#ff5c8d"/></g>` },
+  cape: { name: "Leaf cape", icon: "🍃", art: `<path d="M66 62 Q44 56 22 66 Q14 80 18 98 L28 90 L36 100 L45 90 L55 98 L60 84 Q68 74 66 62Z" fill="#3f9a4c" stroke="#256b35" stroke-width="2" stroke-linejoin="round"/><path d="M62 66 L26 90 M50 74 L46 90 M42 79 L24 74" fill="none" stroke="#a5e08a" stroke-width="2.5"/>` },
+};
+function unicornSvg(id, wear, size) {
+  const u = UNICORNS[id], L = `stroke="${u.line}" stroke-width="2.5"`;
+  const leg = (x) => `<path d="M${x} 84 V110 H${x + 10} V84Z" fill="${u.coat}" ${L}/><path d="M${x} 106 h10 v7 h-10z" fill="${u.line}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -8 124 124" width="${size}" height="${size}" role="img" aria-label="${u.name} the unicorn">
+    <path d="M22 72 Q2 66 6 88 Q8 98 2 106 Q22 106 20 88 Q20 82 28 80Z" fill="${u.mane}"/><path d="M20 76 Q10 78 13 98" fill="none" stroke="${u.mane2}" stroke-width="4" stroke-linecap="round"/>
+    ${leg(30)}${leg(58)}<ellipse cx="46" cy="78" rx="28" ry="18" fill="${u.coat}" ${L}/>${leg(20)}${leg(48)}
+    <path d="M56 86 Q56 64 66 48 L88 60 Q78 72 74 88Z" fill="${u.coat}"/>${u.body || ""}
+    ${wear === "cape" ? WEAR.cape.art : ""}
+    <path d="M70 30 L72 10 L84 24Z" fill="${u.coat}" ${L} stroke-linejoin="round"/>${u.horn}
+    <path d="M64 44 Q64 22 86 22 Q102 22 104 40 Q118 44 116 56 Q112 66 98 64 Q90 68 80 66 Q64 62 64 44Z" fill="${u.coat}" ${L}/>
+    ${u.hair}<circle cx="93" cy="42" r="6" fill="#222"/><circle cx="95" cy="40" r="2.2" fill="#fff"/><circle cx="110" cy="51" r="2" fill="${u.line}"/>
+    <path d="M100 58 q6 3 10 -1" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="86" cy="54" r="5" fill="#ff9db5" opacity=".8"/>
+    ${wear === "crown" ? WEAR.crown.art : ""}</svg>`;
+}
+
+/* ---------- chapters: look, story, reward and tune ----------
+   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
+const _ = null;
+const CHAPTERS = [
+  {
+    name: "Sunny Meadow", body: "", win: "crown", prize: "a flower crown", soil: ["#d7f3b4", "#cbeca3"], wall: ["#2f7d3b", "#4faa50", "#7fce6d"],
+    story: (n) => `The stars fell from the sky! They are in the meadow. Help ${n} find them.`,
+    tune: { beat: 0.19, bar: 6, volume: 0.22, voice: "pluck", minor: [9, 4],
+      notes: [
+        4, _, 7, 12, _, 7, 9, _, 5, 9, 12, _, 7, _, 4, 7, 4, 0, 2, _, 7, 11, _, _,
+        4, _, 7, 12, _, 14, 17, _, 12, 9, _, 5, 7, 9, 11, 14, _, 11, 12, _, _, 7, _, _,
+        9, _, 12, 16, _, 12, 11, _, 7, 4, _, 7, 5, 9, 12, 9, _, 5, 7, _, 11, 14, _, _,
+        16, _, 12, 9, _, 12, 17, 16, 14, 12, _, 9, 11, _, 7, 11, 14, 11, 12, _, _, _, _, _],
+      bass: [0, 5, 0, 7, 0, 5, 7, 0, 9, 4, 5, 7, 9, 5, 7, 0] },
+  },
+  {
+    name: "Whisper Wood", body: "wood", win: "cape", prize: "a leaf cape", soil: ["#a9cdb0", "#9dc3a6"], wall: ["#4a3020", "#7a5233", "#a87a50"],
+    story: (n) => `Some stars fell in the wood. The doors are locked! Help ${n} find the keys.`,
+    tune: { beat: 0.27, bar: 8, volume: 0.3, voice: "wood", minor: [2, 9, 4],
+      notes: [
+        2, _, _, 9, _, 5, _, _, 4, _, 5, 7, _, _, 4, _, 7, _, _, 11, _, 9, _, 7, 5, _, 2, _, _, _, _, _,
+        14, _, _, 12, _, 9, _, _, 7, _, 12, _, 11, _, 7, _, 11, _, 9, 7, _, 5, _, _, 4, _, _, 0, _, 4, _, _,
+        5, _, 9, _, 12, _, _, 9, 7, _, 4, _, 7, _, _, _, 4, _, 0, _, 4, 5, 7, _, 5, _, 4, _, 2, _, _, _],
+      bass: [2, 0, 7, 2, 2, 0, 7, 9, 5, 0, 9, 2] },
+  },
+];
+const SOON = ["🧊 Ice Cave", "☁️ Cloud Castle", "🌙 Moon Garden"];
+
+/* ---------- saved progress (stays on this computer) ---------- */
+const KEY = "unicorn-maze-v1";
+const fresh = () => ({ unicorn: "", wear: "", musicOff: false, done: [], open: false });
+let save = fresh();
+/* Fills in anything missing or damaged, so an old or edited save still opens. */
+function clean(data) {
+  const s = Object.assign(fresh(), data);
+  if (!Object.hasOwn(UNICORNS, s.unicorn)) s.unicorn = "";
+  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
+  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-5]-[1-4]$/.test(d)))] : [];
+  if (!won(s).includes(s.wear)) s.wear = "";
+  s.open = s.open === true;
+  s.musicOff = s.musicOff === true;
+  return s;
+}
+const levelId = (i) => `${LEVELS[i].ch + 1}-${i % LEVEL_COUNT + 1}`;
+const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.includes(levelId(i)));
+const won = (s) => CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.win);
+const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
+
+/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
+   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
+   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
+const RETRIES = 4;
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
+if (!stored && location.protocol === "file:" && retry < RETRIES) {
+  location.replace(`#retry${retry + 1}`);
+  location.reload();
+} else if (retry) location.replace("#");
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+
+/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
+let screenNow = "";
+function sync() {
+  try {
+    const other = localStorage.getItem(KEY);
+    if (!other || other === JSON.stringify(save)) return;
+    save = clean(JSON.parse(other));
+  } catch (e) { return; }
+  labelMusic();
+  ({ home, map, grown: grownUps })[screenNow]?.();
+}
+window.addEventListener("storage", sync);
+window.addEventListener("focus", sync);
+
+/* ---------- voice and sounds ---------- */
+/* Every spoken line goes through say(), so every spoken line has a subtitle. */
+const $ = (id) => document.getElementById(id);
+const subtitles = $("subtitles");
+/* ---------- subtitles: on or off, and how long they stay ---------- */
+/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
+const SUBTITLES_KEY = "games-subtitles-v1";
+const subtitlesButton = document.getElementById("subtitles-button");
+let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+function keepSubtitle(ms) {
+  subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
+  subtitles.classList.remove("old");
+  clearTimeout(subtitleTimer);
+  subtitleTimer = setTimeout(() => subtitles.classList.add("old"), subtitleUntil - performance.now());
+}
+function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text)); }
+function setSubtitles(on) {
+  subtitlesOn = on;
+  subtitles.classList.toggle("off", !on);
+  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+}
+function readSubtitles() {
+  try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
+}
+subtitlesButton.addEventListener("click", () => {
+  setSubtitles(!subtitlesOn);
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  subtitlesButton.blur();
+});
+window.addEventListener("storage", readSubtitles);
+window.addEventListener("focus", readSubtitles);
+readSubtitles();
+
+let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+function say(text) {
+  lastLine = text;
+  subtitles.replaceChildren();
+  const words = [...text.matchAll(/\S+/g)].map((m) => {
+    const el = document.createElement("span");
+    el.textContent = m[0];
+    subtitles.append(el, " ");
+    return { el, start: m.index };
+  });
+  newSubtitle(text);
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
+  u.lang = u.voice ? u.voice.lang : "en-GB";
+  u.rate = 0.85;
+  /* Highlights the word being said, on voices that report it. */
+  const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
+  u.onboundary = (e) => {
+    if (e.name === "word") mark(e.charIndex);
+    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+  };
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
+  voice = u;
+  voiceUntil = performance.now() + 1500 + text.length * 120;
+  speechSynthesis.speak(u);
+}
+$("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
+
+let audio;
+function chime(notes, volume = 0.15) {
+  try {
+    audio = audio || new AudioContext();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.1;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch (e) { /* no sound */ }
+}
+
+/* ---------- background music ---------- */
+let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
+/* Overtones as [times the note, how loud, how long], played with a wave shape. */
+const VOICES = {
+  pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
+  wood: ["sine", 0.45, [[1, 1, 1], [4, 0.3, 0.25]]],
+};
+function note(step, t, volume, longer = 1) {
+  const f = 261.63 * 2 ** (step / 12), [wave, length, parts] = VOICES[CHAPTERS[tuneNow].tune.voice];
+  for (const [times, part, long] of parts) {
+    const o = audio.createOscillator(), g = audio.createGain(), end = t + length * long * longer;
+    o.type = wave;
+    o.frequency.value = f * times;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume * part, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g).connect(tuneOut);
+    o.start(t); o.stop(end);
+  }
+}
+function playMusic() {
+  if (!musicOut || audio.state !== "running") return;
+  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+    if (tuneOut) tuneOut.disconnect();
+    tuneOut = audio.createGain();
+    tuneOut.connect(musicOut);
+    tuneNow = chapterNow; tick = 0; nextTime = 0;
+  }
+  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
+  const quiet = save.musicOff || document.hidden;
+  musicOut.gain.setTargetAtTime(quiet ? 0 : performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
+  if (quiet) return;
+  if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
+  const { notes, bass, bar, beat, volume, minor } = CHAPTERS[tuneNow].tune;
+  while (nextTime < audio.currentTime + 1.5) {
+    const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
+    if (n !== null) note(n + 12, nextTime, volume, 1.5);
+    if (at === 0) note(root - 12, nextTime, volume, 2);
+    if (at === bar / 2) { note(root + (minor.includes(root) ? 3 : 4), nextTime, volume * 0.35); note(root + 7, nextTime, volume * 0.35); }
+    if (bar === 8 && at === 6) note(root - 5, nextTime, volume * 0.5);
+    tick++;
+    nextTime += beat;
+  }
+}
+/* Browsers only allow sound after the first click or key. */
+function wakeMusic() {
+  if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
+  try {
+    audio = audio || new AudioContext();
+    musicOut = audio.createGain();
+    musicOut.gain.value = 0;
+    musicOut.connect(audio.destination);
+    audio.resume();
+    setInterval(playMusic, 200);
+  } catch (e) { /* no music */ }
+}
+document.addEventListener("click", wakeMusic);
+document.addEventListener("keydown", wakeMusic);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
+const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+$("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
+labelMusic();
+
+/* ---------- screens ---------- */
+const app = $("app");
+let game = null, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function show(name, html) {
+  timers.forEach(clearTimeout); timers = [];
+  if (name !== "play") game = null;
+  screenNow = name;
+  document.body.className = CHAPTERS[chapterNow].body;
+  app.innerHTML = html;
+  subtitles.replaceChildren(); lastLine = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  voiceUntil = 0;
+  window.scrollTo(0, 0);
+}
+const on = (id, fn) => $(id).addEventListener("click", fn);
+
+function home() {
+  const prizes = won(save);
+  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><button class="grey small" id="grown">Grown-ups</button></div>
+    <h1>Unicorn Star Maze</h1>
+    <h2>Pick your unicorn.</h2>
+    <div class="row">${Object.entries(UNICORNS).map(([id, u]) => `<button class="pick ${save.unicorn === id ? "on" : ""}" aria-pressed="${save.unicorn === id}" data-unicorn="${id}">${unicornSvg(id, save.wear, 150)}${u.name}</button>`).join("")}</div>
+    ${prizes.length ? `<div class="row"><b>Wear:</b>${["", ...prizes].map((w) => `<button class="pick small ${save.wear === w ? "on" : ""}" aria-pressed="${save.wear === w}" data-wear="${w}">${w ? `${WEAR[w].icon} ${WEAR[w].name}` : "Nothing"}</button>`).join("")}</div>` : ""}
+    <button id="go" ${save.unicorn ? "" : "disabled"}>▶ Play</button></div>`);
+  for (const b of app.querySelectorAll("[data-unicorn]")) b.addEventListener("click", () => {
+    save.unicorn = b.dataset.unicorn; store(); home(); say(`${UNICORNS[save.unicorn].name}!`);
+  });
+  for (const b of app.querySelectorAll("[data-wear]")) b.addEventListener("click", () => {
+    save.wear = b.dataset.wear; store(); home(); if (save.wear) say(`${WEAR[save.wear].name}!`);
+  });
+  on("games", () => { location.href = "../../"; });
+  on("grown", grownUps);
+  on("go", map);
+}
+
+function map() {
+  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🦄 Change unicorn</button><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
+    <h1>Pick a maze</h1>
+    <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter c${ch + 1}"><h2>${ch + 1}. ${c.name}</h2><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
+      `<button class="level" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<br><small>${save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div>
+      <p><small>${chapterDone(save, ch) ? `You have ${c.prize}! ${WEAR[c.win].icon}` : `Finish all 4 to win ${c.prize}.`}</small></p></div>`).join("")}</div>
+    <div class="soon">${SOON.map((s) => `<span>${s}: soon!</span>`).join("")}</div></div>`);
+  on("home", home);
+  for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
+  say("Pick a maze.");
+}
+
+/* The first level of a chapter starts with its story. */
+function begin(i) {
+  const l = LEVELS[i], c = CHAPTERS[l.ch];
+  chapterNow = l.ch;
+  playMusic();
+  if (i % LEVEL_COUNT) return play(i);
+  const text = c.story(UNICORNS[save.unicorn || "maple"].name);
+  show("story", `<div class="panel"><h1>${c.name}</h1><div class="sky">★ ⭐ ★ ⭐ ★</div>
+    ${unicornSvg(save.unicorn || "maple", save.wear, 190)}<p>${text}</p><button id="go">▶ Go!</button></div>`);
+  on("go", () => play(i));
+  say(text);
+}
+
+const NUMBER = ["No", "One", "Two", "Three", "Four", "Five"];
+function done(i) {
+  const l = LEVELS[i], c = CHAPTERS[l.ch], before = chapterDone(save, l.ch);
+  if (!save.done.includes(levelId(i))) save.done.push(levelId(i));
+  const prize = !before && chapterDone(save, l.ch);
+  if (prize) save.wear = c.win;
+  store();
+  const next = i + 1 < LEVELS.length && isOpen(i + 1), last = i === LEVELS.length - 1;
+  const text = `You did it! The stars are home.${prize ? ` You win ${c.prize}!` : ""}${last ? " More mazes soon!" : ""}`;
+  show("done", `<div class="panel"><h1>You did it!</h1><div class="sky">${"⭐ ".repeat(starCount(i))}<br><span class="hop">${unicornSvg(save.unicorn || "maple", save.wear, 170)}</span></div>
+    ${prize ? `<h2>${WEAR[c.win].icon} You win ${c.prize}!</h2>` : ""}
+    ${next ? '<button id="next">Next maze ▶</button>' : ""}<button class="blue" id="replay">🔁 Play again</button><button class="blue" id="map">🗺️ Map</button></div>`);
+  if (next) { on("next", () => begin(i + 1)); $("next").focus(); }
+  on("replay", () => play(i));
+  on("map", map);
+  chime([523, 659, 784, 1047, 1319]);
+  say(text);
+}
+const starCount = (i) => LEVELS[i].map.join("").split("S").length - 1;
+
+/* ---------- playing ---------- */
+const DIRS = { up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0] };
+const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+const STEP = 170;  // time for one square, in ms
+
+function play(i) {
+  const l = LEVELS[i];
+  chapterNow = l.ch;
+  const rows = l.map, w = (rows[0].length - 1) / 2, h = (rows.length - 1) / 2;
+  const items = new Map();   // "x,y" -> S or a key
+  let start, gate;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c = rows[2 * y + 1][2 * x + 1];
+    if (c === "U") start = [x, y];
+    else if (c === "G") gate = [x, y];
+    else if (c !== " ") items.set(`${x},${y}`, c);
+  }
+  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🗺️ Map</button><span>${CHAPTERS[l.ch].name}, maze ${i % LEVEL_COUNT + 1}</span><span id="count"></span></div>
+    <div class="board"><canvas id="maze" role="img" aria-label="The maze"></canvas>
+    <div class="side"><div class="pad"><i></i><button data-dir="up">▲<small>up</small></button><i></i><button data-dir="left">◀<small>left</small></button><button data-dir="down">▼<small>down</small></button><button data-dir="right">▶<small>right</small></button></div>
+    <p>or the arrow keys on the keyboard</p><button class="small" id="help">✨ Help</button></div></div></div>`);
+  game = { i, rows, w, h, items, gate, total: starCount(i), keys: [], open: new Set(), at: start, from: start, moved: 0, face: 1,
+    trail: [], pops: [], path: [], ways: [], run: null, busy: false, ended: false, progress: performance.now(), bump: null };
+  on("map", map);
+  on("help", help);
+  for (const b of app.querySelectorAll("[data-dir]")) {
+    b.addEventListener("click", () => press(b.dataset.dir));
+  }
+  /* The arrows next to the unicorn work like the buttons. */
+  const maze = $("maze");
+  maze.addEventListener("click", (e) => { const dir = arrowAt(e); if (dir) press(dir); });
+  maze.addEventListener("pointermove", (e) => { maze.style.cursor = arrowAt(e) ? "pointer" : ""; });
+  const img = new Image();
+  img.src = `data:image/svg+xml,${encodeURIComponent(unicornSvg(save.unicorn || "maple", save.wear, 300))}`;
+  game.img = img;
+  count();
+  layout();
+  rest();
+  requestAnimationFrame(draw);
+  say(i === LEVEL_COUNT ? "Find the red key. It opens the red door." : "Find the stars. Then go to the gate.");
+}
+const starsLeft = (g) => [...g.items.values()].filter((c) => c === "S").length;
+function count() {
+  const n = starsLeft(game);
+  $("count").textContent = `⭐ ${game.total - n} of ${game.total} ${game.keys.map((k) => ({ r: "🔴", b: "🔵", y: "🟡" })[k] + "🔑").join(" ")}`;
+}
+
+/* One press walks on, round the corners too, until there is a choice to make.
+   A press while the unicorn is walking does nothing, so quick or long presses can't cause mistakes. */
+function press(dir) {
+  if (!game || game.ended || game.run) return;
+  const first = game.at.join();
+  if (walk(dir)) { game.run = { dir, first }; showWays([]); }
+}
+document.addEventListener("keydown", (e) => {
+  const dir = KEYS[e.key];
+  if (!dir || !game || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();   // the arrows must not scroll the page
+  if (!e.repeat) press(dir);
+});
+
+/* What is between a square and the next one: "#" wall, " " gap, or a door letter. */
+const between = (g, [x, y], [dx, dy]) => g.rows[2 * y + 1 + dy][2 * x + 1 + dx];
+
+/* The ways that are open now: no wall, no locked door, no closed gate. */
+const canGo = (g, dir) => {
+  const wall = between(g, g.at, DIRS[dir]), key = wall.toLowerCase();
+  if (wall === "#" || (COLORS[key] && !g.keys.includes(key))) return false;
+  return !(starsLeft(g) && g.at[0] + DIRS[dir][0] === g.gate[0] && g.at[1] + DIRS[dir][1] === g.gate[1]);
+};
+function showWays(ways) {
+  game.ways = ways;
+  for (const b of app.querySelectorAll("[data-dir]")) b.classList.toggle("off", !ways.includes(b.dataset.dir));
+}
+const ARROW = 0.62;   // how far the arrows are from the middle of the unicorn, in squares
+/* The arrow under the mouse or finger, or the nearest one if it is a near miss. */
+function arrowAt(e) {
+  const g = game, box = $("maze").getBoundingClientRect();
+  const x = (e.clientX - box.left - g.edge) / g.size - 0.5 - g.at[0], y = (e.clientY - box.top - g.edge) / g.size - 0.5 - g.at[1];
+  const far = (dir) => Math.hypot(x - DIRS[dir][0] * ARROW, y - DIRS[dir][1] * ARROW);
+  const near = [...g.ways].sort((a, b) => far(a) - far(b))[0];
+  return near && far(near) < 0.5 ? near : null;
+}
+/* The unicorn stands still: show where it can go. */
+function rest() {
+  const g = game;
+  g.run = null;
+  showWays(Object.keys(DIRS).filter((dir) => canGo(g, dir)));
+  /* Sparkles only help from where they start. */
+  if (g.path.length && Math.abs(g.path[0][0] - g.at[0]) + Math.abs(g.path[0][1] - g.at[1]) !== 1) g.path = [];
+}
+
+/* Tries one step. A wall, a locked door or the closed gate makes a bump instead. */
+function walk(dir) {
+  const g = game, d = DIRS[dir], wall = between(g, g.at, d), to = [g.at[0] + d[0], g.at[1] + d[1]];
+  if (d[0]) g.face = d[0];
+  const bump = (line) => {
+    g.bump = { d, t: performance.now() };
+    chime([140], 0.1);
+    if (line) say(line);
+    return false;
+  };
+  if (wall === "#") return bump();
+  const key = wall.toLowerCase();
+  if (COLORS[key] && !g.keys.includes(key)) return bump(`This door is ${COLORS[key][0]}. Find the ${COLORS[key][0]} key.`);
+  if (to[0] === g.gate[0] && to[1] === g.gate[1] && starsLeft(g)) return bump(`The gate is closed. Find ${NUMBER[starsLeft(g)].toLowerCase()} more ${starsLeft(g) === 1 ? "star" : "stars"}.`);
+  if (COLORS[key]) {
+    const id = `${g.at[0] * 2 + 1 + d[0]},${g.at[1] * 2 + 1 + d[1]}`;
+    if (!g.open.has(id)) { g.open.add(id); chime([392, 523]); say(`The ${COLORS[key][0]} door is open!`); g.progress = performance.now(); }
+  }
+  g.from = g.at; g.at = to; g.busy = true; g.moved = performance.now();
+  g.trail.push({ x: g.from[0], y: g.from[1], t: g.moved });
+  if (g.trail.length > 40) g.trail.shift();
+  const seen = g.path.findIndex(([x, y]) => x === to[0] && y === to[1]);
+  if (seen >= 0) g.path.splice(0, seen + 1);
+  return true;
+}
+function arrive() {
+  const g = game, id = g.at.join(), item = g.items.get(id);
+  g.busy = false;
+  if (item) {
+    g.items.delete(id);
+    g.pops.push({ x: g.at[0], y: g.at[1], t: performance.now() });
+    g.path = []; g.progress = performance.now();
+    $("help").classList.remove("glow");
+    if (item === "S") {
+      const left = starsLeft(g), got = g.total - left;
+      chime(left ? [784, 1047] : [523, 659, 784, 1047]);
+      say(left ? `${NUMBER[got]} ${got === 1 ? "star" : "stars"}! ${NUMBER[left]} more.` : "The gate is open!");
+    } else {
+      g.keys.push(item);
+      chime([659, 988]);
+      say(`You have the ${COLORS[item][0]} key!`);
+    }
+    count();
+  }
+  if (id === g.gate.join()) {
+    g.ended = true;
+    chime([659, 784, 1047]);
+    later(() => done(g.i), 650);
+    return;
+  }
+  /* Walk on if there is only one way that isn't back. */
+  const back = { up: "down", down: "up", left: "right", right: "left" }[g.run.dir];
+  const onward = Object.keys(DIRS).filter((dir) => dir !== back && canGo(g, dir));
+  if (onward.length === 1 && id !== g.run.first && walk(onward[0])) { g.run.dir = onward[0]; return; }
+  rest();
+  if (item) return;   // the voice is already telling what was found
+  const locked = Object.values(DIRS).map((d) => between(g, g.at, d).toLowerCase()).find((c) => COLORS[c] && !g.keys.includes(c));
+  if (locked) say(`This door is ${COLORS[locked][0]}. Find the ${COLORS[locked][0]} key.`);
+}
+
+/* The way to the nearest square that "wanted" accepts, using only doors that can be opened now. */
+function route(g, wanted) {
+  const back = new Map([[g.at.join(), null]]), queue = [g.at];
+  for (const at of queue) {
+    if (at !== g.at && wanted(at.join())) {
+      const path = [];
+      for (let p = at; back.get(p.join()); p = back.get(p.join())) path.unshift(p);
+      return path;
+    }
+    for (const d of Object.values(DIRS)) {
+      const wall = between(g, at, d), to = [at[0] + d[0], at[1] + d[1]];
+      if (wall === "#" || back.has(to.join()) || COLORS[wall.toLowerCase()] && !g.keys.includes(wall.toLowerCase())) continue;
+      if (to.join() === g.gate.join() && starsLeft(g)) continue;
+      back.set(to.join(), at);
+      queue.push(to);
+    }
+  }
+  return null;
+}
+function help() {
+  const g = game;
+  if (g.ended || g.run) return;
+  /* A star, or the gate when it is open, or else a key that is needed to get there. */
+  const way = route(g, (id) => (starsLeft(g) ? g.items.get(id) === "S" : id === g.gate.join())) || route(g, (id) => g.items.has(id));
+  g.path = (way || []).slice(0, 10);
+  g.progress = performance.now();
+  $("help").classList.remove("glow");
+  $("help").blur();
+  chime([880, 1175], 0.08);
+  say("Follow the sparkles.");
+}
+
+/* ---------- drawing the maze ---------- */
+/* Makes the maze as big as the window allows, and draws the parts that don't move once. */
+function layout() {
+  const g = game, canvas = $("maze"), narrow = innerWidth < 760;
+  const wide = Math.min(innerWidth, 1240) - (narrow ? 48 : 330), tall = innerHeight - (narrow ? 420 : 168);
+  g.size = Math.max(24, Math.floor(Math.min(wide / (g.w + 0.3), tall / (g.h + 0.3), 104)));
+  g.edge = Math.round(g.size * 0.15);
+  const W = g.size * g.w + 2 * g.edge, H = g.size * g.h + 2 * g.edge;
+  g.scale = Math.min(2, devicePixelRatio || 1);
+  canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
+  canvas.width = W * g.scale; canvas.height = H * g.scale;
+  const back = document.createElement("canvas");
+  back.width = canvas.width; back.height = canvas.height;
+  g.back = back;
+  const c = back.getContext("2d"), { soil, wall } = CHAPTERS[LEVELS[g.i].ch], s = g.size;
+  c.scale(g.scale, g.scale);
+  c.fillStyle = soil[0]; c.fillRect(0, 0, W, H);
+  c.translate(g.edge, g.edge);
+  c.fillStyle = soil[1];
+  for (let y = 0; y < g.h; y++) for (let x = y % 2; x < g.w; x += 2) c.fillRect(x * s, y * s, s, s);
+  const lines = new Path2D();
+  for (let y = 0; y < g.rows.length; y++) for (let x = 0; x < g.rows[0].length; x++) {
+    if (g.rows[y][x] !== "#" || (x + y) % 2 === 0) continue;
+    if (y % 2 === 0) { lines.moveTo((x - 1) / 2 * s, y / 2 * s); lines.lineTo((x + 1) / 2 * s, y / 2 * s); }
+    else { lines.moveTo(x / 2 * s, (y - 1) / 2 * s); lines.lineTo(x / 2 * s, (y + 1) / 2 * s); }
+  }
+  c.lineCap = "round";
+  wall.forEach((color, k) => {
+    c.save(); c.translate(0, -k * s * 0.02);
+    c.strokeStyle = color; c.lineWidth = s * [0.24, 0.17, 0.06][k]; c.stroke(lines);
+    c.restore();
+  });
+  /* Flowers on the hedges, or mushrooms by the logs. */
+  const wood = LEVELS[g.i].ch === 1;
+  for (let y = 0; y <= g.h; y++) for (let x = 0; x <= g.w; x++) {
+    if ((x * 7 + y * 5) % 4) continue;
+    const px = x * s, py = y * s;
+    if (wood) {
+      c.fillStyle = "#fff3dc"; c.fillRect(px - s * 0.03, py - s * 0.02, s * 0.06, s * 0.1);
+      c.fillStyle = "#d8503c"; c.beginPath(); c.arc(px, py, s * 0.09, Math.PI, 0); c.fill();
+    } else {
+      c.fillStyle = ["#ff8fc0", "#fff", "#ffe066"][(x + y) % 3];
+      for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(px + Math.cos(k * 1.257) * s * 0.055, py + Math.sin(k * 1.257) * s * 0.055, s * 0.042, 0, 7); c.fill(); }
+      c.fillStyle = "#f29b00"; c.beginPath(); c.arc(px, py, s * 0.035, 0, 7); c.fill();
+    }
+  }
+}
+window.addEventListener("resize", () => { if (game) layout(); });
+
+function starShape(c, x, y, r) {
+  c.beginPath();
+  for (let k = 0; k < 10; k++) c.lineTo(x + Math.sin(k * Math.PI / 5) * r * (k % 2 ? 0.48 : 1), y - Math.cos(k * Math.PI / 5) * r * (k % 2 ? 0.48 : 1));
+  c.closePath();
+}
+function drawTrail(c, kind, r) {
+  c.beginPath();
+  if (kind === "spark") starShape(c, 0, 0, r);
+  else if (kind === "bubble") { c.arc(0, 0, r * 0.8, 0, 7); c.lineWidth = r * 0.3; c.stroke(); return; }
+  else c.ellipse(0, 0, r, r * (kind === "leaf" ? 0.45 : 0.65), 0.6, 0, 7);
+  c.fill();
+}
+function draw(now) {
+  const g = game;
+  if (!g) return;
+  if (g.busy && now - g.moved >= STEP) arrive();
+  if (game !== g) return;
+  if (!g.ended && now - g.progress > 45000) $("help").classList.add("glow");
+  const c = $("maze").getContext("2d"), s = g.size, mid = (n) => (n + 0.5) * s;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(g.back, 0, 0);
+  c.setTransform(g.scale, 0, 0, g.scale, g.edge * g.scale, g.edge * g.scale);
+
+  /* the gate */
+  const [gx, gy] = g.gate, open = !starsLeft(g), x0 = mid(gx), y0 = gy * s;
+  c.beginPath(); c.moveTo(x0 - s * 0.3, y0 + s * 0.88); c.lineTo(x0 - s * 0.3, y0 + s * 0.45);
+  c.arc(x0, y0 + s * 0.45, s * 0.3, Math.PI, 0); c.lineTo(x0 + s * 0.3, y0 + s * 0.88);
+  c.fillStyle = open ? "#fff6b8" : "#5a5670"; c.fill();
+  if (!open) {
+    c.strokeStyle = "#c9c4dc"; c.lineWidth = s * 0.05;
+    for (const k of [-0.14, 0, 0.14]) { c.beginPath(); c.moveTo(x0 + k * s, y0 + s * 0.2); c.lineTo(x0 + k * s, y0 + s * 0.88); c.stroke(); }
+  }
+  c.beginPath(); c.moveTo(x0 - s * 0.3, y0 + s * 0.88); c.lineTo(x0 - s * 0.3, y0 + s * 0.45);
+  c.arc(x0, y0 + s * 0.45, s * 0.3, Math.PI, 0); c.lineTo(x0 + s * 0.3, y0 + s * 0.88);
+  c.strokeStyle = open ? "#ffb400" : "#8a55c8"; c.lineWidth = s * 0.09; c.stroke();
+
+  /* doors */
+  g.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    const color = ch >= "A" && COLORS[ch.toLowerCase()];
+    if (!color || (x + y) % 2 === 0 || g.open.has(`${x},${y}`)) return;
+    c.save(); c.translate(x / 2 * s, y / 2 * s);
+    if (y % 2 === 0) c.rotate(Math.PI / 2);
+    c.fillStyle = color[1]; c.strokeStyle = "#fff"; c.lineWidth = s * 0.03;
+    c.beginPath(); c.rect(-s * 0.11, -s * 0.4, s * 0.22, s * 0.8); c.fill(); c.stroke();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -s * 0.03, s * 0.06, 0, 7); c.fill(); c.fillRect(-s * 0.025, 0, s * 0.05, s * 0.12);
+    c.restore();
+  }));
+
+  /* what the unicorn leaves behind */
+  const [color, kind] = UNICORNS[save.unicorn || "maple"].trail;
+  c.fillStyle = c.strokeStyle = color;
+  for (const t of g.trail) {
+    const age = (now - t.t) / 6000;
+    if (age >= 1) continue;
+    c.globalAlpha = Math.max(0, 1 - age) * 0.8;
+    for (const [dx, dy] of [[-0.12, 0.2], [0.14, 0.28]]) { c.save(); c.translate(mid(t.x) + dx * s, mid(t.y) + dy * s); drawTrail(c, kind, s * 0.08); c.restore(); }
+  }
+  /* sparkles from the Help button */
+  g.path.forEach(([x, y], k) => {
+    c.globalAlpha = 0.65 + 0.35 * Math.sin(now / 160 - k);
+    c.fillStyle = "#ff4fa3"; starShape(c, mid(x), mid(y), s * 0.17); c.fill();
+    c.fillStyle = "#fff"; starShape(c, mid(x), mid(y), s * 0.09); c.fill();
+  });
+  c.globalAlpha = 1;
+
+  /* stars and keys */
+  for (const [id, item] of g.items) {
+    const [x, y] = id.split(",").map(Number), px = mid(x), py = mid(y) + Math.sin(now / 350 + x) * s * 0.03;
+    c.lineJoin = "round";
+    if (item === "S") {
+      starShape(c, px, py, s * 0.3);
+      c.fillStyle = "#ffc93c"; c.fill(); c.strokeStyle = "#c47a00"; c.lineWidth = s * 0.04; c.stroke();
+    } else {
+      const shape = () => { c.beginPath(); c.arc(px - s * 0.14, py, s * 0.11, 0, 7); c.moveTo(px - s * 0.03, py); c.lineTo(px + s * 0.27, py); c.moveTo(px + s * 0.16, py); c.lineTo(px + s * 0.16, py + s * 0.13); c.moveTo(px + s * 0.26, py); c.lineTo(px + s * 0.26, py + s * 0.13); c.stroke(); };
+      c.strokeStyle = "#33245c"; c.lineWidth = s * 0.13; shape();
+      c.strokeStyle = COLORS[item][1]; c.lineWidth = s * 0.075; shape();
+    }
+  }
+  /* a ring where something was picked up */
+  g.pops = g.pops.filter((p) => now - p.t < 500);
+  for (const p of g.pops) {
+    const k = Math.max(0, now - p.t) / 500;
+    c.globalAlpha = 1 - k; c.strokeStyle = "#ffb400"; c.lineWidth = s * 0.08;
+    c.beginPath(); c.arc(mid(p.x), mid(p.y), s * (0.2 + 0.4 * k), 0, 7); c.stroke(); c.globalAlpha = 1;
+  }
+
+  /* arrows for the ways the unicorn can go */
+  for (const dir of g.ways) {
+    const [dx, dy] = DIRS[dir], far = ARROW + 0.05 * Math.sin(now / 200);
+    c.save(); c.translate(mid(g.at[0] + dx * far), mid(g.at[1] + dy * far)); c.rotate(Math.atan2(dy, dx));
+    c.beginPath(); c.moveTo(s * 0.17, 0); c.lineTo(-s * 0.1, -s * 0.2); c.lineTo(-s * 0.1, s * 0.2); c.closePath();
+    c.lineJoin = "round"; c.strokeStyle = "#fff"; c.lineWidth = s * 0.1; c.stroke();
+    c.fillStyle = c.strokeStyle = "#7a35d0"; c.lineWidth = s * 0.03; c.fill(); c.stroke();
+    c.restore();
+  }
+
+  /* the unicorn */
+  const k = g.busy ? Math.min(1, Math.max(0, (now - g.moved) / STEP)) : 1;
+  let ux = g.from[0] + (g.at[0] - g.from[0]) * k, uy = g.from[1] + (g.at[1] - g.from[1]) * k - (g.busy ? Math.sin(k * Math.PI) * 0.09 : 0);
+  if (g.bump) {
+    const b = (now - g.bump.t) / 180;
+    if (b >= 1) g.bump = null;
+    else if (b > 0) { ux += g.bump.d[0] * Math.sin(b * Math.PI) * 0.1; uy += g.bump.d[1] * Math.sin(b * Math.PI) * 0.1; }
+  }
+  const size = s * 0.86;
+  c.save(); c.translate(mid(ux), mid(uy)); c.scale(g.face, 1);
+  if (g.img.complete) c.drawImage(g.img, -size / 2, -size / 2, size, size);
+  c.restore();
+  requestAnimationFrame(draw);
+}
+
+/* ---------- grown-ups ---------- */
+const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "maze" : "mazes"}`;
+function saveBackup() {
+  const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
+  link.download = `unicorn-maze-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  $("backup-note").textContent = `Backup file made: ${link.download}`;
+}
+async function loadBackup(file) {
+  if (!file) return;
+  const note = $("backup-note");
+  let loaded;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.game !== KEY || !data.save) throw new Error("not a backup");
+    loaded = clean(data.save);
+  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
+  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  const use = document.createElement("button");
+  use.className = "small";
+  use.textContent = "Use the backup";
+  use.addEventListener("click", () => {
+    save = loaded; store(); labelMusic(); grownUps();
+    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+  });
+  note.append(use);
+}
+function grownUps() {
+  show("grown", `<div class="panel"><h1>Grown-ups</h1>
+    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
+    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+    <p id="backup-note" role="status"></p><p id="sound-note"></p>
+    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all mazes</button><button class="grey small" id="reset">Erase progress</button></div>`);
+  on("home", home);
+  on("open", () => { save.open = true; if (!save.unicorn) save.unicorn = "maple"; store(); map(); });
+  on("backup", saveBackup);
+  on("load", () => $("file").click());
+  $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
+  /* Says why the music can or can't be heard. */
+  later(() => {
+    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
+    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+  }, 1500);
+  let sure = false;
+  on("reset", (e) => {
+    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    save = fresh(); store(); labelMusic(); home();
+  });
+}
+
+/* Start with the tune of the newest chapter reached. */
+chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
+home();
+</script>
+</body>
+</html>

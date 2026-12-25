@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script src="../../web.js"></script>
+<title>Wobbly Shapes</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; padding: 8px 12px 84px; text-align: center; color: #2b2f4a;
+    font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
+    background: linear-gradient(#ffd9a0, #ffeccb 72%, #c98f55 72%, #b57c45); background-attachment: fixed;
+  }
+  body.paint { background: linear-gradient(#cfe8ff, #f3e6ff 72%, #a9b8d6 72%, #92a3c6); background-attachment: fixed; }
+  body.tower { background: linear-gradient(#8fd4f7, #e2f6ff 72%, #8fd672 72%, #6cbf55); background-attachment: fixed; }
+  body.wonky { background: linear-gradient(#ffe37d, #fff3bf 72%, #e39a5c 72%, #cf8347); background-attachment: fixed; }
+  body.party { background: linear-gradient(#5b4b9c, #b277c4 72%, #46b3a5 72%, #35988b); background-attachment: fixed; }
+  .panel { max-width: 1240px; margin: 0 auto; background: #fffdf6; border: 6px solid #0f8a80; border-radius: 28px; padding: 8px 18px 12px; }
+  h1 { font-size: 40px; margin: 0; color: #0b756c; }
+  p { font-size: 22px; margin: 6px 0; }
+  button {
+    font: inherit; font-size: 24px; font-weight: bold; cursor: pointer; border: 0; border-radius: 18px;
+    padding: 9px 22px; margin: 5px; color: #fff; background: #2b7d4f; box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+  button:focus-visible, [tabindex]:focus-visible { outline: 5px solid #ffb400; outline-offset: 2px; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.blue { background: #2f66c4; }
+  button.grey { background: #6b6b78; }
+  button.small { font-size: 18px; padding: 6px 14px; }
+  button.huge { font-size: 44px; padding: 10px 60px; border-radius: 30px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+  svg { display: block; }
+  .hero { background: none; box-shadow: none; padding: 0; margin: 0 auto; display: block; }
+  .hero svg { height: min(270px, 36dvh); }
+  .pick { width: 92px; height: 92px; background: #fff; border: 5px solid #bfe3dd; padding: 4px; color: #2b2f4a; font-size: 34px; }
+  .pick.on { border-color: #ffb400; background: #fff4d0; }
+  .pick svg { width: 100%; height: 100%; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); gap: 10px; margin: 8px 0; }
+  .chapter { border-radius: 22px; padding: 8px; background: #ffe3b8; }
+  .chapter.paint { background: #dcebff; } .chapter.tower { background: #d5f1d0; } .chapter.wonky { background: #fff0a8; } .chapter.party { background: #ecd9f7; }
+  .chapter .face { width: 100%; margin: 0; padding: 0; background: none; box-shadow: none; color: inherit; font-size: 21px; }
+  .chapter .face svg { height: min(150px, 22dvh); max-width: 92%; margin: 0 auto; }
+  .level { width: 88px; height: 78px; padding: 0; margin: 4px; font-size: 32px; line-height: 1.05; background: #0b756c; }
+  .level small { display: block; font-size: 24px; }
+  /* Playing: the bar and one big drawing fill the window, above the subtitles. */
+  .play { height: calc(100dvh - 100px); min-height: 330px; display: flex; flex-direction: column; }
+  .steps { font-size: 30px; letter-spacing: 2px; background: #fffdf6; border-radius: 14px; padding: 2px 12px; white-space: nowrap; }
+  #board { flex: 1; min-height: 0; width: 100%; margin-top: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .piece { cursor: grab; transition: transform .3s; }
+  .piece.held { transition: none; cursor: grabbing; }
+  .piece .hit { fill: transparent; stroke: none; }
+  .piece .body { transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+  .piece:hover .body { transform: scale(1.06); }
+  .piece.chosen .body { animation: chosen .6s infinite alternate; filter: drop-shadow(0 0 8px #ff8a00) drop-shadow(0 0 3px #ff8a00); }
+  @keyframes chosen { from { transform: scale(1.06); } to { transform: scale(1.18); } }
+  .hole { stroke-dasharray: 9 8; stroke: #5d6285; }
+  .spot { animation: spot .7s infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes spot { to { transform: scale(1.15); } }
+  .turn { transition: transform .25s; }
+  [data-slot].todo { cursor: pointer; }
+  .pop-in { animation: popin .35s; transform-box: fill-box; transform-origin: center; }
+  @keyframes popin { from { transform: scale(.3); } 70% { transform: scale(1.12); } }
+  .glow { animation: glow .7s 8 alternate; }
+  @keyframes glow { to { filter: drop-shadow(0 0 12px #ff7a00) drop-shadow(0 0 4px #ff7a00); } }
+  .hop { display: inline-block; animation: hop .5s 5; }
+  @keyframes hop { 50% { transform: translateY(-20px); } }
+  .wiggle { animation: wiggle .4s; transform-box: fill-box; transform-origin: center; }
+  @keyframes wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  /* What a finished thing does. */
+  .move { transform-box: fill-box; transform-origin: 50% 100%; }
+  .move.jump { animation: m-jump .5s infinite; }
+  .move.dance { animation: m-dance .7s infinite; }
+  .move.drive { animation: m-drive 3.6s ease-in forwards; }
+  .move.fly { animation: m-fly 3.6s ease-in forwards; }
+  .move.swim { animation: m-swim 1.6s infinite; }
+  @keyframes m-jump { 50% { transform: translateY(-22px) scale(.97, 1.04); } }
+  @keyframes m-dance { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+  @keyframes m-drive { 15% { transform: translateX(-25px); } 45% { transform: translateX(0); } 100% { transform: translateX(1000px); } }
+  @keyframes m-fly { 10% { transform: translate(-5px, 6px); } 20% { transform: translate(5px, 6px); } 30% { transform: translate(-5px, 6px); } 45% { transform: none; } 100% { transform: translateY(-560px); } }
+  @keyframes m-swim { 25% { transform: translate(-22px, -10px) rotate(-4deg); } 75% { transform: translate(22px, 8px) rotate(4deg); } }
+  .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 1.7s infinite ease-in-out; }
+  @keyframes sway { 25% { transform: rotate(var(--sway)); } 75% { transform: rotate(calc(-1 * var(--sway))); } }
+  #subtitles {
+    position: fixed; z-index: 4; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 370px);
+    background: rgba(16, 24, 48, .93); color: #fff; font-size: 27px; font-weight: bold; padding: 8px 22px; border-radius: 16px;
+  }
+  #subtitles:empty, #subtitles.off, #subtitles.old { display: none; }
+  #subtitles .now { color: #ffd54a; }
+  #switches { position: fixed; z-index: 5; left: 10px; bottom: 9px; display: flex; flex-direction: column; gap: 7px; }
+  #switches button { margin: 0; padding: 3px 12px; font-size: 17px; }
+  #again { position: fixed; z-index: 5; right: 10px; bottom: 14px; margin: 0; font-size: 24px; }
+  @media (max-width: 760px) {
+    body { padding-bottom: 150px; }
+    .play { height: calc(100dvh - 160px); }
+    #subtitles { bottom: 66px; max-width: 96vw; font-size: 20px; }
+    #switches { flex-direction: row; } #switches button { font-size: 14px; } #again { font-size: 15px; }
+    .bar { flex-wrap: wrap; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hop, .wiggle, .pop-in, .spot, .sway, .move { animation: none !important; } .glow { outline: 6px solid #ffb400; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="subtitles"></div>
+<div id="switches"><button class="blue small" id="subtitles-button"></button><button class="blue small" id="music"></button></div>
+<button class="blue small" id="again">🔊 Say again</button>
+<script>
+"use strict";
+
+/* ---------- drawings (all original) ---------- */
+const INK = "#2b2f4a";
+const lines = (body) => `<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
+const svg = (box, body) => `<svg viewBox="${box}" aria-hidden="true">${lines(body)}</svg>`;
+const eye = (x, y, r = 8, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${INK}" stroke="none"/>`;
+const smile = (x, y, w = 9, d = 7) => `<path d="M${x - w} ${y} Q${x} ${y + d * 2} ${x + w} ${y}" fill="none"/>`;
+const at = (x, y, body, more = "") => `<g transform="translate(${x} ${y})${more}">${body}</g>`;
+
+const COLORS = { red: "#ee3f46", blue: "#3b82f0", yellow: "#ffd52e", green: "#3fb556", orange: "#ff8f1f", purple: "#9657d6", pink: "#ff8fc4", white: "#ffffff" };
+const PAINTS = Object.keys(COLORS).filter((c) => c !== "white");
+
+/* Every shape is drawn around 0,0 in a box of w x h. */
+const n1 = (n) => Math.round(n * 10) / 10;
+const points = (list) => `M${list.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}Z`;
+const SHAPES = {
+  circle: (w, h) => `<ellipse rx="${w / 2}" ry="${h / 2}"/>`,
+  oval: (w, h) => `<ellipse rx="${w / 2}" ry="${h / 2}"/>`,
+  square: (w, h) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="4"/>`,
+  rectangle: (w, h) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="4"/>`,
+  triangle: (w, h) => `<path d="${points([[0, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]])}"/>`,
+  diamond: (w, h) => `<path d="${points([[0, -h / 2], [w / 2, 0], [0, h / 2], [-w / 2, 0]])}"/>`,
+  star: (w, h) => `<path d="${points(Array.from({ length: 10 }, (_, k) => { const a = (k * Math.PI) / 5, r = k % 2 ? 0.25 : 0.52; return [Math.sin(a) * r * w, -Math.cos(a) * r * h]; }))}"/>`,
+  heart: (w, h) => { const p = (x, y) => `${n1(x * w)} ${n1(y * h)}`; return `<path d="M${p(0, 0.5)} C${p(-0.66, 0.06)} ${p(-0.56, -0.5)} ${p(-0.25, -0.5)} C${p(-0.09, -0.5)} ${p(0, -0.38)} ${p(0, -0.27)} C${p(0, -0.38)} ${p(0.09, -0.5)} ${p(0.25, -0.5)} C${p(0.56, -0.5)} ${p(0.66, 0.06)} ${p(0, 0.5)}Z"/>`; },
+};
+const shapeArt = (p, fill = COLORS[p.color], more = "") => `<g fill="${fill}"${p.rot ? ` transform="rotate(${p.rot})"` : ""} ${more}>${SHAPES[p.shape](p.w, p.h)}</g>`;
+
+/* What Gus carries on his back. The first is free, the others are prizes. Drawn around 0,0. */
+const SHELLS = {
+  box: ["His box", `<path d="M-22 -30 V-46 H22 V-30" fill="none" stroke-width="8"/><rect x="-50" y="-30" width="100" height="68" rx="8" fill="#ee3f46"/><path d="M-50 -4 H50"/><rect x="-11" y="-12" width="22" height="17" rx="4" fill="#ffd52e"/><path d="M-38 -30 L-46 -58 M-46 -58 l-8 -4 M-46 -58 l5 -8" stroke-width="7"/>`],
+  teapot: ["A teapot", `<path d="M-42 -14 Q-78 -16 -66 14 Q-58 30 -40 22" fill="none" stroke-width="9"/><path d="M38 6 Q60 4 62 -26 L74 -30 Q76 26 38 30Z" fill="#5fc4e8"/><ellipse cy="6" rx="48" ry="36" fill="#5fc4e8"/><path d="M-26 -26 Q0 -44 26 -26Z" fill="#ffd52e"/><circle cy="-41" r="7" fill="#ee3f46"/><g fill="#fff" stroke="none"><circle cx="-20" cy="6" r="7"/><circle cx="4" cy="16" r="7"/><circle cx="22" cy="-4" r="7"/></g>`],
+  boot: ["A big boot", `<path d="M-40 -54 H4 V-4 Q48 -2 52 26 V38 H-40Z" fill="#ffd52e"/><path d="M-42 38 H54" stroke-width="10"/><path d="M-42 -54 H6" stroke="#ee3f46" stroke-width="9"/><path d="M-20 -30 V20" fill="none" stroke="#fff" stroke-width="6"/>`],
+  drum: ["A drum", `<path d="M-46 -22 V26 Q0 52 46 26 V-22Z" fill="#ff8fc4"/><path d="M-46 -14 L-23 36 L0 -4 L23 36 L46 -14" fill="none" stroke="#fff" stroke-width="5"/><ellipse cy="-22" rx="46" ry="15" fill="#fffdf6"/><path d="M-30 -58 L-4 -24 M34 -60 L10 -22" stroke="#a86a35" stroke-width="7"/>`],
+  toaster: ["A toaster", `<g fill="#e9b06a"><rect x="-32" y="-60" width="28" height="44" rx="9"/><rect x="6" y="-54" width="28" height="40" rx="9"/></g><rect x="-50" y="-24" width="100" height="62" rx="18" fill="#9fb2cc"/><path d="M50 -6 h12" stroke-width="8"/>${eye(-18, 4, 9)}${eye(18, 4, 9)}${smile(0, 18)}`],
+  disco: ["A party ball", `<path d="M0 -62 V-48"/><circle r="47" cy="-4" fill="#b9a2f2"/><path d="M-45 -20 H45 M-45 12 H45 M0 -51 Q-34 -4 0 43 M0 -51 Q34 -4 0 43 M0 -51 V43" fill="none" stroke="#fff"/><path d="M56 -46 v18 M47 -37 h18 M-58 -40 v14 M-65 -33 h14" stroke="#ffd52e" stroke-width="5"/>`],
+};
+
+/* Gus the snail, in a box of 200 x 200. */
+function gus(shell = "box", mood = "smile") {
+  const wow = mood === "wow";
+  return `<path d="M14 186 Q6 168 34 162 H112 Q136 158 134 118 Q132 72 160 72 Q190 74 186 120 Q184 186 140 186Z" fill="#8ed29a"/><path d="M34 178 H138" stroke="#d6f2c8" stroke-width="6"/>${at(72, 122, SHELLS[shell][1])}
+    <path d="M150 78 Q142 60 138 44 M172 78 Q180 60 182 44" fill="none" stroke-width="12"/><path d="M150 78 Q142 60 138 44 M172 78 Q180 60 182 44" fill="none" stroke="#8ed29a" stroke-width="7"/>${eye(137, 34, 15, 3, wow ? -4 : 2)}${eye(183, 34, 15, -3, wow ? -4 : 2)}
+    <ellipse cx="161" cy="${wow ? 124 : 119}" rx="9" ry="${wow ? 11 : 6}" fill="#a02f4a"/><path d="M161 102 Q146 92 136 106 Q128 112 124 102 Q126 122 144 119 Q156 117 161 109 Q166 117 178 119 Q196 122 198 102 Q194 112 186 106 Q176 92 161 102Z" fill="#8a4f2a"/>`;
+}
+
+/* ---------- things to build ----------
+   Each part is "shape color x y width height turn", from back to front. The thing is drawn around 0,0, 400 x 350 at most.
+   face: where the eyes and the mouth go when the thing is ready. move: what it does then. */
+const part = (text) => { const [shape, color, ...n] = text.trim().split(" "), [x, y, w, h = w, rot = 0] = n.map(Number); return { shape, color, x, y, w, h, rot }; };
+const thing = (name, say, noise, move, face, parts) => ({ name, say, noise, move, face, parts: parts.split(",").map(part) });
+const THINGS = {
+  rocket: thing("A rocket", "Whoosh! Bye-bye!", "whoosh", "fly", [0, 45, 1.3], "triangle orange -80 95 76 100, triangle orange 80 95 76 100, rectangle blue 0 30 116 220, triangle red 0 -125 136 92, circle yellow 0 -30 66"),
+  house: thing("A house", "Knock, knock! Come in!", "clonk", "jump", [0, 14, 1.4], "square yellow 0 70 200, triangle red 0 -90 270 124, rectangle blue 0 122 54 92, circle purple 0 -76 54"),
+  fish: thing("A fish", "Blub, blub! I like baths!", "bubble", "swim", [86, -10, 1.3], "triangle yellow -142 0 130 100 90, triangle purple 10 -96 110 70, oval orange 20 0 260 160, diamond pink -20 6 60 84"),
+  car: thing("A car", "Beep, beep! Look out!", "toot", "drive", [90, 26, 1.1], "rectangle purple -30 -44 180 92, rectangle red 0 40 310 96, circle blue -92 98 90, circle blue 92 98 90, star yellow -20 38 70, square green -30 -44 54"),
+  icecream: thing("An ice cream", "Brrr! I am cold!", "shiver", "dance", [0, 62, 1.1], "triangle orange 0 90 170 164 180, circle pink -52 -28 116, circle green 52 -28 116, circle yellow 0 -88 112, heart red 0 -146 58"),
+  snowman: thing("A snowman", "Brrr! I need a hug!", "shiver", "jump", [0, -48, 1.2], "circle white 0 92 164, circle white 0 -40 126, rectangle blue 0 -103 140 24, square purple 0 -138 66, heart red 0 92 64"),
+  robot: thing("A robot", "Beep, beep! I can dance!", "beep", "dance", [0, -72, 1.4], "rectangle purple -40 142 46 66, rectangle purple 40 142 46 66, circle yellow -112 20 64, circle yellow 112 20 64, square blue 0 36 166, rectangle green 0 -84 150 88, star orange 0 -145 58, heart red 0 38 76"),
+  train: thing("A train", "Choo, choo! All in!", "toot", "drive", [60, 20, 1.3], "rectangle red 120 -58 46 90, square blue -90 -20 144, rectangle green 40 30 260 96, square yellow -94 -44 60, circle orange -100 102 84, circle orange 0 102 84, circle orange 100 102 84, triangle purple 120 -124 92 50"),
+  flower: thing("A flower", "Achoo! I smell a sock!", "sneeze", "dance", [0, -72, 1.1], "rectangle green 0 92 28 170, oval green -62 112 100 48, oval green 62 112 100 48, circle pink -66 -72 90, circle pink 66 -72 90, circle red 0 -128 90, circle red 0 -14 90, circle yellow 0 -72 96"),
+  castle: thing("A castle", "Roar! A dragon lives here!", "roar", "jump", [0, 32, 1.4], "square purple 0 74 186, rectangle yellow -128 54 84 230, rectangle yellow 128 54 84 230, triangle red -128 -108 116 96, triangle red 128 -108 116 96, heart pink 0 110 70, star orange 0 -58 70"),
+  turtle: thing("A turtle", "I am fast! No, I am slow.", "boing", "swim", [146, 2, 1.1], "oval yellow -80 92 60 84, oval yellow 50 92 60 84, circle yellow 142 10 104, oval green -14 20 260 156, diamond blue -84 18 50 76, diamond orange -14 4 60 96, diamond blue 56 18 50 76"),
+  dino: thing("A dinosaur", "Roar! Oops! Sorry!", "roar", "jump", [122, -80, 1.2], "triangle orange -92 -46 74 70, triangle orange -16 -60 74 76, rectangle purple -66 134 48 82, rectangle purple 56 134 48 82, triangle yellow -160 40 84 100 270, oval green -10 42 260 154, circle green 116 -72 124, heart red -14 44 60"),
+  cat: thing("A cat", "Meow! Where is my fish?", "meow", "dance", [0, -66, 1.5], "triangle orange -54 -134 66 66, triangle orange 54 -134 66 66, oval orange 0 92 200 156, circle yellow 0 -62 162, heart pink 0 92 74"),
+  butterfly: thing("A butterfly", "Hee, hee! That tickles!", "giggle", "swim", [0, -40, 0.9], "heart pink -86 -52 150 136 60, heart pink 86 -52 150 136 300, heart blue -70 76 104 98 120, heart blue 70 76 104 98 240, oval purple 0 10 62 230"),
+  boat: thing("A boat", "Splash! I can float!", "bubble", "swim", [0, 106, 1.1], "triangle yellow 66 -36 136 200, triangle orange -70 -12 104 150, rectangle red 0 110 300 96, circle blue -104 110 52, circle blue 104 110 52, star green 66 -150 50"),
+  cake: thing("A cake", "Yum! Do not eat me!", "giggle", "jump", [0, 34, 1.3], "rectangle pink 0 122 290 96, rectangle yellow 0 32 204 86, rectangle blue 0 -58 36 96, star orange 0 -134 64, heart red -92 122 58, heart red 92 122 58, heart red 0 122 58"),
+  owl: thing("An owl", "Hoo, hoo! Who are you?", "hoot", "dance", [0, -52, 2.4], "oval blue -112 34 66 170 14, oval blue 112 34 66 170 346, oval purple 0 14 220 290, circle yellow -46 -52 88, circle yellow 46 -52 88, diamond orange 0 4 46 62, heart pink 0 90 82"),
+  alien: thing("A flying alien", "Hello! I want a potato!", "beep", "fly", [0, -38, 1.5], "circle green 0 -34 164, oval purple 0 58 340 104, circle yellow -110 58 56, circle yellow 0 62 56, circle yellow 110 58 56, star orange 0 -140 64"),
+};
+const faceArt = ([x, y, s], owl) => at(x, y, `${eye(-19, 0, 10, 2, 2)}${eye(19, 0, 10, -2, 2)}${owl ? "" : smile(0, 14, 10, 7)}`, ` scale(${s})`);
+/* The whole thing, ready. */
+const thingArt = (id, alive = true) => THINGS[id].parts.map((p) => at(p.x, p.y, shapeArt(p))).join("") + (alive ? faceArt(THINGS[id].face, id === "owl") : "");
+
+/* Who lands on a tower. Drawn above 0,0, 90 high at most. */
+const TOPPERS = [
+  { say: "A sheep! Baa!", noise: "baa", art: `<path d="M-14 -12 V0 M12 -12 V0" stroke-width="7"/><path d="M-34 -30 Q-44 -46 -28 -52 Q-26 -68 -8 -62 Q4 -72 16 -60 Q34 -58 32 -42 Q40 -26 24 -20 Q14 -8 0 -15 Q-14 -7 -24 -17 Q-38 -18 -34 -30Z" fill="#fff"/><ellipse cx="34" cy="-46" rx="17" ry="21" fill="#5a5470"/>${eye(29, -51, 6)}${eye(42, -51, 6)}<path d="M29 -36 h11" stroke="#fff"/>` },
+  { say: "An elephant! Be careful!", noise: "toot", art: `<path d="M-20 -12 V0 M10 -12 V0" stroke-width="14"/><ellipse cx="-6" cy="-32" rx="36" ry="25" fill="#9fb2cc"/><path d="M50 -52 Q66 -52 62 -74" fill="none" stroke-width="13"/><path d="M50 -52 Q66 -52 62 -74" fill="none" stroke="#9fb2cc" stroke-width="7"/><circle cx="32" cy="-52" r="24" fill="#9fb2cc"/><ellipse cx="13" cy="-52" rx="14" ry="20" fill="#ffb8cf"/>${eye(34, -57, 6)}${eye(47, -57, 5)}<path d="M34 -40 q7 6 13 0" fill="none"/>` },
+  { say: "A pig in a hat! Oink!", noise: "oink", art: `<path d="M-14 -10 V0 M14 -10 V0" stroke-width="8"/><ellipse cy="-34" rx="35" ry="28" fill="#ffa9c0"/>${eye(-13, -42, 7)}${eye(13, -42, 7)}<ellipse cy="-28" rx="12" ry="9" fill="#ff7fa3"/><path d="M-4 -30 v4 M4 -30 v4" stroke-width="4"/><path d="M-22 -60 H22 M-13 -60 V-82 H13 V-60Z" fill="#3b82f0" stroke-width="4"/>` },
+  { say: "A penguin! Hello, penguin!", noise: "hoot", art: `<path d="M-18 -2 h12 M6 -2 h12" stroke="#ff8f1f" stroke-width="8"/><ellipse cy="-42" rx="27" ry="40" fill="#39405f"/><ellipse cy="-32" rx="17" ry="26" fill="#fff"/><path d="M-26 -46 Q-48 -34 -42 -20 M26 -46 Q48 -62 44 -74" fill="none" stroke="#39405f" stroke-width="10"/>${eye(-9, -58, 7)}${eye(9, -58, 7)}<path d="M-8 -48 H8 L0 -38Z" fill="#ff8f1f"/>` },
+];
+
+/* Monsters for the party. Places: [word, more than one?, size of the piece, where]. */
+const MONSTERS = [
+  { name: "Blob", color: "#7fd9cf", body: "M-104 96 Q-136 -20 -78 -84 Q0 -134 78 -84 Q136 -20 104 96 Q52 126 0 108 Q-52 126 -104 96Z" },
+  { name: "Gloop", color: "#ffbe7a", body: "M-78 108 Q-124 60 -92 10 Q-112 -50 -62 -94 Q-30 -112 0 -92 Q30 -112 62 -94 Q112 -50 92 10 Q124 60 78 108 Q0 128 -78 108Z" },
+  { name: "Mimi", color: "#cfc4f7", body: "M0 -112 Q44 -108 58 -74 Q104 -70 104 -20 Q128 30 96 70 Q88 118 34 108 Q0 126 -34 108 Q-88 118 -96 70 Q-128 30 -104 -20 Q-104 -70 -58 -74 Q-44 -108 0 -112Z" },
+];
+const PLACES = {
+  eyes: [true, 62, [[-44, -46], [44, -46]]], nose: [false, 56, [[0, 0]]], tummy: [false, 66, [[0, 82]]],
+  hands: [true, 72, [[-146, 10], [146, 10]]], feet: [true, 66, [[-56, 136], [56, 136]]], hat: [false, 84, [[0, -140]]],
+};
+const PARTY_ORDER = ["eyes", "nose", "hat", "feet", "hands", "tummy"];
+const PARTY_JOKES = ["Wow! I am so pretty!", "Ha ha! I look like a pizza!", "Thank you! Let's dance!", "Oh! Is that me?"];
+
+const pot = (color) => `<path d="M-38 -26 Q0 -78 38 -26" fill="none" stroke-width="5"/><path d="M-42 -26 H42 L34 44 H-34Z" fill="#dfe6f2"/><ellipse cy="-26" rx="42" ry="13" fill="${COLORS[color]}"/><path d="M-30 -20 V12 Q-24 22 -18 12 V2 Q-12 -4 -6 2 V24 Q2 34 8 24 V-16Z" fill="${COLORS[color]}"/>`;
+
+/* ---------- chapters ----------
+   things: three to build in each level. The numbers of a level are explained at levelPlan(). */
+const CHAPTERS = [
+  { name: "Put it on!", way: "fit", body: "shop", prize: "teapot", art: () => svg("-210 -185 420 370", thingArt("rocket")),
+    story: "This is Gus. Gus makes funny things. Help Gus! Put the shapes on!",
+    levels: [
+      { things: ["house", "rocket", "fish"], count: 2 }, { things: ["car", "icecream", "snowman"], count: 3 },
+      { things: ["train", "robot", "boat"], count: 5 }, { things: ["castle", "turtle", "dino"], count: 7 }],
+    tune: { beat: 0.2, bar: 8, volume: 0.3, voice: "wood", minor: [9], low: [0, 4], chord: [2, 6], bass: [0, 9, 5, 7, 0, 9, 7, 0],
+      notes: [0, 4, 7, null, 4, 7, 12, null, 9, null, 12, 9, 4, null, null, null, 5, 9, 12, null, 9, 5, 9, null, 7, null, 11, 14, 11, null, null, null,
+        12, 7, 4, null, 7, 4, 0, null, 4, 9, 12, null, 16, null, 12, null, 11, 7, 11, 14, 17, 14, 11, null, 12, null, 7, null, 0, null, null, null] } },
+  { name: "Splat! Paint!", way: "paint", body: "paint", prize: "boot", art: () => svg("-210 -185 420 370", thingArt("butterfly")),
+    story: "Oh no! No colors! Let's paint. Click a paint pot. Then click the shape.",
+    levels: [
+      { things: ["cat", "car", "cake"], count: 2, pots: 2 }, { things: ["butterfly", "boat", "rocket"], count: 3, pots: 3 },
+      { things: ["owl", "train", "robot"], count: 4, pots: 4 }, { things: ["flower", "alien", "castle"], count: 5, pots: 6 }],
+    tune: { beat: 0.25, bar: 6, volume: 0.3, voice: "box", minor: [2], low: [0], chord: [2, 4], bass: [5, 2, 7, 0, 5, 10, 7, 0],
+      notes: [9, null, 12, 9, 5, null, 14, null, null, 9, 5, null, 11, null, 14, 11, 7, null, 12, null, null, null, null, null,
+        17, null, 14, 12, 9, null, 14, null, 10, 14, 17, null, 16, 14, 11, null, 7, null, 12, null, null, 7, null, null] } },
+  { name: "Up it goes!", way: "tower", body: "tower", prize: "drum", art: () => svg("-90 -300 180 310", towerArt([{ shape: "square", color: "blue" }, { shape: "circle", color: "red" }, { shape: "rectangle", color: "yellow" }].map((p) => sized(p, 70))) + at(0, -210, TOPPERS[0].art)),
+    story: "Let's make a tall tower! Look at the picture. Start at the bottom!",
+    levels: [{ count: 3, more: 1 }, { count: 4, more: 2 }, { count: 5, more: 3 }, { count: 6, more: 5 }],
+    tune: { beat: 0.17, bar: 8, volume: 0.42, voice: "horn", minor: [2, 4], low: [0, 4], chord: [2, 6], bass: [0, 2, 4, 5, 7, 5, 7, 0],
+      notes: [0, null, 4, null, 7, null, 4, null, 2, null, 5, null, 9, null, 5, null, 4, null, 7, null, 11, null, 7, null, 5, null, 9, null, 12, null, null, null,
+        14, null, 11, null, 7, null, 11, null, 12, null, 9, null, 5, null, 9, null, 7, 7, 9, 9, 11, 11, 14, null, 12, null, null, null, 0, null, null, null] } },
+  { name: "Achoo! Oh no!", way: "turn", body: "wonky", prize: "toaster", art: () => svg("-210 -185 420 370", at(0, 0, thingArt("fish"), " rotate(-24)")),
+    story: "Achoo! Gus has a big sneeze. Now it is all wrong! Click a shape to turn it.",
+    levels: [
+      { things: ["icecream", "cake", "house"], count: 2, by: 90 }, { things: ["boat", "flower", "rocket"], count: 3, by: 90 },
+      { things: ["fish", "owl", "castle"], count: 4, by: 45 }, { things: ["butterfly", "turtle", "dino"], count: 5, by: 45 }],
+    tune: { beat: 0.19, bar: 7, volume: 0.3, voice: "pluck", minor: [9, 2], low: [0, 4], chord: [2, 5], bass: [9, 9, 2, 9, 5, 2, 4, 9],
+      notes: [9, null, 12, 9, null, 16, null, 9, null, 12, 9, null, 4, null, 14, null, 17, 14, null, 9, null, 12, null, 9, 4, null, null, null,
+        5, null, 9, 12, null, 9, null, 14, null, 12, 9, null, 5, null, 8, null, 11, 16, null, 14, null, 9, null, 9, null, null, null, null] } },
+  { name: "Monster party!", way: "party", body: "party", prize: "disco", art: () => svg("-200 -190 400 370", monsterArt(MONSTERS[0], { eyes: { shape: "circle", color: "yellow" }, nose: { shape: "triangle", color: "red" }, hat: { shape: "star", color: "orange" }, hands: { shape: "heart", color: "pink" }, feet: { shape: "square", color: "blue" } })),
+    story: "It is a monster party! The monsters want eyes and a nose. Listen! Then click the shape.",
+    levels: [{ count: 3, choices: 3 }, { count: 4, choices: 4 }, { count: 5, choices: 6 }, { count: 6, choices: 8, sizes: true }],
+    tune: { beat: 0.16, bar: 8, volume: 0.3, voice: "bell", minor: [], low: [0, 3, 6], chord: [2, 5], bass: [0, 0, 10, 5, 0, 0, 7, 0],
+      notes: [12, null, 12, 7, null, 7, 9, 10, 12, null, null, 7, 4, null, null, null, 14, null, 14, 10, null, 10, 12, 14, 17, null, 12, null, 9, null, null, null,
+        16, null, 16, 12, null, 12, 14, 16, 19, null, 16, null, 12, null, null, null, 14, 14, null, 11, null, 11, 7, null, 12, null, 12, null, 12, null, null, null] } },
+];
+const LEVEL_COUNT = 4, BUILDS = 3;
+const LEVELS = CHAPTERS.flatMap((c, ch) => c.levels.map((rule) => ({ ch, rule })));
+
+const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const same = (a, b) => a.shape === b.shape && a.color === b.color && (a.size || "") === (b.size || "");
+/* Does this piece go in this place? The color doesn't matter: only the shape, the size and which way it points. */
+const fits = (piece, hole) => piece.shape === hole.shape && Math.abs(Math.log(piece.w / hole.w)) < 0.1 && Math.abs(Math.log(piece.h / hole.h)) < 0.1 && piece.rot === hole.rot;
+
+/* After how many degrees a shape looks the same. 0: turning it can't be seen well, so it is never wrong. */
+function looksSame(p) {
+  const long = Math.max(p.w, p.h) / Math.min(p.w, p.h) > 1.15;
+  return { circle: 0, star: 0, square: 90, rectangle: long ? 180 : 90, oval: long ? 180 : 0, diamond: long ? 180 : 90, triangle: 360, heart: 360 }[p.shape];
+}
+/* Wrong turns for a part, in steps of "by" degrees. */
+const wrongTurns = (p, by) => { const all = [], same = looksSame(p); for (let a = by; same && a < 360; a += by) if (a % same) all.push(a); return all; };
+
+/* A piece for a tower: h high, with a width that goes with the shape. */
+const sized = (p, h) => ({ ...p, h, w: h * ({ rectangle: 1.9, oval: 1.7, triangle: 1.2 }[p.shape] || 1), rot: 0 });
+function towerArt(pieces) { let y = 0; return pieces.map((p) => { y -= p.h; return at(0, y + p.h / 2, shapeArt(p)); }).join(""); }
+function monsterArt(m, has) {
+  const put = (place) => has[place] ? PLACES[place][2].map(([x, y]) => at(x, y, shapeArt(partySize(has[place], place)) + (place === "eyes" ? `<circle r="8" fill="${INK}"/>` : ""))).join("") : "";
+  return `${put("hands")}${put("feet")}<path d="${m.body}" fill="${m.color}"/>${put("hat")}${put("tummy")}<path d="M-34 32 Q0 54 34 32" fill="none" stroke-width="5"/>${put("eyes")}${put("nose")}`;
+}
+const partySize = (p, place) => { const s = PLACES[place][1] * (p.size === "small" ? 0.6 : 1); return { ...p, w: p.shape === "oval" || p.shape === "rectangle" ? s * 1.25 : s, h: p.shape === "oval" || p.shape === "rectangle" ? s * 0.72 : s, rot: 0 }; };
+
+/* All the kinds of pieces for towers and monsters. */
+const TOWER_SHAPES = ["square", "rectangle", "circle", "triangle", "heart", "star", "oval"];
+const EVERY = (shapes, colors, sizes = [""]) => shapes.flatMap((shape) => colors.flatMap((color) => sizes.map((size) => (size ? { shape, color, size } : { shape, color }))));
+
+/* What to build in one level: three plans. For each way:
+   fit: "count" pieces are not on yet (all of them if the thing has fewer).  paint: "count" shapes to paint, with "pots" paint pots.
+   tower: "count" pieces, and "more" pieces that are not in the picture.  turn: "count" wrong shapes, and a click turns "by" degrees.
+   party: "count" pieces, each picked from "choices"; "sizes": big or small too. */
+function levelPlan(i) {
+  const { ch, rule } = LEVELS[i], way = CHAPTERS[ch].way;
+  if (way === "tower") return Array.from({ length: BUILDS }, () => {
+    const hard = i % LEVEL_COUNT, all = shuffle(EVERY(hard < 2 ? TOWER_SHAPES.slice(0, 5) : TOWER_SHAPES, hard < 2 ? ["red", "blue", "yellow", "green"] : PAINTS));
+    const pieces = [];
+    /* Easy towers have no shape twice next to each other in the tray's way: all shapes are different. */
+    for (const p of all) if (pieces.length < rule.count && (hard > 1 || !pieces.some((q) => q.shape === p.shape))) pieces.push(p);
+    const rest = all.filter((p) => !pieces.some((q) => same(p, q)));
+    const near = rest.filter((p) => pieces.some((q) => q.shape === p.shape || q.color === p.color));
+    return { way, pieces, more: (near.length >= rule.more ? near : rest).slice(0, rule.more) };
+  });
+  if (way === "party") return shuffle(MONSTERS).slice(0, BUILDS).map((monster) => {
+    const hard = i % LEVEL_COUNT, places = PARTY_ORDER.slice(0, rule.count);
+    const all = EVERY(hard < 1 ? ["circle", "square", "triangle", "star", "heart"] : Object.keys(SHAPES), hard < 1 ? ["red", "blue", "yellow", "green"] : PAINTS, rule.sizes ? ["big", "small"] : [""]);
+    const wanted = shuffle(all).slice(0, places.length);
+    return { way, monster, steps: places.map((place, k) => {
+      const want = wanted[k], others = shuffle(all.filter((p) => !same(p, want)));
+      const close = (p) => (p.shape === want.shape) + (p.color === want.color) + (!!want.size && p.size === want.size);
+      const twin = want.size ? others.filter((p) => p.shape === want.shape && p.color === want.color) : [];
+      /* Half of the others are nearly right, so both the shape and the color matter. */
+      const near = others.filter((p) => !twin.includes(p) && close(p) >= 1), picks = [...twin, ...near.slice(0, Math.ceil(rule.choices / 2))];
+      for (const p of others) if (picks.length < rule.choices - 1 && !picks.includes(p)) picks.push(p);
+      return { place, want, choices: shuffle([want, ...picks.slice(0, rule.choices - 1)]) };
+    }) };
+  });
+  return rule.things.map((id) => {
+    const { parts } = THINGS[id], all = parts.map((p, k) => k);
+    if (way === "fit") return { way, id, missing: pickDifferent(parts, all, rule.count) };
+    if (way === "paint") {
+      const chosen = shuffle(pickDifferent(parts, all, rule.count)), pots = shuffle(PAINTS).slice(0, rule.pots), order = [...shuffle(pots), ...shuffle(pots)];
+      return { way, id, pots, steps: chosen.map((k, n) => ({ k, shape: parts[k].shape, color: order[n] })) };
+    }
+    const can = all.filter((k) => wrongTurns(parts[k], rule.by).length);
+    return { way, id, by: rule.by, wrong: pickDifferent(parts, can, rule.count).map((k) => ({ k, turn: oneOf(wrongTurns(parts[k], rule.by)) })) };
+  });
+}
+/* Some of the parts, with as many different shapes as possible. */
+function pickDifferent(parts, from, count) {
+  const out = [], left = shuffle(from);
+  while (out.length < count && left.length) {
+    let k = left.findIndex((n) => !out.some((o) => parts[o].shape === parts[n].shape));
+    if (k < 0) k = 0;
+    out.push(left.splice(k, 1)[0]);
+  }
+  return out;
+}
+
+/* ---------- saved progress (stays on this computer) ---------- */
+const KEY = "shape-builder-v1";
+const fresh = () => ({ shell: "box", musicOff: false, done: [], open: false });
+let save = fresh();
+/* Fills in anything missing or damaged, so an old or edited save still opens. */
+function clean(data) {
+  const s = Object.assign(fresh(), data);
+  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
+  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : [];
+  if (!won(s).includes(s.shell)) s.shell = "box";
+  s.open = s.open === true;
+  s.musicOff = s.musicOff === true;
+  return s;
+}
+const levelId = (i) => `${LEVELS[i].ch + 1}-${i % LEVEL_COUNT + 1}`;
+const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.includes(levelId(i)));
+const won = (s) => ["box", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
+const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
+
+/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
+   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
+   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
+const RETRIES = 4;
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
+if (!stored && location.protocol === "file:" && retry < RETRIES) {
+  location.replace(`#retry${retry + 1}`);
+  location.reload();
+} else if (retry) location.replace("#");
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+
+/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
+let screenNow = "";
+function sync() {
+  try {
+    const other = localStorage.getItem(KEY);
+    if (!other || other === JSON.stringify(save)) return;
+    save = clean(JSON.parse(other));
+  } catch (e) { return; }
+  labelMusic();
+  ({ home, map, grown: grownUps })[screenNow]?.();
+}
+window.addEventListener("storage", sync);
+window.addEventListener("focus", sync);
+
+/* ---------- voice and sounds ---------- */
+/* Every spoken line goes through say(), so every spoken line has a subtitle. */
+const $ = (id) => document.getElementById(id);
+const subtitles = $("subtitles");
+/* ---------- subtitles: on or off, and how long they stay ---------- */
+/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
+const SUBTITLES_KEY = "games-subtitles-v1";
+const subtitlesButton = document.getElementById("subtitles-button");
+let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+function keepSubtitle(ms) {
+  subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
+  subtitles.classList.remove("old");
+  clearTimeout(subtitleTimer);
+  subtitleTimer = setTimeout(() => subtitles.classList.add("old"), subtitleUntil - performance.now());
+}
+function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text)); }
+function setSubtitles(on) {
+  subtitlesOn = on;
+  subtitles.classList.toggle("off", !on);
+  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+}
+function readSubtitles() {
+  try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
+}
+subtitlesButton.addEventListener("click", () => {
+  setSubtitles(!subtitlesOn);
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  subtitlesButton.blur();
+});
+window.addEventListener("storage", readSubtitles);
+window.addEventListener("focus", readSubtitles);
+readSubtitles();
+
+let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+function say(text) {
+  lastLine = text;
+  subtitles.replaceChildren();
+  const words = [...text.matchAll(/\S+/g)].map((m) => {
+    const el = document.createElement("span");
+    el.textContent = m[0];
+    subtitles.append(el, " ");
+    return { el, start: m.index };
+  });
+  newSubtitle(text);
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
+  u.lang = u.voice ? u.voice.lang : "en-GB";
+  u.rate = 0.85;
+  /* Highlights the word being said, on voices that report it. */
+  const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
+  u.onboundary = (e) => {
+    if (e.name === "word") mark(e.charIndex);
+    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+  };
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
+  voice = u;
+  voiceUntil = performance.now() + 1500 + text.length * 120;
+  speechSynthesis.speak(u);
+}
+$("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
+
+let audio;
+function chime(notes, volume = 0.15) {
+  try {
+    audio = audio || new AudioContext();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.1;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch (e) { /* no sound */ }
+}
+
+/* Silly noises: each sound slides from one note to another. */
+function slide(wave, from, to, length, volume, wait = 0) {
+  try {
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait;
+    o.type = wave;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + length);
+    g.gain.setValueAtTime(volume, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + length);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + length);
+  } catch (e) { /* no sound */ }
+}
+const noise = {
+  pick: () => { slide("sine", 420, 640, 0.07, 0.12); },
+  clonk: () => { slide("square", 240, 90, 0.07, 0.14); slide("triangle", 700, 300, 0.09, 0.16, 0.03); },
+  splat: () => { slide("sawtooth", 300, 60, 0.12, 0.14); slide("sine", 900, 160, 0.16, 0.2, 0.05); },
+  boing: () => { slide("triangle", 180, 620, 0.2, 0.22); },
+  creak: () => { for (let i = 0; i < 4; i++) slide("sawtooth", 300 + i * 50, 340 + i * 50, 0.04, 0.05, i * 0.04); },
+  sneeze: () => { slide("sine", 300, 700, 0.35, 0.12); slide("sawtooth", 900, 120, 0.3, 0.2, 0.4); },
+  whoosh: () => { for (let i = 0; i < 14; i++) slide("sawtooth", 90 + i * 22 + (i % 2) * 30, 70 + i * 20, 0.16, 0.1, i * 0.1); },
+  bubble: () => { for (let i = 0; i < 5; i++) slide("sine", 260 + i * 40, 520 + i * 60, 0.11, 0.16, i * 0.14); },
+  toot: () => { for (const w of [0, 0.28]) { slide("square", 330, 325, 0.22, 0.09, w); slide("square", 415, 410, 0.22, 0.09, w); } },
+  shiver: () => { for (let i = 0; i < 10; i++) slide("triangle", i % 2 ? 700 : 560, i % 2 ? 680 : 540, 0.06, 0.14, i * 0.07); },
+  beep: () => { [880, 660, 990, 740].forEach((f, i) => slide("square", f, f * 0.99, 0.1, 0.07, i * 0.14)); },
+  roar: () => { for (let i = 0; i < 9; i++) slide("sawtooth", 150 - i * 6 + (i % 2) * 30, 80, 0.12, 0.17, i * 0.07); },
+  meow: () => { slide("sawtooth", 520, 880, 0.2, 0.08); slide("sawtooth", 880, 430, 0.35, 0.09, 0.18); },
+  giggle: () => { [700, 820, 700, 860, 740].forEach((f, i) => slide("triangle", f, f * 1.25, 0.08, 0.16, i * 0.11)); },
+  hoot: () => { slide("sine", 430, 390, 0.25, 0.25); slide("sine", 430, 350, 0.4, 0.25, 0.35); },
+  baa: () => { for (let i = 0; i < 8; i++) slide("sawtooth", i % 2 ? 430 : 380, 370, 0.08, 0.1, i * 0.07); },
+  oink: () => { for (const w of [0, 0.25]) { slide("sawtooth", 190, 330, 0.09, 0.14, w); slide("sawtooth", 330, 150, 0.09, 0.12, w + 0.08); } },
+};
+
+/* ---------- background music ---------- */
+let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
+/* Overtones as [times the note, how loud, how long], played with a wave shape. */
+const VOICES = {
+  pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
+  box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
+  horn: ["sawtooth", 0.28, [[1, 0.45, 1], [2, 0.12, 0.7]]],
+  bell: ["sine", 1.1, [[1, 1, 1], [3, 0.2, 0.6], [4, 0.1, 0.4]]],
+  wood: ["sine", 0.35, [[1, 1, 1], [4, 0.3, 0.25]]],
+};
+function note(step, t, volume, longer = 1) {
+  const f = 261.63 * 2 ** (step / 12), [wave, length, parts] = VOICES[CHAPTERS[tuneNow].tune.voice];
+  for (const [times, part, long] of parts) {
+    const o = audio.createOscillator(), g = audio.createGain(), end = t + length * long * longer;
+    o.type = wave;
+    o.frequency.value = f * times;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume * part, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g).connect(tuneOut);
+    o.start(t); o.stop(end);
+  }
+}
+function playMusic() {
+  if (!musicOut || audio.state !== "running") return;
+  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+    if (tuneOut) tuneOut.disconnect();
+    tuneOut = audio.createGain();
+    tuneOut.connect(musicOut);
+    tuneNow = chapterNow; tick = 0; nextTime = 0;
+  }
+  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
+  const quiet = save.musicOff || document.hidden;
+  musicOut.gain.setTargetAtTime(quiet ? 0 : performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
+  if (quiet) return;
+  if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
+  const { notes, bass, bar, beat, volume, minor, low, chord } = CHAPTERS[tuneNow].tune;
+  while (nextTime < audio.currentTime + 1.5) {
+    const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
+    if (n !== null) note(n, nextTime, volume, 1.5);
+    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
+    if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
+    if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
+    tick++;
+    nextTime += beat;
+  }
+}
+/* Browsers only allow sound after the first click or key. */
+function wakeMusic() {
+  if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
+  try {
+    audio = audio || new AudioContext();
+    musicOut = audio.createGain();
+    musicOut.gain.value = 0;
+    musicOut.connect(audio.destination);
+    audio.resume();
+    setInterval(playMusic, 200);
+  } catch (e) { /* no music */ }
+}
+document.addEventListener("click", wakeMusic);
+document.addEventListener("pointerdown", wakeMusic);
+document.addEventListener("keydown", wakeMusic);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
+const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+$("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
+labelMusic();
+
+/* ---------- screens ---------- */
+const app = $("app");
+let game = null, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+/* A wait ends only if the screen is still the same: show() clears the timers. */
+const wait = (ms) => new Promise((ok) => later(ok, ms));
+/* Speaks a line and waits until it should be finished, also on voices that never say so. */
+async function talk(text) {
+  say(text);
+  const start = performance.now(), least = 500 + text.length * 45, most = 900 + text.length * 85;
+  do await wait(100); while (performance.now() - start < least || (performance.now() < voiceUntil && performance.now() - start < most));
+}
+function show(name, html) {
+  timers.forEach(clearTimeout); timers = [];
+  if (name !== "play") game = null;
+  screenNow = name;
+  document.body.className = CHAPTERS[chapterNow].body;
+  app.innerHTML = html;
+  subtitles.replaceChildren(); lastLine = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  voiceUntil = 0;
+  window.scrollTo(0, 0);
+}
+const on = (id, fn) => $(id).addEventListener("click", fn);
+
+function home(line = "Hello! Click the green button to play!") {
+  const mine = won(save);
+  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><h1>Wobbly Shapes</h1><button class="grey small" id="grown">Grown-ups</button></div>
+    <button class="hero" id="gus" aria-label="Gus">${svg("0 0 204 200", gus(save.shell))}</button>
+    <div class="row">${Object.entries(SHELLS).map(([id, [name, art]]) => `<button class="pick" data-shell="${id}" aria-label="${name}" aria-pressed="${save.shell === id}" ${mine.includes(id) ? "" : "disabled"}>${!mine.includes(id) ? "🔒" : svg("-80 -72 160 122", art)}</button>`).join("")}</div>
+    <button class="huge" id="go" aria-label="Play">▶</button></div>`);
+  for (const b of app.querySelectorAll("[data-shell]")) {
+    b.classList.toggle("on", b.dataset.shell === save.shell);
+    b.addEventListener("click", () => { save.shell = b.dataset.shell; store(); home(`${SHELLS[save.shell][0]}!`); });
+  }
+  on("games", () => { location.href = "../../"; });
+  on("grown", grownUps);
+  on("gus", () => { noise.giggle(); replay($("gus"), "wiggle"); say("Hello! I am Gus. I am a snail. I am very slow!"); });
+  on("go", map);
+  say(line);
+}
+
+function map() {
+  const next = LEVELS.findIndex((l, i) => isOpen(i) && !save.done.includes(levelId(i)));
+  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><h1>Pick a game</h1><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
+    <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><button class="face" data-chapter="${ch}">${c.art()}${c.name}</button><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
+      `<button class="level ${i === next ? "glow" : ""}" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<small>${save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div></div>`).join("")}</div></div>`);
+  on("home", () => home());
+  for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
+  /* The picture opens the first game of the chapter that isn't finished. */
+  for (const b of app.querySelectorAll("[data-chapter]")) b.addEventListener("click", () => {
+    const mine = LEVELS.map((l, i) => i).filter((i) => LEVELS[i].ch === Number(b.dataset.chapter) && isOpen(i));
+    if (mine.length) begin(mine.find((i) => !save.done.includes(levelId(i))) ?? mine[0]);
+    else say("Not yet! Play the other games first.");
+  });
+  say("Pick a game!");
+}
+
+/* The first level of a chapter starts with its story. */
+function begin(i) {
+  const c = CHAPTERS[LEVELS[i].ch];
+  chapterNow = LEVELS[i].ch;
+  playMusic();
+  if (i % LEVEL_COUNT) return play(i);
+  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row"><div class="hero">${c.way === "fit" ? svg("0 0 204 200", gus(save.shell)) : c.art()}</div></div><p>${c.story}</p><button class="huge glow" id="go" aria-label="Go">▶</button></div>`);
+  on("go", () => play(i));
+  say(c.story);
+}
+
+function done(i) {
+  const l = LEVELS[i], c = CHAPTERS[l.ch], id = levelId(i), before = chapterDone(save, l.ch), last = i === LEVELS.length - 1;
+  if (!save.done.includes(id)) save.done.push(id);
+  const prize = !before && chapterDone(save, l.ch);
+  if (prize) save.shell = c.prize;
+  store();
+  show("done", `<div class="panel"><h1>⭐ ⭐ ⭐</h1><div class="hero"><span class="hop">${svg("0 0 204 200", gus(save.shell, prize ? "wow" : "smile"))}</span></div>
+    <div class="row"><button class="blue huge" id="map" aria-label="Map">🗺️</button><button class="blue huge" id="replay" aria-label="Play again">🔁</button>${last ? "" : '<button class="huge glow" id="next" aria-label="Next game">▶</button>'}</div></div>`);
+  if (!last) on("next", () => begin(i + 1));
+  on("replay", () => play(i));
+  on("map", map);
+  chime([523, 659, 784, 1047, 1319]);
+  if (prize) later(noise.giggle, 700);
+  say(prize ? `You did it! You win ${SHELLS[c.prize][0].toLowerCase()} for Gus!${last ? " You are a shape star!" : ""}` : "You did it! Three stars!");
+}
+
+/* ---------- playing ---------- */
+const YES = ["Yes!", "Great!", "Wow!", "Super!"];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const an = (words) => `${/^[aeiou]/.test(words) ? "an" : "a"} ${words}`;
+const nameOf = (p) => `${p.size ? `${p.size} ` : ""}${p.color} ${p.shape}`;
+function replay(el, name) { if (!el) return; el.classList.remove(name); void el.getBoundingClientRect(); el.classList.add(name); }
+
+/* The drawing is 1100 x 400: Gus and the picture on the left, the thing in the middle, the pieces on the right. */
+let MIDDLE = 435;   // where the thing is; further right when there is no tray
+const TRAY = { x: 690, y: 8, w: 404, h: 384 };
+
+function play(i) {
+  const l = LEVELS[i], c = CHAPTERS[l.ch];
+  chapterNow = l.ch;
+  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🗺️ Map</button><span class="steps" id="steps"></span></div><svg id="board" viewBox="0 0 1100 400"></svg></div>`);
+  on("map", map);
+  game = { i, c, list: levelPlan(i), at: 0 };
+  build();
+  nudge();
+}
+
+function build() {
+  const g = game;
+  g.plan = g.list[g.at];
+  g.busy = false; g.line = ""; g.hint = null; g.nudges = 0; g.last = 0; g.pieces = []; g.chosen = null; g.drag = null; g.tap = null; g.use = null; g.quick = false;
+  $("steps").textContent = "⭐".repeat(g.at) + "⚪".repeat(BUILDS - g.at);
+  /* A new drawing each time, so the old one's clicks are gone. */
+  const old = $("board"), board = old.cloneNode(false);
+  old.replaceWith(board);
+  board.innerHTML = lines(`<g id="card"></g><g id="gus">${at(8, 208, `<g class="gus">${gus(save.shell)}</g>`, " scale(.94)")}</g><g id="middle"></g>
+    <rect id="tray" x="${TRAY.x}" y="${TRAY.y}" width="${TRAY.w}" height="${TRAY.h}" rx="26" fill="#fffdf6" fill-opacity=".82"/><g id="pieces"></g>`);
+  listen(board);
+  MIDDLE = g.plan.way === "turn" ? 620 : 435;
+  WAYS[g.plan.way](g.plan);
+}
+
+/* What to do now. "hint" gives the things to click, which glow if nothing happens for a while. */
+function task(line, hint) { game.line = line; game.hint = hint; game.busy = false; game.nudges = 0; touched(); say(line); }
+const touched = () => { if (game) game.touch = performance.now(); };
+function nudge() {
+  const g = game;
+  later(() => {
+    if (!g.busy && g.hint && !g.drag && g.nudges < 2 && performance.now() - g.touch > 13000) {
+      g.nudges++; touched();
+      for (const el of g.hint()) replay(el, "glow");
+      say(g.line);
+    }
+    nudge();
+  }, 1000);
+}
+
+/* ----- pieces: click one and then its place, or drag it ----- */
+const where = (e) => { const m = $("board").getScreenCTM(); return { x: (e.clientX - m.e) / m.a, y: (e.clientY - m.f) / m.d, on: document.elementsFromPoint(e.clientX, e.clientY) }; };
+const moveTo = (p, x, y, k) => { p.el.style.transform = `translate(${n1(x)}px, ${n1(y)}px) scale(${n1(k * 100) / 100})`; };
+const goHome = (p) => { p.el.classList.remove("held"); moveTo(p, p.home.x, p.home.y, p.home.k); };
+/* Puts the pieces in the tray. Small pieces are drawn a little bigger there, but big ones stay the biggest. */
+function fillTray(pieces, art = (p) => shapeArt(p)) {
+  const g = game, n = pieces.length, cols = n < 4 ? 2 : n < 5 ? 2 : n < 10 ? 3 : 4, rows = Math.ceil(n / cols), cw = TRAY.w / cols, ch = TRAY.h / rows;
+  const across = (p) => (p.rot % 180 ? [p.h, p.w] : [p.w, p.h]);
+  const fit = (p) => Math.min((cw - 22) / across(p)[0], (ch - 22) / across(p)[1], 1.3), biggest = Math.max(...pieces.map((p) => Math.max(p.w, p.h)));
+  g.chosen = null;
+  $("pieces").innerHTML = pieces.map((p, k) => `<g class="piece" data-piece="${k}" tabindex="0" role="button" aria-label="${p.label || nameOf(p)}"><g class="shown"></g></g>`).join("");
+  g.pieces = pieces.map((p, k) => {
+    const row = Math.floor(k / cols), inRow = Math.min(cols, n - row * cols), size = Math.max(p.w, p.h);
+    const scale = Math.min(fit(p), ((Math.min(cw, ch) - 22) * Math.sqrt(size / biggest)) / size * (cw > ch * 1.3 ? 1.2 : 1));
+    const it = { ...p, k, el: $("pieces").children[k], home: { x: TRAY.x + ((k % cols) + 0.5 + (cols - inRow) / 2) * cw, y: TRAY.y + (row + 0.5) * ch, k: Math.min(scale, fit(p)) } };
+    /* The whole square around a piece can be clicked. */
+    it.el.firstChild.outerHTML = `<rect class="hit" x="${-cw / 2 / it.home.k}" y="${-ch / 2 / it.home.k}" width="${cw / it.home.k}" height="${ch / it.home.k}"/><g class="body"><g class="pop-in">${art(p)}</g></g>`;
+    goHome(it);
+    return it;
+  });
+}
+const inTray = () => game.pieces.filter((p) => !p.gone);
+const elsOf = (list) => list.map((p) => p.el);
+function choosePiece(p) {
+  for (const q of game.pieces) q.el.classList.toggle("chosen", q === p);
+  game.chosen = p;
+}
+function takeOut(p) { p.gone = true; p.el.remove(); if (game.chosen === p) game.chosen = null; }
+/* A piece that doesn't go there jumps back. */
+function back(p) { goHome(p); choosePiece(null); replay(p.el.querySelector(".pop-in"), "wiggle"); noise.boing(); }
+
+/* A press counts at once, because small children move the mouse while they click. */
+function listen(board) {
+  const g = game;
+  const ready = () => { if (game !== g || g.busy || performance.now() - g.last < 200) return false; g.last = performance.now(); touched(); return true; };
+  const pick = (p) => { choosePiece(p); noise.pick(); if (!g.quick) say(p.spoken || cap(`${nameOf(p)}!`)); };
+  board.addEventListener("contextmenu", (e) => e.preventDefault());
+  board.addEventListener("pointerdown", (e) => {
+    if (e.button || g.drag || !ready()) return;
+    e.preventDefault();
+    const el = e.target.closest(".piece"), spot = where(e);
+    if (!el) { if (spot.x < TRAY.x) g.tap?.(spot); return; }
+    const p = g.pieces[el.dataset.piece];
+    /* The last piece is drawn on top, but only while it is held. */
+    g.drag = { p, id: e.pointerId, from: spot, moved: false };
+    try { board.setPointerCapture(e.pointerId); } catch (err) { /* already up */ }
+    pick(p);
+  });
+  board.addEventListener("pointermove", (e) => {
+    const d = g.drag;
+    if (!d || e.pointerId !== d.id) return;
+    const spot = where(e);
+    if (!d.moved && Math.hypot(spot.x - d.from.x, spot.y - d.from.y) < 12) return;
+    if (!d.moved) { d.moved = true; d.p.el.classList.add("held"); $("pieces").append(d.p.el); }
+    touched();
+    moveTo(d.p, spot.x, spot.y, Math.max(1, d.p.home.k));
+  });
+  const up = (e) => {
+    const d = g.drag;
+    if (!d || e.pointerId !== d.id) return;
+    g.drag = null;
+    if (game !== g) return;
+    d.p.el.classList.remove("held");
+    const spot = where(e);
+    /* Let go over the tray: it was a click with a shaky hand, so the piece stays chosen. */
+    if (e.type === "pointercancel" || !d.moved || spot.x > TRAY.x - 10) {
+      goHome(d.p);
+      if (g.quick && e.type !== "pointercancel" && Math.hypot(spot.x - d.from.x, spot.y - d.from.y) < 90) g.use(d.p, null);
+      return;
+    }
+    g.use(d.p, spot);
+  };
+  board.addEventListener("pointerup", up);
+  board.addEventListener("pointercancel", up);
+  board.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const el = e.target.closest(".piece"), slot = e.target.closest("[data-slot]");
+    if (!(el || slot) || !ready()) return;
+    if (el) { const p = g.pieces[el.dataset.piece]; pick(p); if (g.quick) g.use(p, null); return; }
+    const m = slot.getBoundingClientRect();
+    g.tap?.({ ...where({ clientX: m.x + m.width / 2, clientY: m.y + m.height / 2 }), on: [slot] });
+  });
+}
+
+/* ----- the thing in the middle ----- */
+/* "look" draws one part: it can be there, a hole, white or turned. */
+function drawThing(id, look) {
+  $("middle").innerHTML = at(MIDDLE, 200, `<g class="move" id="thing">${THINGS[id].parts.map((p, k) => look(p, k)).join("")}</g>`);
+}
+const slot = (p, k, body, todo, label = p.shape) => `<g transform="translate(${p.x} ${p.y})" data-slot="${k}" class="${todo ? "todo" : ""}" ${todo ? `tabindex="0" role="button" aria-label="${label}"` : ""}>${body}</g>`;
+const slotEl = (k) => $("thing").querySelector(`[data-slot="${k}"]`);
+/* The part that was clicked: the one under the mouse, or a near one. */
+function partAt(id, spot, todo, near = 70) {
+  const { parts } = THINGS[id];
+  for (const el of spot.on) { const s = el.closest?.("[data-slot]"); if (s && todo.includes(Number(s.dataset.slot))) return Number(s.dataset.slot); }
+  let best = null, least = Infinity;
+  for (const k of todo) {
+    const p = parts[k], far = Math.hypot(Math.max(0, Math.abs(spot.x - MIDDLE - p.x) - p.w / 2), Math.max(0, Math.abs(spot.y - 200 - p.y) - p.h / 2));
+    if (far < near && far < least) { least = far; best = k; }
+  }
+  return best;
+}
+const card = (body, y = 8, h = 176) => { $("card").innerHTML = `<rect x="12" y="${y}" width="180" height="${h}" rx="20" fill="#fffdf6"/>${body}`; };
+const picture = (id) => card(at(102, 96, thingArt(id, false), " scale(.42)"));
+
+/* Ready: it opens its eyes and does something silly. */
+async function ready(art, move, sound, line) {
+  const g = game;
+  g.busy = true; g.hint = null;
+  $("steps").textContent = "⭐".repeat(g.at + 1) + "⚪".repeat(BUILDS - g.at - 1);
+  await wait(450);
+  art();
+  chime([523, 659, 784, 1047]);
+  $("gus").innerHTML = at(8, 208, `<g class="gus">${gus(save.shell, "wow")}</g>`, " scale(.94)");
+  replay($("gus").querySelector(".gus"), "wiggle");
+  if (move) $("thing").classList.add(...move);
+  later(() => noise[sound](), 650);
+  await talk(`${oneOf(YES)} ${line}`);
+  await wait(700);
+  g.at++;
+  if (g.at < BUILDS) build(); else done(g.i);
+}
+const thingReady = (id) => ready(() => { $("thing").innerHTML = thingArt(id); }, ["move", THINGS[id].move], THINGS[id].noise, `${THINGS[id].name}! ${THINGS[id].say}`);
+
+const WAYS = {
+  /* 1: put each shape in the hole with the same shape. */
+  fit({ id, missing }) {
+    const g = game, { parts } = THINGS[id], holes = new Set(missing), put = {};
+    let wrong = 0;
+    const draw = () => drawThing(id, (p, k) => holes.has(k) ? slot(p, k, shapeArt(p, "rgba(255,255,255,.6)", 'class="hole"'), true, `place for ${an(p.shape)}`) : slot(p, k, shapeArt({ ...p, color: put[k] || p.color })));
+    draw();
+    picture(id);
+    fillTray(shuffle(missing).map((k) => ({ ...parts[k], x: 0, y: 0 })));
+    const line = "Put the shapes on!", hint = () => (g.chosen ? [...holes].filter((k) => fits(g.chosen, parts[k])).map(slotEl) : elsOf(inTray()));
+    g.use = (p, spot) => {
+      const list = [...holes], good = list.filter((k) => fits(p, parts[k])), hit = partAt(id, spot, good, 60);
+      if (hit !== null) {
+        holes.delete(hit); put[hit] = p.color; takeOut(p); draw();
+        replay(slotEl(hit).firstChild, "pop-in");
+        noise.clonk();
+        wrong = 0;
+        if (!holes.size) return thingReady(id);
+        say(`${oneOf(YES)} ${cap(p.shape)}!`);
+        g.hint = hint; touched();
+        return;
+      }
+      const other = partAt(id, spot, list);
+      if (other === null) { goHome(p); return; }
+      back(p);
+      const q = parts[other];
+      if (q.shape === p.shape && q.w * q.h !== p.w * p.h) say(q.w * q.h < p.w * p.h ? "Oops! Too big!" : "Oops! Too small!");
+      else if (q.shape === p.shape) say("Oops! Not here!");
+      else say(`Oops! This is a place for ${an(q.shape)}.`);
+      if (++wrong > 1) good.forEach((k) => replay(slotEl(k), "glow"));
+    };
+    g.tap = (spot) => {
+      if (g.chosen) return g.use(g.chosen, spot);
+      const k = partAt(id, spot, [...holes], 20);
+      if (k === null) return pokeGus(spot);
+      say(`${cap(an(parts[k].shape))} goes here!`);
+      inTray().filter((p) => fits(p, parts[k])).forEach((p) => replay(p.el, "glow"));
+    };
+    task(line, hint);
+  },
+
+  /* 2: take the right paint and paint the right shape. */
+  paint({ id, pots, steps }) {
+    const g = game, { parts } = THINGS[id], todo = new Set(steps.map((s) => s.k)), left = [...steps], colors = {};
+    let step, wrong = 0;
+    const draw = () => drawThing(id, (p, k) => todo.has(k) ? slot(p, k, shapeArt(p, "#fff"), true) : slot(p, k, shapeArt({ ...p, color: colors[k] || p.color })));
+    const rightPot = () => g.pieces.find((p) => p.color === step.color), rightParts = () => [...todo].filter((k) => parts[k].shape === step.shape);
+    const line = () => `Paint ${rightParts().length > 1 ? an(step.shape) : `the ${step.shape}`} ${step.color}!`;
+    const next = () => {
+      step = left.shift(); wrong = 0;
+      const p = parts[rightParts()[0]], k = 104 / Math.max(p.w, p.h);
+      card(`${at(88, 104, shapeArt({ ...p, color: step.color, w: p.w * k, h: p.h * k }))}${at(156, 40, pot(step.color), " scale(.5)")}`);
+      replay($("card"), "glow");
+      task(line(), () => (g.chosen === rightPot() ? rightParts().map(slotEl) : [rightPot().el]));
+    };
+    draw();
+    fillTray(pots.map((color) => ({ shape: "pot", color, w: 96, h: 110, rot: 0, label: `${color} paint`, spoken: cap(`${color}!`) })), (p) => pot(p.color));
+    g.use = (p, spot) => {
+      goHome(p);
+      const k = partAt(id, spot, [...todo]);
+      if (k === null) return;
+      if (p.color !== step.color) {
+        noise.boing(); choosePiece(null);
+        say(`That is ${p.color}. We want ${step.color}!`);
+        replay(rightPot().el, "glow");
+        return;
+      }
+      if (parts[k].shape !== step.shape) {
+        noise.boing(); replay(slotEl(k).firstChild, "wiggle");
+        say(`Oops! That is ${an(parts[k].shape)}. Find the ${step.shape}!`);
+        if (++wrong > 1) rightParts().forEach((n) => replay(slotEl(n), "glow"));
+        return;
+      }
+      todo.delete(k); colors[k] = step.color; draw();
+      replay(slotEl(k).firstChild, "pop-in");
+      noise.splat();
+      choosePiece(null);
+      if (!todo.size) return ready(() => { $("thing").insertAdjacentHTML("beforeend", faceArt(THINGS[id].face, id === "owl")); }, ["move", THINGS[id].move], THINGS[id].noise, `${THINGS[id].name}! ${THINGS[id].say}`);
+      g.busy = true;
+      say(`Splat! ${cap(step.color)} ${step.shape}!`);
+      later(next, 1700);
+    };
+    g.tap = (spot) => {
+      if (g.chosen) return g.use(g.chosen, spot);
+      if (partAt(id, spot, [...todo], 20) === null) return pokeGus(spot);
+      say("First, click a paint pot!");
+      replay(rightPot().el, "glow");
+    };
+    next();
+  },
+
+  /* 3: build the tower from the picture, from the bottom up. */
+  tower({ pieces, more }) {
+    const g = game, high = Math.min(84, 292 / pieces.length), all = pieces.map((p) => sized(p, high)), built = [], small = 330 / (high * pieces.length + 20) * 0.9, k = Math.min(0.72, small);
+    let wrong = 0;
+    const draw = () => {
+      $("middle").innerHTML = `<rect x="330" y="384" width="330" height="14" rx="7" fill="#a86a35"/>${at(495, 384, `<g id="thing" class="sway" style="--sway:${n1(built.length * 0.7)}deg">${towerArt(built)}</g>`)}`;
+      $("card").innerHTML = `<rect x="200" y="8" width="128" height="384" rx="20" fill="#fffdf6"/>${at(272, 378, towerArt(all), ` scale(${n1(k * 100) / 100})`)}${built.length < all.length ? at(216, 378 - (built.length + 0.5) * high * k, `<path class="spot" d="M-12 -7 H0 V-15 L14 0 L0 15 V7 H-12Z" fill="#ff8f1f"/>`) : ""}`;
+    };
+    draw();
+    fillTray(shuffle([...all, ...more.map((p) => sized(p, high))]));
+    g.quick = true;
+    const want = () => all[built.length], right = () => g.pieces.find((p) => !p.gone && same(p, want()));
+    const line = () => `${built.length ? "Now" : "First,"} the ${nameOf(want())}!`, hint = () => [right().el];
+    g.use = (p) => {
+      g.busy = true;
+      if (!same(p, want())) {
+        back(p);
+        say(`That is ${an(nameOf(p))}. We want the ${nameOf(want())}!`);
+        g.busy = false;
+        if (++wrong > 1) replay(right().el, "glow");
+        return;
+      }
+      wrong = 0;
+      moveTo(p, 495, 384 - (built.length + 0.5) * high, 1);
+      later(async () => {
+        built.push(want()); takeOut(p); draw();
+        noise.clonk();
+        chime([330 + built.length * 60], 0.08);
+        if (built.length < all.length) return task(line(), hint);
+        const top = oneOf(TOPPERS);
+        ready(() => { $("thing").insertAdjacentHTML("beforeend", at(0, -high * all.length, `<g class="pop-in">${top.art}</g>`)); }, null, top.noise, `A tall tower! ${top.say}`);
+      }, 320);
+    };
+    g.tap = pokeGus;
+    task(line(), hint);
+  },
+
+  /* 4: Gus sneezed. Turn the wrong shapes until they are right. */
+  turn({ id, by, wrong }) {
+    const g = game, { parts } = THINGS[id], turns = new Map(wrong.map((w) => [w.k, w.turn])), help = by === 90;
+    /* In the first levels a line shows how the shape must be. Later, only the small picture does. */
+    drawThing(id, (p, k) => slot(p, k, `${turns.has(k) && help ? shapeArt(p, "rgba(255,255,255,.5)", 'class="hole"') : ""}<g class="turn" style="transform: rotate(${turns.get(k) || 0}deg)">${shapeArt(p)}</g>`, turns.has(k)));
+    picture(id);
+    $("tray").remove();
+    noise.sneeze();
+    replay($("gus").querySelector(".gus"), "wiggle");
+    const hint = () => [...turns.keys()].map(slotEl);
+    let clicks = 0;
+    g.tap = (spot) => {
+      const k = partAt(id, spot, [...turns.keys()]);
+      if (k === null) return pokeGus(spot);
+      const turn = turns.get(k) + by, fine = turn % looksSame(parts[k]) === 0;
+      slotEl(k).querySelector(".turn").style.transform = `rotate(${turn}deg)`;
+      noise.creak();
+      if (!fine) { turns.set(k, turn); if (++clicks % 6 === 0) say("Look at the picture!"); return; }
+      turns.delete(k);
+      slotEl(k).classList.remove("todo");
+      slotEl(k).querySelector(".hole")?.remove();
+      noise.clonk();
+      replay(slotEl(k), "glow");
+      if (!turns.size) return thingReady(id);
+      say(`${oneOf(YES)} The ${parts[k].shape} is good! ${turns.size} more!`);
+      touched();
+    };
+    task(turns.size > 1 ? "Oh no! Click the wrong shapes to turn them!" : "Oh no! Click the wrong shape to turn it!", hint);
+  },
+
+  /* 5: a monster asks for a shape and a color. */
+  party({ monster, steps }) {
+    const g = game, has = {}, hard = g.i % LEVEL_COUNT;
+    let n = 0, wrong = 0;
+    g.quick = true;
+    const draw = (spots) => { $("middle").innerHTML = at(MIDDLE, 196, `<g class="move" id="thing">${monsterArt(monster, has)}</g>${spots ? PLACES[steps[n].place][2].map(([x, y]) => at(x, y, `<circle class="spot hole" r="${PLACES[steps[n].place][1] * 0.42}" fill="rgba(255,255,255,.7)"/>`)).join("") : ""}`, " scale(.98)"); };
+    const line = () => { const { place, want } = steps[n]; return PLACES[place][0] ? `${cap(nameOf(want))}s for my ${place}, please!` : `${cap(an(nameOf(want)))} for my ${place}, please!`; };
+    const right = () => g.pieces.find((p) => same(p, steps[n].want));
+    const next = () => {
+      const { place, want, choices } = steps[n];
+      wrong = 0;
+      draw(true);
+      const big = (p, s) => { const q = partySize(p, place), k = s / Math.max(partySize({ ...p, size: "" }, place).w, 1); return { ...q, w: q.w * k, h: q.h * k }; };
+      /* First the card shows the piece itself. Later it shows the shape and the color apart, to put together. */
+      card(hard < 2 ? at(102, 96, shapeArt(big(want, 110)))
+        : `${at(62, 84, shapeArt(big(want, 82), "#fff"))}${want.size ? at(62, 156, `<g fill="none" stroke-width="3"><circle cx="-16" r="${want.size === "small" ? 8 : 6}" ${want.size === "small" ? `fill="${INK}"` : ""}/><circle cx="16" r="14" ${want.size === "big" ? `fill="${INK}"` : ""}/></g>`) : ""}${at(116, 92, '<path d="M-8 0 H8 M0 -8 V8" stroke-width="5"/>')}${at(155, 96, pot(want.color), " scale(.62)")}`);
+      fillTray(choices.map((p) => partySize(p, "hat")));
+      task(line(), () => [right().el]);
+    };
+    g.use = (p) => {
+      const { place, want } = steps[n];
+      g.busy = true;
+      if (!same(p, want)) {
+        back(p);
+        say(`That is ${an(nameOf(p))}. I want ${an(nameOf(want))}!`);
+        g.busy = false;
+        if (++wrong > 1) replay(right().el, "glow");
+        return;
+      }
+      const [x, y] = PLACES[place][2][0];
+      moveTo(p, MIDDLE + x, 196 + y, 0.8);
+      later(() => {
+        has[place] = want; takeOut(p); n++; draw(false);
+        noise.splat();
+        replay($("thing"), "wiggle");
+        if (n === steps.length) return ready(() => {}, ["move", "dance"], "giggle", oneOf(PARTY_JOKES));
+        say(`${oneOf(YES)} Thank you!`);
+        later(next, 1500);
+      }, 320);
+    };
+    g.tap = pokeGus;
+    draw(true);
+    g.busy = true;
+    say(`Hello! I am ${monster.name}!`);
+    later(next, 1900);
+  },
+};
+/* Gus is ticklish. */
+function pokeGus(spot) {
+  if (spot.x > 200 || spot.y < 210) return;
+  replay($("gus").querySelector(".gus"), "wiggle");
+  noise.giggle();
+  say(oneOf(["Hee, hee! That tickles!", "Oops! I need a nap.", "Do you like my mustache?"]));
+}
+
+/* ---------- grown-ups ---------- */
+const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`;
+function saveBackup() {
+  const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
+  link.download = `shape-builder-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  $("backup-note").textContent = `Backup file made: ${link.download}`;
+}
+async function loadBackup(file) {
+  if (!file) return;
+  const note = $("backup-note");
+  let loaded;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.game !== KEY || !data.save) throw new Error("not a backup");
+    loaded = clean(data.save);
+  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
+  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  const use = document.createElement("button");
+  use.className = "small";
+  use.textContent = "Use the backup";
+  use.addEventListener("click", () => {
+    save = loaded; store(); labelMusic(); grownUps();
+    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+  });
+  note.append(use);
+}
+function grownUps() {
+  show("grown", `<div class="panel"><h1>Grown-ups</h1>
+    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
+    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+    <p id="backup-note" role="status"></p><p id="sound-note"></p>
+    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all games</button><button class="grey small" id="reset">Erase progress</button></div>`);
+  on("home", () => home());
+  on("open", () => { save.open = true; store(); map(); });
+  on("backup", saveBackup);
+  on("load", () => $("file").click());
+  $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
+  /* Says why the music can or can't be heard. */
+  later(() => {
+    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
+    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+  }, 1500);
+  let sure = false;
+  on("reset", (e) => {
+    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    save = fresh(); store(); labelMusic(); home();
+  });
+}
+
+/* Start with the tune of the newest chapter reached. */
+chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
+home();
+</script>
+</body>
+</html>

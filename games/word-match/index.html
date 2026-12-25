@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script src="../../web.js"></script>
+<title>Bo's Silly Words</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; padding: 8px 12px 84px; text-align: center; color: #33294a; user-select: none;
+    font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
+    background: linear-gradient(#a8e6ff, #c9f0a8 80%); background-attachment: fixed;
+  }
+  body.food { background: linear-gradient(#ffe3a3, #ffc9b8 80%); background-attachment: fixed; }
+  body.go { background: linear-gradient(#bfe0ff, #cfd3dc 80%); background-attachment: fixed; }
+  body.house { background: linear-gradient(#d9ccff, #fbe4f2 80%); background-attachment: fixed; }
+  body.party { background: linear-gradient(#ff9fc4, #ffe48a 80%); background-attachment: fixed; }
+  .panel { max-width: 1080px; margin: 0 auto; background: #fffdf6; border: 6px solid #0f8b8d; border-radius: 28px; padding: 10px 20px 14px; }
+  h1 { font-size: 38px; margin: 0; color: #0b7476; }
+  h2 { font-size: 26px; margin: 4px 0; }
+  p { font-size: 22px; margin: 6px 0; }
+  button {
+    font: inherit; font-size: 24px; font-weight: bold; cursor: pointer; border: 0; border-radius: 18px;
+    padding: 9px 22px; margin: 5px; color: #fff; background: #2b7d4f; box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+  }
+  button:active { transform: translateY(3px); }
+  button:focus-visible { outline: 6px solid #ffb400; outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.blue { background: #2f66c4; }
+  button.grey { background: #6b6b78; }
+  button.small { font-size: 18px; padding: 6px 14px; }
+  button.big { font-size: min(46px, 6.5dvh); padding: 6px 60px; border-radius: 30px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+  svg { display: block; }
+  .wear { width: 92px; padding: 5px; background: #fff; border: 5px solid #cfe6e6; font-size: 34px; min-height: 92px; }
+  .wear.on { border-color: #ffb400; background: #fff4d0; }
+  .wear svg { width: 100%; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
+  .chapter { border-radius: 20px; padding: 6px 8px; background: #dff5cf; }
+  .chapter.food { background: #ffe9c4; } .chapter.go { background: #dbe8f9; } .chapter.house { background: #e8defc; } .chapter.party { background: #ffdbe8; }
+  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; }
+  .chapter h2 svg { width: 64px; height: 64px; }
+  .level { width: 66px; padding: 6px 0; margin: 3px; line-height: 1.15; background: #0f7f81; }
+  .level small { font-size: 20px; }
+
+  /* Playing: Bo on the left, the question and the big answers on the right. */
+  .play { background: rgba(255, 253, 246, .93); border-radius: 24px; padding: 6px 14px 10px; max-width: 1240px; margin: 0 auto; }
+  .dots { font-size: 26px; letter-spacing: 3px; }
+  .dots i { font-style: normal; opacity: .25; } .dots i.on { opacity: 1; }
+  .stage { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .side { flex: none; width: 190px; }
+  .side button { margin: 0; padding: 0; background: none; box-shadow: none; width: 100%; }
+  .main { flex: 1; min-width: 0; }
+  .ask { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 17dvh; }
+  .ask > svg { width: 21dvh; height: 21dvh; }
+  .word { font-size: min(13dvh, 96px); font-weight: bold; line-height: 1.15; padding: 0 .35em .08em; border-radius: 22px; background: #fff; border: 5px solid #33294a; white-space: nowrap; color: #33294a; }
+  .word.long { font-size: min(9.500dvh, 66px, 6vw); }
+  .word .gap { display: inline-block; min-width: .75em; position: relative; color: #d6336c; border-bottom: 6px dashed #d6336c; line-height: 1; }
+  .word .gap.fill { border-color: transparent; }
+  .word .fly { position: absolute; left: 0; right: 0; animation: fly 1.1s .3s forwards; }
+  @keyframes fly { to { transform: translate(260px, -140px) rotate(500deg) scale(.4); opacity: 0; } }
+  .ear { font-size: 40px; padding: 8px 18px; background: #2f66c4; }
+  .answers { --size: min(250px, 41dvh, calc((min(100vw, 1240px) - 290px) / var(--n) - 18px)); display: flex; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+  .opt { position: relative; margin: 0; padding: 4px; width: var(--size); min-height: calc(var(--size) * .5); color: #33294a; background: #fff; border: 6px solid #9cc9ca; border-radius: 28px; font-size: calc(var(--size) * .3); line-height: 1.2; touch-action: none; }
+  .opt svg { width: 100%; pointer-events: none; }
+  .opt:hover { border-color: #ffb400; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .cell .opt { padding: calc(var(--size) * .08) 4px; }
+  .letter .opt { width: min(150px, 25dvh); min-height: min(150px, 25dvh); font-size: min(96px, 16dvh); }
+  .opt.no { opacity: .22; transform: scale(.8); }
+  .opt.pick { border-color: #ffb400; background: #fff1c2; transform: scale(1.06); }
+  .opt.yes { border-color: #2fa35e; background: #e5fae0; animation: yes 1s 2; }
+  .opt.gone { visibility: hidden; }
+  @keyframes yes { 25% { transform: rotate(-9deg) scale(1.12); } 50% { transform: translateY(-14px) scale(1.12); } 75% { transform: rotate(9deg) scale(1.12); } }
+  .pairs { --size: min(185px, 27dvh, calc((min(100vw, 1240px) - 290px) / var(--n) - 18px)); }
+  .pairs .opt { font-size: calc(var(--size) * .34); }
+  .pairs .words .opt { min-height: calc(var(--size) * .52); }
+  .pairs .words { margin-bottom: 14px; }
+  .pairs b { display: block; height: 1.2em; font-size: calc(var(--size) * .2); }
+  .bubble { background: #fff; border: 5px solid #0f8b8d; border-radius: 50%; padding: 1dvh 2dvh; }
+  .bubble svg { width: 21dvh; height: 21dvh; }
+  .glow { animation: glow .6s infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 10px #ffc93c; } }
+  .hop { display: inline-block; animation: hop .5s 5; }
+  @keyframes hop { 50% { transform: translateY(-20px) rotate(4deg); } }
+  .show button { background: #fff; border: 4px solid #cfe6e6; padding: 3px 8px; color: #33294a; }
+  .show { gap: 0; }
+  .show button { font-size: 20px; line-height: 1.2; }
+  .show svg { width: min(92px, 13dvh); height: min(92px, 13dvh); margin: auto; }
+  .show > svg { width: min(130px, 19dvh); height: min(130px, 19dvh); margin: 0 6px; }
+  .bo { margin: 0 auto; max-height: 28dvh; }
+  #subtitles {
+    position: fixed; z-index: 4; pointer-events: none; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 690px);
+    background: rgba(24, 14, 48, .93); color: #fff; font-size: 27px; font-weight: bold; padding: 8px 22px; border-radius: 16px;
+  }
+  #subtitles:empty, #subtitles.old, #subtitles.off { display: none; }
+  #subtitles .now { color: #ffd54a; }
+  #switches, #again { position: fixed; z-index: 5; bottom: 14px; margin: 0; }
+  #switches { left: 10px; display: flex; gap: 8px; } #switches button { margin: 0; } #again { right: 10px; }
+  @media (max-width: 760px) {
+    body { padding-bottom: 150px; }
+    #subtitles-button span { display: none; }
+    #subtitles { bottom: 62px; max-width: 96vw; font-size: 20px; }
+    .stage { flex-direction: column; gap: 4px; } .side { width: 90px; } .main { width: 100%; }
+    .answers { --size: min(250px, 30dvh, calc((100vw - 60px) / min(var(--n), 2) - 14px)); }
+    .pairs { --size: min(150px, calc((100vw - 60px) / var(--n) - 14px)); }
+    .ask { gap: 6px; } .word.long { font-size: 34px; } .ear { font-size: 28px; padding: 6px 10px; }
+    h1 { font-size: 28px; } .level { width: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hop, .opt.yes, .glow { animation: none; } .glow { outline: 7px solid #ffc93c; } .word .fly { animation-duration: .01s; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="subtitles"></div>
+<div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
+<button class="blue small" id="again">🔊 Say again</button>
+<script>
+"use strict";
+
+/* ---------- drawings (all original) ----------
+   Each one is drawn on a 100 x 100 square: { word, joke, art, extra, seat }.
+   "extra" is the funny part that is left out when an animal sits on the thing in chapter 5; "seat" is where it sits. */
+const INK = "#33294a";
+const eye = (x, y, r = 6, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${INK}" stroke="none"/>`;
+const eyes = (x, x2, y, r = 6, dx = 0, dy = 0) => eye(x, y, r, dx, dy) + eye(x2, y, r, dx, dy);
+const smile = (x, y, w = 8, d = 6) => `<path d="M${x - w} ${y} Q${x} ${y + d * 2} ${x + w} ${y}" fill="none"/>`;
+const laugh = (x, y, w = 9, d = 11) => `<path d="M${x - w} ${y} H${x + w} Q${x + w} ${y + d} ${x} ${y + d} Q${x - w} ${y + d} ${x - w} ${y}Z" fill="#8c2f45"/><ellipse cx="${x}" cy="${y + d - 3}" rx="${w * 0.5}" ry="2.5" fill="#ff8fa3" stroke="none"/>`;
+const wheel = (x, y, r = 10) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#4a4358"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#fff"/>`;
+const legs = (x, x2, y, c = INK) => `<path d="M${x} ${y} V94 h-7 M${x2} ${y} V94 h7" fill="none" stroke="${c}" stroke-width="4.5"/>`;
+const windowBox = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d6f1ff"/>`;
+/* An animal sitting down: body, tummy and two feet. */
+const sit = (c, tummy) => `<ellipse cx="50" cy="76" rx="25" ry="20" fill="${c}"/><ellipse cx="50" cy="79" rx="15" ry="14" fill="${tummy}" stroke="none"/><ellipse cx="35" cy="93" rx="10" ry="5" fill="${c}"/><ellipse cx="65" cy="93" rx="10" ry="5" fill="${c}"/>`;
+
+const ANIMALS = {
+  cat: { word: "cat", joke: "Meow! The cat has pants!", art: `<path d="M72 82 Q98 80 90 56" fill="none" stroke="${INK}" stroke-width="10"/><path d="M72 82 Q98 80 90 56" fill="none" stroke="#8ea4c8" stroke-width="6"/>${sit("#8ea4c8", "#e6edf8")}<path d="M27 74 H73 Q75 86 68 92 H58 L50 85 L42 92 H32 Q25 86 27 74Z" fill="#fff"/><g fill="#ff5c7a" stroke="none"><circle cx="36" cy="81" r="3"/><circle cx="50" cy="79" r="3"/><circle cx="64" cy="81" r="3"/></g><path d="M25 26 L23 4 L43 14Z M75 26 L77 4 L57 14Z" fill="#8ea4c8"/><ellipse cx="50" cy="36" rx="29" ry="24" fill="#8ea4c8"/><path d="M50 13 V21 M41 14 V20 M59 14 V20" stroke="#5f77a0" stroke-width="4"/>${eyes(39, 61, 33, 7, 1, 0)}<path d="M46 42 H54 L50 46Z" fill="#ff7f96"/><path d="M50 46 Q46 53 41 49 M50 46 Q54 53 59 49 M23 40 L6 36 M23 45 L7 48 M77 40 L94 36 M77 45 L93 48" fill="none" stroke-width="2"/>` },
+  dog: { word: "dog", joke: "Woof! The dog has a wig!", art: `${sit("#c98a54", "#f3dcc0")}<ellipse cx="50" cy="40" rx="27" ry="24" fill="#c98a54"/><path d="M26 30 Q6 34 14 60 Q24 66 29 48Z M74 30 Q94 34 86 60 Q76 66 71 48Z" fill="#7d4f2c"/><ellipse cx="50" cy="51" rx="15" ry="11" fill="#f3dcc0"/>${eyes(40, 60, 36, 6, 0, 1)}<ellipse cx="50" cy="46" rx="7" ry="5" fill="${INK}"/><path d="M50 51 V55 M42 55 Q50 60 58 55" fill="none"/><path d="M50 57 h9 v8 q-4.500 6 -9 0Z" fill="#ff7f96"/><g fill="#ffd83d"><circle cx="24" cy="26" r="9"/><circle cx="76" cy="26" r="9"/><circle cx="31" cy="15" r="10"/><circle cx="69" cy="15" r="10"/><circle cx="50" cy="11" r="11"/></g>` },
+  pig: { word: "pig", joke: "Oink! The pig can dance!", art: `<path d="M30 74 L12 60 M70 74 L88 60" stroke-width="9"/><path d="M30 74 L12 60 M70 74 L88 60" stroke="#ffb0c4" stroke-width="5"/>${sit("#ffb0c4", "#ffd5df")}<path d="M24 72 L8 86 L18 84 L20 92 L30 85 L36 93 L43 86 L50 94 L57 86 L64 93 L70 85 L80 92 L82 84 L92 86 L76 72Z" fill="#a77bea"/><path d="M29 24 L26 4 L44 14Z M71 24 L74 4 L56 14Z" fill="#ff8fa8"/><circle cx="50" cy="38" r="27" fill="#ffb0c4"/>${eyes(39, 61, 31, 6, 0, -1)}<ellipse cx="50" cy="44" rx="12" ry="8" fill="#ff8fa8"/><g fill="${INK}" stroke="none"><ellipse cx="45.500" cy="44" rx="2.200" ry="3.500"/><ellipse cx="54.500" cy="44" rx="2.200" ry="3.500"/></g>${smile(50, 55, 8, 4)}` },
+  hen: { word: "hen", joke: "Cluck! An egg on top!", art: `<path d="M42 84 V94 h-8 M58 84 V94 h8" fill="none" stroke="#e8902a" stroke-width="5"/><path d="M72 62 Q94 54 92 38 Q82 40 74 50Z" fill="#d9663a"/><path d="M26 66 Q26 44 34 34 Q36 22 50 22 Q64 22 66 36 Q78 50 78 66 Q74 88 50 88 Q28 88 26 66Z" fill="#f08a4b"/><path d="M42 24 Q38 12 46 16 Q50 8 54 16 Q62 12 58 24Z" fill="#e0353f"/>${eyes(42, 57, 34, 6, 1, 1)}<path d="M44 43 H56 L50 52Z" fill="#ffc53a"/><path d="M50 52 Q44 60 50 62 Q56 60 50 52Z" fill="#e0353f"/><path d="M54 66 Q66 78 74 62 Q64 58 54 66Z" fill="#ffd0a8"/><ellipse cx="50" cy="8" rx="8" ry="9.500" fill="#fff" transform="rotate(14 50 8)"/>` },
+  cow: { word: "cow", joke: "Moo! Pop goes the gum!", art: `${sit("#fff", "#ffe1e6")}<path d="M28 70 Q36 62 40 74 Q36 84 27 80Z" fill="#54465e" stroke="none"/><path d="M30 18 Q18 16 20 4 Q30 6 37 15 M70 18 Q82 16 80 4 Q70 6 63 15" fill="#f3dfb4"/><ellipse cx="17" cy="29" rx="11" ry="6" fill="#fff" transform="rotate(18 17 29)"/><ellipse cx="83" cy="29" rx="11" ry="6" fill="#54465e" transform="rotate(-18 83 29)"/><path d="M27 30 Q27 13 50 13 Q73 13 73 30 L70 52 H30Z" fill="#fff"/><path d="M56 13 Q73 14 73 30 L72 40 Q56 38 56 13Z" fill="#54465e" stroke="none"/>${eyes(40, 61, 30, 6.500, 0, 2)}<ellipse cx="50" cy="50" rx="24" ry="12" fill="#ffb3c4"/><circle cx="41" cy="46" r="2.500" fill="${INK}"/><circle cx="59" cy="46" r="2.500" fill="${INK}"/><circle cx="50" cy="65" r="14" fill="#ff5fa8"/><path d="M42 62 Q43 56 48 55" fill="none" stroke="#fff" stroke-width="3.500"/>` },
+  fox: { word: "fox", joke: "Boing! Look at the eyes!", art: `<path d="M68 88 Q100 92 94 58 Q90 48 84 60 Q80 76 66 78Z" fill="#f0732e"/><path d="M94 60 Q90 48 84 60 Q88 66 94 60Z" fill="#fff"/>${sit("#f0732e", "#fff")}<path d="M24 32 L20 6 L42 20Z M76 32 L80 6 L58 20Z" fill="#f0732e"/><path d="M22 34 Q26 18 50 18 Q74 18 78 34 Q66 52 50 60 Q34 52 22 34Z" fill="#f0732e"/><path d="M22 35 Q38 34 50 48 Q62 34 78 35 Q66 52 50 60 Q34 52 22 35Z" fill="#fff" stroke="none"/><path d="M22 34 Q34 52 50 60 Q66 52 78 34" fill="none"/><path d="M45 52 H55 L50 60Z" fill="${INK}"/><path d="M39 32 l-5 -4 l6 -3 l-7 -4 l5 -4 M61 32 l5 -4 l-6 -3 l7 -4 l-5 -4" fill="none"/>${eye(34, 11, 8, -2, 2)}${eye(66, 11, 8, 2, 2)}` },
+  bee: { word: "bee", joke: "Buzz! The bee has boots!", art: `<ellipse cx="26" cy="34" rx="20" ry="13" fill="#dff4ff" transform="rotate(28 26 34)"/><ellipse cx="74" cy="34" rx="20" ry="13" fill="#dff4ff" transform="rotate(-28 74 34)"/><path d="M42 78 V86 M58 78 V86" stroke-width="5"/><path d="M35 82 H47 V94 H28 Q28 88 35 88Z M65 82 H53 V94 H72 Q72 88 65 88Z" fill="#e0353f"/><ellipse cx="50" cy="60" rx="25" ry="23" fill="#ffd02e"/><path d="M26 56 H74 M28 69 H72" stroke-width="8"/><path d="M42 16 Q38 4 30 6 M58 16 Q62 4 70 6" fill="none"/><circle cx="29" cy="6" r="4" fill="${INK}"/><circle cx="71" cy="6" r="4" fill="${INK}"/><circle cx="50" cy="31" r="20" fill="#ffd02e"/>${eyes(42, 58, 28, 6.500, 0, 1)}${laugh(50, 38, 7, 8)}` },
+  frog: { word: "frog", joke: "Ribbit! Yum, a sweet!", art: `<path d="M26 82 Q4 78 10 94 H36Z M74 82 Q96 78 90 94 H64Z" fill="#5cb84c"/>${sit("#6cc94f", "#e4f7c4")}<circle cx="32" cy="18" r="13" fill="#6cc94f"/><circle cx="68" cy="18" r="13" fill="#6cc94f"/><ellipse cx="50" cy="40" rx="33" ry="22" fill="#6cc94f"/>${eyes(32, 68, 17, 8, 1, 2)}<path d="M24 42 Q50 60 76 42" fill="none"/><path d="M60 50 Q70 66 82 54" fill="none" stroke="${INK}" stroke-width="9"/><path d="M60 50 Q70 66 82 54" fill="none" stroke="#ff7f96" stroke-width="5"/><path d="M88 56 V84" stroke-width="4"/><circle cx="88" cy="48" r="11" fill="#ff5c9a"/><path d="M88 48 q4 -4 5 1 q-1 6 -7 4 q-5 -5 1 -10" fill="none" stroke="#fff"/>` },
+};
+
+const FOOD = {
+  egg: { word: "egg", joke: "Run, egg, run!", art: `${legs(40, 60, 76)}<path d="M24 54 L10 44 M76 54 L90 64" stroke-width="4.500"/><path d="M50 6 C70 6 79 34 79 54 Q77 82 50 82 Q23 82 21 54 C21 34 30 6 50 6Z" fill="#fff6e6"/><path d="M22 34 L34 28 L38 36 L46 24" fill="none" stroke="#b9a88a"/>${eyes(41, 60, 46, 8, 2, 0)}${laugh(51, 60)}` },
+  jam: { word: "jam", joke: "Uh-oh! Sticky jam!", art: `<path d="M20 30 H80 V82 Q80 94 68 94 H32 Q20 94 20 82Z" fill="#d6244f"/><path d="M16 10 H84 V30 H78 V44 Q74 52 70 44 V32 H46 V56 Q41 64 36 56 V32 H16Z" fill="#ff5c7a"/><rect x="16" y="8" width="68" height="16" rx="5" fill="#fff"/><g fill="#ff9db0" stroke="none"><rect x="26" y="10" width="9" height="12"/><rect x="45" y="10" width="9" height="12"/><rect x="64" y="10" width="9" height="12"/></g>${eyes(56, 71, 60, 7, -2, 1)}${smile(62, 73)}<path d="M28 72 l4 8 l6 -5" fill="none" stroke="#ff8fa3"/>` },
+  pie: { word: "pie", joke: "Hot, hot, hot!", art: `<path d="M8 56 H92 L80 86 Q78 92 70 92 H30 Q22 92 20 86Z" fill="#8ea4c8"/><path d="M4 58 Q4 48 12 48 Q16 20 50 20 Q84 20 88 48 Q96 48 96 58 Q88 66 80 58 Q72 66 64 58 Q56 66 50 58 Q42 66 34 58 Q26 66 18 58 Q10 66 4 58Z" fill="#eab35e"/><path d="M34 30 l4 8 M50 26 v9 M66 30 l-4 8" stroke="#a86a22" stroke-width="3.500"/><path d="M30 14 Q24 8 30 2 M50 14 Q44 8 50 0 M70 14 Q64 8 70 2" fill="none" stroke="#e0353f" stroke-width="3.500"/>${eyes(38, 62, 46, 7, 0, 2)}<path d="M44 70 H56 V82 Q50 90 44 82Z" fill="#ff7f96"/><path d="M36 70 H64" fill="none"/>` },
+  nut: { word: "nut", joke: "Wow! A very strong nut!", art: `${legs(40, 60, 80)}<path d="M24 50 Q8 60 8 40 L4 32 Q8 24 15 29 L17 40 M76 50 Q92 60 92 40 L96 32 Q92 24 85 29 L83 40" fill="#c98a54"/><path d="M24 40 H76 Q80 74 50 86 Q20 74 24 40Z" fill="#c98a54"/><path d="M16 42 Q16 14 50 14 Q84 14 84 42 Q50 50 16 42Z" fill="#7d4f2c"/><path d="M50 14 V4" stroke-width="6"/><path d="M28 30 l6 6 M44 24 l6 6 M62 26 l6 6 M36 38 l5 3 M58 38 l5 3" stroke="#a9744a"/>${eyes(41, 60, 56, 7, 0, 0)}<path d="M35 47 L46 51 M66 47 L55 51" stroke-width="3.500"/><path d="M42 68 H59 V75 H42Z M50 68 V75" fill="#fff" stroke-width="2"/>` },
+  ham: { word: "ham", joke: "What a cool ham!", art: `<path d="M74 28 L88 14 Q84 4 92 4 Q98 4 96 12 Q102 18 94 21 L80 36Z" fill="#fff"/><path d="M12 66 Q10 30 44 24 Q70 14 82 30 Q90 44 78 66 Q64 92 36 90 Q14 86 12 66Z" fill="#c95a4a"/><ellipse cx="42" cy="58" rx="29" ry="30" fill="#ff9daa"/><ellipse cx="42" cy="58" rx="23" ry="24" fill="#ffb9c2" stroke="none"/><g fill="#2a2140"><rect x="19" y="44" width="21" height="14" rx="5"/><rect x="45" y="44" width="21" height="14" rx="5"/><path d="M40 48 H45"/></g><path d="M25 48 l6 -1 M51 48 l6 -1" stroke="#fff"/>${smile(43, 68, 10, 5)}` },
+  cake: { word: "cake", joke: "Happy birthday, cake!", seat: 30, art: `<path d="M12 48 Q12 28 50 28 Q88 28 88 48 V82 Q88 94 50 94 Q12 94 12 82Z" fill="#ffe0a3"/><path d="M12 48 Q12 28 50 28 Q88 28 88 48 V58 Q82 68 76 58 Q70 50 64 60 Q58 70 50 58 Q44 50 36 60 Q28 70 24 58 Q16 66 12 56Z" fill="#7ad3c4"/><g fill="#ff5c9a" stroke-width="2"><circle cx="20" cy="80" r="4"/><circle cx="80" cy="80" r="4"/><circle cx="50" cy="87" r="4"/></g>${eyes(38, 62, 46, 7, 0, 1)}${laugh(50, 68, 10, 11)}`, extra: `<path d="M50 30 V12 M28 33 V18 M72 33 V18" stroke="${INK}" stroke-width="8"/><path d="M50 30 V12 M28 33 V18 M72 33 V18" stroke="#ff8fb8" stroke-width="4"/><path d="M50 11 Q43 5 50 -2 Q57 5 50 11Z M28 17 Q21 11 28 4 Q35 11 28 17Z M72 17 Q65 11 72 4 Q79 11 72 17Z" fill="#ff9d2e"/>` },
+  milk: { word: "milk", joke: "Moo! says the milk!", art: `<path d="M26 34 L38 12 H72 L78 34 V92 H26Z" fill="#fff"/><path d="M38 12 V4 H72 V12Z M26 34 H78" fill="#5b9df0"/><path d="M38 12 L50 34" fill="none"/><path d="M26 76 Q38 70 42 82 Q42 92 34 92 H26Z M78 44 Q66 44 68 54 Q72 60 78 58Z M60 92 Q58 82 68 82 Q76 84 74 92Z" fill="#54465e" stroke="none"/><path d="M26 34 V92 H78 V34" fill="none"/>${eyes(42, 60, 48, 7, 0, 1)}<ellipse cx="51" cy="66" rx="14" ry="8" fill="#ffb3c4"/><circle cx="46" cy="65" r="2" fill="${INK}"/><circle cx="56" cy="65" r="2" fill="${INK}"/><path d="M26 44 Q10 40 8 52 Q18 56 26 50Z M78 40 Q92 34 96 46 Q86 52 78 47Z" fill="#fff"/>` },
+  pear: { word: "pear", joke: "Shh! The pear is asleep!", art: `<path d="M46 22 Q46 10 54 4" fill="none" stroke="#6b4426" stroke-width="5"/><path d="M34 34 Q36 16 50 16 Q64 16 66 34 Q68 46 80 58 Q92 94 50 94 Q8 94 20 58 Q32 46 34 34Z" fill="#c5d93b"/><path d="M36 62 Q42 68 48 62 M54 62 Q60 68 66 62" fill="none"/><ellipse cx="51" cy="76" rx="5" ry="6" fill="#8c2f45"/><path d="M32 34 Q34 8 60 12 L88 28 L66 36 Q48 28 32 34Z" fill="#6a86e8"/><circle cx="88" cy="28" r="6" fill="#fff"/><path d="M78 44 h9 l-9 9 h9 M90 60 h6 l-6 6 h6" fill="none" stroke="#6a86e8" stroke-width="3"/>` },
+};
+
+const GO = {
+  car: { word: "car", joke: "Beep! The car has a nose!", seat: 26, art: `<path d="M24 50 Q28 26 40 26 H62 Q74 26 80 50Z" fill="#d6f1ff"/><path d="M52 26 V50"/><path d="M4 66 Q4 50 20 49 H82 Q96 52 96 68 V80 H4Z" fill="#3fb6e8"/>${wheel(25, 82, 12)}${wheel(74, 82, 12)}<circle cx="86" cy="58" r="4" fill="#ffe27a"/>`, extra: `${eyes(42, 62, 40, 7, 1, 1)}<circle cx="52" cy="54" r="10" fill="#ff5c7a"/><circle cx="48" cy="50" r="3" fill="#fff" stroke="none"/>` },
+  bus: { word: "bus", joke: "What big teeth, bus!", seat: 16, art: `<rect x="5" y="14" width="90" height="66" rx="11" fill="#e8483f"/>${windowBox(13, 23, 20, 18)}${windowBox(40, 23, 20, 18)}${windowBox(67, 23, 20, 18)}${wheel(24, 82, 11)}${wheel(76, 82, 11)}`, extra: `<circle cx="24" cy="33" r="5" fill="${INK}" stroke="none"/><circle cx="76" cy="33" r="5" fill="${INK}" stroke="none"/><path d="M20 50 H80 Q78 70 50 70 Q22 70 20 50Z" fill="#fff"/><path d="M23 59 Q50 64 77 59 M34 50 V67 M50 50 V70 M66 50 V67" fill="none" stroke-width="2"/>` },
+  van: { word: "van", joke: "Look! A fish in the van!", art: `<path d="M5 80 V30 Q5 20 15 20 H66 Q76 20 82 36 L88 50 Q96 52 96 62 V80Z" fill="#8f6be0"/><path d="M60 28 H67 Q73 32 78 48 H60Z" fill="#d6f1ff"/><rect x="12" y="28" width="40" height="28" rx="5" fill="#6cc4f5"/><path d="M40 42 L50 34 V50Z M18 42 Q28 30 40 42 Q28 54 18 42Z" fill="#ff9d2e"/>${eye(25, 40, 3.500, -1, 0)}<path d="M5 66 H96" stroke="#fff" stroke-width="4"/>${wheel(25, 82, 11)}${wheel(74, 82, 11)}<circle cx="90" cy="60" r="3.500" fill="#ffe27a"/>` },
+  bike: { word: "bike", joke: "Bump, bump! Square wheels!", art: `<g fill="none" stroke-width="6"><rect x="6" y="54" width="34" height="34" rx="3" transform="rotate(12 23 71)"/><rect x="60" y="54" width="34" height="34" rx="3" transform="rotate(-10 77 71)"/></g><path d="M23 71 L38 42 H64 L48 71Z M38 42 L48 71 M64 42 L77 71 M64 42 L60 26 H74" fill="none" stroke="#e0353f" stroke-width="6"/><path d="M27 38 Q38 30 50 37 Q40 44 27 38Z" fill="#54465e"/><circle cx="48" cy="71" r="5" fill="#ffd23f"/><path d="M4 95 L16 91 L30 96 L46 91 L62 96 L80 91 L96 95" fill="none" stroke="#8a8396" stroke-width="3"/><circle cx="76" cy="26" r="4" fill="#ffd23f"/>` },
+  boat: { word: "boat", joke: "The sail is a sock!", seat: 56, art: `<path d="M8 58 H92 Q86 88 70 88 H30 Q14 88 8 58Z" fill="#e8903a"/><path d="M12 70 H88" stroke="#fff" stroke-width="5"/><path d="M0 90 Q12 80 24 90 T48 90 T72 90 T98 90" fill="none" stroke="#2f8fd8" stroke-width="7"/>`, extra: `<path d="M34 58 V4" stroke="#7d4f2c" stroke-width="5"/><path d="M36 6 H60 V32 L82 38 Q92 46 82 54 H46 Q36 50 36 40Z" fill="#b6e34b"/><path d="M36 14 H60 M36 23 H60" stroke="#fff" stroke-width="4"/><path d="M36 6 H60 V32 L82 38 Q92 46 82 54 H46 Q36 50 36 40Z" fill="none"/>` },
+  jet: { word: "jet", joke: "Flap, flap! It is a bird jet!", art: `<path d="M12 44 L4 18 L22 22 L34 42Z" fill="#ff5c7a"/><path d="M8 48 Q10 38 30 38 H70 Q92 40 98 54 Q90 66 68 66 H28 Q10 64 8 48Z" fill="#fff"/><path d="M76 41 Q88 43 93 51 H76Z" fill="#6cc4f5"/>${eye(66, 48, 5, 1, 0)}<path d="M96 52 L100 56 L91 60Z" fill="#ffb52e"/><path d="M30 54 H58 Q58 70 48 90 Q44 82 40 90 Q36 80 31 87 Q29 78 24 82 Q22 64 30 54Z" fill="#ffb52e"/><path d="M36 64 v8 M46 64 v10" stroke="#c97a0c"/><path d="M34 38 Q36 20 28 8 Q44 8 52 20 Q56 30 54 38Z" fill="#ffb52e"/><path d="M12 88 h12 M2 78 h10 M4 98 h14" stroke="#9ab8d8" stroke-width="4"/>` },
+  train: { word: "train", joke: "Toot! The train blows bubbles!", art: `<rect x="54" y="30" width="38" height="46" rx="4" fill="#2fa35e"/>${windowBox(63, 38, 20, 16)}<path d="M50 30 H96 V22 H50Z" fill="#ffd23f"/><rect x="10" y="44" width="48" height="32" rx="10" fill="#ff8a3d"/><path d="M19 45 L16 30 H36 L33 45Z" fill="#54465e"/><path d="M10 76 L2 86 H20Z" fill="#ffd23f"/><path d="M8 76 H94" stroke-width="5"/>${wheel(28, 84, 9)}${wheel(50, 84, 9)}${wheel(78, 82, 12)}<g fill="#dff4ff" stroke="#5b9df0"><circle cx="26" cy="20" r="7"/><circle cx="14" cy="9" r="6"/><circle cx="38" cy="8" r="7"/><circle cx="54" cy="12" r="4"/></g>${eyes(24, 40, 56, 6, -1, 0)}${smile(32, 66, 7, 4)}` },
+  sub: { word: "sub", joke: "I can see you!", art: `<rect x="38" y="28" width="28" height="22" rx="5" fill="#ff6fae"/><path d="M52 28 V14 H70" fill="none" stroke="${INK}" stroke-width="9"/><path d="M52 28 V14 H70" fill="none" stroke="#c9ccd8" stroke-width="5"/>${eye(76, 13, 10, 3, 1)}<path d="M14 52 L2 40 V84 L14 74Z" fill="#ffd23f"/><ellipse cx="54" cy="64" rx="42" ry="24" fill="#ff6fae"/><g fill="#d6f1ff"><circle cx="32" cy="62" r="8"/><circle cx="54" cy="62" r="8"/><circle cx="76" cy="62" r="8"/></g><path d="M50 61 h1 M57 61 h1 M51 65 q3 3 6 0" fill="none"/><g fill="#dff4ff" stroke="#2f8fd8" stroke-width="2"><circle cx="8" cy="28" r="4"/><circle cx="18" cy="18" r="5"/><circle cx="14" cy="6" r="3"/></g><path d="M2 95 Q14 87 26 95 T50 95 T74 95 T98 95" fill="none" stroke="#2f8fd8" stroke-width="4"/>` },
+};
+
+const HOUSE = {
+  hat: { word: "hat", joke: "Boo! Who is in the hat?", art: `<path d="M26 72 L22 18 Q50 6 78 18 L74 72Z" fill="#7b4bc4"/><path d="M25 58 L24.500 48 Q50 56 75.500 48 L75 58 Q50 66 25 58Z" fill="#ffd23f"/><ellipse cx="50" cy="76" rx="44" ry="13" fill="#7b4bc4"/><ellipse cx="50" cy="78" rx="27" ry="8" fill="#241a38"/>${eyes(43, 57, 78, 5, 0, 0)}<path d="M50 14 Q38 -2 52 2 Q66 -4 58 14Z" fill="#7ad3c4"/>` },
+  bed: { word: "bed", joke: "Ha ha! What big feet!", seat: 60, art: `<path d="M8 18 V94 M92 44 V94" stroke-width="7"/><path d="M8 26 Q20 16 28 30 V62 H8Z" fill="#c98a54"/><rect x="8" y="60" width="84" height="20" rx="4" fill="#fff"/><path d="M12 52 Q14 44 26 46 Q38 46 36 60 H12Z" fill="#fff"/><path d="M34 60 Q36 54 44 56 L90 58 V80 H34Z" fill="#5fb6e8"/><g fill="#ffd23f" stroke="none"><circle cx="46" cy="70" r="4"/><circle cx="62" cy="68" r="4"/><circle cx="78" cy="72" r="4"/></g>`, extra: `<g fill="#ffc9a3"><path d="M54 58 Q50 34 58 26 Q70 22 72 34 V58Z M74 58 Q72 34 80 24 Q92 22 92 34 V58Z"/><circle cx="56" cy="20" r="4"/><circle cx="63" cy="17" r="4"/><circle cx="70" cy="20" r="5"/><circle cx="78" cy="17" r="4"/><circle cx="85" cy="14" r="4"/><circle cx="92" cy="18" r="5"/></g>` },
+  cup: { word: "cup", joke: "Quack! A duck in the cup!", art: `<circle cx="46" cy="28" r="18" fill="#ffd83d"/><path d="M42 11 Q38 1 48 4 Q54 0 52 11" fill="#ffd83d"/>${eyes(40, 54, 24, 5, 0, 0)}<path d="M38 32 Q47 27 56 32 Q47 41 38 32Z" fill="#ff8a2a"/><path d="M74 54 Q96 50 92 68 Q88 80 72 78" fill="none" stroke="${INK}" stroke-width="10"/><path d="M74 54 Q96 50 92 68 Q88 80 72 78" fill="none" stroke="#ff7f96" stroke-width="5"/><path d="M16 44 H76 L72 84 Q70 94 60 94 H32 Q22 94 20 84Z" fill="#ff7f96"/><g fill="#fff" stroke="none"><circle cx="32" cy="60" r="5"/><circle cx="50" cy="72" r="5"/><circle cx="62" cy="56" r="5"/><circle cx="34" cy="82" r="5"/></g>` },
+  sock: { word: "sock", joke: "Pee-yew! A smelly sock!", art: `<path d="M34 8 H66 V50 L86 64 Q96 78 84 90 Q76 94 66 92 L42 80 Q34 74 34 62Z" fill="#4fb8a8"/><path d="M34 8 H66 V20 H34Z" fill="#ffd23f"/><path d="M34 32 H66 M34 44 H66" stroke="#fff" stroke-width="5"/><path d="M34 8 H66 V50 L86 64 Q96 78 84 90 Q76 94 66 92 L42 80 Q34 74 34 62Z" fill="none"/><ellipse cx="86" cy="78" rx="7" ry="8" fill="#ffc9a3"/><path d="M20 26 Q12 18 20 10 M14 52 Q6 44 14 36 M22 76 Q14 68 22 60" fill="none" stroke="#7fae3a" stroke-width="4"/>${eyes(44, 57, 56, 5, 0, 1)}<path d="M44 69 q4 -5 8 0 t8 0" fill="none"/>` },
+  box: { word: "box", joke: "Hello! A hand in the box!", seat: 46, art: `<path d="M12 48 H88 V94 H12Z" fill="#dda662"/><path d="M12 48 L2 60 L16 66 M88 48 L98 60 L84 66" fill="#c48a48"/><rect x="42" y="48" width="16" height="18" fill="#f6dcae" stroke-width="2"/>`, extra: `<path d="M42 48 V26 H58 V48Z" fill="#6a86e8"/><path d="M42 27 Q30 24 30 16 Q34 10 40 18 Q36 2 43 2 Q48 2 48 14 Q50 -2 55 2 Q59 6 56 16 Q62 4 66 8 Q68 12 62 20 Q62 27 58 28Z" fill="#ffc9a3"/>${eyes(30, 70, 78, 6, 0, -2)}${smile(50, 80, 9, 5)}` },
+  bag: { word: "bag", joke: "Burp! The bag ate my lunch!", art: `<path d="M34 34 Q34 8 50 8 Q66 8 66 34" fill="none" stroke-width="6"/><path d="M20 32 H80 L88 86 Q88 94 80 94 H20 Q12 94 12 86Z" fill="#ff8a3d"/>${eyes(37, 63, 48, 8, 0, 2)}<path d="M24 64 Q50 58 76 64 Q74 86 50 86 Q26 86 24 64Z" fill="#8c2f45"/><path d="M30 63 l4 8 l5 -9 M61 62 l5 9 l4 -8" fill="#fff" stroke-width="2"/><path d="M42 72 Q58 60 74 76 Q58 82 42 80Z" fill="#ffd83d"/><path d="M74 76 l5 4" stroke-width="4"/>` },
+  key: { word: "key", joke: "Dance, little key!", art: `<path d="M48 82 L36 90 L28 84 M56 82 L66 94 L76 92" fill="none" stroke-width="4.500"/><path d="M45 44 H59 V84 H45Z M59 62 H74 V70 H66 V76 H59Z" fill="#ffc93c"/><path d="M36 46 L16 58 L10 48 M66 42 L84 36 L90 22" fill="none" stroke-width="4.500"/><circle cx="52" cy="28" r="25" fill="#ffc93c"/>${eyes(43, 61, 24, 6.500, 1, -1)}${laugh(52, 35, 9, 10)}` },
+  pot: { word: "pot", joke: "The pot has noodle hair!", art: `<path d="M20 44 Q8 40 12 24 Q18 6 34 14 Q42 0 56 8 Q72 0 78 14 Q94 20 84 44Z" fill="#ffe08a"/><path d="M22 42 Q20 26 32 24 Q40 26 38 42 M40 42 Q36 16 52 18 Q62 20 58 42 M62 42 Q62 24 74 26 Q82 30 78 42 M12 40 Q4 52 12 62 M88 40 Q98 50 90 60" fill="none" stroke="#e0a800" stroke-width="3.500"/><path d="M14 44 H86 V80 Q86 94 72 94 H28 Q14 94 14 80Z" fill="#7d8aa5"/><path d="M14 54 H4 V64 H14 M86 54 H96 V64 H86" fill="#54465e"/><circle cx="44" cy="9" r="7" fill="#c95a3a"/>${eyes(38, 62, 60, 8, 0, 1)}${laugh(50, 73, 10, 11)}` },
+};
+
+const draw = (art) => `<svg viewBox="-3 -5 106 106" aria-hidden="true"><g stroke="${INK}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
+const picture = (d) => draw(d.art + (d.extra || ""));
+/* An animal on a thing, for chapter 5. */
+const mixed = (a, thing) => draw(`<g transform="translate(19 39) scale(.62)">${thing.art}</g><g transform="translate(23 ${39 + thing.seat * 0.62 - 96 * 0.54 + 3}) scale(.54)">${a.art}</g>`);
+
+/* Bo, a small shaggy yak in yellow boots. */
+const WEAR = {
+  none: "",
+  party: `<path d="M44 24 L60 -10 L76 24Z" fill="#ff5c9a"/><path d="M50 12 H70 M54 2 H66" stroke="#fff" stroke-width="4"/><circle cx="60" cy="-11" r="6" fill="#ffd23f"/>`,
+  spoon: `<path d="M34 22 Q34 -2 60 -2 Q86 -2 86 22Z" fill="#c9ccd8"/><path d="M28 22 H92" stroke-width="6"/><circle cx="60" cy="-5" r="5" fill="#e0353f"/><path d="M74 0 L92 -12" stroke="#e8903a" stroke-width="6"/>`,
+  wheel: `<path d="M36 22 Q36 -4 60 -4 Q84 -4 84 22Z" fill="#e8483f"/><path d="M30 22 H98 Q96 14 84 14 H36Z" fill="#e8483f"/><path d="M60 -4 V22" stroke="#fff" stroke-width="7"/><circle cx="60" cy="-7" r="4" fill="#ffd23f"/>`,
+  pants: `<path d="M32 26 V4 H88 V26 L72 28 L60 16 L48 28Z" fill="#fff"/><path d="M32 8 H88" stroke="#ff5c7a" stroke-width="5"/><g fill="#5b9df0" stroke="none"><circle cx="43" cy="18" r="3.500"/><circle cx="77" cy="18" r="3.500"/><circle cx="60" cy="13" r="2.500"/></g>`,
+  crown: `<path d="M34 24 L30 -6 L46 8 L60 -12 L74 8 L90 -6 L86 24Z" fill="#ffd23f"/><g fill="#e0353f"><circle cx="46" cy="17" r="3.500"/><circle cx="60" cy="15" r="4.500"/><circle cx="74" cy="17" r="3.500"/></g>`,
+};
+const FACES = {
+  smile: `${eye(74, 50, 9, 1, 1)}${smile(60, 82, 14, 5)}`,
+  eat: `${eye(74, 48, 9, 0, 3)}<ellipse cx="60" cy="87" rx="15" ry="11" fill="#8c2f45"/><ellipse cx="60" cy="93" rx="8" ry="4" fill="#ff8fa3" stroke="none"/>`,
+  sneeze: `<path d="M66 46 L80 52 L66 56" fill="none" stroke-width="3.500"/><ellipse cx="60" cy="87" rx="12" ry="9" fill="#8c2f45"/><g fill="#a8dcff" stroke-width="1.500"><circle cx="98" cy="74" r="4"/><circle cx="108" cy="64" r="3"/><circle cx="110" cy="82" r="5"/></g>`,
+};
+const bo = (face, wear, width) => `<svg class="bo" width="${width}" viewBox="0 -22 120 152" style="max-width:100%" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M38 108 V122 H28 Q24 128 30 128 H54 V108Z M82 108 V122 H92 Q96 128 90 128 H66 V108Z" fill="#ffd23f"/>
+  <path d="M34 30 Q10 30 8 6 Q20 20 40 18Z M86 30 Q110 30 112 6 Q100 20 80 18Z" fill="#fff0cf"/>
+  <path d="M28 40 Q32 14 60 14 Q88 14 92 40 Q108 66 104 96 L96 106 L90 100 L84 112 L76 104 L68 115 L60 105 L52 115 L44 104 L36 112 L30 100 L24 106 L16 96 Q12 66 28 40Z" fill="#23b5b0"/>
+  <path d="M24 74 l4 9 M94 76 l-5 9 M34 94 l5 8 M86 94 l-5 8" stroke="#128784"/>
+  ${FACES[face]}
+  <ellipse cx="60" cy="70" rx="24" ry="13" fill="#ffb27a"/><ellipse cx="51" cy="68" rx="3" ry="4" fill="${INK}"/><ellipse cx="69" cy="68" rx="3" ry="4" fill="${INK}"/>
+  <path d="M60 12 Q34 14 30 42 L36 56 L41 48 L46 60 L52 48 L58 56 Q58 40 72 30 Q80 26 84 24 Q76 10 60 12Z" fill="#0f8b8d"/>
+  ${WEAR[wear]}</g></svg>`;
+
+/* ---------- chapters ----------
+   "way" is how the chapter plays:
+     find    see a word, click its picture
+     feed    see a picture, click its word
+     pairs   put every word with its picture
+     letter  a letter of the word is gone, click it
+     mix     read a few words ("cat on a bus"), click the right silly picture
+   Each level: pool = how many words of the chapter it uses, rounds, n = how many answers to choose from.
+   "read" levels don't say the word at once: the child tries to read first. "close" levels use words that look alike.
+   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
+const _ = null;
+const tune = (parts, order, rest) => ({ ...rest, notes: [...order].flatMap((p) => parts[p][0]), bass: [...order].flatMap((p) => parts[p][1]) });
+const CHAPTERS = [
+  {
+    name: "Silly Pets", body: "pets", way: "find", words: ANIMALS, icon: "cat", prize: "party",
+    story: "This is Bo. Bo wants to see the animals. Look at the word. Click the picture!",
+    levels: [{ pool: 4, rounds: 4, n: 2 }, { pool: 6, rounds: 5, n: 3 }, { pool: 8, rounds: 5, n: 3, read: true }, { pool: 8, rounds: 6, n: 4, read: true, close: true }],
+    tune: tune({
+      A: [[0, _, 4, _, 7, _, 4, _, 9, _, 7, _, 4, _, _, _, 5, _, 9, _, 12, _, 9, _, 7, _, _, _, 7, _, _, _], [0, 9, 5, 7]],
+      B: [[0, _, 4, _, 7, _, 4, _, 12, _, 11, 9, 7, _, _, _, 7, _, 11, _, 14, _, 11, _, 12, _, _, _, 0, _, _, _], [0, 0, 7, 0]],
+      C: [[9, 9, _, 12, 9, _, 5, _, 7, 7, _, 12, 7, _, 4, _, 2, 2, _, 7, 11, _, 7, _, 4, _, 7, _, 12, _, _, _], [5, 0, 7, 0]],
+    }, "ABCB", { beat: 0.19, bar: 8, volume: 0.22, voice: "pluck", minor: [9], low: [0, 4], chord: [2, 6] }),
+  },
+  {
+    name: "Yum, Bo!", body: "food", way: "feed", words: FOOD, icon: "cake", prize: "spoon",
+    story: "Bo is hungry! Look at the food. Then click the word. Bo eats words!",
+    levels: [{ pool: 4, rounds: 4, n: 2 }, { pool: 6, rounds: 5, n: 2 }, { pool: 8, rounds: 5, n: 3 }, { pool: 8, rounds: 6, n: 3, close: true }],
+    tune: tune({
+      A: [[7, _, 11, _, 14, _, 12, _, 11, _, 9, _, 11, _, 7, _, 4, _, _, _, 9, _, 6, _, 2, _, _, _], [7, 7, 4, 2]],
+      B: [[7, _, 11, _, 14, _, 16, _, 12, _, 7, _, 14, _, 12, _, 9, _, 7, _, _, _, _, _], [7, 0, 2, 7]],
+      C: [[16, _, 16, _, 12, _, 14, _, 14, _, 11, _, 12, _, 9, _, 6, _, 7, _, 11, _, 14, _], [0, 7, 2, 7]],
+    }, "BCB", { beat: 0.22, bar: 6, volume: 0.24, voice: "box", minor: [4], low: [0], chord: [2, 4] }),
+  },
+  {
+    name: "Beep, beep!", body: "go", way: "pairs", words: GO, icon: "bus", prize: "wheel",
+    story: "Oh no! Bo mixed the names. Click a word. Then click its picture!",
+    levels: [{ pool: 4, rounds: 2, n: 2 }, { pool: 6, rounds: 2, n: 3 }, { pool: 8, rounds: 2, n: 4 }, { pool: 8, rounds: 3, n: 4, close: true }],
+    tune: tune({
+      A: [[5, 5, _, 9, 12, _, 9, _, 14, _, 12, _, 10, _, _, _, 12, 12, _, 7, 4, _, 7, _, 9, _, 5, _, 5, _, _, _], [5, 10, 0, 5]],
+      B: [[14, _, 14, _, 17, _, 14, _, 12, _, 9, _, 5, _, _, _, 10, _, 10, _, 14, _, 10, _, 12, _, _, _, 16, _, _, _], [10, 5, 10, 0]],
+    }, "AABA", { beat: 0.17, bar: 8, volume: 0.36, voice: "horn", minor: [], low: [0, 2, 4, 6], chord: [3, 7] }),
+  },
+  {
+    name: "Achoo!", body: "house", way: "letter", words: HOUSE, icon: "sock", prize: "pants",
+    story: "Achoo! Bo sneezed, and the letters flew away! Put them back.",
+    levels: [{ pool: 5, rounds: 4, n: 2, spot: "first" }, { pool: 8, rounds: 5, n: 3, spot: "first" }, { pool: 8, rounds: 5, n: 3, spot: "last" }, { pool: 8, rounds: 6, n: 3, spot: "middle" }],
+    tune: tune({
+      A: [[9, _, _, 12, 16, _, 12, _, 14, _, _, 9, 5, _, _, _, 11, _, _, 8, 4, _, 8, _, 9, _, _, _, 4, _, _, _], [9, 2, 4, 9]],
+      B: [[12, _, 12, 11, 12, _, 7, _, 9, _, 9, 7, 9, _, 5, _, 8, _, 11, _, 14, _, 11, _, 12, _, 9, _, 9, _, _, _], [0, 5, 4, 9]],
+    }, "ABAB", { beat: 0.21, bar: 8, volume: 0.3, voice: "wood", minor: [9, 2], low: [0, 4], chord: [2, 6] }),
+  },
+  {
+    name: "What a mess!", body: "party", way: "mix", words: ANIMALS, icon: "pig", prize: "crown",
+    things: { bus: GO.bus, bed: HOUSE.bed, box: HOUSE.box, cake: FOOD.cake, car: GO.car, boat: GO.boat },
+    story: "Ha ha! What a mess! Who is on the bed? Read the words. Click the picture!",
+    levels: [{ pool: 6, rounds: 4, n: 2 }, { pool: 8, rounds: 5, n: 3 }, { pool: 8, rounds: 5, n: 3, read: true }, { pool: 8, rounds: 6, n: 4, read: true }],
+    tune: tune({
+      A: [[2, _, 6, _, 9, 9, 6, _, 7, _, 11, _, 14, _, 11, _, 13, _, 9, _, 16, _, 13, _, 14, _, 9, _, 6, _, _, _], [2, 7, 9, 2]],
+      B: [[14, 14, 11, _, 14, _, 18, _, 16, 16, 13, _, 9, _, _, _, 11, 11, 7, _, 11, _, 14, _, 9, _, 13, _, 16, _, _, _], [11, 9, 7, 9]],
+    }, "AABA", { beat: 0.16, bar: 8, volume: 0.28, voice: "bell", minor: [11], low: [0, 4], chord: [2, 6] }),
+  },
+];
+const LEVEL_COUNT = 4;   // levels in each chapter
+const LEVELS = CHAPTERS.flatMap((c, ch) => c.levels.map((l) => ({ ch, ...l })));
+
+/* ---------- questions ---------- */
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+/* How much two words look alike. */
+const alike = (a, b) => (a[0] === b[0] ? 2 : 0) + (a.at(-1) === b.at(-1) ? 1 : 0) + ([...a].some((x, i) => i && x === b[i]) ? 1 : 0);
+/* The words of one question: the right one and others. Easy levels use words that look very different. */
+function choose(word, l, pool) {
+  const others = shuffle(pool.filter((w) => w !== word));
+  others.sort((a, b) => (l.close ? alike(b, word) - alike(a, word) : (alike(a, word) > 1) - (alike(b, word) > 1)));
+  return shuffle([word, ...others.slice(0, l.n - 1)]);
+}
+const gapAt = (word, spot) => (spot === "first" ? 0 : spot === "last" ? word.length - 1 : [...word].findIndex((x) => "aeiou".includes(x)));
+/* Letters that look or sound alike are never offered together, and some letters would make a bad word. */
+const TWINS = ["bdpq", "mn", "cks", "gj", "vw", "xs"];
+const BAD = { hat: "f", sock: "c", bag: "f", cup: "m" };
+function letters(word, l) {
+  const right = word[gapAt(word, l.spot)], from = l.spot === "middle" ? "aeiou" : "bdfghkmnprst";
+  const out = [right];
+  for (const x of shuffle(from)) {
+    if (out.length < l.n && !out.includes(x) && !(BAD[word] || "").includes(x) && !out.some((y) => TWINS.some((t) => t.includes(x) && t.includes(y)))) out.push(x);
+  }
+  return shuffle(out);
+}
+/* Silly pictures: the wrong ones have another animal, another thing, or both. */
+function mixes(animal, thing, l, c) {
+  const a2 = shuffle(Object.keys(c.words).slice(0, l.pool).filter((x) => x !== animal))[0], t2 = shuffle(Object.keys(c.things).filter((x) => x !== thing))[0];
+  return shuffle([[animal, thing], ...[[a2, thing], [animal, t2], [a2, t2]].slice(0, l.n - 1)]);
+}
+/* All the questions of a level: { word, options } for each one. */
+function questions(l) {
+  const c = CHAPTERS[l.ch], pool = Object.keys(c.words).slice(0, l.pool), order = shuffle(pool);
+  if (c.way === "pairs") return Array.from({ length: l.rounds }, () => {
+    const word = order.shift() || shuffle(pool)[0], options = choose(word, l, pool);
+    for (const w of options) if (order.includes(w)) order.splice(order.indexOf(w), 1);
+    return { word, options };
+  });
+  const things = c.things && shuffle(Object.keys(c.things));
+  return order.slice(0, l.rounds).map((word, i) => {
+    if (c.way === "letter") return { word, right: word[gapAt(word, l.spot)], options: letters(word, l) };
+    if (c.way !== "mix") return { word, right: word, options: choose(word, l, pool) };
+    const thing = things[i % things.length], text = (x) => `${x[0]} on a ${x[1]}`;
+    return { word: text([word, thing]), right: text([word, thing]), options: mixes(word, thing, l, c).map(text) };
+  });
+}
+
+/* ---------- saved progress (stays on this computer) ---------- */
+const KEY = "word-match-v1";
+const fresh = () => ({ wear: "none", musicOff: false, done: [], open: false });
+let save = fresh();
+/* Fills in anything missing or damaged, so an old or edited save still opens. */
+function clean(data) {
+  const s = Object.assign(fresh(), data);
+  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
+  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : [];
+  if (!won(s).includes(s.wear)) s.wear = "none";
+  s.open = s.open === true;
+  s.musicOff = s.musicOff === true;
+  return s;
+}
+const levelId = (i) => `${LEVELS[i].ch + 1}-${i % LEVEL_COUNT + 1}`;
+const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.includes(levelId(i)));
+const won = (s) => ["none", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
+const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
+
+/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
+   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
+   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
+const RETRIES = 4;
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
+if (!stored && location.protocol === "file:" && retry < RETRIES) {
+  location.replace(`#retry${retry + 1}`);
+  location.reload();
+} else if (retry) location.replace("#");
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+
+/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
+let screenNow = "";
+function sync() {
+  try {
+    const other = localStorage.getItem(KEY);
+    if (!other || other === JSON.stringify(save)) return;
+    save = clean(JSON.parse(other));
+  } catch (e) { return; }
+  labelMusic();
+  ({ home, map, grown: grownUps })[screenNow]?.();
+}
+window.addEventListener("storage", sync);
+window.addEventListener("focus", sync);
+
+/* ---------- voice and sounds ---------- */
+/* Every spoken line goes through say(), so every spoken line has a subtitle. */
+const $ = (id) => document.getElementById(id);
+const subtitles = $("subtitles");
+/* ---------- subtitles: on or off, and how long they stay ---------- */
+/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
+const SUBTITLES_KEY = "games-subtitles-v1";
+const subtitlesButton = document.getElementById("subtitles-button");
+let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+function keepSubtitle(ms) {
+  subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
+  subtitles.classList.remove("old");
+  clearTimeout(subtitleTimer);
+  subtitleTimer = setTimeout(() => subtitles.classList.add("old"), subtitleUntil - performance.now());
+}
+function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text)); }
+function setSubtitles(on) {
+  subtitlesOn = on;
+  subtitles.classList.toggle("off", !on);
+  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+}
+function readSubtitles() {
+  try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
+}
+subtitlesButton.addEventListener("click", () => {
+  setSubtitles(!subtitlesOn);
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  subtitlesButton.blur();
+});
+window.addEventListener("storage", readSubtitles);
+window.addEventListener("focus", readSubtitles);
+readSubtitles();
+
+let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+function say(text) {
+  lastLine = text;
+  subtitles.replaceChildren();
+  const words = [...text.matchAll(/\S+/g)].map((m) => {
+    const el = document.createElement("span");
+    el.textContent = m[0];
+    subtitles.append(el, " ");
+    return { el, start: m.index };
+  });
+  newSubtitle(text);
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
+  u.lang = u.voice ? u.voice.lang : "en-GB";
+  u.rate = 0.85;
+  /* Highlights the word being said, on voices that report it. */
+  const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
+  u.onboundary = (e) => {
+    if (e.name === "word") mark(e.charIndex);
+    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+  };
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
+  voice = u;
+  voiceUntil = performance.now() + 1500 + text.length * 120;
+  speechSynthesis.speak(u);
+}
+$("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
+
+let audio;
+function chime(notes, volume = 0.15) {
+  try {
+    audio = audio || new AudioContext();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.1;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch (e) { /* no sound */ }
+}
+
+/* ---------- background music ---------- */
+let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
+/* Overtones as [times the note, how loud, how long], played with a wave shape. */
+const VOICES = {
+  pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
+  box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
+  horn: ["sawtooth", 0.28, [[1, 0.45, 1], [2, 0.12, 0.7]]],
+  bell: ["sine", 1.1, [[1, 1, 1], [3, 0.2, 0.6], [4, 0.1, 0.4]]],
+  wood: ["sine", 0.35, [[1, 1, 1], [4, 0.3, 0.25]]],
+};
+function note(step, t, volume, longer = 1) {
+  const f = 261.63 * 2 ** (step / 12), [wave, length, parts] = VOICES[CHAPTERS[tuneNow].tune.voice];
+  for (const [times, part, long] of parts) {
+    const o = audio.createOscillator(), g = audio.createGain(), end = t + length * long * longer;
+    o.type = wave;
+    o.frequency.value = f * times;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume * part, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g).connect(tuneOut);
+    o.start(t); o.stop(end);
+  }
+}
+function playMusic() {
+  if (!musicOut || audio.state !== "running") return;
+  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+    if (tuneOut) tuneOut.disconnect();
+    tuneOut = audio.createGain();
+    tuneOut.connect(musicOut);
+    tuneNow = chapterNow; tick = 0; nextTime = 0;
+  }
+  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
+  const quiet = save.musicOff || document.hidden;
+  musicOut.gain.setTargetAtTime(quiet ? 0 : performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
+  if (quiet) return;
+  if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
+  const { notes, bass, bar, beat, volume, minor, low, chord } = CHAPTERS[tuneNow].tune;
+  while (nextTime < audio.currentTime + 1.5) {
+    const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
+    if (n !== null) note(n, nextTime, volume, 1.5);
+    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
+    if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
+    if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
+    tick++;
+    nextTime += beat;
+  }
+}
+/* Browsers only allow sound after the first click or key. */
+function wakeMusic() {
+  if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
+  try {
+    audio = audio || new AudioContext();
+    musicOut = audio.createGain();
+    musicOut.gain.value = 0;
+    musicOut.connect(audio.destination);
+    audio.resume();
+    setInterval(playMusic, 200);
+  } catch (e) { /* no music */ }
+}
+document.addEventListener("click", wakeMusic);
+document.addEventListener("keydown", wakeMusic);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
+const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+$("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
+labelMusic();
+
+/* ---------- screens ---------- */
+const app = $("app");
+const capital = (s) => s[0].toUpperCase() + s.slice(1);
+let game = null, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+/* Runs fn when the voice has finished (or should have), but not before "least" ms. */
+function afterVoice(fn, least) {
+  const start = performance.now();
+  const look = () => (performance.now() > voiceUntil || performance.now() - start > 7000 ? fn() : later(look, 150));
+  later(look, least);
+}
+function show(name, html) {
+  timers.forEach(clearTimeout); timers = [];
+  if (name !== "play") game = null;
+  screenNow = name;
+  document.body.className = CHAPTERS[chapterNow].body;
+  app.innerHTML = html;
+  subtitles.replaceChildren(); lastLine = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  voiceUntil = 0;
+  window.scrollTo(0, 0);
+}
+const on = (id, fn) => $(id).addEventListener("click", fn);
+/* The first game that is not finished yet, so that Play always goes on from there. */
+const nextLevel = () => Math.max(0, LEVELS.findIndex((l, i) => !save.done.includes(levelId(i))));
+
+function home() {
+  const mine = won(save);
+  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><button class="grey small" id="grown">Grown-ups</button></div>
+    <h1>Bo's Silly Words</h1>
+    ${bo("smile", save.wear, 200)}
+    <div class="row"><button class="big glow" id="go">▶ Play</button><button class="blue" id="map">🗺️ Map</button></div>
+    <h2>Hats for Bo</h2>
+    <div class="row">${Object.keys(WEAR).map((id) => `<button class="wear ${save.wear === id ? "on" : ""}" data-wear="${id}" aria-label="hat: ${id}" aria-pressed="${save.wear === id}" ${mine.includes(id) ? "" : "disabled"}>${mine.includes(id) ? bo("smile", id, 72) : "🔒"}</button>`).join("")}</div></div>`);
+  for (const b of app.querySelectorAll("[data-wear]")) b.addEventListener("click", () => { save.wear = b.dataset.wear; store(); home(); say(save.wear === "none" ? "No hat!" : "Ha ha! A silly hat!"); });
+  on("games", () => { location.href = "../../"; });
+  on("grown", grownUps);
+  on("map", map);
+  on("go", () => begin(nextLevel()));
+  say("Click the big green button!");
+}
+
+function map() {
+  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><h1>Pick a game</h1><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
+    <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${picture(c.words[c.icon])}${c.name}</h2><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
+      `<button class="level" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<br><small>${save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div></div>`).join("")}</div></div>`);
+  on("home", home);
+  for (const b of app.querySelectorAll("[data-level]")) {
+    if (Number(b.dataset.level) === nextLevel() && !b.disabled) b.classList.add("glow");
+    b.addEventListener("click", () => begin(Number(b.dataset.level)));
+  }
+  say("Pick a game.");
+}
+
+/* The first level of a chapter starts with its story. */
+function begin(i) {
+  const c = CHAPTERS[LEVELS[i].ch];
+  chapterNow = LEVELS[i].ch;
+  playMusic();
+  if (i % LEVEL_COUNT) return play(i);
+  const pictures = c.way === "mix" ? [["pig", "cake"], ["cow", "boat"], ["frog", "bed"], ["hen", "car"]].map(([a, t]) => mixed(c.words[a], c.things[t])) : shuffle(Object.values(c.words)).slice(0, 5).map(picture);
+  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row show">${pictures.join("")}</div>
+    ${bo(c.way === "letter" ? "sneeze" : c.way === "feed" ? "eat" : "smile", save.wear, 190)}<p>${c.story}</p><button class="big glow" id="go">▶ Go!</button></div>`);
+  on("go", () => play(i));
+  say(c.story);
+}
+
+function done(i) {
+  const l = LEVELS[i], c = CHAPTERS[l.ch], id = levelId(i), before = chapterDone(save, l.ch);
+  if (!save.done.includes(id)) save.done.push(id);
+  const prize = !before && chapterDone(save, l.ch), next = i + 1 < LEVELS.length;
+  if (prize) save.wear = c.prize;
+  store();
+  const words = Object.values(c.words).slice(0, l.pool);
+  show("done", `<div class="panel"><h1>You did it! ⭐</h1><span class="hop">${bo("eat", save.wear, 180)}</span>
+    ${prize ? "<h2>Bo has a new hat!</h2>" : ""}
+    <div class="row show">${words.map((d, n) => `<button data-word="${n}">${picture(d)}${d.word}</button>`).join("")}</div>
+    <div class="row">${next ? '<button class="big glow" id="next">▶ Next</button>' : ""}<button class="blue" id="replay">🔁 Again</button><button class="blue" id="map">🗺️ Map</button></div></div>`);
+  if (next) on("next", () => begin(i + 1));
+  on("replay", () => play(i));
+  on("map", map);
+  for (const b of app.querySelectorAll("[data-word]")) b.addEventListener("click", () => { const d = words[b.dataset.word]; say(`${capital(d.word)}! ${d.joke}`); });
+  chime([523, 659, 784, 1047, 1319]);
+  say(`You did it!${prize ? " Bo has a new hat!" : ""}${next ? "" : " You are a word star!"}`);
+}
+
+/* ---------- playing ---------- */
+function play(i) {
+  const l = LEVELS[i], c = CHAPTERS[l.ch];
+  chapterNow = l.ch;
+  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🗺️ Map</button><span class="dots" id="dots"></span><b>${c.name}</b></div>
+    <div class="stage"><div class="side"><button id="bo" aria-label="Bo: say it again"></button></div><div class="main" id="main"></div></div></div>`);
+  game = { i, l, c, list: questions(l), at: 0 };
+  on("map", map);
+  on("bo", () => { if (lastLine) say(game.busy ? lastLine : game.hint || lastLine); });
+  ask();
+}
+const face = (name) => { $("bo").innerHTML = bo(name, save.wear, 190); };
+/* Finds the drawing of an answer: a word, or "cat on a bus". */
+function pictureOf(answer) {
+  const [a, thing] = answer.split(" on a ");
+  return thing ? mixed(game.c.words[a], game.c.things[thing]) : picture(game.c.words[a]);
+}
+
+function ask() {
+  const g = game, q = g.list[g.at], { c, l } = g;
+  Object.assign(g, { q, busy: false, misses: 0, picked: null, down: null, since: performance.now() });
+  $("dots").innerHTML = g.list.map((x, n) => `<i class="${n < g.at ? "on" : ""}">⭐</i>`).join("");
+  face("smile");
+  const ear = '<button class="ear" id="ear" aria-label="Say the word">👂</button>';
+  const option = (x, inside) => `<button class="opt" data-answer="${x}">${inside}</button>`;
+  let top = "", bottom = "", line = "";
+  if (c.way === "find" || c.way === "mix") {
+    top = `<span class="word ${c.way === "mix" ? "long" : ""}">${q.word}</span>${ear}`;
+    bottom = q.options.map((x) => option(x, pictureOf(x))).join("");
+    g.hint = `Find the ${q.word}.`;
+    line = l.read ? (c.way === "mix" ? "Read the words. Find the picture." : "Read the word. Find the picture.") : g.hint;
+  } else if (c.way === "feed") {
+    top = `<span class="bubble">${pictureOf(q.word)}</span>${ear}`;
+    bottom = q.options.map((x) => `<div class="cell">${option(x, x)}<button class="ear" data-say="${x}" aria-label="Hear this word">👂</button></div>`).join("");
+    line = g.hint = `Bo wants the ${q.word}. Find the word.`;
+  } else if (c.way === "letter") {
+    const at = gapAt(q.word, l.spot);   // the first level shows the letter for a moment before it flies away
+    top = `${pictureOf(q.word)}<span class="word">${q.word.slice(0, at)}<span class="gap" id="gap">&nbsp;${l.n === 2 ? `<span class="fly">${q.right}</span>` : ""}</span>${q.word.slice(at + 1)}</span>${ear}`;
+    bottom = q.options.map((x) => option(x, x)).join("");
+    line = g.hint = `${capital(q.word)}. Which letter is gone?`;
+    face("sneeze");
+    later(() => face("smile"), 1500);
+  } else {
+    g.left = q.options.length;
+    const words = shuffle(q.options).map((x) => `<button class="opt glow" data-kind="word" data-answer="${x}">${x}</button>`).join("");
+    const pictures = shuffle(q.options).map((x) => `<button class="opt" data-kind="picture" data-answer="${x}">${pictureOf(x)}<b></b></button>`).join("");
+    $("main").innerHTML = `<div class="answers pairs words" style="--n:${q.options.length}">${words}</div><div class="answers pairs" style="--n:${q.options.length}">${pictures}</div>`;
+    line = g.hint = "Click a word. Then click its picture.";
+  }
+  if (c.way !== "pairs") {
+    $("main").innerHTML = `<div class="ask">${top}</div><div class="answers ${c.way}" style="--n:${q.options.length}">${bottom}</div>`;
+    on("ear", () => { if (!g.busy) say(capital(q.word) + "."); });
+    for (const b of app.querySelectorAll("[data-say]")) b.addEventListener("click", () => { if (!g.busy) say(capital(b.dataset.say) + "."); });
+  }
+  for (const b of app.querySelectorAll(".opt")) {
+    b.addEventListener("click", () => pick(b));
+    b.addEventListener("pointerdown", () => { g.down = b; });
+    if (g.c.way !== "letter" && !b.querySelector("svg")) b.setAttribute("aria-label", b.dataset.answer);
+    else if (b.querySelector("svg")) b.setAttribute("aria-label", `picture: ${b.dataset.answer}`);
+  }
+  say(line);
+  /* A child who can't read the word hears it after a while. */
+  if (l.read) later(() => { if (game === g && g.q === q && !g.busy && !g.misses) { $("ear").classList.add("glow"); say(g.hint); } }, 9000);
+}
+
+/* Small hands move the mouse while they click. The browser then makes no click, so this counts it anyway.
+   It also lets the player drag a word to its picture. */
+document.addEventListener("pointerup", (e) => {
+  const g = game, from = g && g.down;
+  if (!from) return;
+  g.down = null;
+  const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(".opt");
+  if (to === from) return;   // a normal click
+  if (g.c.way !== "pairs") return pick(from);
+  if (g.picked !== from) pick(from);
+  if (to && to.dataset.kind !== from.dataset.kind) pick(to);
+});
+
+function good(b, line, notes = [523, 659, 784]) {
+  b.classList.remove("glow", "pick");
+  b.classList.add("yes");
+  chime(notes);
+  say(line);
+}
+
+function pick(b) {
+  const g = game;
+  /* The short wait stops a double click from answering the next question. */
+  if (!g || g.busy || b.disabled || performance.now() - g.since < 400) return;
+  if (g.c.way === "pairs") return pair(b);
+  const { q, c } = g, answer = b.dataset.answer;
+  if (answer !== q.right) {
+    b.disabled = true;
+    b.classList.add("no");
+    b.classList.remove("glow");
+    g.misses++;
+    chime([330, 294], 0.08);
+    const right = app.querySelector(`.opt[data-answer="${q.right}"]`);
+    if (g.misses > 1 || q.options.length === 2) right.classList.add("glow");
+    return say(c.way === "letter" ? `That is ${answer.toUpperCase()}. Find ${q.right.toUpperCase()}.` : `Oops! ${capital(answer)}. Find the ${q.right}.`);
+  }
+  g.busy = true;
+  for (const o of app.querySelectorAll(".opt")) if (o !== b) o.classList.add("no");
+  if (c.way === "letter") {
+    $("gap").textContent = q.right;
+    $("gap").classList.add("fill");
+  }
+  if (c.way === "feed") { face("eat"); later(() => b.classList.add("gone"), 1900); }
+  const d = c.words[q.word];
+  good(b, d ? `${capital(q.word)}! ${d.joke}` : `Ha ha! A ${q.word}!`);
+  forward();
+}
+function forward() {
+  const g = game;
+  $("dots").children[g.at].classList.add("on");
+  $("bo").firstChild.classList.add("hop");
+  afterVoice(() => { g.at++; if (g.at < g.list.length) ask(); else done(g.i); }, 2300);
+}
+
+/* Chapter 3: a word and a picture, in any order. */
+function pair(b) {
+  const g = game, a = g.picked, word = b.dataset.answer;
+  if (b.classList.contains("yes")) return;
+  if (!a || a.dataset.kind === b.dataset.kind) {
+    if (a) a.classList.remove("pick");
+    else for (const x of app.querySelectorAll("[data-kind=word].glow")) x.classList.remove("glow");   // the glow only shows where to start
+    g.picked = b;
+    b.classList.add("pick");
+    chime([440], 0.08);
+    return say(`${capital(word)}.`);
+  }
+  const want = a.dataset.answer;
+  if (want !== word) {
+    g.misses++;
+    chime([330, 294], 0.08);
+    if (g.misses > 1) app.querySelector(`.opt[data-kind="${b.dataset.kind}"][data-answer="${want}"]`).classList.add("glow");
+    return say(`Oops! ${capital(word)}. Find the ${want}.`);
+  }
+  g.picked = null;
+  g.misses = 0;
+  g.left--;
+  for (const x of app.querySelectorAll(".glow")) x.classList.remove("glow");
+  const [w, p] = a.dataset.kind === "word" ? [a, b] : [b, a];
+  w.classList.remove("pick");
+  w.classList.add("yes", "gone");
+  p.querySelector("b").textContent = word;
+  if (!g.left) g.busy = true;
+  good(p, `${capital(word)}! ${g.c.words[word].joke}`);
+  if (!g.left) forward();
+}
+
+/* The arrow keys go from answer to answer; Enter or Space clicks. */
+document.addEventListener("keydown", (e) => {
+  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+  if (!step || !game || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();   // the arrows must not scroll the page
+  const all = [...app.querySelectorAll(".opt:not(:disabled):not(.yes)")];
+  if (all.length) all[(all.indexOf(document.activeElement) + step + all.length + (all.includes(document.activeElement) || step > 0 ? 0 : 1)) % all.length].focus();
+});
+
+/* ---------- grown-ups ---------- */
+const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`;
+function saveBackup() {
+  const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
+  link.download = `word-match-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  $("backup-note").textContent = `Backup file made: ${link.download}`;
+}
+async function loadBackup(file) {
+  if (!file) return;
+  const note = $("backup-note");
+  let loaded;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.game !== KEY || !data.save) throw new Error("not a backup");
+    loaded = clean(data.save);
+  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
+  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  const use = document.createElement("button");
+  use.className = "small";
+  use.textContent = "Use the backup";
+  use.addEventListener("click", () => {
+    save = loaded; store(); labelMusic(); grownUps();
+    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+  });
+  note.append(use);
+}
+function grownUps() {
+  show("grown", `<div class="panel"><h1>Grown-ups</h1>
+    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
+    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+    <p id="backup-note" role="status"></p><p id="sound-note"></p>
+    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all games</button><button class="grey small" id="reset">Erase progress</button></div>`);
+  on("home", home);
+  on("open", () => { save.open = true; store(); map(); });
+  on("backup", saveBackup);
+  on("load", () => $("file").click());
+  $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
+  /* Says why the music can or can't be heard. */
+  later(() => {
+    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
+    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+  }, 1500);
+  let sure = false;
+  on("reset", (e) => {
+    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    save = fresh(); store(); labelMusic(); home();
+  });
+}
+
+/* Start with the tune of the newest chapter reached. */
+chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
+home();
+</script>
+</body>
+</html>

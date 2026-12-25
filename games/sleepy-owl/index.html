@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script src="../../web.js"></script>
+<title>Wake Up, Pillow!</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; padding: 8px 12px 76px; text-align: center; color: #2e2547;
+    font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
+    background: linear-gradient(#ffd9a0, #ffeed2 80%); background-attachment: fixed;
+  }
+  body.bus { background: linear-gradient(#9adcf0, #e3f6d5 80%); background-attachment: fixed; }
+  body.wind { background: linear-gradient(#b8e8c8, #eaf7a9 80%); background-attachment: fixed; }
+  body.photos { background: linear-gradient(#f7bfc9, #fbe3d2 80%); background-attachment: fixed; }
+  body.train { background: linear-gradient(#1d2350, #54478c); background-attachment: fixed; }
+  .panel { max-width: 1080px; margin: 0 auto; background: #fffdf6; border: 6px solid #6a4fb3; border-radius: 28px; padding: 10px 20px 14px; }
+  h1 { font-size: 38px; margin: 0; color: #573a9e; }
+  h2 { font-size: 26px; margin: 4px 0; }
+  p { font-size: 22px; margin: 6px 0; }
+  small { font-size: 17px; }
+  button {
+    font: inherit; font-size: 24px; font-weight: bold; cursor: pointer; border: 0; border-radius: 18px;
+    padding: 9px 22px; margin: 5px; color: #fff; background: #2b7d4f; box-shadow: 0 5px 0 rgba(0, 0, 0, .25);
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+  button:focus-visible { outline: 5px solid #ffb400; outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.blue { background: #2f66c4; }
+  button.grey { background: #6b6b78; }
+  button.small { font-size: 18px; padding: 6px 14px; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .pick { color: #2e2547; background: #fff; border: 5px solid #e3dbf3; padding: 6px; width: 112px; font-size: 16px; }
+  .pick.on { border-color: #ffb400; background: #fff4d0; }
+  .pick svg { display: block; width: 78px; height: 78px; margin: 0 auto; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
+  .chapter { border-radius: 20px; padding: 6px 8px; background: #ffe9c6; }
+  .chapter.bus { background: #d5f0f7; } .chapter.wind { background: #ddf3d3; } .chapter.photos { background: #fbdce0; } .chapter.train { background: #dcd8f5; }
+  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 24px; margin: 0; }
+  .chapter h2 svg { width: 50px; height: 50px; }
+  .chapter p { font-size: 17px; margin: 2px 0; }
+  .level { width: 62px; padding: 5px 0; margin: 3px; line-height: 1.1; background: #6a4fb3; }
+  .play { background: rgba(255, 253, 246, .96); border-radius: 22px; padding: 6px 14px 10px; display: inline-block; max-width: 100%; }
+  .play .bar { font-size: 22px; font-weight: bold; }
+  .play .bar > * { min-width: 110px; }
+  #tip { font-size: 24px; font-weight: bold; margin: 4px auto; min-height: 34px; max-width: 1040px; }
+  .table { display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .sky { width: min(350px, calc(100dvh - 262px)); min-width: 250px; }
+  .sky svg { display: block; width: 100%; border-radius: 18px; border: 4px solid #fff; box-shadow: 0 3px 10px rgba(30, 10, 60, .35); }
+  .sign { display: flex; justify-content: center; align-items: center; min-height: 58px; margin-top: 8px; padding: 4px 8px; font-size: 27px; line-height: 1.1; font-weight: bold; color: #fff; background: #573a9e; border-radius: 14px; }
+  .clock { display: block; }
+  .big .clock { width: min(410px, calc(100dvh - 205px)); min-width: 280px; }
+  .hand { transition: transform .35s ease-out; }
+  .windy .hand { transition-duration: 1.3s; }
+  .dragging .hand { transition: none; }
+  .moves .clock { touch-action: none; cursor: grab; }
+  .moves.dragging .clock { cursor: grabbing; }
+
+  /* The buttons have the color of their hand. */
+  .side { width: 268px; flex: none; }
+  .turn { border-radius: 18px; padding: 5px 6px 9px; margin-bottom: 10px; font-size: 20px; font-weight: bold; }
+  .turn.short { background: #fbdcd8; color: #a32414; } .turn.long { background: #d8e6fb; color: #1d4f9e; }
+  .turn div { display: flex; justify-content: center; gap: 10px; }
+  .turn button { width: 112px; height: 74px; margin: 0; padding: 0; }
+  .turn svg { display: block; margin: 0 auto; pointer-events: none; }
+  .turn.short button { background: #cf3a26; } .turn.long button { background: #2467c9; }
+  #ring { font-size: 27px; width: 100%; margin: 0 0 9px; padding: 11px 0; }
+  #help { margin: 0; }
+
+  .choices { display: grid; gap: 10px; }
+  .choices.clocks { grid-template-columns: 1fr 1fr; }
+  .choice { margin: 0; padding: 4px 10px; background: #fff; color: #2e2547; border: 5px solid #d3cbe8; }
+  .choice svg { display: block; pointer-events: none; }
+  .choices .bus { width: min(340px, calc((100dvh - 252px) / 3 * 2.7)); min-width: 230px; }
+  .choice .clock { width: min(180px, calc((100dvh - 265px) / 2)); min-width: 120px; }
+  .choice.no { opacity: .35; }
+  .choice.yes { border-color: #2b8a3e; background: #e0f7dd; }
+  .choice.away svg { animation: away 1.4s .5s ease-in forwards; }
+  @keyframes away { to { transform: translateX(115%); } }
+  .choice { overflow: hidden; }
+  .photos-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+  .photo { position: relative; margin: 0; padding: 8px; border-radius: 8px; background: #fff; color: #2e2547; border: 3px solid #d8cbb8; width: 196px; }
+  .photo svg { display: block; width: 100%; pointer-events: none; }
+  .photo .clock { width: 150px; margin: 6px auto 0; }
+  .photo b { display: block; min-height: 52px; font-size: 19px; line-height: 1.25; }
+  .photo.yes { border-color: #2b8a3e; background: #e0f7dd; }
+  .photo i { position: absolute; left: -8px; top: -10px; width: 44px; height: 44px; line-height: 44px; border-radius: 50%; background: #2b7d4f; color: #fff; font-style: normal; font-size: 25px; }
+  .under { display: flex; justify-content: center; gap: 10px; }
+
+  .glow { animation: glow .7s 8 alternate; }
+  @keyframes glow { to { box-shadow: 0 0 0 8px #ffc93c; } }
+  .shake { animation: shake .12s 6 alternate; }
+  @keyframes shake { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+  .hop { display: inline-block; animation: hop .5s 5; }
+  @keyframes hop { 50% { transform: translateY(-16px); } }
+  .wiggle { animation: wiggle .35s 8 alternate; transform-origin: 60px 110px; }
+  @keyframes wiggle { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+  .fly { animation: fly 2.4s 2 ease-in-out; }
+  @keyframes fly { 50% { transform: translateY(-62px); } }
+  .snore { animation: snore 1.8s infinite alternate ease-in-out; transform-origin: 60px 114px; }
+  @keyframes snore { to { transform: scale(1.03, .95); } }
+  .arrive { animation: arrive 1.8s ease-out; }
+  @keyframes arrive { from { transform: translateX(380px); } }
+  #subtitles {
+    position: fixed; z-index: 4; left: 345px; right: 175px; bottom: 12px; width: fit-content; margin: 0 auto;
+    background: rgba(24, 14, 48, .93); color: #fff; font-size: 26px; font-weight: bold; padding: 7px 22px; border-radius: 16px;
+  }
+  #subtitles:empty, #subtitles.old, #subtitles.off { display: none; }
+  #subtitles .now { color: #ffd54a; }
+  #switches, #again { position: fixed; z-index: 5; bottom: 14px; margin: 0; }
+  #switches { left: 10px; display: flex; gap: 8px; } #switches button { margin: 0; } #again { right: 10px; }
+  @media (max-width: 900px) {
+    body { padding-bottom: 150px; }
+    #subtitles { left: 8px; right: 8px; bottom: 62px; font-size: 20px; }
+    #subtitles-button span { display: none; }
+    .table { flex-direction: column; gap: 8px; }
+    .sky { width: 250px; }
+    .side { width: 100%; max-width: 300px; }
+    .play .bar { font-size: 17px; } .play .bar > * { min-width: 0; }
+    #tip { font-size: 20px; }
+    #switches button, #again { font-size: 15px; padding: 6px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hop, .glow, .shake, .wiggle, .fly, .snore, .arrive { animation: none; }
+    .glow { outline: 6px solid #ffc93c; }
+    .hand { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="subtitles"></div>
+<div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
+<button class="blue small" id="again">🔊 Say again</button>
+<script>
+"use strict";
+
+/* ---------- levels ----------
+   "mode": set (move the hands), bus (read the clock, pick a bus), clock (read a time, pick a clock),
+   order (put photos in order), train (move the hands to the time of a train), late (add minutes to the clock).
+   "mins" are the minutes that can come up, "step" how far one press moves the long hand (60: only the short hand moves).
+   "few": the clock shows only 12, 3, 6 and 9. "guide" 1 writes "past" and "to" on the clock, 2 adds the minutes.
+   Times are made at random with these rules. After any change run: node games/sleepy-owl/clock.test.js */
+const LEVELS = [
+  { ch: 0, mode: "set", rounds: 3, mins: [0], step: 60 },
+  { ch: 0, mode: "set", rounds: 4, mins: [0], step: 60 },
+  { ch: 0, mode: "set", rounds: 5, mins: [0], step: 60 },
+  { ch: 0, mode: "set", rounds: 4, mins: [0], step: 60, few: true, say: "Oh no! Some numbers fell off the clock!" },
+  { ch: 1, mode: "bus", rounds: 4, mins: [0, 30], picks: 3 },
+  { ch: 1, mode: "bus", rounds: 5, mins: [30], picks: 3 },
+  { ch: 1, mode: "clock", rounds: 4, mins: [0, 30], picks: 4 },
+  { ch: 1, mode: "clock", rounds: 5, mins: [30], picks: 4, few: true },
+  { ch: 2, mode: "set", rounds: 4, mins: [30], step: 30, guide: 1, say: "Half past! The long hand goes to 6." },
+  { ch: 2, mode: "set", rounds: 4, mins: [15], step: 15, guide: 1, say: "Quarter past! The long hand goes to 3." },
+  { ch: 2, mode: "set", rounds: 4, mins: [45], step: 15, guide: 1, say: "Quarter to! The long hand goes to 9." },
+  { ch: 2, mode: "set", rounds: 5, mins: [0, 15, 30, 45], step: 15, few: true },
+  { ch: 3, mode: "order", rounds: 2, mins: [0, 30], picks: 3 },
+  { ch: 3, mode: "order", rounds: 2, mins: [0, 15, 30], picks: 4, guide: 1 },
+  { ch: 3, mode: "order", rounds: 3, mins: [0, 15, 30, 45], picks: 4, guide: 1 },
+  { ch: 3, mode: "order", rounds: 3, mins: [0, 15, 30, 45], picks: 5, close: true },
+  { ch: 4, mode: "train", rounds: 4, mins: [5, 10, 20, 25], step: 5, guide: 2, say: "One number is five minutes." },
+  { ch: 4, mode: "train", rounds: 4, mins: [35, 40, 50, 55], step: 5, guide: 2, say: "Now we count to the next hour." },
+  { ch: 4, mode: "train", rounds: 5, mins: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], step: 5, guide: 1 },
+  { ch: 4, mode: "late", rounds: 4, mins: [0, 5, 10, 15, 20, 30, 40, 50], add: [5, 10, 15, 20, 30], step: 5, guide: 2 },
+];
+/* end of levels */
+const LEVEL_COUNT = 4;   // levels in each chapter
+
+/* ---------- how time works ----------
+   A time is a number of minutes. The clock turns round every 720 minutes, so 0 and 720 look the same. */
+const NUMBERS = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
+const MINUTES = { 5: "five", 10: "ten", 15: "quarter", 20: "twenty", 25: "twenty-five", 30: "half" };
+const mod = (a, b) => ((a % b) + b) % b;
+const near = (a, b) => mod(a + b / 2, b) - b / 2;   // the short way round: from -b/2 to b/2
+const same = (a, b) => mod(a - b, 720) === 0;
+const hourWord = (t) => NUMBERS[mod(Math.floor(t / 60), 12)];
+function words(t) {
+  const m = mod(t, 60);
+  if (!m) return `${hourWord(t)} o'clock`;
+  return m <= 30 ? `${MINUTES[m]} past ${hourWord(t)}` : `${MINUTES[60 - m]} to ${hourWord(t + 60)}`;
+}
+const digits = (t) => `${mod(Math.floor(t / 60), 12) || 12}:${String(mod(t, 60)).padStart(2, "0")}`;
+/* Which hand to move, and which way: the long hand first. Nothing when the time is right. */
+function hint(now, want) {
+  const m = near(want - now, 60), h = near(want - now, 720);
+  if (m) return { hand: "long", way: Math.sign(m) };
+  if (h) return { hand: "short", way: Math.sign(h) };
+  return null;
+}
+/* Where a hand must point, in words. */
+function where(hand, t) {
+  const h = (n) => mod(Math.floor(t / 60) + n, 12) || 12;
+  if (hand === "long") return `The long hand goes to ${mod(t, 60) / 5 || 12}.`;
+  return mod(t, 60) ? `The short hand goes between ${h(0)} and ${h(1)}.` : `The short hand goes to ${h(0)}.`;
+}
+/* The time after a hand is pulled to an angle (0 to 360, 0 is at the top). */
+function pull(hand, now, angle, step) {
+  if (hand === "short") return now + Math.round(near(angle * 2 - now, 720) / 60) * 60;
+  return now + near(Math.round(angle / 6 / step) * step - now, 60);
+}
+
+const any = (list) => list[Math.floor(Math.random() * list.length)];
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
+  return a;
+}
+/* What happens in each round of a level. Two rounds of one level never have the same time. */
+function makeRounds(l) {
+  const mins = Array.from({ length: Math.ceil(l.rounds / l.mins.length) }, () => shuffle(l.mins)).flat();
+  if (l.mode === "set") {   // some things of the day, from morning to night
+    const acts = shuffle(Object.keys(ACTS)).slice(0, l.rounds).sort((a, b) => ACTS[a].hours[0] - ACTS[b].hours[0]);
+    return acts.map((act, k) => ({ act, t: any(ACTS[act].hours) * 60 + mins[k] }));
+  }
+  const hours = shuffle(NUMBERS.map((n, h) => h)), cargo = shuffle(Object.keys(CARGO)), acts = shuffle(Object.keys(ACTS));
+  return Array.from({ length: l.rounds }, (x, k) => {
+    const t = hours[k] * 60 + mins[k];
+    if (l.mode === "train") return { t, cargo: cargo[k] };
+    if (l.mode === "late") { const add = any(l.add); return { from: t, add, t: t + add, cargo: cargo[k] }; }
+    if (l.mode === "order") {   // from one o'clock to before midnight
+      const first = 1 + Math.floor(Math.random() * 8), list = [];
+      const all = Array.from({ length: l.close ? 3 : 11 }, (y, h) => l.mins.map((m) => ((l.close ? first : 1) + h) * 60 + m)).flat();
+      for (const time of shuffle(all)) {
+        /* Without "close", every photo has its own hour. */
+        if (list.length < l.picks && (l.close || !list.some((p) => Math.floor(p.t / 60) === Math.floor(time / 60)))) list.push({ t: time, act: acts[(k * l.picks + list.length) % acts.length] });
+      }
+      return { photos: list };
+    }
+    /* Wrong answers are near the right one: the same hour, or one hour more or less. */
+    const wrong = [...shuffle([30, -30]), ...shuffle([60, -60])], other = any([0, 1]);
+    return { t, picks: shuffle([t, ...[wrong[0], wrong[2], wrong[other ? 1 : 3]].slice(0, l.picks - 1).map((d) => mod(t + d, 720))]) };
+  });
+}
+/* end of time */
+
+/* ---------- the owl (original drawing) ----------
+   Pillow is an owl that looks like a pillow. Drawn on a 120 x 125 square. */
+const INK = "#2e2547";
+const outline = (inside, width = 2.5) => `<g stroke="${INK}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round">${inside}</g>`;
+const COLORS = {
+  plum: ["Plum", "#b79cf0", "#8765cf", "#f0e8ff"],
+  mint: ["Mint", "#8fdcb4", "#46a578", "#e9fbf1"],
+  peach: ["Peach", "#ffb98f", "#de7d47", "#fff0e4"],
+  sky: ["Sky", "#92c9f5", "#4c8fcb", "#e8f5ff"],
+};
+/* The first is free, the others are prizes. */
+const WEAR = {
+  none: ["No hat", ""],
+  cap: ["Night cap", `<path d="M30 28 Q40 -2 74 2 Q104 6 104 34 Q92 18 80 18 L88 28Z" fill="#5b6ee1"/><path d="M42 12 l3 6 M58 6 l3 6 M74 6 l1 6" stroke="#ffd23f" stroke-width="4"/><rect x="26" y="22" width="66" height="11" rx="5.5" fill="#fff"/><circle cx="104" cy="38" r="7" fill="#fff"/>`],
+  driver: ["Bus hat", `<path d="M30 26 Q24 4 60 4 Q96 4 90 26Z" fill="#1f8a9c"/><path d="M28 24 H92 V31 H28Z" fill="#17616e"/><path d="M34 31 Q60 44 86 31Z" fill="#2e2547"/><circle cx="60" cy="16" r="6" fill="#ffd23f"/>`],
+  mill: ["Windmill", `<path d="M34 28 Q34 12 60 12 Q86 12 86 28Z" fill="#ff8a5c"/><path d="M60 12 V-2" stroke-width="4"/><path d="M60 -4 Q46 -16 40 -4 Q48 2 60 -4 Q74 -16 80 -4 Q72 2 60 -4Z" fill="#ffd23f"/><circle cx="60" cy="-4" r="3" fill="#fff"/>`],
+  glasses: ["Glasses", `<g fill="#d6336c"><path d="M42 30 l6 13 14 1 -10 9 3 14 -13 -7 -13 7 3 -14 -10 -9 14 -1Z M78 30 l6 13 14 1 -10 9 3 14 -13 -7 -13 7 3 -14 -10 -9 14 -1Z"/></g><circle cx="42" cy="51" r="9" fill="#fff"/><circle cx="78" cy="51" r="9" fill="#fff"/><circle cx="43" cy="52" r="5" fill="${INK}"/><circle cx="77" cy="52" r="5" fill="${INK}"/>`],
+  crown: ["Moon crown", `<path d="M32 29 L28 8 L44 17 L60 0 L76 17 L92 8 L88 29Z" fill="#ffd23f"/><path d="M66 12 a8 8 0 1 0 0 12 a6.5 6.5 0 1 1 0 -12Z" fill="#fff" stroke-width="1.5"/>`],
+};
+function eyes(face, lid) {
+  const one = (x) => {
+    const white = `<circle cx="${x}" cy="51" r="16" fill="#fff"/>`;
+    if (face === "asleep") return `<circle cx="${x}" cy="51" r="16" fill="${lid}"/><path d="M${x - 10} 52 Q${x} 62 ${x + 10} 52" fill="none" stroke-width="3.5"/>`;
+    if (face === "awake") return `${white}<circle cx="${x}" cy="51" r="10" fill="${INK}"/><circle cx="${x + 4}" cy="47" r="3.5" fill="#fff" stroke="none"/>`;
+    return `${white}<circle cx="${x}" cy="55" r="7" fill="${INK}"/><path d="M${x - 16} 51 A16 16 0 0 1 ${x + 16} 51Z" fill="${lid}"/>`;   // sleepy
+  };
+  return one(42) + one(78);
+}
+function owl(face = "sleepy", color = save.color, wear = save.wear) {
+  const [, light, dark, belly] = COLORS[color], up = face === "awake";
+  return outline(`<path d="M42 110 v9 m-7 1 l7 -3 7 3 M78 110 v9 m-7 1 l7 -3 7 3" fill="none" stroke="#ef8a17" stroke-width="5"/>
+    <path d="M14 18 Q24 28 60 27 Q96 28 106 18 Q114 14 112 28 Q102 66 112 102 Q114 116 100 111 Q60 104 20 111 Q6 116 8 102 Q18 66 8 28 Q6 14 14 18Z" fill="${light}"/>
+    <path d="M22 32 Q60 38 98 32 Q92 66 98 98 Q60 93 22 98 Q28 66 22 32Z" fill="none" stroke="${dark}" stroke-width="2" stroke-dasharray="5 6"/>
+    <path d="M36 76 Q60 66 84 76 Q88 98 60 99 Q32 98 36 76Z" fill="${belly}" stroke="none"/><path d="M46 82 l5 5 5 -5 M64 82 l5 5 5 -5 M55 90 l5 5 5 -5" fill="none" stroke="${dark}"/>
+    <path d="${up ? "M12 78 Q-14 60 -4 38 Q14 48 18 66Z M108 78 Q134 60 124 38 Q106 48 102 66Z" : "M15 60 Q-4 76 8 98 Q24 92 20 66Z M105 60 Q124 76 112 98 Q96 92 100 66Z"}" fill="${dark}"/>
+    ${eyes(face, dark)}<path d="M53 62 H67 L60 ${up ? 72 : 75}Z" fill="#ffb02e"/>${up ? '<path d="M55 74 Q60 82 65 74Z" fill="#b8324b"/>' : ""}${WEAR[wear][1]}`);
+}
+const picture = (inside, size = 100, box = "-16 -18 152 148") => `<svg viewBox="${box}" width="${size}" height="${size}" aria-hidden="true">${inside}</svg>`;
+const icon = (inside, size = 100) => picture(inside, size, "0 0 100 100");
+
+/* ---------- things of the day: 100 x 100 each ----------
+   "hours" is when it can happen (no two share an hour), "say" what must be done, "fun" what happens then.
+   "at" is where the thing goes in the picture: x, y and size. "move" is how the owl moves. */
+const ACTS = {
+  wake: { hours: [6, 7], say: "Wake up, Pillow!", fun: "Boing! Good morning!", at: [246, 196, 0.9], move: "hop",
+    art: outline(`<path d="M22 22 Q30 8 42 14 L26 34 Q18 30 22 22Z M78 22 Q70 8 58 14 L74 34 Q82 30 78 22Z" fill="#ffd23f"/><path d="M28 84 L20 94 M72 84 L80 94" stroke-width="6"/><circle cx="50" cy="56" r="33" fill="#e2473f"/><circle cx="50" cy="56" r="24" fill="#fff"/><path d="M50 56 V40 M50 56 H62" stroke-width="5"/>`) },
+  brush: { hours: [8], say: "Brush your beak, Pillow!", fun: "What a shiny beak!", at: [176, 182, 1], move: "wiggle",
+    art: outline(`<rect x="30" y="54" width="66" height="12" rx="6" fill="#2ea6a0"/><rect x="6" y="54" width="28" height="12" rx="4" fill="#2ea6a0"/><path d="M8 54 V38 H32 V54 M16 54 V38 M24 54 V38" fill="#fff"/><path d="M6 38 Q4 26 14 28 Q18 18 26 26 Q38 24 34 38Z" fill="#c9f1ff"/>`) },
+  pancake: { hours: [9], say: "Time for pancakes!", fun: "Oh no! A pancake hat!", at: [130, 84, 1], move: "hop",
+    art: outline(`<ellipse cx="50" cy="82" rx="44" ry="9" fill="#fff"/><g fill="#e9a954"><ellipse cx="50" cy="74" rx="34" ry="10"/><ellipse cx="51" cy="62" rx="34" ry="10"/><ellipse cx="49" cy="50" rx="34" ry="10"/></g><path d="M24 48 Q50 34 76 48 Q74 58 70 68 Q66 72 65 58 Q56 56 48 58 Q46 72 40 64 L38 56 Q26 56 24 48Z" fill="#9c4f16"/><rect x="42" y="36" width="17" height="11" rx="3" fill="#fff0a0"/>`) },
+  read: { hours: [10], say: "Time to read a book!", fun: "The book is upside down!", at: [128, 206, 1.05], move: "",
+    art: outline(`<path d="M50 28 Q30 14 6 22 V78 Q30 70 50 84 Q70 70 94 78 V22 Q70 14 50 28Z" fill="#fff"/><path d="M50 28 V84" fill="none"/><path d="M16 36 Q28 32 40 38 M16 48 Q28 44 40 50 M16 60 Q28 56 40 62" fill="none" stroke="#9a94ad"/><path d="M64 42 h20 v18 h-20Z" fill="#8fdcb4"/>`) },
+  ball: { hours: [11], say: "Time to play ball!", fun: "Boing! Boing! Boing!", at: [250, 200, 0.85], move: "hop",
+    art: outline(`<circle cx="50" cy="50" r="42" fill="#fff"/><path d="M50 8 A42 42 0 0 1 86 29 L50 50Z M86 71 A42 42 0 0 1 50 92 L50 50Z M14 71 A42 42 0 0 1 14 29 L50 50Z" fill="#ff7a59"/><path d="M50 8 L50 50 L14 29Z" fill="#ffd23f"/><circle cx="50" cy="50" r="8" fill="#fff"/>`) },
+  lunch: { hours: [12, 13], say: "Time for lunch!", fun: "Slurp! One long, long noodle!", at: [130, 194, 1], move: "wiggle",
+    art: outline(`<path d="M50 2 Q38 14 50 24 T48 44" fill="none" stroke="#c98a1e" stroke-width="8"/><path d="M50 2 Q38 14 50 24 T48 44" fill="none" stroke="#ffe08a" stroke-width="4.5"/><path d="M12 54 Q18 34 32 42 Q42 28 54 40 Q68 28 74 42 Q88 38 88 54Z" fill="#ffe08a"/><circle cx="32" cy="46" r="7" fill="#c2502e"/><circle cx="68" cy="46" r="7" fill="#c2502e"/><path d="M6 54 H94 Q92 90 64 92 H36 Q8 90 6 54Z" fill="#3f8fd0"/><path d="M20 68 q8 8 15 0 t15 0 t15 0 t15 0" fill="none" stroke="#fff" stroke-width="4"/>`) },
+  nap: { hours: [14], say: "Time for a nap!", fun: "Shh! Pillow is on a cloud!", at: [96, 200, 1.7], move: "snore", face: "asleep",
+    art: outline(`<path d="M18 72 Q2 70 6 54 Q10 42 24 44 Q28 26 48 32 Q62 22 74 38 Q94 36 94 56 Q94 72 78 72Z" fill="#fff"/><path d="M26 58 q8 7 16 0 M56 54 q8 7 16 0" fill="none"/>`, 2) },
+  kite: { hours: [15, 16], say: "Time to fly a kite!", fun: "Help! The kite is too strong!", at: [238, 34, 1], move: "fly",
+    art: outline(`<path d="M44 74 Q28 78 34 88 T10 98" fill="none"/><path d="M62 4 L92 34 L44 76 L30 26Z" fill="#ffd23f"/><path d="M62 4 L58 48 L30 26Z" fill="#e2473f"/><path d="M92 34 L58 48 L44 76Z" fill="#3f8fd0"/><path d="M26 80 l12 6 -2 -11Z" fill="#ff7fa8"/>`) },
+  cake: { hours: [17], say: "Time for cake!", fun: "Yum! Cake on the beak!", at: [234, 190, 0.95], move: "wiggle",
+    art: outline(`<rect x="12" y="50" width="76" height="40" rx="6" fill="#f7a8c4"/><path d="M12 56 Q12 40 28 40 H72 Q88 40 88 56 Q80 70 73 58 Q64 72 56 58 Q48 72 40 58 Q32 70 26 58 Q18 68 12 56Z" fill="#fff"/><path d="M32 40 V24 M50 40 V20 M68 40 V24" stroke="#3f8fd0" stroke-width="6"/><g fill="#ffb02e"><path d="M32 10 q7 9 0 13 q-7 -4 0 -13Z M50 6 q7 9 0 13 q-7 -4 0 -13Z M68 10 q7 9 0 13 q-7 -4 0 -13Z"/></g>`) },
+  bath: { hours: [18], say: "Time for a bath!", fun: "Splash! So many bubbles!", at: [92, 176, 1.75], move: "wiggle",
+    art: outline(`<path d="M22 84 l-6 10 M78 84 l6 10" stroke-width="4"/><path d="M6 46 H94 Q94 86 66 86 H34 Q6 86 6 46Z" fill="#7fd0e8"/><g fill="#fff"><circle cx="18" cy="42" r="10"/><circle cx="34" cy="40" r="8"/><circle cx="50" cy="44" r="10"/><circle cx="68" cy="40" r="9"/><circle cx="84" cy="42" r="10"/></g>`, 1.8) },
+  dance: { hours: [19], say: "Time to dance!", fun: "Shake your tail, Pillow!", at: [240, 190, 0.95], move: "wiggle",
+    art: outline(`<path d="M24 40 Q24 14 50 14 Q76 14 76 40" fill="none" stroke-width="5"/><rect x="6" y="38" width="88" height="50" rx="10" fill="#d6336c"/><circle cx="29" cy="63" r="15" fill="#fff"/><circle cx="29" cy="63" r="6" fill="${INK}"/><circle cx="71" cy="63" r="15" fill="#fff"/><circle cx="71" cy="63" r="6" fill="${INK}"/><rect x="44" y="46" width="12" height="8" fill="#ffd23f"/>`) },
+  stars: { hours: [20, 21], say: "Time to look at the stars!", fun: "Hello, little star!", at: [236, 60, 0.9], move: "hop",
+    art: outline(`<path d="M50 6 L62 36 L94 38 L69 58 L78 90 L50 72 L22 90 L31 58 L6 38 L38 36Z" fill="#ffd23f"/><circle cx="41" cy="48" r="3" fill="${INK}"/><circle cx="59" cy="48" r="3" fill="${INK}"/><path d="M43 57 q7 7 14 0" fill="none"/>`) },
+  bed: { hours: [22], say: "Time for bed!", fun: "Good night, Pillow!", at: [86, 172, 1.9], move: "snore", face: "asleep",
+    art: outline(`<path d="M8 90 V34 M92 90 V46" stroke="#8a5a34" stroke-width="7"/><path d="M8 50 H92 V80 H8Z" fill="#5b6ee1"/><path d="M8 50 H92 V60 H8Z" fill="#fff"/><g fill="#ffd23f" stroke="none"><circle cx="24" cy="70" r="3.5"/><circle cx="42" cy="70" r="3.5"/><circle cx="60" cy="70" r="3.5"/><circle cx="78" cy="70" r="3.5"/></g>`, 1.8) },
+};
+/* What the trains carry: 60 x 60 each. */
+const CARGO = {
+  sock: `<path d="M20 6 H40 V32 L54 42 Q58 54 44 54 H30 Q20 52 20 40Z" fill="#ff7a59"/><path d="M20 14 H40 M20 22 H40" stroke="#fff" stroke-width="4"/>`,
+  duck: `<path d="M8 34 Q16 54 38 52 Q56 50 54 30 Q42 38 34 32Z" fill="#ffd83d"/><circle cx="26" cy="20" r="13" fill="#ffd83d"/><path d="M14 18 L2 23 L15 27Z" fill="#ff8c1a"/><circle cx="23" cy="17" r="2.5" fill="${INK}"/>`,
+  cheese: `<path d="M4 34 L42 10 Q56 16 56 34 V52 H4Z" fill="#ffd23f"/><path d="M4 34 H56" fill="none"/><circle cx="20" cy="43" r="4" fill="#e0a41c"/><circle cx="40" cy="44" r="5" fill="#e0a41c"/>`,
+  drum: `<path d="M8 20 V46 Q30 58 52 46 V20Z" fill="#e2473f"/><ellipse cx="30" cy="20" rx="22" ry="8" fill="#fff"/><path d="M8 28 L20 50 L30 28 L42 50 L52 28" fill="none" stroke="#ffd23f"/><path d="M14 4 L28 18 M48 4 L34 18" stroke-width="4"/>`,
+  melon: `<path d="M4 20 Q30 26 56 20 Q54 52 30 54 Q6 52 4 20Z" fill="#3c9a50"/><path d="M10 22 Q30 27 50 22 Q48 46 30 47 Q12 46 10 22Z" fill="#ff6b6b"/><path d="M22 32 v3 M30 38 v3 M38 32 v3" stroke-width="4"/>`,
+  balloon: `<path d="M30 44 V58 M14 36 L30 58 L46 36" fill="none"/><ellipse cx="14" cy="22" rx="11" ry="14" fill="#5b6ee1"/><ellipse cx="46" cy="22" rx="11" ry="14" fill="#46a578"/><ellipse cx="30" cy="18" rx="12" ry="15" fill="#ff7fa8"/>`,
+};
+function train(cargo) {
+  return outline(`<path d="M190 118 H214" stroke-width="5"/>
+    <path d="M18 128 V84 H76 V52 H150 V128Z" fill="#2ea6a0"/><path d="M68 40 H158 V54 H68Z" fill="#17616e"/><rect x="88" y="62" width="46" height="34" rx="6" fill="#fff3b8"/><path d="M28 84 L24 56 H50 L46 84Z" fill="#17616e"/><circle cx="18" cy="106" r="9" fill="#ffd23f"/>
+    <path d="M2 136 L18 122 H150 V136Z" fill="#e2473f"/><path d="M200 84 H330 L322 130 H208Z" fill="#9c6ade"/><path d="M200 98 H327" fill="none"/>
+    <g transform="translate(200 32)">${CARGO[cargo]}</g><g transform="translate(236 22)">${CARGO[cargo]}</g><g transform="translate(272 32)">${CARGO[cargo]}</g>
+    <g fill="#2e2547"><circle cx="46" cy="138" r="15"/><circle cx="88" cy="138" r="15"/><circle cx="130" cy="138" r="15"/><circle cx="232" cy="138" r="15"/><circle cx="298" cy="138" r="15"/></g><g fill="#ffd23f"><circle cx="46" cy="138" r="5"/><circle cx="88" cy="138" r="5"/><circle cx="130" cy="138" r="5"/><circle cx="232" cy="138" r="5"/><circle cx="298" cy="138" r="5"/></g>`);
+}
+const BUS_COLORS = ["#ff7a59", "#46a578", "#5b8def"];
+const bus = (color, text) => `<svg class="bus" viewBox="0 0 300 108" aria-hidden="true">${outline(`<path d="M8 90 V26 Q8 6 28 6 H262 Q288 8 292 56 V90Z" fill="${color}"/><path d="M252 18 H266 Q280 22 282 52 H252Z" fill="#dff4ff"/><circle cx="264" cy="40" r="11" fill="#c79a6b"/><circle cx="261" cy="38" r="2" fill="${INK}"/><circle cx="270" cy="38" r="2" fill="${INK}"/><rect x="18" y="20" width="224" height="46" rx="10" fill="#fff"/><path d="M8 78 H292" fill="none" stroke="#fff" stroke-width="4"/><circle cx="66" cy="90" r="15" fill="${INK}"/><circle cx="234" cy="90" r="15" fill="${INK}"/><circle cx="66" cy="90" r="5" fill="#fff"/><circle cx="234" cy="90" r="5" fill="#fff"/>`)}<text x="130" y="51" text-anchor="middle" font-size="25" font-weight="bold" fill="${INK}">${text}</text></svg>`;
+
+/* ---------- the clock: 200 x 200, the middle is 0 0 ---------- */
+const HANDS = {
+  short: '<path d="M-6 12 V-26 H-13 L0 -44 L13 -26 H6 V12Z" fill="#cf3a26"/>',
+  long: '<path d="M-3.5 16 V-48 H-9 L0 -63 L9 -48 H3.5 V16Z" fill="#2467c9"/>',
+};
+const hands = (t, more = "") => ["short", "long"].map((h) => `<g class="hand" data-hand="${h}" style="transform:rotate(${h === "short" ? t / 2 : t * 6}deg)" ${more}>${HANDS[h]}</g>`).join("");
+function clock(t, l = {}, name = "A clock") {
+  let marks = "";
+  const spot = (n, r) => [Math.sin(n * Math.PI / 6) * r, -Math.cos(n * Math.PI / 6) * r];
+  for (let n = 1; n <= 12; n++) {
+    const [x, y] = spot(n, 73), [ox, oy] = spot(n, 91.5);
+    marks += l.few && n % 3 ? `<circle cx="${x}" cy="${y}" r="3.5" fill="${INK}"/>` : `<text x="${x}" y="${y + 6.5}" font-size="19" fill="${INK}">${n}</text>`;
+    marks += l.guide === 2 && n !== 12 ? `<text x="${ox}" y="${oy + 3}" font-size="9" fill="#fff">${n > 6 ? 60 - n * 5 : n * 5}</text>` : `<circle cx="${ox}" cy="${oy}" r="1.8" fill="#fff"/>`;
+  }
+  const guide = l.guide ? `<path d="M0 -83 A83 83 0 0 1 0 83Z" fill="#fff0c2" stroke="none"/><path d="M0 -83 A83 83 0 0 0 0 83Z" fill="#e0f3e4" stroke="none"/><text x="33" y="24" font-size="15" fill="#946200">past</text><text x="-33" y="24" font-size="15" fill="#2a7544">to</text>` : "";
+  return `<svg class="clock" viewBox="-104 -104 208 208" role="img" aria-label="${name}"><circle r="101" fill="#6a4fb3" stroke="${INK}" stroke-width="3"/><circle r="83" fill="#fff" stroke="${INK}" stroke-width="2"/>${guide}
+    <g text-anchor="middle" font-weight="bold">${marks}</g><g class="ghost"></g>${outline(hands(t), 2)}<circle r="6" fill="#ffd23f" stroke="${INK}" stroke-width="2"/></svg>`;
+}
+
+/* ---------- chapters ----------
+   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
+const _ = null;
+const CHAPTERS = [
+  {
+    name: "Sleepy Tree", body: "", prize: "cap", mark: ACTS.wake.art, clocks: [180],
+    story: "This is Pillow. Pillow is a very sleepy owl. Turn the short hand. Then press Ring! Here the short hand is on 3. It is three o'clock.",
+    tune: { beat: 0.24, bar: 6, volume: 0.24, voice: "box", minor: [9], low: [0], chord: [2, 4],
+      notes: [12, _, 7, 4, _, 7, 9, _, 12, 16, _, 12, 17, _, 16, 12, _, 9, 14, _, _, 11, _, 7,
+        4, _, 7, 12, _, 16, 17, _, 12, 9, _, 12, 14, 12, 11, 7, _, 11, 12, _, _, _, _, _],
+      bass: [0, 9, 5, 7, 0, 5, 7, 0] },
+  },
+  {
+    name: "Bus Stop", body: "bus", prize: "driver", clocks: [210],
+    mark: outline(`<rect x="6" y="20" width="88" height="54" rx="12" fill="#ff7a59"/><rect x="14" y="30" width="20" height="18" rx="4" fill="#dff4ff"/><rect x="40" y="30" width="20" height="18" rx="4" fill="#dff4ff"/><rect x="66" y="30" width="20" height="18" rx="4" fill="#dff4ff"/><circle cx="28" cy="75" r="11" fill="${INK}"/><circle cx="72" cy="75" r="11" fill="${INK}"/>`),
+    story: "Pillow takes the bus. Look at the clock. Then pick the right bus. When the long hand is on 6, we say half past. It is half past three.",
+    tune: { beat: 0.18, bar: 8, volume: 0.2, voice: "horn", minor: [], low: [0, 4], chord: [2, 6],
+      notes: [7, _, 7, 9, 7, _, 4, _, 9, _, 9, 12, 9, _, 5, _, 7, _, 4, _, 0, _, 4, _, 2, _, 4, 2, 7, _, _, _,
+        7, _, 7, 9, 12, _, 7, _, 9, _, 12, 14, 12, _, 9, _, 11, _, 14, _, 11, 9, 7, _, 12, _, 7, _, 12, _, _, _],
+      bass: [0, 5, 0, 7, 0, 5, 7, 0] },
+  },
+  {
+    name: "Windy Hill", body: "wind", prize: "mill", mark: ACTS.kite.art, clocks: [195, 225],
+    story: "Whoosh! The wind turns the clock. Now you can move the two hands. Quarter past three is after three. Quarter to four is before four.",
+    tune: { beat: 0.16, bar: 8, volume: 0.24, voice: "flute", minor: [2, 9], low: [0, 3], chord: [2, 5],
+      notes: [14, _, 12, 9, _, 5, 9, _, 12, _, 16, _, 12, 9, _, _, 9, _, 12, 17, _, 12, 9, _, 7, _, 12, 16, _, 12, _, _,
+        14, 16, 17, 14, _, 9, _, _, 17, _, 16, 12, _, 9, 12, _, 11, _, 14, 19, _, 14, 11, _, 14, _, 9, _, 5, _, 2, _],
+      bass: [2, 9, 5, 0, 2, 5, 7, 2] },
+  },
+  {
+    name: "Photo Wall", body: "photos", prize: "glasses", clocks: [60, 210],
+    mark: outline(`<path d="M32 28 L38 16 H62 L68 28Z" fill="#6b6b78"/><rect x="6" y="28" width="88" height="56" rx="10" fill="#d6336c"/><circle cx="50" cy="56" r="21" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#5b8def"/><circle cx="80" cy="39" r="4" fill="#ffd23f"/>`),
+    story: "Pillow got up very late today, at one o'clock! Here are the photos of the day. What was first? Click the photos in order.",
+    tune: { beat: 0.2, bar: 6, volume: 0.22, voice: "pluck", minor: [2, 9], low: [0], chord: [2, 4],
+      notes: [9, _, 12, 9, _, 5, 14, _, 9, 5, _, 9, 11, _, 7, 14, _, 11, 16, _, 12, 7, _, _,
+        12, _, 16, 12, _, 9, 17, _, 14, 9, _, 14, 14, _, 17, 16, 14, 11, 12, _, 16, 12, _, _],
+      bass: [5, 2, 7, 0, 9, 2, 7, 0] },
+  },
+  {
+    name: "Night Train", body: "train", prize: "crown", clocks: [190, 230],
+    mark: outline(`<path d="M10 74 V40 H46 V14 H86 V74Z" fill="#2ea6a0"/><path d="M40 8 H92 V18 H40Z" fill="#17616e"/><rect x="54" y="26" width="24" height="20" rx="4" fill="#fff3b8"/><path d="M18 40 L15 20 H33 L30 40Z" fill="#17616e"/><circle cx="26" cy="78" r="11" fill="${INK}"/><circle cx="52" cy="78" r="11" fill="${INK}"/><circle cx="78" cy="78" r="11" fill="${INK}"/>`),
+    story: "Choo choo! Pillow waits for silly trains. One big step of the long hand is five minutes. Ten past three is after three. Ten to four is before four.",
+    tune: { beat: 0.16, bar: 8, volume: 0.27, voice: "wood", minor: [9, 2], low: [0, 2, 4, 6], chord: [1, 5],
+      notes: [9, _, 12, _, 16, _, 12, _, 21, _, 16, _, 12, _, 16, _, 17, _, 12, _, 9, _, 12, _, 14, _, 11, _, 7, _, 11, _,
+        16, _, _, 16, 12, _, 9, _, 17, _, _, 17, 14, _, 9, _, 19, _, 14, _, 11, _, 14, _, 9, _, 16, _, 9, _, _, _],
+      bass: [9, 9, 5, 7, 9, 2, 7, 9] },
+  },
+];
+/* end of chapters */
+
+/* ---------- saved progress (stays on this computer) ---------- */
+const KEY = "sleepy-owl-v1";
+const fresh = () => ({ color: "plum", wear: "none", musicOff: false, done: [], best: [], open: false });
+let save = fresh();
+/* Fills in anything missing or damaged, so an old or edited save still opens. */
+function clean(data) {
+  const s = Object.assign(fresh(), data);
+  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
+  const ids = (list) => (Array.isArray(list) ? [...new Set(list.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : []);
+  s.done = ids(s.done);
+  s.best = ids(s.best).filter((id) => s.done.includes(id));   // finished without help or wrong answers
+  if (!Object.hasOwn(COLORS, s.color)) s.color = "plum";
+  if (!won(s).includes(s.wear)) s.wear = "none";
+  s.open = s.open === true;
+  s.musicOff = s.musicOff === true;
+  return s;
+}
+const levelId = (i) => `${LEVELS[i].ch + 1}-${i % LEVEL_COUNT + 1}`;
+const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.includes(levelId(i)));
+const won = (s) => ["none", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
+const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
+
+/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
+   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
+   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
+const RETRIES = 4;
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
+if (!stored && location.protocol === "file:" && retry < RETRIES) {
+  location.replace(`#retry${retry + 1}`);
+  location.reload();
+} else if (retry) location.replace("#");
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+
+/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
+let screenNow = "";
+function sync() {
+  try {
+    const other = localStorage.getItem(KEY);
+    if (!other || other === JSON.stringify(save)) return;
+    save = clean(JSON.parse(other));
+  } catch (e) { return; }
+  labelMusic();
+  ({ home, map, grown: grownUps })[screenNow]?.();
+}
+window.addEventListener("storage", sync);
+window.addEventListener("focus", sync);
+
+/* ---------- voice and sounds ---------- */
+/* Every spoken line goes through say(), so every spoken line has a subtitle. */
+const $ = (id) => document.getElementById(id);
+const subtitles = $("subtitles");
+/* ---------- subtitles: on or off, and how long they stay ---------- */
+/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
+const SUBTITLES_KEY = "games-subtitles-v1";
+const subtitlesButton = document.getElementById("subtitles-button");
+let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+function keepSubtitle(ms) {
+  subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
+  subtitles.classList.remove("old");
+  clearTimeout(subtitleTimer);
+  subtitleTimer = setTimeout(() => subtitles.classList.add("old"), subtitleUntil - performance.now());
+}
+function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text)); }
+function setSubtitles(on) {
+  subtitlesOn = on;
+  subtitles.classList.toggle("off", !on);
+  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+}
+function readSubtitles() {
+  try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
+}
+subtitlesButton.addEventListener("click", () => {
+  setSubtitles(!subtitlesOn);
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  subtitlesButton.blur();
+});
+window.addEventListener("storage", readSubtitles);
+window.addEventListener("focus", readSubtitles);
+readSubtitles();
+
+let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+function say(text) {
+  lastLine = text;
+  subtitles.replaceChildren();
+  const words = [...text.matchAll(/\S+/g)].map((m) => {
+    const el = document.createElement("span");
+    el.textContent = m[0];
+    subtitles.append(el, " ");
+    return { el, start: m.index };
+  });
+  newSubtitle(text);
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
+  u.lang = u.voice ? u.voice.lang : "en-GB";
+  u.rate = 0.85;
+  /* Highlights the word being said, on voices that report it. */
+  const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
+  u.onboundary = (e) => {
+    if (e.name === "word") mark(e.charIndex);
+    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+  };
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
+  voice = u;
+  voiceUntil = performance.now() + 1500 + text.length * 120;
+  speechSynthesis.speak(u);
+}
+$("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
+
+let audio;
+function chime(notes, volume = 0.15) {
+  try {
+    audio = audio || new AudioContext();
+    notes.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.1;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch (e) { /* no sound */ }
+}
+
+/* ---------- background music ---------- */
+let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
+/* Overtones as [times the note, how loud, how long], played with a wave shape. */
+const VOICES = {
+  box: ["sine", 0.8, [[1, 1, 1], [2, 0.25, 0.8], [6, 0.1, 0.25]]],
+  horn: ["sawtooth", 0.26, [[1, 0.4, 1], [2, 0.15, 0.6]]],
+  flute: ["triangle", 0.45, [[1, 0.9, 1], [2, 0.2, 0.8]]],
+  pluck: ["triangle", 0.55, [[1, 1, 1], [2, 0.35, 0.5], [3, 0.2, 0.3]]],
+  wood: ["sine", 0.3, [[1, 1, 1], [3, 0.3, 0.4], [4, 0.2, 0.25]]],
+};
+function note(step, t, volume, longer = 1) {
+  const f = 261.63 * 2 ** (step / 12), [wave, length, parts] = VOICES[CHAPTERS[tuneNow].tune.voice];
+  for (const [times, part, long] of parts) {
+    const o = audio.createOscillator(), g = audio.createGain(), end = t + length * long * longer;
+    o.type = wave;
+    o.frequency.value = f * times;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume * part, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g).connect(tuneOut);
+    o.start(t); o.stop(end);
+  }
+}
+function playMusic() {
+  if (!musicOut || audio.state !== "running") return;
+  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+    if (tuneOut) tuneOut.disconnect();
+    tuneOut = audio.createGain();
+    tuneOut.connect(musicOut);
+    tuneNow = chapterNow; tick = 0; nextTime = 0;
+  }
+  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
+  const quiet = save.musicOff || document.hidden;
+  musicOut.gain.setTargetAtTime(quiet ? 0 : performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
+  if (quiet) return;
+  if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
+  const { notes, bass, bar, beat, volume, minor, low, chord } = CHAPTERS[tuneNow].tune;
+  while (nextTime < audio.currentTime + 1.5) {
+    const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
+    if (n !== null) note(n, nextTime, volume, 1.5);
+    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
+    if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
+    if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
+    tick++;
+    nextTime += beat;
+  }
+}
+/* Browsers only allow sound after the first click or key. */
+function wakeMusic() {
+  if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
+  try {
+    audio = audio || new AudioContext();
+    musicOut = audio.createGain();
+    musicOut.gain.value = 0;
+    musicOut.connect(audio.destination);
+    audio.resume();
+    setInterval(playMusic, 200);
+  } catch (e) { /* no music */ }
+}
+document.addEventListener("click", wakeMusic);
+document.addEventListener("keydown", wakeMusic);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
+const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+$("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
+labelMusic();
+
+/* ---------- screens ---------- */
+const app = $("app");
+let game = null, timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function show(name, html) {
+  timers.forEach(clearTimeout); timers = [];
+  if (name !== "play") game = null;
+  screenNow = name;
+  document.body.className = CHAPTERS[chapterNow].body;
+  app.innerHTML = html;
+  subtitles.replaceChildren(); lastLine = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  voiceUntil = 0;
+  window.scrollTo(0, 0);
+}
+const on = (id, fn) => $(id).addEventListener("click", fn);
+
+function home() {
+  const mine = won(save);
+  const choice = (kind, id, name, art, open) => `<button class="pick" data-${kind}="${id}" aria-pressed="${save[kind] === id}" ${open ? "" : "disabled"}>${art}${open ? name : "🔒"}</button>`;
+  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><button class="grey small" id="grown">Grown-ups</button></div>
+    <h1>Wake Up, Pillow!</h1>
+    <div class="table"><div>${picture(owl(), 230)}<br><button id="go">▶ Play</button></div><div><h2>Pick a color and a hat.</h2>
+    <div class="row">${Object.entries(COLORS).map(([id, [name]]) => choice("color", id, name, picture(owl("sleepy", id, "none")), true)).join("")}</div>
+    <div class="row" style="margin-top:8px">${Object.entries(WEAR).map(([id, [name]]) => choice("wear", id, name, picture(owl("sleepy", save.color, id)), mine.includes(id))).join("")}</div></div></div></div>`);
+  for (const kind of ["color", "wear"]) for (const b of app.querySelectorAll(`[data-${kind}]`)) {
+    b.classList.toggle("on", b.dataset[kind] === save[kind]);
+    b.addEventListener("click", () => {
+      save[kind] = b.dataset[kind]; store(); home();
+      app.querySelector(`[data-${kind}="${save[kind]}"]`).focus();
+      say(`${(kind === "color" ? COLORS : WEAR)[save[kind]][0]}!`);
+    });
+  }
+  on("games", () => { location.href = "../../"; });
+  on("grown", grownUps);
+  on("go", map);
+}
+
+function map() {
+  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><h1>Pick a game</h1><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
+    <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${icon(c.mark)}${ch + 1}. ${c.name}</h2><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
+      `<button class="level" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<br><small>${save.best.includes(levelId(i)) ? "🏆" : save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div>
+      <p>${chapterDone(save, ch) ? `You have a prize: ${WEAR[c.prize][0]}!` : "Finish all 4 to win a prize."}</p></div>`).join("")}</div></div>`);
+  on("home", home);
+  for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
+  say("Pick a game.");
+}
+
+/* The first level of a chapter starts with its story. */
+function begin(i) {
+  const c = CHAPTERS[LEVELS[i].ch], guide = LEVELS[i].guide;
+  chapterNow = LEVELS[i].ch;
+  playMusic();
+  if (i % LEVEL_COUNT) return play(i);
+  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row">${picture(owl("asleep"), 210)}${c.clocks.map((t) => `<div style="width:200px">${clock(t, { guide })}<b style="font-size:21px">${words(t)}</b></div>`).join("")}</div>
+    <p>${c.story}</p><button id="go">▶ Start</button></div>`);
+  on("go", () => play(i));
+  $("go").focus();
+  say(c.story);
+}
+
+function done() {
+  const { i, l, clean: best } = game, c = CHAPTERS[l.ch], id = levelId(i), before = chapterDone(save, l.ch);
+  if (!save.done.includes(id)) save.done.push(id);
+  if (best && !save.best.includes(id)) save.best.push(id);
+  const prize = !before && chapterDone(save, l.ch), next = i + 1 < LEVELS.length;
+  if (prize) save.wear = c.prize;
+  store();
+  const text = `Great job!${best ? " All right the first time!" : ""}${prize ? " You win a prize!" : ""}${next ? "" : " You can tell the time!"}`;
+  show("done", `<div class="panel"><h1>Great job!</h1><span class="hop">${picture(owl("awake"), 220)}</span>
+    ${best ? "<h2>All right the first time! 🏆</h2>" : ""}${prize ? `<h2>You win: ${WEAR[c.prize][0]}!</h2>` : ""}${next ? "" : "<h2>You can tell the time!</h2>"}
+    ${next ? '<button id="next">Next game ▶</button>' : ""}<button class="blue" id="replay">🔁 Play again</button><button class="blue" id="map">🗺️ Map</button></div>`);
+  if (next) { on("next", () => begin(i + 1)); $("next").focus(); }
+  on("replay", () => play(i));
+  on("map", map);
+  chime([523, 659, 784, 1047, 1319]);
+  say(text);
+}
+
+/* ---------- the picture with the owl: 360 x 330 ---------- */
+/* Sky colors by hour; between two of them the colors are mixed. */
+const SKY = [[0, "#141a45", "#34386f"], [5, "#2a2c66", "#6a5a94"], [7, "#ffb37a", "#ffe3b0"], [8, "#d3e3ec", "#fff1cf"], [9, "#7cc8f2", "#d8f1ff"], [16, "#7cc8f2", "#d8f1ff"], [18, "#f58a5e", "#ffd58f"], [20, "#3a3478", "#8c6aa8"], [24, "#141a45", "#34386f"]];
+const mix = (a, b, k) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k)).join()})`;
+function sky(t) {
+  const h = mod(t, 1440) / 60, i = SKY.findIndex((s) => s[0] > h), a = SKY[i - 1], b = SKY[i], k = (h - a[0]) / (b[0] - a[0]);
+  const day = h >= 6 && h < 19, way = day ? (h - 6) / 13 : mod(h - 19, 24) / 11;
+  const x = 30 + way * 300, y = 110 - Math.sin(way * Math.PI) * 74;
+  const stars = day ? "" : [[40, 40], [90, 90], [150, 26], [210, 80], [270, 30], [330, 100], [300, 140], [30, 130]].map(([sx, sy]) => `<circle cx="${sx}" cy="${sy}" r="2.5" fill="#fff"/>`).join("");
+  return `<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${mix(a[1], b[1], k)}"/><stop offset="1" stop-color="${mix(a[2], b[2], k)}"/></linearGradient></defs><rect width="360" height="330" fill="url(#sky)"/>${stars}
+    ${day ? `<circle cx="${x}" cy="${y}" r="25" fill="#ffd23f" stroke="#ffb02e" stroke-width="5"/>` : `<path d="M${x + 8} ${y - 24} a25 25 0 1 0 14 38 a20 20 0 1 1 -14 -38Z" fill="#fff6cf"/>`}`;
+}
+const GROUND = {
+  0: outline(`<path d="M-10 -10 H52 Q40 120 62 330 H-10Z" fill="#9a6a45"/><path d="M12 40 q8 40 0 80 M30 150 q8 50 2 100" fill="none" stroke="#7a4e30"/><path d="M40 268 Q200 246 372 262 V292 Q200 284 40 306Z" fill="#9a6a45"/><g fill="#6bb85a"><path d="M-12 60 Q10 30 40 44 Q80 20 92 -12 H-12Z"/><ellipse cx="338" cy="292" rx="24" ry="12"/><ellipse cx="300" cy="304" rx="20" ry="11"/></g>`),
+  2: outline(`<path d="M-10 290 Q90 246 200 262 Q300 272 372 250 V340 H-10Z" fill="#83c765"/><path d="M44 262 L36 196 H60 L56 262Z" fill="#fff"/><g fill="#ff8a5c" transform="translate(48 196) rotate(20)"><path d="M0 0 L-8 -50 H8Z M0 0 L-8 50 H8Z M0 0 L-50 -8 V8Z M0 0 L50 -8 V8Z"/><circle r="6" fill="#ffd23f"/></g><path d="M286 292 v-14 M320 300 v-14" stroke="#3f8f45" stroke-width="4"/><circle cx="286" cy="274" r="7" fill="#ff7fa8"/><circle cx="320" cy="282" r="7" fill="#fff"/>`),
+  4: outline(`<path d="M-4 318 H364" stroke="#c9b6e8" stroke-width="7"/><path d="M-10 196 H372 V212 H-10Z" fill="#8a7bb8"/><path d="M96 196 V168 H264 V196 M96 168 H264" fill="#b3794a" stroke-width="3"/><path d="M322 196 V74" stroke-width="7"/><path d="M302 74 L310 44 H334 L342 74Z" fill="#fff3b8"/>`),
+};
+const zzz = '<g fill="#fff" stroke="#2e2547" stroke-width="1.5" font-weight="bold" font-family="Trebuchet MS, Arial, sans-serif"><text x="236" y="150" font-size="26">z</text><text x="256" y="126" font-size="34">z</text><text x="282" y="98" font-size="44">Z</text></g>';
+/* "right" is true when the clock is right: the owl wakes up and the thing happens. */
+function drawScene(right) {
+  const g = game, r = g.round, place = (x, y, s, art, cls = "") => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}">${art}</g></g>`;
+  let more, body;
+  if (r.act) {
+    const a = ACTS[r.act];
+    const dream = `<g><circle cx="222" cy="142" r="6" fill="#fff"/><circle cx="238" cy="124" r="9" fill="#fff"/><ellipse cx="288" cy="72" rx="62" ry="50" fill="#fff"/>${place(252, 36, 0.72, a.art)}</g>`;
+    body = place(112, 142, 1.12, owl(right ? a.face || "awake" : "asleep"), right ? a.move : "snore");
+    more = right ? place(...a.at, a.art, a.move === "fly" ? "fly" : "") : dream;
+  } else {
+    body = place(130, 78, 0.95, owl(right ? "awake" : "asleep"), right ? "hop" : "snore");
+    more = right ? place(8, 160, 1, train(r.cargo), "arrive") : zzz.replace("<g ", '<g transform="translate(10 -50)" ');
+  }
+  /* The station is always at night. */
+  $("scene").innerHTML = `<svg viewBox="0 0 360 330" aria-hidden="true">${sky(r.act ? (right ? r.t : g.time) : 60)}${GROUND[g.l.ch]}${body}${more}</svg>`;
+}
+
+/* ---------- playing ---------- */
+const KIND = { set: "hands", train: "hands", late: "hands", bus: "pick", clock: "pick", order: "order" };
+const turnArrow = (way) => `<svg viewBox="0 0 60 50" width="66" height="55" aria-hidden="true"><g ${way < 0 ? 'transform="translate(60 0) scale(-1 1)"' : ""}><path d="M10 40 A21 21 0 1 1 48 32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M36 28 H60 L47 46Z" fill="#fff"/></g></svg>`;
+const first = (text) => text[0].toUpperCase() + text.slice(1);
+
+/* game.time is the time on the clock (it can go below 0 or over a day), game.state is "play" or "right".
+   game.clean stays true while there is no wrong answer and no help in the level. */
+function play(i) {
+  const l = LEVELS[i];
+  chapterNow = l.ch;
+  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🗺️ Map</button><span>${CHAPTERS[l.ch].name} ${i % LEVEL_COUNT + 1}</span><span id="count"></span></div><p id="tip"></p><div id="field"></div></div>`);
+  game = { i, l, kind: KIND[l.mode], rounds: makeRounds(l), k: -1, clean: true, time: null };
+  on("map", map);
+  nextRound();
+}
+function nextRound() {
+  const g = game;
+  if (++g.k === g.rounds.length) return done();
+  timers.forEach(clearTimeout); timers = [];
+  g.round = g.rounds[g.k]; g.state = "play"; g.wrong = 0; g.lit = 0;
+  $("count").textContent = `${g.k + 1} of ${g.rounds.length}`;
+  ({ hands: handsRound, pick: pickRound, order: orderRound })[g.kind]();
+  tell(`${g.k === 0 && g.l.say ? `${g.l.say} ` : ""}${g.ask}`);
+}
+/* Says a line and also writes it above the game, for when the subtitles are off. */
+function tell(text) { $("tip").textContent = text; say(text); }
+/* The round is right: a button goes on to the next one. */
+function win(text) {
+  const g = game;
+  g.state = "right";
+  chime([523, 659, 784, 1047]);
+  tell(text);
+  const last = g.k + 1 === g.rounds.length;
+  $("under").innerHTML = `<button id="next" class="glow">${last ? "Finish" : "Next"} ▶</button>`;
+  on("next", nextRound);
+  $("next").focus({ preventScroll: true });
+}
+function oops() { game.clean = false; game.wrong++; chime([330, 262], 0.1); }
+
+/* ---------- moving the hands ---------- */
+function handsRound() {
+  const g = game, { l, round: r } = g, two = l.step < 60;
+  const turn = (hand) => `<div class="turn ${hand}">${first(hand)} hand<div>${[-1, 1].map((w) => `<button data-turn="${hand}" data-way="${w}" aria-label="${hand} hand ${w > 0 ? "forward" : "back"}">${turnArrow(w)}</button>`).join("")}</div></div>`;
+  /* The clock starts at the last time. On the hill the wind turns it, and for a late train it shows the time now. */
+  let start = g.time;
+  if (l.mode === "late") start = r.from;
+  else if (l.ch === 2 || start === null || same(start, r.t)) start = r.t - 60 * any([1, 2, 3]) + (two ? any([0, 1]) * l.step : 0);
+  const teach = g.k === 0 && l.say;   // the first line of these levels is long enough
+  g.ask = r.act ? `${teach ? "" : `${ACTS[r.act].say} `}Set the clock to ${words(r.t)}.`
+    : l.mode === "late" ? `It is ${words(r.from)}. The ${r.cargo} train comes in ${r.add} minutes. Set the clock.`
+      : `The ${r.cargo} train comes at ${words(r.t)}.`;
+  $("field").innerHTML = `<div class="table"><div class="sky"><div id="scene"></div><div class="sign" id="sign">${l.mode === "late" ? `${words(r.from)}<br>+ ${r.add} minutes` : words(r.t)}</div></div>
+    <div class="big moves" id="face">${clock(start, l, "The clock")}</div>
+    <div class="side" id="under">${turn("short")}${two ? turn("long") : ""}<button id="ring">🔔 Ring!</button><button class="blue" id="help">💡 Help</button></div></div>`;
+  g.time = start;
+  const face = $("face");
+  if (l.ch === 2) {   // the wind: one more time round
+    face.classList.add("windy");
+    g.time = start - 720; paintHands();
+    face.getBoundingClientRect();
+    g.time = start; paintHands();
+    later(() => face.classList.remove("windy"), 1400);
+  }
+  drawScene(false);
+  for (const b of app.querySelectorAll("[data-turn]")) b.addEventListener("click", () => turnHand(b.dataset.turn, Number(b.dataset.way)));
+  on("ring", ring);
+  on("help", handsHelp);
+  /* After a mouse click the arrow keys and Enter must go to the clock, not to the button. */
+  $("under").addEventListener("click", (e) => { if (e.detail && g.state === "play") document.activeElement.blur(); });
+  dragging(face);
+}
+function paintHands() {
+  for (const h of $("face").querySelectorAll("[data-hand]")) h.style.transform = `rotate(${h.dataset.hand === "short" ? game.time / 2 : game.time * 6}deg)`;
+}
+const unglow = () => { for (const b of app.querySelectorAll(".glow")) b.classList.remove("glow"); };
+function setTime(t) {
+  if (t === game.time) return;
+  const up = t > game.time;
+  game.time = t;
+  $("face").classList.remove("windy");
+  unglow();
+  paintHands();
+  if (game.round.act) drawScene(false);
+  chime([up ? 587 : 494], 0.06);
+}
+function turnHand(hand, way) {
+  if (game?.kind !== "hands" || game.state !== "play") return;
+  setTime(game.time + way * (hand === "short" ? 60 : game.l.step));
+}
+/* The hands can be pulled too. A click that doesn't move does nothing. */
+function dragging(face) {
+  const svg = face.firstChild, g = game;
+  let hand = "", from = null;
+  const spot = (e) => {
+    const box = svg.getBoundingClientRect(), x = (e.clientX - box.left - box.width / 2) / box.width * 208, y = (e.clientY - box.top - box.height / 2) / box.height * 208;
+    return { x, y, far: Math.hypot(x, y), angle: mod(Math.atan2(x, -y) * 180 / Math.PI, 360) };
+  };
+  svg.addEventListener("pointerdown", (e) => {
+    if (g.state !== "play") return;
+    from = spot(e); hand = "";
+    if (g.l.step === 60) from.hand = "short";
+    else {
+      const off = (a) => Math.abs(near(from.angle - a, 360));
+      from.hand = from.far > 48 || off(g.time * 6) < off(g.time / 2) ? "long" : "short";
+    }
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (!from || g.state !== "play") return;
+    const at = spot(e);
+    if (!hand && Math.hypot(at.x - from.x, at.y - from.y) < 5) return;
+    hand = from.hand;
+    face.classList.add("dragging");
+    if (at.far > 10) setTime(pull(hand, g.time, at.angle, g.l.step));   // too near the middle, the angle jumps
+  });
+  const drop = () => { from = null; face.classList.remove("dragging"); };
+  svg.addEventListener("pointerup", drop);
+  svg.addEventListener("pointercancel", drop);
+}
+function ring() {
+  const g = game, r = g.round;
+  if (g.state !== "play") return;
+  if (same(g.time, r.t)) {
+    unglow();
+    $("face").querySelector(".ghost").innerHTML = "";
+    $("sign").innerHTML = `${words(r.t)}<br>${digits(r.t)}`;
+    win(`Yes! It is ${words(r.t)}. ${r.act ? ACTS[r.act].fun : `Here comes the ${r.cargo} train!`}`);
+    return drawScene(true);
+  }
+  oops();
+  $("scene").classList.remove("shake"); $("scene").getBoundingClientRect(); $("scene").classList.add("shake");
+  if (g.wrong >= 2) return handsHelp();
+  tell(`Not yet! The clock says ${words(g.time)}. ${g.l.mode === "late" ? `We want ${r.add} minutes after ${words(r.from)}.` : `We want ${words(r.t)}.`}`);
+}
+/* Shows a pale hand in the right place, and which button to press. */
+function handsHelp() {
+  const g = game, r = g.round;
+  if (g.state !== "play") return;
+  unglow();
+  const h = hint(g.time, r.t);
+  if (!h) { $("ring").classList.add("glow"); return tell("The clock is right! Press Ring!"); }
+  g.clean = false;
+  $("face").querySelector(".ghost").innerHTML = `<g opacity=".3" transform="rotate(${h.hand === "short" ? r.t / 2 : r.t * 6})">${HANDS[h.hand]}</g>`;
+  app.querySelector(`[data-turn="${h.hand}"][data-way="${h.way}"]`).classList.add("glow");
+  tell(where(h.hand, r.t));
+}
+
+/* ---------- reading the clock: pick a bus, or pick a clock ---------- */
+function pickRound() {
+  const g = game, { l, round: r } = g, buses = l.mode === "bus";
+  g.ask = buses ? "What time is it? Pick the right bus." : `The bus comes at ${words(r.t)}. Pick the right clock.`;
+  $("field").innerHTML = `<div class="table"><div>${`<div id="owl">${picture(owl("asleep"), 200)}</div>`}<div id="under"><button class="blue" id="help">💡 Help</button></div></div>
+    ${buses ? `<div class="big">${clock(r.t, l)}</div>` : `<div style="width:330px">${bus(BUS_COLORS[g.k % 3], words(r.t))}</div>`}
+    <div class="choices ${buses ? "" : "clocks"}">${r.picks.map((t, n) => `<button class="choice" data-pick="${t}" aria-label="${buses ? words(t) : `Clock ${n + 1}`}">${buses ? bus(BUS_COLORS[n], words(t)) : clock(t, l, `Clock ${n + 1}`)}</button>`).join("")}</div></div>`;
+  for (const b of app.querySelectorAll("[data-pick]")) b.addEventListener("click", () => pickOne(b));
+  on("help", () => {
+    if (g.state !== "play") return;
+    g.clean = false;
+    /* First the long hand, then the short hand. */
+    tell(`${g.lit++ % 2 ? `The short hand is ${mod(r.t, 60) ? "after" : "on"} ${mod(Math.floor(r.t / 60), 12) || 12}.` : mod(r.t, 60) ? "Half past: the long hand is on 6." : "O'clock: the long hand is on 12."}`);
+  });
+}
+function pickOne(b) {
+  const g = game, { round: r } = g, t = Number(b.dataset.pick), buses = g.l.mode === "bus";
+  if (g.state !== "play") return;
+  if (same(t, r.t)) {
+    b.classList.add("yes");
+    if (buses) b.classList.add("away");
+    $("owl").innerHTML = `<span class="hop">${picture(owl("awake"), 200)}</span>`;
+    return win(`Yes! It is ${words(r.t)}. ${any(["Beep beep!", "Get on the bus, Pillow!", "Bye bye, bus stop!"])}`);
+  }
+  oops();
+  b.disabled = true;
+  b.classList.add("no");
+  tell(`${buses ? "This bus says" : "This clock says"} ${words(t)}. Try again!`);
+}
+
+/* ---------- photos in order ---------- */
+function orderRound() {
+  const g = game, { l, round: r } = g;
+  g.order = [...r.photos].sort((a, b) => a.t - b.t); g.got = 0;
+  g.ask = g.k ? "More photos! What was first?" : "What was first? Click the photos in order.";
+  $("field").innerHTML = `<div class="photos-row">${r.photos.map((p, n) => `<button class="photo" data-photo="${n}" aria-label="Photo ${n + 1}"><svg viewBox="0 0 180 104"><rect width="180" height="104" rx="6" fill="${["#ffe3a8", "#c9ecf7", "#d9f0c8", "#e6dcfa", "#ffd3cd"][n]}"/><g transform="translate(14 14) scale(.7)">${owl(ACTS[p.act].face || "awake")}</g><g transform="translate(104 24) scale(.68)">${ACTS[p.act].art}</g></svg>${clock(p.t, l)}<b></b></button>`).join("")}</div>
+    <div class="under" id="under"><button class="blue" id="help">💡 Help</button></div>`;
+  for (const b of app.querySelectorAll("[data-photo]")) b.addEventListener("click", () => pickPhoto(b));
+  on("help", () => {
+    if (g.state !== "play") return;
+    g.clean = false;
+    unglow();
+    const p = g.order[g.got];
+    app.querySelector(`[data-photo="${r.photos.indexOf(p)}"]`).classList.add("glow");
+    tell(`This one! It is ${words(p.t)}.`);
+  });
+}
+function pickPhoto(b) {
+  const g = game, p = g.round.photos[Number(b.dataset.photo)];
+  if (g.state !== "play" || g.order.indexOf(p) < g.got) return;
+  unglow();
+  b.querySelector("b").textContent = words(p.t);
+  if (p !== g.order[g.got]) {
+    oops();
+    b.classList.remove("shake"); b.getBoundingClientRect(); b.classList.add("shake");
+    return tell(`This is ${words(p.t)}. Another photo is before it.`);
+  }
+  g.got++;
+  b.classList.add("yes");
+  b.insertAdjacentHTML("beforeend", `<i>${g.got}</i>`);
+  if (g.got === g.order.length) return win(`Yes! First ${words(g.order[0].t)}, and last ${words(p.t)}.`);
+  chime([523 + g.got * 80], 0.1);
+  tell(`${first(words(p.t))}. What is next?`);
+}
+
+/* Left and right move the long hand, up and down the short hand, Enter rings the bell. */
+const KEYS = { ArrowLeft: ["long", -1], ArrowRight: ["long", 1], ArrowDown: ["short", -1], ArrowUp: ["short", 1] };
+document.addEventListener("keydown", (e) => {
+  if (game?.kind !== "hands" || game.state !== "play" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (KEYS[e.key]) {   // the arrows must not scroll the page
+    e.preventDefault();
+    turnHand(game.l.step === 60 ? "short" : KEYS[e.key][0], KEYS[e.key][1]);
+  } else if (e.key === "Enter" && !e.repeat && document.activeElement === document.body) { e.preventDefault(); ring(); }
+});
+
+/* ---------- grown-ups ---------- */
+const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`;
+function saveBackup() {
+  const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
+  link.download = `sleepy-owl-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  $("backup-note").textContent = `Backup file made: ${link.download}`;
+}
+async function loadBackup(file) {
+  if (!file) return;
+  const note = $("backup-note");
+  let loaded;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.game !== KEY || !data.save) throw new Error("not a backup");
+    loaded = clean(data.save);
+  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
+  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  const use = document.createElement("button");
+  use.className = "small";
+  use.textContent = "Use the backup";
+  use.addEventListener("click", () => {
+    save = loaded; store(); labelMusic(); grownUps();
+    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+  });
+  note.append(use);
+}
+function grownUps() {
+  show("grown", `<div class="panel"><h1>Grown-ups</h1>
+    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
+    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+    <p id="backup-note" role="status"></p><p id="sound-note"></p>
+    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all games</button><button class="grey small" id="reset">Erase progress</button></div>`);
+  on("home", home);
+  on("open", () => { save.open = true; store(); map(); });
+  on("backup", saveBackup);
+  on("load", () => $("file").click());
+  $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
+  /* Says why the music can or can't be heard. */
+  later(() => {
+    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
+    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+  }, 1500);
+  let sure = false;
+  on("reset", (e) => {
+    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    save = fresh(); store(); labelMusic(); home();
+  });
+}
+
+/* Start with the tune of the newest chapter reached. */
+chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
+home();
+</script>
+</body>
+</html>

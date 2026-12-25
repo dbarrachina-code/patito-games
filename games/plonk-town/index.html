@@ -1,0 +1,2530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"><script src="../../web.js"></script>
+<title>Plonk Town</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+  * { -webkit-tap-highlight-color: transparent; }
+  body { font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif; color: #33304a; background: linear-gradient(#74c7f2, #c5ebfa 55%, #fdeed2); }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button {
+    font: inherit; font-weight: bold; color: inherit; cursor: pointer; border: 0; border-radius: 18px; background: #fffdf7;
+    box-shadow: 0 5px 0 rgba(40, 36, 80, .22); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; touch-action: manipulation;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(40, 36, 80, .22); }
+  button:focus-visible { outline: 4px solid #33304a; outline-offset: 2px; }
+  button:disabled { color: #a9a4b5; background: #ebe7dd; cursor: default; }
+  svg { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  [hidden] { display: none !important; }
+  .hud { position: fixed; z-index: 2; }
+  /* The sky is behind the 3D picture, which is see-through there. A tap on the sun makes it night. */
+  #night { position: fixed; inset: 0; z-index: -2; opacity: 0; background:
+    radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 28% 8%, #fff 0 2px, transparent 3px), radial-gradient(circle at 41% 21%, #ffeebb 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 55% 6%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 78% 24%, #fff 0 2px, transparent 3px), radial-gradient(circle at 91% 14%, #ffeebb 0 2px, transparent 3px),
+    radial-gradient(circle at 6% 46%, #fff 0 2px, transparent 3px), radial-gradient(circle at 95% 44%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 20% 34%, #fff 0 1.5px, transparent 2.5px), linear-gradient(#1c2258, #4a4796 60%, #8d6bb0); }
+  #sun { position: fixed; z-index: -1; left: 66%; top: 12px; width: 104px; height: 104px; stroke-width: 3; animation: nod 5s ease-in-out infinite; }
+  @keyframes nod { 0%, 80%, 100% { transform: rotate(0); } 85%, 95% { transform: rotate(-9deg); } 90% { transform: rotate(9deg); } }
+  #sun .moon { opacity: 0; } #sun.night .day { opacity: 0; } #sun.night .moon { opacity: 1; } #sun g { transition: opacity .6s; }
+  /* The hand that shows what to do next, the first time. */
+  #hand { position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none; font-size: 62px; line-height: 1; filter: drop-shadow(0 4px 2px rgba(40, 36, 80, .35)); }
+  #hand span { display: block; animation: poke 1s ease-in-out infinite; }
+  @keyframes poke { 50% { transform: translateY(15px); } }
+
+  #topleft { left: 14px; top: 14px; display: flex; gap: 12px; }
+  #topleft button { height: 56px; padding: 0 18px; font-size: 19px; }
+  #life { background: #7a5bd0; color: #fff; font-size: 22px !important; }
+  #life.on { background: #cf3f63; }
+  #switches { right: 14px; top: 14px; display: flex; gap: 10px; }
+  #switches button { height: 56px; min-width: 64px; padding: 0 12px; font-size: 19px; }
+  #sweep { left: 50%; top: 14px; transform: translateX(-50%); height: 56px; padding: 0 20px; font-size: 19px; background: #ffd23f; }
+
+  #camera { left: 14px; bottom: 146px; display: grid; grid-template-columns: 66px 66px; gap: 9px; }
+  #camera button { height: 62px; font-size: 34px; }
+  #whole { grid-column: 1 / 3; font-size: 17px !important; height: 52px !important; }
+  #build { right: 14px; bottom: 146px; width: 184px; display: flex; flex-direction: column; gap: 10px; }
+  #put { height: 86px; background: #2f9e5f; color: #fff; font-size: 22px; line-height: 1.1; text-align: left; animation: ready 1.4s ease-in-out infinite; }
+  @keyframes ready { 50% { background: #39bd72; } }
+  #turn { height: 62px; font-size: 20px; }
+  .pair { display: grid; grid-template-columns: 1fr 52px; gap: 8px; }
+  #undo:not(:disabled) { background: #f0761f; color: #fff; }
+  #undo { height: 74px; font-size: 23px; gap: 6px; }
+  #undo.help { animation: help .8s ease-in-out infinite; }
+  @keyframes help { 50% { transform: scale(1.13); box-shadow: 0 0 0 8px #fff; } }
+
+  .arrow { width: 58px; height: 58px; border-radius: 50%; color: #f0761f; left: 0; top: 0; will-change: transform; }
+  .arrow:active { background: #ffe3cc; }
+  .arrow svg { stroke-width: 5; }
+
+  #tray { left: 14px; right: 14px; bottom: 12px; height: 120px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #fffdf7; border-radius: 22px; box-shadow: 0 5px 0 rgba(40, 36, 80, .22); }
+  #tabs { display: grid; gap: 7px; grid-template: 47px 47px / auto auto; grid-auto-flow: column; }
+  #tabs img { width: 62px; height: 47px; object-fit: contain; pointer-events: none; }
+  #tabs button, #take { width: 66px; height: 47px; font-size: 16px; background: #ece7da; box-shadow: none; border-radius: 13px; }
+  #take:disabled { color: #b9b3a5; }
+  #take { height: 101px; width: 74px; flex-direction: column; font-size: 14px; gap: 2px; line-height: 1.1; }
+  #tabs .on, #take.on, .piece.on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
+  #pieces { flex: 1; display: flex; gap: 9px; min-width: 0; overflow-x: auto; padding: 5px; touch-action: pan-x; }
+  .piece { flex: 1 0 74px; max-width: 104px; height: 91px; background: #f3efe5; box-shadow: none; border-radius: 15px; }
+  .piece img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  #colours { display: grid; grid-template-columns: repeat(5, 46px); gap: 7px; }
+  #colours button { height: 46px; border-radius: 13px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .14); }
+  #materials { display: grid; gap: 5px; }
+  #materials button { width: 84px; height: 32px; font-size: 15px; border-radius: 10px; box-shadow: none; }
+  #colours .on, #materials .on { box-shadow: 0 0 0 3px #fffdf7, 0 0 0 7px #f0761f; }
+  .plain { background: #ffd23f; }
+  .glass { background: linear-gradient(120deg, #a9e4f7 42%, #fff 43% 55%, #a9e4f7 56%); }
+  .grass { background: repeating-linear-gradient(100deg, #63c46c 0 5px, #4fae5d 5px 10px); }
+
+  #subtitles {
+    position: fixed; z-index: 3; left: 190px; right: 200px; bottom: 148px; width: fit-content; margin: 0 auto; pointer-events: none;
+    background: rgba(42, 38, 66, .92); color: #fff; font-size: 25px; font-weight: bold; text-align: center; padding: 8px 22px; border-radius: 18px;
+  }
+  #subtitles:empty, #subtitles.old, #subtitles.off { display: none; }
+  #subtitles .now { color: #ffd54a; }
+
+  #home { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 14px 18px; pointer-events: none; }
+  #home > * { pointer-events: auto; }
+  h1 { margin: 0; font-size: 74px; line-height: 1; letter-spacing: 1px; color: #fff; pointer-events: none !important; }
+  h1 span { display: inline-block; text-shadow: 0 5px 0 #33304a, 0 0 3px #33304a, 0 0 3px #33304a, 0 0 3px #33304a; }
+  h1 span:nth-child(odd) { transform: rotate(-6deg) translateY(3px); } h1 span:nth-child(even) { transform: rotate(5deg); }
+  h1 span:nth-child(4n+1) { color: #ff8b94; } h1 span:nth-child(4n+2) { color: #ffd23f; } h1 span:nth-child(4n+3) { color: #7fe0a0; } h1 span:nth-child(4n) { color: #8fd8ff; }
+  #worlds { display: flex; gap: 18px; }
+  .world { flex-direction: column; width: 250px; padding: 9px; gap: 4px; font-size: 22px; border-radius: 24px; }
+  .world .pic { width: 232px; height: 122px; border-radius: 16px; background: linear-gradient(#8fd3f2, #d9f1f7 60%, #8ccf6b 61%); display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; }
+  .world img { width: 100%; height: 100%; object-fit: cover; }
+  .corner { position: fixed; top: 14px; left: 14px; height: 56px; padding: 0 18px; font-size: 19px; }
+  #grown { position: fixed; bottom: 16px; left: 14px; height: 46px; padding: 0 14px; font-size: 16px; }
+
+  #panel { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: rgba(42, 38, 66, .45); }
+  #panel > div { width: min(860px, 94vw); max-height: 94dvh; overflow: auto; touch-action: pan-y; background: #fffdf7; border-radius: 26px; padding: 16px 24px 20px; font-size: 18px; }
+  #panel h2 { margin: 0 0 6px; font-size: 28px; }
+  #panel p { margin: 8px 0; }
+  #panel button { display: inline-flex; background: #ece7da; font-size: 17px; padding: 9px 15px; margin: 3px 4px; }
+  #panel .main { background: #2f9e5f; color: #fff; }
+  #speed-result { font: 15px/1.45 Consolas, monospace; white-space: pre-wrap; user-select: text; -webkit-user-select: text; background: #f1ede2; border-radius: 12px; padding: 10px; margin: 8px 0; }
+
+  @media (max-width: 1150px) { #colours { grid-template-columns: repeat(5, 36px); } #colours button { height: 46px; } #materials button { width: 66px; font-size: 13px; } .piece { flex-basis: 64px; } }
+  @media (max-width: 900px) { #tabs button { width: 62px; font-size: 13px; } #colours { grid-template-columns: repeat(5, 28px); } h1 { font-size: 52px; } .world { width: 200px; } .world .pic { width: 182px; height: 96px; } #life { font-size: 17px !important; } }
+  @media (max-height: 560px) { #whole { display: none; } #put { height: 66px; } #turn { height: 50px; } #undo { height: 58px; } }
+</style>
+</head>
+<body>
+<div id="night"></div>
+<svg id="sun" viewBox="0 0 104 104" color="#5a3a1c">
+  <g class="day"><g fill="#ffb52e" stroke="none"><rect x="20" y="20" width="64" height="64" rx="12"/><rect x="20" y="20" width="64" height="64" rx="12" transform="rotate(45 52 52)"/></g><rect x="27" y="27" width="50" height="50" rx="16" fill="#ffd94a" stroke="none"/><circle cx="43" cy="48" r="3.5" fill="#5a3a1c"/><circle cx="61" cy="48" r="3.5" fill="#5a3a1c"/><path d="M42 59q10 10 20 0"/></g>
+  <g class="moon"><rect x="22" y="22" width="60" height="60" rx="20" fill="#fdf3c8" stroke="none"/><g fill="#eadfa8" stroke="none"><rect x="30" y="62" width="12" height="10" rx="4"/><rect x="62" y="30" width="13" height="11" rx="4"/></g><path d="M37 49q5 5 10 0M57 49q5 5 10 0M46 62q6 5 12 0"/></g>
+</svg>
+<canvas id="view" aria-label="Your town"></canvas>
+<div id="hud" hidden>
+  <div class="hud" id="topleft">
+    <button id="towns"><svg width="24" height="24"><path d="M3 12 12 4l9 8M6 10v10h12V10"/></svg>My towns</button>
+    <button id="life"></button>
+  </div>
+  <button class="hud" id="sweep" hidden>🧹 Sweep up</button>
+  <div class="hud" id="camera">
+    <button id="whole">🏝️ Whole town</button>
+    <button id="nearer" aria-label="Closer">+</button><button id="further" aria-label="Further">−</button>
+    <button id="spin-left" aria-label="Turn the town left"><svg width="34" height="34"><path d="M7 21a11 11 0 1 0 0-9M6 4v9h9"/></svg></button>
+    <button id="spin-right" aria-label="Turn the town right"><svg width="34" height="34"><path d="M27 21a11 11 0 1 1 0-9M28 4v9h-9"/></svg></button>
+  </div>
+  <div class="hud" id="build">
+    <button id="put" hidden><svg width="38" height="34" stroke-width="6.5"><path d="M5 18l10 9L33 6"/></svg><span>Put it<br>here!</span></button>
+    <button id="turn"><svg width="30" height="30"><path d="M24 19a10 10 0 1 1 0-8M25 3v8h-8"/></svg>Turn it</button>
+    <div class="pair">
+      <button id="undo"><svg width="28" height="28" stroke-width="4.5"><path d="M10 4 4 10l6 6M5 10h11a7 7 0 0 1 0 14h-5"/></svg>Undo</button>
+      <button id="redo" aria-label="Redo"><svg width="28" height="28"><path d="M18 4l6 6-6 6M23 10H12a7 7 0 0 0 0 14h5"/></svg></button>
+    </div>
+  </div>
+  <div id="arrows" hidden></div>
+  <div class="hud" id="tray">
+    <button id="take"><svg width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg>Take<br>away</button>
+    <div id="tabs"></div>
+    <div id="pieces"></div>
+    <div id="colours"></div>
+    <div id="materials"></div>
+  </div>
+</div>
+<div id="home"></div>
+<div id="panel" hidden></div>
+<div id="hand" hidden><span>👆</span></div>
+<div id="subtitles"></div>
+<div class="hud" id="switches"><button id="music"></button><button id="subtitles-button"></button></div>
+<script src="lib/3d-and-physics.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+/* ---------- pieces and rules (no drawing here, town.test.js runs this part alone) ---------- */
+/* The island is WIDE x DEEP squares. Heights are counted in half blocks: a normal block is 2 high, a flat one is 1. */
+const WIDE = 36, DEEP = 27, HIGHEST = 48, HALF = 0.5;
+const MOST_BLOCKS = 1000;   // blocks in one town
+const MOST_LOOSE = 150;     // blocks that can lie around or fall at once
+const MOST_RIDES = 24;      // things with seats, such as the big wheel
+/* w, d, h: size. empty: squares inside that size with nothing in them. bare: squares where nothing can stand on top.
+   ports: where a road goes on, as [x, z, how much higher], seen from the middle. */
+/* Saves use the place in these lists, so new shapes, colours and materials go at the end. */
+const SHAPES = {
+  cube: { name: "Cube", w: 1, d: 1, h: 2 },
+  short: { name: "Short block", w: 2, d: 2, h: 2 },
+  long: { name: "Long block", w: 4, d: 2, h: 2 },
+  flat: { name: "Flat block", w: 4, d: 2, h: 1 },
+  ramp: { name: "Ramp", w: 2, d: 2, h: 2, bare: (x, z) => z === 1 },
+  arch: { name: "Arch", w: 5, d: 1, h: 6, empty: (x, y) => x > 0 && x < 4 && y < 5 },
+  round: { name: "Round block", w: 2, d: 2, h: 2 },
+  column: { name: "Column", w: 1, d: 1, h: 6 },
+  road: { name: "Road", w: 3, d: 3, h: 1, ports: [[0, -1, 0], [0, 1, 0]] },
+  curve: { name: "Curve", w: 3, d: 3, h: 1, ports: [[0, -1, 0], [1, 0, 0]] },
+  cross: { name: "Crossing", w: 3, d: 3, h: 1, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] },
+  hill: { name: "Road hill", w: 3, d: 3, h: 3, bare: () => true, empty: (x, y, z) => z === 0 && y === 2, ports: [[0, -1, 0], [0, 1, 2]] },
+  /* Ready-made things that move. first: the colour they start with. solid: boxes for the physics, as [x, y, z, w, h, d] from the middle of the floor. */
+  tree: { name: "Tree", w: 2, d: 2, h: 8, bare: () => true, first: 3, solid: [[0, 0.7, 0, 0.5, 1.4, 0.5], [0, 2.7, 0, 1.9, 2.6, 1.9]] },
+  flowers: { name: "Flowers", w: 2, d: 2, h: 2, bare: () => true, first: 7, solid: [[0, 0.1, 0, 1.9, 0.2, 1.9], [0, 0.5, 0, 1.4, 0.8, 1.4]] },
+  house: { name: "Bip house", w: 4, d: 4, h: 9, bare: () => true, first: 0, seats: 2, solid: [[0, 1.3, 0, 3.6, 2.6, 3.4], [0, 3.2, 0, 2.6, 1.3, 3.8]] },
+  windmill: { name: "Windmill", w: 3, d: 3, h: 11, bare: () => true, first: 5, solid: [[0, 2.5, 0, 2.3, 5, 2.3]] },
+  lamp: { name: "Lamp", w: 1, d: 1, h: 6, bare: () => true, first: 2, solid: [[0, 1.2, 0, 0.3, 2.4, 0.3], [0, 2.5, 0, 0.7, 0.8, 0.7]] },
+  wheel: { name: "Big wheel", w: 8, d: 3, h: 17, bare: () => true, first: 0, seats: 6, solid: [[0, 0.2, 0, 7, 0.4, 3], [0, 4.6, 0, 6.8, 6.8, 1.2]] },
+  carousel: { name: "Cloud ride", w: 5, d: 5, h: 9, bare: () => true, first: 6, seats: 4, solid: [[0, 0.2, 0, 4.6, 0.4, 4.6], [0, 2, 0, 0.8, 3.4, 0.8], [0, 3.7, 0, 4.2, 0.9, 4.2]] },
+  banana: { name: "Banana swing", w: 7, d: 3, h: 10, bare: () => true, first: 2, seats: 3, solid: [[0, 0.15, 0, 6, 0.3, 3], [0, 2.4, 0, 3, 4.4, 2.6]] },
+  slide: { name: "Water slide", w: 3, d: 8, h: 10, bare: () => true, first: 7, seats: 1, solid: [[0, 0.3, 2.3, 3, 0.6, 3.4], [0, 1.8, -2.9, 2.2, 3.6, 2], [0, 1.3, -0.6, 1.4, 0.8, 3]] },
+  pool: { name: "Pool", w: 5, d: 4, h: 1, bare: () => true, first: 8, seats: 2, solid: [[0, 0.25, 0, 5, 0.5, 4]] },
+  fountain: { name: "Fountain", w: 3, d: 3, h: 4, bare: () => true, first: 8, solid: [[0, 0.3, 0, 2.9, 0.6, 2.9], [0, 0.9, 0, 0.6, 1.2, 0.6]] },
+};
+const ready = (s) => !!(SHAPES[s] && SHAPES[s].solid);   // a ready-made thing, not a block, a road or the hand that takes away
+const oneLook = (s) => ready(s) || !!(SHAPES[s] && SHAPES[s].ports);   // these have no materials
+const SHAPE_IDS = Object.keys(SHAPES);
+const COLOURS = [
+  ["Red", "#ea4f5c"], ["Orange", "#ff9636"], ["Yellow", "#ffd23f"], ["Green", "#57bf66"], ["Brown", "#a87048"],
+  ["Blue", "#3b86dd"], ["Purple", "#8c69d6"], ["Pink", "#f78dba"], ["White", "#fbf6ea"], ["Grey", "#6a6d85"],
+];
+const MATERIALS = ["plain", "glass", "grass"];
+
+const key = (x, y, z) => x + z * 64 + y * 4096;
+const size = (s, r) => (r % 2 ? [SHAPES[s].d, SHAPES[s].w] : [SHAPES[s].w, SHAPES[s].d]);
+/* The squares a piece fills, for each shape and turn. low: nothing of the same piece below it. top: something can stand on it. */
+const cellCache = {};
+function cells(s, r) {
+  if (cellCache[s + r]) return cellCache[s + r];
+  const { w, d, h, empty, bare } = SHAPES[s], list = [], full = (x, y, z) => y >= 0 && y < h && !(empty && empty(x, y, z));
+  for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) for (let y = 0; y < h; y++) {
+    if (!full(x, y, z)) continue;
+    let a = x, b = z, wide = w, deep = d;
+    for (let i = 0; i < r; i++) { [a, b] = [deep - 1 - b, a]; [wide, deep] = [deep, wide]; }
+    list.push({ x: a, y, z: b, low: !full(x, y - 1, z), top: !full(x, y + 1, z) && !(bare && bare(x, z)) });
+  }
+  return (cellCache[s + r] = list);
+}
+/* The ends of a road piece in the town: position of the middle of the edge, direction, and height. */
+function ports(b) {
+  const list = SHAPES[b.s].ports || [];
+  return list.map(([dx, dz, up]) => {
+    for (let i = 0; i < b.r; i++) [dx, dz] = [-dz, dx];
+    return { x: b.x + 1.5 + dx * 1.5, z: b.z + 1.5 + dz * 1.5, y: b.y + up, dx, dz };
+  });
+}
+const portKey = (p) => `${p.x * 2},${p.z * 2},${p.y}`;
+
+/* Which block is in each square. The same list of blocks always gives the same grid, so it is kept. */
+const grids = new WeakMap();
+function gridOf(blocks) {
+  let grid = grids.get(blocks);
+  if (!grid) {
+    grid = new Map();
+    for (const b of blocks) for (const c of cells(b.s, b.r)) grid.set(key(b.x + c.x, b.y + c.y, b.z + c.z), b);
+    grids.set(blocks, grid);
+  }
+  return grid;
+}
+function fits(grid, s, r, x, y, z) {
+  const [w, d] = size(s, r);
+  if (x < 0 || z < 0 || y < 0 || x + w > WIDE || z + d > DEEP || y + SHAPES[s].h > HIGHEST) return false;
+  return cells(s, r).every((c) => !grid.has(key(x + c.x, y + c.y, z + c.z)));
+}
+/* Where a piece comes to rest: the nearest height with room, then down until it touches. null when there is no room. */
+function restAt(grid, s, r, x, z, from) {
+  let y = null;
+  for (let off = 0; off <= HIGHEST && y === null; off++) y = [from - off, from + off].find((h) => fits(grid, s, r, x, h, z)) ?? null;
+  if (y === null) return null;
+  while (y > 0 && fits(grid, s, r, x, y - 1, z)) y--;
+  return y;
+}
+
+/* Can something stand on this square of this block? */
+const seats = {};
+function holdsAt(b, x, y, z) {
+  const kind = b.s + b.r;
+  seats[kind] = seats[kind] || new Set(cells(b.s, b.r).filter((c) => c.top).map((c) => key(c.x, c.y, c.z)));
+  return seats[kind].has(key(x - b.x, y - b.y, z - b.z));
+}
+
+/* Is there anything to stand on? */
+const stands = (grid, s, r, x, y, z) => y === 0 || cells(s, r).some((c) => { const b = c.low && grid.get(key(x + c.x, y + c.y - 1, z + c.z)); return b && holdsAt(b, x + c.x, y + c.y - 1, z + c.z); });
+
+/* What each block is clipped to: other blocks, or "ground", with the points where they touch.
+   Blocks clip to what is above and below. Roads also hold on to the next road. */
+function clips(blocks) {
+  const grid = gridOf(blocks), all = new Map(blocks.map((b) => [b, new Map()])), ends = new Map();
+  const add = (a, b, points) => { const list = all.get(a).get(b); if (list) list.push(...points); else all.get(a).set(b, [...points]); };
+  for (const b of blocks) {
+    for (const c of cells(b.s, b.r)) {
+      if (!c.low) continue;
+      const x = b.x + c.x, y = b.y + c.y, z = b.z + c.z, corners = [[x, z], [x + 1, z], [x, z + 1], [x + 1, z + 1]];
+      if (y === 0) { add(b, "ground", corners); continue; }
+      const under = grid.get(key(x, y - 1, z));
+      if (!under || under === b) continue;
+      if (holdsAt(under, x, y - 1, z)) { add(b, under, corners); add(under, b, corners); }
+    }
+    for (const p of ports(b)) {
+      const k = portKey(p), other = ends.get(k);
+      if (!other) { ends.set(k, b); continue; }
+      const edge = [];   // a strong joint: two roads can stick out in the air before a bridge needs a column
+      for (const out of [-2, 2]) for (const side of [-1.5, 1.5]) edge.push([p.x + p.dx * out + p.dz * side, p.z + p.dz * out + p.dx * side]);
+      add(b, other, edge); add(other, b, edge);
+    }
+  }
+  return all;
+}
+
+/* How far a point is outside the smallest shape around the given points. 0 when it is inside. */
+function outside(px, pz, points) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const turnOf = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => { const h = []; for (const p of list) { while (h.length > 1 && turnOf(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+  const hull = [...half(sorted), ...half(sorted.reverse())];
+  let best = Infinity, inside = hull.length > 2;
+  hull.forEach((a, i) => {
+    const b = hull[(i + 1) % hull.length], dx = b[0] - a[0], dz = b[1] - a[1], long = dx * dx + dz * dz;
+    if (turnOf(a, b, [px, pz]) < 0) inside = false;
+    const t = long ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / long)) : 0;
+    best = Math.min(best, Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz));
+  });
+  return inside ? 0 : best;
+}
+
+/* Finds the blocks that can't stay up. Real life is stricter: here the weight may be FORGIVE squares outside its support.
+   At every height it looks at each group of joined blocks from there up, and at everything that hangs on that group,
+   and asks if the weight is above the place where the group is held. The highest problem falls first. */
+const FORGIVE = 1.3;
+/* near: only look at what is joined to these blocks. added: the only change is that these blocks are new. */
+function findFalling(blocks, near, added) {
+  const links = clips(blocks), number = new Map(blocks.map((b, i) => [b, i])), falling = new Set();
+  const joins = blocks.map((b) => [...links.get(b).keys()].filter((n) => n !== "ground").map((n) => number.get(n)));
+  const ground = blocks.map((b) => links.get(b).has("ground"));
+  const sums = blocks.map((b) => { let x = 0, z = 0; const list = cells(b.s, b.r); for (const c of list) { x += b.x + c.x + 0.5; z += b.z + c.z + 0.5; } return [x, z, list.length]; });
+  const fallen = new Uint8Array(blocks.length);
+  /* Everything joined to the starting blocks, without going into the blocks that "stop" says no to. */
+  const reach = (starts, stop) => {
+    const seen = new Uint8Array(blocks.length), todo = [];
+    for (const i of starts) if (!seen[i]) { seen[i] = 1; todo.push(i); }
+    for (let k = 0; k < todo.length; k++) for (const n of joins[todo[k]]) if (!seen[n] && !fallen[n] && !(stop && stop(n))) { seen[n] = 1; todo.push(n); }
+    return { seen, list: todo };
+  };
+  const drop = (i) => { fallen[i] = 1; falling.add(blocks[i]); };
+  let part = near ? reach(near.filter((b) => number.has(b)).map((b) => number.get(b))).list : blocks.map((_, i) => i);
+  let first = added ? near.map((b) => number.get(b)) : null;
+  for (let again = true; again;) {
+    again = false;
+    const held = reach(part.filter((i) => ground[i] && !fallen[i])).seen;
+    for (const i of part) if (!fallen[i] && !held[i]) drop(i);
+    part = part.filter((i) => !fallen[i]);
+    const levels = [...new Set(part.map((i) => blocks[i].y))].sort((a, b) => b - a);
+    search: for (const level of levels) {
+      const done = new Uint8Array(blocks.length);
+      /* A new block can only be too much for the groups it is in. */
+      for (const i of first || part) {
+        if (blocks[i].y < level || done[i] || fallen[i]) continue;
+        const group = reach([i], (n) => blocks[n].y < level);
+        for (const g of group.list) done[g] = 1;
+        const others = reach(part.filter((n) => !group.seen[n] && ground[n]), (n) => group.seen[n]).seen;
+        const hanging = part.filter((n) => !others[n]), holds = [];
+        let x = 0, z = 0, weight = 0;
+        for (const h of hanging) {
+          x += sums[h][0]; z += sums[h][1]; weight += sums[h][2];
+          if (ground[h]) holds.push(...links.get(blocks[h]).get("ground"));
+          for (const n of joins[h]) if (others[n]) holds.push(...links.get(blocks[h]).get(blocks[n]));
+        }
+        if (outside(x / weight, z / weight, holds) > FORGIVE) {
+          hanging.forEach(drop);
+          first = null;   // the rest lost some blocks, so look at all of it
+          again = true;
+          break search;
+        }
+      }
+    }
+  }
+  return falling;
+}
+/* ---------- end of pieces and rules ---------- */
+
+/* ---------- saved towns (they stay on this computer) ---------- */
+const KEY = "plonk-town-v1", TOWNS = 3;
+/* A town is { blocks, loose, before, pic }. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
+const LEARNED = 6;   // after this many first steps, the pointing hand stays away
+const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "" });
+const fresh = () => ({ musicOff: false, oneTap: false, step: 0, towns: Array.from({ length: TOWNS }, emptyTown) });
+/* Blocks are kept as short lists of numbers. */
+const packBlock = (b) => [SHAPE_IDS.indexOf(b.s), b.x, b.y, b.z, b.r, b.c, b.m];
+const packLoose = (b) => [SHAPE_IDS.indexOf(b.s), b.c, b.m, ...b.p.map((n) => Math.round(n * 100) / 100), ...b.q.map((n) => Math.round(n * 1000) / 1000)];
+let lastId = 0;
+const whole = (n, most) => Number.isInteger(n) && n >= 0 && n < most;
+function openBlocks(list) {
+  const out = [], grid = new Map();
+  for (const n of Array.isArray(list) ? list : []) {
+    if (!Array.isArray(n) || !whole(n[0], SHAPE_IDS.length) || !whole(n[4], 4) || !whole(n[5], COLOURS.length) || !whole(n[6], MATERIALS.length)) continue;
+    const b = { id: ++lastId, s: SHAPE_IDS[n[0]], x: n[1], y: n[2], z: n[3], r: n[4], c: n[5], m: n[6] };
+    if (![b.x, b.y, b.z].every(Number.isInteger) || !fits(grid, b.s, b.r, b.x, b.y, b.z) || out.length >= MOST_BLOCKS) continue;
+    for (const c of cells(b.s, b.r)) grid.set(key(b.x + c.x, b.y + c.y, b.z + c.z), b);
+    out.push(b);
+  }
+  return out;
+}
+function openLoose(list) {
+  return (Array.isArray(list) ? list : []).filter((n) => Array.isArray(n) && n.length === 10 && n.every(Number.isFinite) &&
+    whole(n[0], SHAPE_IDS.length) && whole(n[1], COLOURS.length) && whole(n[2], MATERIALS.length)).slice(0, MOST_LOOSE)
+    .map((n) => ({ id: ++lastId, s: SHAPE_IDS[n[0]], c: n[1], m: n[2], p: n.slice(3, 6), q: n.slice(6, 10) }));
+}
+/* Fills in anything missing or damaged, so an old or edited save still opens. */
+function clean(data) {
+  const s = Object.assign(fresh(), data);
+  s.musicOff = s.musicOff === true; s.oneTap = s.oneTap === true; s.step = whole(s.step, LEARNED + 1) ? s.step : 0;
+  const list = Array.isArray(s.towns) ? s.towns : [];
+  s.towns = Array.from({ length: TOWNS }, (_, i) => {
+    const t = Object.assign(emptyTown(), list[i]);
+    return {
+      blocks: openBlocks(t.blocks).map(packBlock), loose: openLoose(t.loose).map(packLoose),
+      before: Array.isArray(t.before) ? openBlocks(t.before).map(packBlock) : null,
+      pic: typeof t.pic === "string" && /^data:image\/jpeg;base64,[\w+/=]+$/.test(t.pic) ? t.pic : "",
+    };
+  });
+  return s;
+}
+/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
+   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
+   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
+const RETRIES = 4, speedTestOnly = location.hash === "#speed";   // #speed opens the speed test and saves nothing
+let save = fresh(), stored = null;
+try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
+if (!stored && location.protocol === "file:" && retry < RETRIES && !speedTestOnly) {
+  location.replace(`#retry${retry + 1}`);
+  location.reload();
+} else if (retry) location.replace("#");
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
+const store = () => { if (!speedTestOnly) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+
+/* If the game is open in two tabs, take the other tab's towns instead of saving over them. */
+function sync() {
+  try {
+    const now = localStorage.getItem(KEY);
+    if (!now || now === JSON.stringify(save) || speedTestOnly) return;
+    save = clean(JSON.parse(now));
+  } catch (e) { return; }
+  labelMusic();
+  if (townNow >= 0) openTown(townNow); else if ($("panel").hidden) home();
+}
+window.addEventListener("storage", sync);
+window.addEventListener("focus", sync);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+
+/* ---------- voice and subtitles ---------- */
+/* Every spoken line goes through say(), so every spoken line has a subtitle. */
+const subtitles = $("subtitles");
+function subtitle(text) {
+  subtitles.replaceChildren();
+  return [...text.matchAll(/\S+/g)].map((m) => {
+    const el = document.createElement("span");
+    el.textContent = m[0];
+    subtitles.append(el, " ");
+    return { el, start: m.index };
+  });
+}
+/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
+const SUBTITLES_KEY = "games-subtitles-v1", subtitlesButton = $("subtitles-button");
+let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+function keepSubtitle(ms) {
+  subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
+  subtitles.classList.remove("old");
+  clearTimeout(subtitleTimer);
+  subtitleTimer = setTimeout(() => subtitles.classList.add("old"), subtitleUntil - performance.now());
+}
+function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text)); }
+function setSubtitles(on) {
+  subtitlesOn = on;
+  subtitles.classList.toggle("off", !on);
+  subtitlesButton.textContent = `💬 ${on ? "on" : "off"}`;
+  subtitlesButton.setAttribute("aria-label", `Subtitles ${on ? "on" : "off"}`);
+}
+function readSubtitles() {
+  try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
+}
+subtitlesButton.addEventListener("click", () => {
+  setSubtitles(!subtitlesOn);
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  subtitlesButton.blur();
+});
+window.addEventListener("storage", readSubtitles);
+window.addEventListener("focus", readSubtitles);
+readSubtitles();
+
+let voiceUntil = 0, voice = null;   // when the voice should be finished, at the latest
+function say(text) {
+  const words = subtitle(text);
+  newSubtitle(text);
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
+  u.lang = u.voice ? u.voice.lang : "en-GB";
+  u.rate = 0.85;
+  /* Highlights the word being said, on voices that report it. */
+  const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
+  u.onboundary = (e) => {
+    if (e.name === "word") mark(e.charIndex);
+    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+  };
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
+  voice = u;
+  voiceUntil = performance.now() + 1500 + text.length * 120;
+  speechSynthesis.speak(u);
+}
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+/* ---------- sounds ---------- */
+let audio;
+/* One soft note that slides from one pitch to another. */
+function sound(from, to, length, volume, type = "sine", wait = 0) {
+  if (!audio || audio.state !== "running") return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait;
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + length);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(volume, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + length + 0.02);
+}
+/* Higher blocks give higher notes, so a tower plays a little tune. */
+const SCALE = [0, 2, 4, 7, 9];
+const noteAt = (y) => { const i = Math.floor(y / 2); return 196 * 2 ** ((SCALE[i % 5] + 12 * Math.floor(i / 5)) / 12); };
+const plonk = (y) => { const f = noteAt(y); sound(f * 1.9, f, 0.09, 0.3, "triangle"); sound(f, f * 0.98, 0.4, 0.2, "sine", 0.03); };
+let lastKnock = 0;
+function knock(force) {
+  const now = performance.now();
+  if (now - lastKnock < 45) return;
+  lastKnock = now;
+  const f = 170 + Math.random() * 260;
+  sound(f * 1.6, f, 0.07, Math.min(0.28, 0.05 + force * 0.02), "triangle");
+  if (Math.random() < 0.25) sound(f, f * 2.4, 0.22, 0.07, "sine", 0.02);   // boing
+}
+const honk = () => { const f = pick([392, 440, 494]); sound(f, f, 0.12, 0.08, "square"); sound(f, f, 0.2, 0.08, "square", 0.17); };
+const giggle = () => [0, 0.08, 0.16].forEach((t, i) => sound(700 + i * 130, 950 + i * 130, 0.08, 0.08, "sine", t));
+
+/* ---------- background music (an original tune) ---------- */
+/* One number per eighth note, as steps from middle C. null is a rest. */
+const TUNE = [
+  4, null, 7, null, 9, 7, null, 4,     2, null, 4, null, 7, null, null, null,
+  9, null, 12, null, 11, 9, null, 7,   4, null, 2, null, 4, null, null, null,
+  5, null, 9, null, 12, 9, null, 5,    7, null, 4, null, 0, null, 2, 4,
+  5, null, 4, null, 2, null, 7, null,  0, null, null, null, null, null, null, null,
+];
+const BASS = [0, 7, 9, 0, 5, 0, 7, 0];   // one chord per bar
+/* Each town plays the tune in its own key and speed, and it gets livelier when the town comes to life. */
+const MOODS = [{ key: 0, beat: 0.3 }, { key: 5, beat: 0.34 }, { key: -3, beat: 0.27 }];
+let musicOut, tick = 0, nextTime = 0;
+function bell(step, t, volume, length) {
+  const f = 261.63 * 2 ** (step / 12);
+  for (const [times, part] of [[1, 1], [4, 0.12]]) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f * times;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume * part, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    o.connect(g).connect(musicOut);
+    o.start(t); o.stop(t + length);
+  }
+}
+function playMusic() {
+  if (!musicOut || audio.state !== "running") return;
+  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
+  const talking = performance.now() < voiceUntil;
+  musicOut.gain.setTargetAtTime(save.musicOff || document.hidden ? 0 : talking ? 0.16 : 0.4, audio.currentTime, 0.15);
+  if (save.musicOff || document.hidden) return;
+  if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
+  const mood = MOODS[Math.max(0, townNow)];
+  while (nextTime < audio.currentTime + 1.5) {
+    const note = TUNE[tick % TUNE.length], root = mood.key + BASS[Math.floor(tick / 8) % BASS.length], beat = tick % 8;
+    if (note !== null) bell(note + mood.key + 12, nextTime, dark ? 0.15 : 0.22, dark ? 1.8 : 1);   // at night it is slow and soft
+    if (beat % 4 === 0) bell(root - 12, nextTime, 0.3, 1.1);
+    if (beat % 4 === 2) { bell(root + 4, nextTime, 0.09, 0.7); bell(root + 7, nextTime, 0.09, 0.7); }
+    if (alive && beat % 2 === 1) bell(root + 24, nextTime, 0.05, 0.15);
+    tick++;
+    nextTime += mood.beat * (dark ? 1.25 : alive ? 0.8 : 1);
+  }
+}
+/* Browsers only allow sound after the first tap, click or key. */
+function wakeMusic() {
+  if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
+  try {
+    audio = audio || new AudioContext();
+    musicOut = audio.createGain();
+    musicOut.gain.value = 0;
+    musicOut.connect(audio.destination);
+    audio.resume();
+    setInterval(playMusic, 200);
+  } catch (e) { /* no music */ }
+}
+for (const type of ["pointerup", "click", "keydown"]) document.addEventListener(type, wakeMusic);
+const musicButton = $("music");
+function labelMusic() {
+  musicButton.textContent = save.musicOff ? "🔇 off" : "🎵 on";
+  musicButton.setAttribute("aria-label", `Music ${save.musicOff ? "off" : "on"}`);
+}
+musicButton.addEventListener("click", () => { save.musicOff = !save.musicOff; store(); labelMusic(); musicButton.blur(); });
+labelMusic();
+
+/* ---------- drawing shapes ---------- */
+const L = LIB, V = L.Vector3;
+/* Collects triangles with flat sides, each with a colour, and turns them into one shape. */
+class Maker {
+  constructor() { this.p = []; this.n = []; this.c = []; this.u = []; }
+  /* A flat face with its corners in order. from: a point inside, so the face looks away from it. */
+  face(points, from, colour = "#ffffff") {
+    const [a, b, c] = points, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const long = Math.hypot(...n) || 1;
+    n = n.map((k) => k / long);
+    if (n[0] * (a[0] - from[0]) + n[1] * (a[1] - from[1]) + n[2] * (a[2] - from[2]) < 0) { points = [...points].reverse(); n = n.map((k) => -k); }
+    const col = new L.Color(colour);
+    for (let i = 1; i < points.length - 1; i++) for (const q of [points[0], points[i], points[i + 1]]) {
+      this.p.push(...q); this.n.push(...n); this.c.push(col.r, col.g, col.b);
+      this.u.push(...(Math.abs(n[1]) > 0.7 ? [q[0] / 2, q[2] / 2] : [(q[0] + q[2]) / 2, q[1] / 2]));
+    }
+    return this;
+  }
+  /* A box with cut corners. x, y, z: its middle. */
+  box(x, y, z, w, h, d, colour, cut = 0.07) {
+    const [W, H, D] = [w / 2, h / 2, d / 2], c = Math.min(cut, W * 0.8, H * 0.8, D * 0.8), S = [-1, 1], o = [x, y, z];
+    const px = (a, b, e) => [x + a * W, y + b * (H - c), z + e * (D - c)], py = (a, b, e) => [x + a * (W - c), y + b * H, z + e * (D - c)], pz = (a, b, e) => [x + a * (W - c), y + b * (H - c), z + e * D];
+    for (const s of S) {
+      this.face([px(s, -1, -1), px(s, 1, -1), px(s, 1, 1), px(s, -1, 1)], o, colour);
+      this.face([py(-1, s, -1), py(1, s, -1), py(1, s, 1), py(-1, s, 1)], o, colour);
+      this.face([pz(-1, -1, s), pz(1, -1, s), pz(1, 1, s), pz(-1, 1, s)], o, colour);
+      for (const t of S) {
+        this.face([px(s, t, -1), px(s, t, 1), py(s, t, 1), py(s, t, -1)], o, colour);
+        this.face([px(s, -1, t), px(s, 1, t), pz(s, 1, t), pz(s, -1, t)], o, colour);
+        this.face([py(-1, s, t), py(1, s, t), pz(1, s, t), pz(-1, s, t)], o, colour);
+        for (const e of S) this.face([px(s, t, e), py(s, t, e), pz(s, t, e)], o, colour);
+      }
+    }
+    return this;
+  }
+  /* The little square button on top of a block, or some grass. */
+  peg(x, y, z, grass) {
+    if (grass) {
+      for (const [a, b, h, lean] of [[-0.25, -0.2, 0.3, 0.07], [0.22, -0.24, 0.24, -0.08], [0.02, 0.05, 0.36, 0.05], [-0.22, 0.27, 0.25, -0.05], [0.27, 0.22, 0.31, 0.08]]) {
+        const tip = [x + a + lean, y + h, z + b + lean], r = 0.09, base = [[-r, r], [r, r], [0, -r]].map(([i, j]) => [x + a + i, y - 0.01, z + b + j]);
+        base.forEach((q, i) => this.face([q, base[(i + 1) % 3], tip], [x + a, y, z + b], i === 2 ? "#dff5d8" : "#ffffff"));
+      }
+      return this;
+    }
+    const ring = (r, h) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [x + a, y + h, z + b]), low = ring(0.27, -0.01), top = ring(0.2, 0.12);
+    low.forEach((q, i) => this.face([q, low[(i + 1) % 4], top[(i + 1) % 4], top[i]], [x, y, z]));
+    return this.face(top, [x, y, z]);
+  }
+  /* Adds a ready-made shape, for round things. */
+  add(geometry, colour = "#ffffff", move = [0, 0, 0]) {
+    const g = geometry.index ? geometry.toNonIndexed() : geometry, p = g.attributes.position, n = g.attributes.normal, col = new L.Color(colour);
+    for (let i = 0; i < p.count; i++) {
+      const q = [p.getX(i) + move[0], p.getY(i) + move[1], p.getZ(i) + move[2]];
+      this.p.push(...q); this.n.push(n.getX(i), n.getY(i), n.getZ(i)); this.c.push(col.r, col.g, col.b);
+      this.u.push(...(Math.abs(n.getY(i)) > 0.7 ? [q[0] / 2, q[2] / 2] : [(q[0] + q[2]) / 2, q[1] / 2]));
+    }
+    return this;
+  }
+  done() {
+    const g = new L.BufferGeometry();
+    for (const [name, list, n] of [["position", this.p, 3], ["normal", this.n, 3], ["color", this.c, 3], ["uv", this.u, 2]]) g.setAttribute(name, new L.Float32BufferAttribute(list, n));
+    return g;
+  }
+}
+const ROAD = "#565a73", KERB = "#d9d4c6", LINE = "#fff6d8", GAP = 0.03;
+/* Every piece is drawn around the middle of its own box. */
+function drawShape(s, grass) {
+  if (ready(s)) return THINGS[s].body(new Maker()).done().translate(0, -SHAPES[s].h * HALF / 2, 0);
+  const m = new Maker(), { w, d } = SHAPES[s], h = SHAPES[s].h * HALF, top = h / 2;
+  const flatStrip = (y, points, colour) => m.face(points.map(([x, z]) => [x, y, z]), [0, -9, 0], colour);
+  if (s === "arch") {
+    const a = new L.Shape();
+    a.moveTo(-2.5 + GAP, -1.5); a.lineTo(-2.5 + GAP, 1.5 - GAP); a.lineTo(2.5 - GAP, 1.5 - GAP); a.lineTo(2.5 - GAP, -1.5); a.lineTo(1.5, -1.5); a.lineTo(1.5, -0.5);
+    a.absarc(0, -0.5, 1.5, 0, Math.PI, false); a.lineTo(-1.5, -1.5);
+    m.add(new L.ExtrudeGeometry(a, { depth: 0.86, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelOffset: -0.04, bevelSegments: 1, curveSegments: 14 }), "#ffffff", [0, 0, -0.43]);
+  } else if (s === "ramp") {
+    m.box(0, 0, -0.5, 2 - GAP, h - GAP, 1 - GAP / 2);
+    const x = 1 - GAP / 2, y = top - GAP / 2, low = -top + 0.12, o = [0, -0.3, 0.3];
+    m.face([[-x, y, 0], [x, y, 0], [x, low, 0.97], [-x, low, 0.97]], o).face([[-x, low, 0.97], [x, low, 0.97], [x, -y, 0.97], [-x, -y, 0.97]], o);
+    for (const q of [-x, x]) m.face([[q, y, 0], [q, low, 0.97], [q, -y, 0.97], [q, -y, 0]], o);
+    m.face([[-x, -y, 0], [x, -y, 0], [x, -y, 0.97], [-x, -y, 0.97]], o);
+  } else if (s === "round") {
+    m.add(new L.CylinderGeometry(0.92, 0.98, 0.07, 24), "#ffffff", [0, top - 0.035 - GAP / 2, 0]).add(new L.CylinderGeometry(0.98, 0.98, h - 0.1, 24), "#ffffff", [0, -0.05, 0]);
+  } else if (s === "column") {
+    m.add(new L.CylinderGeometry(0.36, 0.36, h - 0.5, 14)).box(0, top - 0.14, 0, 0.96, 0.25, 0.96).box(0, 0.14 - top, 0, 0.96, 0.25, 0.96);
+  } else if (s === "hill") {
+    const x = 1.5 - GAP / 2, a = -top + 0.5, b = top, low = -top, z = 1.5, o = [0, -0.7, 0.5];
+    const slope = (x0, x1, up, colour, z0 = -z, z1 = z) => { const at = (q) => a + ((q + z) / 3) * (b - a) + up; m.face([[x0, at(z0), z0], [x1, at(z0), z0], [x1, at(z1), z1], [x0, at(z1), z1]], [0, -9, 0], colour); };
+    slope(-x, x, 0, KERB); slope(-1.25, 1.25, 0.015, ROAD);
+    for (const q of [-1.1, 0, 1.1]) slope(-0.07, 0.07, 0.03, LINE, q - 0.3, q + 0.3);
+    for (const q of [-x, x]) m.face([[q, a, -z], [q, b, z], [q, low, z], [q, low, -z]], o, "#b9b4a8");
+    m.face([[-x, a, -z], [x, a, -z], [x, low, -z], [-x, low, -z]], o, "#b9b4a8").face([[-x, b, z], [x, b, z], [x, low, z], [-x, low, z]], o, "#b9b4a8").face([[-x, low, -z], [x, low, -z], [x, low, z], [-x, low, z]], o, "#b9b4a8");
+  } else if (SHAPES[s].ports) {
+    m.box(0, 0, 0, 3 - GAP / 2, h, 3 - GAP / 2, KERB, 0.04);
+    const y = top + 0.012, y2 = top + 0.026;
+    if (s === "curve") {
+      const ring = (r0, r1, up, colour, from, to) => {
+        const steps = Math.max(1, Math.round((to - from) * 10)), at = (r, i) => { const t = from + ((to - from) * i) / steps; return [1.5 - r * Math.cos(t), -1.5 + r * Math.sin(t)]; };
+        for (let i = 0; i < steps; i++) flatStrip(up, [at(r0, i), at(r1, i), at(r1, i + 1), at(r0, i + 1)], colour);
+      };
+      ring(0.25, 2.75, y, ROAD, 0, Math.PI / 2);
+      for (const t of [0.05, 0.42, 0.79, 1.16]) ring(1.43, 1.57, y2, LINE, t + 0.03, t + 0.26);
+    } else {
+      flatStrip(y, [[-1.25, -1.5], [1.25, -1.5], [1.25, 1.5], [-1.25, 1.5]], ROAD);
+      if (s === "road") for (const q of [-1.1, 0, 1.1]) flatStrip(y2, [[-0.07, q - 0.3], [0.07, q - 0.3], [0.07, q + 0.3], [-0.07, q + 0.3]], LINE);
+      else {
+        flatStrip(y, [[-1.5, -1.25], [-1.25, -1.25], [-1.25, 1.25], [-1.5, 1.25]], ROAD); flatStrip(y, [[1.25, -1.25], [1.5, -1.25], [1.5, 1.25], [1.25, 1.25]], ROAD);
+        /* zebra stripes on the four sides */
+        for (const q of [-0.9, -0.45, 0, 0.45, 0.9]) for (const e of [-1.28, 1.28]) {
+          flatStrip(y2, [[q - 0.12, e - 0.16], [q + 0.12, e - 0.16], [q + 0.12, e + 0.16], [q - 0.12, e + 0.16]], LINE);
+          flatStrip(y2, [[e - 0.16, q - 0.12], [e + 0.16, q - 0.12], [e + 0.16, q + 0.12], [e - 0.16, q + 0.12]], LINE);
+        }
+      }
+    }
+  } else m.box(0, 0, 0, w - GAP, h - GAP, d - GAP);
+  if (!SHAPES[s].ports) for (const c of cells(s, 0)) if (c.top) m.peg(c.x + 0.5 - w / 2, top - GAP / 2, c.z + 0.5 - d / 2, grass);
+  return m.done();
+}
+const shapeCache = {};
+const shapeOf = (s, material) => { const grass = material === 2 && !oneLook(s); return (shapeCache[s + grass] ??= drawShape(s, grass)); };
+
+/* ---------- the scene ---------- */
+const canvas = $("view");
+const renderer = new L.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = L.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+const scene = new L.Scene(), camera = new L.PerspectiveCamera(33, 1, 1, 260);
+const air = new L.HemisphereLight("#ffffff", "#b9ae93", 2.3);
+scene.add(air);
+const sun = new L.DirectionalLight("#fff0d4", 2.5);
+sun.position.set(-20, 34, 20);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -22, near: 1, far: 90 });
+sun.shadow.bias = -0.0007; sun.shadow.normalBias = 0.05; sun.shadow.intensity = 0.62;
+scene.add(sun);
+
+function paint(wide, high, draw) {
+  const c = document.createElement("canvas");
+  c.width = wide; c.height = high;
+  draw(c.getContext("2d"));
+  const t = new L.CanvasTexture(c);
+  t.colorSpace = L.SRGBColorSpace; t.wrapS = t.wrapT = L.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
+const grassPicture = paint(128, 128, (g) => {
+  g.fillStyle = "#f4fbef"; g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 260; i++) {
+    const x = (i * 47) % 128, y = (i * 83) % 128;
+    g.strokeStyle = i % 3 ? "#cfe6c4" : "#ffffff"; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (i % 5) - 2, y - 9); g.stroke();
+  }
+});
+const LOOKS = [
+  new L.MeshLambertMaterial({ vertexColors: true }),
+  new L.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.46, depthWrite: false, shininess: 120, specular: "#ffffff" }),
+  new L.MeshLambertMaterial({ vertexColors: true, map: grassPicture }),
+];
+const TINTS = COLOURS.map(([, c]) => new L.Color(c)), WHITE = new L.Color("#ffffff");
+const tintOf = (b) => (oneLook(b.s) ? WHITE : TINTS[b.c]);
+
+/* The island in the sky. */
+{
+  const island = new Maker();
+  island.box(0, -0.5, 0, WIDE + 1.6, 1, DEEP + 1.6, "#8ed070", 0.3);
+  island.box(0, -1.7, 0, WIDE - 0.2, 1.6, DEEP - 0.2, "#c98f5a", 0.4);
+  for (const [x, z, w, d, h, c] of [[-8, -4, 17, 16, 4, "#b57a49"], [8, 3, 18, 15, 5, "#b57a49"], [0, 0, 24, 18, 6.5, "#a56b3e"], [-3, 2, 13, 10, 10, "#935d35"], [7, -3, 7, 7, 8.4, "#935d35"], [-2, 1, 6, 5, 13, "#80502d"]]) island.box(x, -2 - h / 2, z, w, h, d, c, 0.6);
+  const land = new L.Mesh(island.done(), LOOKS[0]);
+  land.receiveShadow = true;
+  scene.add(land);
+  const squares = paint(256, 256, (g) => {
+    g.fillStyle = "#97d877"; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#8fd26f"; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128);
+    g.fillStyle = "#84c764"; for (const x of [32, 96, 160, 224]) for (const y of [32, 96, 160, 224]) g.fillRect(x - 5, y - 5, 10, 10);
+  });
+  squares.repeat.set(WIDE / 4, DEEP / 4);
+  const lawn = new L.Mesh(new L.PlaneGeometry(WIDE, DEEP).rotateX(-Math.PI / 2), new L.MeshLambertMaterial({ map: squares }));
+  lawn.position.y = 0.012; lawn.receiveShadow = true;
+  scene.add(lawn);
+  /* small islands far away, with trees */
+  for (const [x, y, z, k] of [[-42, -7, -26, 1], [40, -3, -34, 0.8], [2, -5, -58, 0.7], [-34, -5, 40, 0.8], [46, -10, 24, 1], [10, -6, 52, 0.8]]) {
+    const m = new Maker();
+    m.box(0, 0, 0, 9, 1, 7, "#8ed070", 0.25).box(0.3, -1.6, 0, 7, 2.4, 5, "#c98f5a", 0.4).box(0, -3.7, 0.3, 4, 2.4, 3, "#a56b3e", 0.4);
+    for (const [a, b, c] of [[-2, 0.6, "#4fae5d"], [1.6, -1.2, "#5fc26c"], [2.6, 1.4, "#f78dba"]]) m.box(a, 1.1, b, 0.6, 1.4, 0.6, "#9a6640").box(a, 2.6, b, 2, 1.8, 2, c, 0.25).box(a, 3.9, b, 1.1, 0.9, 1.1, c, 0.2);
+    const isle = new L.Mesh(m.done(), LOOKS[0]);
+    isle.position.set(x, y, z); isle.scale.setScalar(k);
+    scene.add(isle);
+  }
+}
+/* Clouds made of soft blocks. They drift slowly while something else is moving. */
+const clouds = [];
+for (const [x, y, z, k] of [[-34, -13, 6, 1.5], [30, -16, 14, 1.8], [-14, -19, 28, 2], [16, -18, -24, 1.7], [-30, 9, -44, 1.3], [26, 13, -52, 1.6], [54, 4, -8, 1.2], [-56, 3, -10, 1.4], [0, -24, 4, 2.4]]) {
+  const m = new Maker();
+  for (const [a, b, c, w, h, d] of [[0, 0, 0, 5, 1.6, 3], [-1.6, 0.8, 0.2, 2.4, 1.8, 2.2], [1.2, 1.1, -0.2, 2.8, 2.4, 2.4], [3, 0.1, 0.4, 2.2, 1.2, 2]]) m.box(a, b, c, w, h, d, "#ffffff", 0.45);
+  const cloud = new L.Mesh(m.done(), new L.MeshLambertMaterial({ color: "#ffffff", emissive: "#a9c6dc", emissiveIntensity: 0.5 }));
+  cloud.position.set(x, y, z); cloud.scale.setScalar(k);
+  scene.add(cloud); clouds.push(cloud);
+}
+
+/* ---------- day and night ---------- */
+/* A tap on the sun makes it night, and a tap on the moon makes it day. night: 0 is day, 1 is night. */
+let night = 0, dark = false, nextRocket = 0, rockets = 0;
+const DAY_AIR = new L.Color("#ffffff"), NIGHT_AIR = new L.Color("#7f8fe0"), DAY_SUN = new L.Color("#fff0d4"), NIGHT_SUN = new L.Color("#9fb4ff"), DAY_PANE = new L.Color("#9fdcf5"), NIGHT_PANE = new L.Color("#ffd76a");
+function setDark(on, atOnce) {
+  dark = on;
+  $("sun").classList.toggle("night", on);
+  rockets = on ? 5 : 0; nextRocket = performance.now() + 1700;
+  if (atOnce) { night = on ? 1 : 0; showNight(); }
+}
+function showNight() {
+  air.color.lerpColors(DAY_AIR, NIGHT_AIR, night); air.intensity = 2.3 - night * 0.95;
+  sun.color.lerpColors(DAY_SUN, NIGHT_SUN, night); sun.intensity = 2.5 - night * 1.75;
+  PART_LOOKS.window.color.lerpColors(DAY_PANE, NIGHT_PANE, night); PART_LOOKS.glow.emissiveIntensity = 0.12 + night * 0.75;
+  PART_LOOKS.light.opacity = night * 0.8; PART_LOOKS.light.visible = night > 0.03;
+  LOOKS[1].emissive.set("#ffb84d"); LOOKS[1].emissiveIntensity = night * 0.42;
+  for (const c of clouds) c.material.emissiveIntensity = 0.5 - night * 0.42;
+  $("night").style.opacity = night;
+  renderer.shadowMap.needsUpdate = true; dirty = true;
+}
+function moveSky(dt, now) {
+  for (const c of clouds) { c.position.x += dt * 0.4; if (c.position.x > 62) c.position.x = -62; }
+  const to = dark ? 1 : 0;
+  if (night !== to) { night = Math.max(0, Math.min(1, night + Math.sign(to - night) * dt / 1.4)); showNight(); }
+  if (dark && now > nextRocket && !falling && (rockets > 0 || alive)) { firework(); rockets--; nextRocket = now + (rockets > 0 ? 900 : 9000 + Math.random() * 8000); }
+  if (!balloon.visible) return;
+  /* The balloon stays in the sky behind the town, so that it is never in the way. */
+  const fly = balloon.userData, k = fly.happy = Math.max(0, fly.happy - dt);
+  fly.t += dt; fly.x += dt * 0.016 + (view.turn - fly.turn) * 1.6; fly.turn = view.turn;
+  if (fly.x > 1.3) fly.x = -1.3; else if (fly.x < -1.3) fly.x = 1.3;
+  balloon.position.copy(skyPoint(fly.x, (townNow < 0 ? 0.3 : 0.55) + Math.sin(fly.t * 0.3) * 0.05, view.far + 26));
+  balloon.position.y += Math.sin(k * 9) * k * 0.6;
+  balloon.rotation.set(0, view.turn + Math.sin(fly.t * 0.2) * 0.5 + k * 5, Math.sin(fly.t * 0.5) * 0.05);
+}
+/* A place far away behind a point of the screen, where -1 to 1 is left to right and bottom to top. */
+const skyPoint = (x, y, far) => new V(x, y, 0.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(far).add(camera.position);
+/* A Bip in a balloon flies slowly by. When it is tapped, it drops confetti. */
+const balloon = (() => {
+  const m = new Maker();
+  for (const [y, r, h, c] of [[2.4, 1.5, 0.8, "#ff8b94"], [3.2, 2.1, 0.8, "#fffdf7"], [4.0, 2.3, 0.9, "#ff8b94"], [4.8, 2.0, 0.8, "#fffdf7"], [5.5, 1.3, 0.7, "#ff8b94"]]) m.box(0, y, 0, r * 1.7, h, r * 1.7, c, 0.45);
+  m.box(0, 0, 0, 1.5, 0.9, 1.5, "#a06c42", 0.12).box(0, 0.45, 0, 1.65, 0.16, 1.65, "#c9935d", 0.05);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) m.box(x * 0.72, 1.3, z * 0.72, 0.07, 1.8, 0.07, "#7a4a2c", 0.01);
+  const mesh = new L.Mesh(m.done(), LOOKS[0]);
+  mesh.userData = { t: 0, x: -0.5, turn: 0, happy: 0 };
+  scene.add(mesh);
+  return mesh;
+})();
+
+/* ---------- the camera ---------- */
+/* look: the middle of the picture. turn, lift, far: where the camera is, seen from there. goal: where it is going. */
+const HOME_VIEW = { x: 0, y: 1, z: 1, turn: 0.32, lift: 0.56, far: 62 };
+const view = { ...HOME_VIEW, turn: 0 }, goal = { ...HOME_VIEW };
+let slow = false;   // true when the computer is too busy to draw everything, then the shadows move less often
+let ratio = 1, dirty = true, tray = 130;
+const farMost = () => 62 * Math.max(1, 1.75 / camera.aspect);
+function keepGoal() {
+  goal.far = Math.max(15, Math.min(farMost(), goal.far));
+  goal.lift = Math.max(0.2, Math.min(1.35, goal.lift));
+  goal.x = Math.max(-WIDE / 2, Math.min(WIDE / 2, goal.x)); goal.z = Math.max(-DEEP / 2, Math.min(DEEP / 2, goal.z)); goal.y = Math.max(0, Math.min(20, goal.y));
+}
+function moveCamera(dt) {
+  const k = 1 - Math.exp(-dt * 7);
+  let moved = false;
+  for (const n of ["x", "y", "z", "turn", "lift", "far"]) {
+    const step = goal[n] - view[n];
+    if (Math.abs(step) > 0.0005) { view[n] += Math.abs(step) < 0.002 ? step : step * k; moved = true; }
+  }
+  if (moved || dt === 0) {
+    const flat = Math.cos(view.lift) * view.far;
+    camera.position.set(view.x + Math.sin(view.turn) * flat, view.y + Math.sin(view.lift) * view.far, view.z + Math.cos(view.turn) * flat);
+    camera.lookAt(view.x, view.y, view.z);
+    camera.updateMatrixWorld();
+    dirty = true;
+  }
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  tray = townNow >= 0 ? 130 : 60;
+  camera.setViewOffset(w, h, 0, tray / 2, w, h);   // the town sits above the tray
+  camera.updateProjectionMatrix();
+  keepGoal();
+  moveCamera(0);
+}
+const onScreen = (p) => { const q = p.clone().project(camera); return [((q.x + 1) / 2) * innerWidth, ((1 - q.y) / 2) * innerHeight]; };
+
+/* ---------- blocks on the screen ---------- */
+const UP = new V(0, 1, 0);
+const middle = (b) => { const [w, d] = size(b.s, b.r); return new V(b.x + w / 2 - WIDE / 2, (b.y + SHAPES[b.s].h / 2) * HALF, b.z + d / 2 - DEEP / 2); };
+const turned = (r) => new L.Quaternion().setFromAxisAngle(UP, (-r * Math.PI) / 2);
+const crowds = new Map();   // one crowd for each shape and material, so that all its blocks are drawn at once
+const landing = new Map();  // blocks that were just placed, and when, for the little drop
+let town = { blocks: [], loose: [] };
+const M = new L.Matrix4(), P = new V(), Q = new L.Quaternion(), SCALE1 = new V(1, 1, 1), S3 = new V();
+function drawBlocks() {
+  const groups = new Map(), now = performance.now();
+  for (const list of [town.blocks, town.loose]) for (const b of list) {
+    const k = b.s + (oneLook(b.s) ? 0 : b.m);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(b);
+  }
+  for (const [k, crowd] of crowds) if (!groups.has(k)) crowd.count = 0;
+  for (const [k, list] of groups) {
+    let crowd = crowds.get(k);
+    if (!crowd || crowd.room < list.length) {
+      if (crowd) { scene.remove(crowd); crowd.dispose(); }
+      const m = oneLook(list[0].s) ? 0 : list[0].m, room = Math.ceil(list.length * 1.5) + 16;
+      crowd = new L.InstancedMesh(shapeOf(list[0].s, m), LOOKS[m], room);
+      crowd.room = room; crowd.frustumCulled = false; crowd.castShadow = m !== 1; crowd.receiveShadow = m !== 1;
+      crowd.instanceMatrix.setUsage(L.DynamicDrawUsage);
+      crowd.setColorAt(0, WHITE);
+      crowds.set(k, crowd); scene.add(crowd);
+    }
+    crowd.count = list.length;
+    crowd.movers = [];
+    list.forEach((b, i) => {
+      if (b.p) crowd.movers.push([i, b]);
+      const body = bodies.get(b.id);
+      if (body) { P.copy(body.translation()); Q.copy(body.rotation()); S3.copy(SCALE1); }
+      else if (b.p) { P.fromArray(b.p); Q.fromArray(b.q); S3.copy(SCALE1); }
+      else {
+        P.copy(middle(b)); Q.copy(turned(b.r)); S3.copy(SCALE1);
+        const start = landing.get(b.id);
+        if (start !== undefined) {
+          const t = (now - start) / 1000;
+          if (t < 0.11) P.y += 1.1 * (1 - (t / 0.11) ** 2);
+          else { const squash = 0.22 * Math.exp(-(t - 0.11) * 11) * Math.cos((t - 0.11) * 32); S3.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5); P.y -= squash * SHAPES[b.s].h * HALF * 0.5; }
+        }
+      }
+      crowd.setMatrixAt(i, M.compose(P, Q, S3));
+      crowd.setColorAt(i, tintOf(b));
+    });
+    crowd.instanceMatrix.clearUpdateRanges();
+    crowd.instanceMatrix.needsUpdate = true; crowd.instanceColor.needsUpdate = true;
+  }
+  sortParts();
+  renderer.shadowMap.needsUpdate = true;
+  dirty = true;
+}
+/* While blocks fall, only the fallen ones move, so only those are updated. In a big town their shadows follow every third picture. */
+let shadowTurn = 0;
+function drawFallen() {
+  for (const crowd of crowds.values()) {
+    if (!crowd.count || !crowd.movers.length) continue;
+    let moved = false;
+    for (const [i, b] of crowd.movers) {
+      const body = bodies.get(b.id);
+      if (!body || body.isSleeping()) continue;
+      crowd.setMatrixAt(i, M.compose(P.copy(body.translation()), Q.copy(body.rotation()), SCALE1));
+      moved = true;
+    }
+    if (!moved) continue;
+    const first = crowd.movers[0][0];   // fallen blocks come after the standing ones
+    crowd.instanceMatrix.clearUpdateRanges();
+    crowd.instanceMatrix.addUpdateRange(first * 16, (crowd.count - first) * 16);
+    crowd.instanceMatrix.needsUpdate = true;
+  }
+  moveParts(true);
+  if ((town.blocks.length < 300 && !slow) || ++shadowTurn % (slow ? 5 : 3) === 0) renderer.shadowMap.needsUpdate = true;
+  dirty = true;
+}
+
+/* ---------- ready-made things that move ---------- */
+/* Every thing has a body that stands still, and parts that can move. Everything is measured from the middle of the floor.
+   A part: make draws it, tint gives its colour, many says how often it is there, and move puts it in place at a moment t. */
+const WATER = "#4cc3f0", WOOD = "#a06c42", CREAM = "#fbf3df", GOLD = "#ffc93c", STONE = "#d8d3c8";
+const local = new L.Matrix4(), LP = new V(), LQ = new L.Quaternion(), LS = new V(1, 1, 1), AX = new V(1, 0, 0), AZ = new V(0, 0, 1);
+const at = (x, y, z, axis = UP, angle = 0) => local.compose(LP.set(x, y, z), LQ.setFromAxisAngle(axis, angle), LS.set(1, 1, 1));
+const rnd3 = (i) => { const n = Math.sin(i * 127.1) * 43758.5; return n - Math.floor(n); };
+const sway = (t, seed, much) => Math.sin(t * 1.3 + seed) * much + Math.sin(t * 2.9 + seed * 2) * much * 0.35;
+const bar = (m, x0, y0, x1, y1, z, thick, colour) => {   // a straight bar between two points
+  const g = new L.BoxGeometry(Math.hypot(x1 - x0, y1 - y0), thick, thick).rotateZ(Math.atan2(y1 - y0, x1 - x0));
+  return m.add(g, colour, [(x0 + x1) / 2, (y0 + y1) / 2, z]);
+};
+const rim = (m, w, d, h, thick, colour) => { for (const e of [-1, 1]) m.box(0, h / 2, (e * (d - thick)) / 2, w, h, thick, colour, 0.06).box((e * (w - thick)) / 2, h / 2, 0, thick, h, d - thick * 2, colour, 0.06); return m; };
+const sheet = (m, w, d, y, z = 0) => m.face([[-w / 2, y, z - d / 2], [w / 2, y, z - d / 2], [w / 2, y, z + d / 2], [-w / 2, y, z + d / 2]], [0, -9, 0], WATER);
+/* The way down the slide, from 0 (top) to 1 (in the pool). */
+const slideAt = (u) => { const z = -1.9 + u * 4, k = u * u * (3 - 2 * u); return [0, 3.35 - k * 2.85 + Math.sin(u * Math.PI * 3) * 0.16 * (1 - u), z]; };
+const WHEEL_R = 3.3, HUB = 4.75, SWING_R = 3.45, AXLE = 4.55;
+const CABINS = ["#ff8b94", "#ffd23f", "#7fe0a0", "#8fd8ff", "#c5a8ff", "#ffb36b"].map((c) => new L.Color(c));
+const THINGS = {
+  tree: {
+    body: (m) => m.box(0, 0.75, 0, 0.5, 1.5, 0.5, WOOD, 0.08),
+    parts: [{ make: (m) => m.box(0, 0.6, 0, 1.94, 1.4, 1.94, "#ffffff", 0.22).box(0.1, 1.6, 0.05, 1.4, 0.9, 1.4, "#ffffff", 0.2).box(-0.05, 2.25, -0.05, 0.75, 0.6, 0.75, "#ffffff", 0.14).box(0.7, 0.9, 0.98, 0.2, 0.2, 0.06, "#e6ffe0", 0.02).box(-0.5, 0.35, 0.98, 0.26, 0.26, 0.06, "#e6ffe0", 0.02), tint: true, move: (t, i, n) => at(0, 1.3, 0, AZ, sway(t, n, 0.035)) }],
+  },
+  flowers: {
+    body: (m) => m.box(0, 0.07, 0, 1.9, 0.14, 1.9, "#9a6640", 0.05).box(0, 0.16, 0, 1.6, 0.08, 1.6, "#5fae54", 0.03),
+    parts: [
+      { many: 5, make: (m) => m.box(0, 0.32, 0, 0.07, 0.64, 0.07, "#4a9a48", 0.01).box(0.1, 0.25, 0, 0.2, 0.05, 0.1, "#4a9a48", 0.01).box(0, 0.68, 0.06, 0.17, 0.17, 0.14, "#ffd23f", 0.04), move: (t, i, n) => FLOWER(t, i, n) },
+      { many: 5, make: (m) => { for (const a of [0, 1, 2, 3]) m.box(Math.cos(a * 1.571) * 0.17, 0.68 + Math.sin(a * 1.571) * 0.17, 0, 0.22, 0.22, 0.1, "#ffffff", 0.05); return m; }, tint: true, move: (t, i, n) => FLOWER(t, i, n) },
+    ],
+  },
+  house: {
+    body: (m) => m.box(0, 1.15, 0, 3.4, 2.3, 3.1, CREAM, 0.08).box(0, 0.08, 0, 3.8, 0.16, 3.6, STONE, 0.04).box(0, 0.7, 1.57, 0.95, 1.4, 0.1, WOOD, 0.04).box(0.3, 0.7, 1.64, 0.1, 0.1, 0.06, GOLD, 0.02)
+      .box(-1.12, 1.35, 1.56, 0.86, 0.86, 0.08, "#ffffff", 0.03).box(1.12, 1.35, 1.56, 0.86, 0.86, 0.08, "#ffffff", 0.03).box(1.72, 1.3, 0, 0.08, 0.86, 1.1, "#ffffff", 0.03).box(1, 3.7, -0.7, 0.5, 1.5, 0.5, "#c9705a", 0.05),
+    parts: [
+      { make: (m) => m.box(0, 2.5, 0, 4, 0.55, 3.8, "#ffffff", 0.12).box(0, 3.0, 0, 3, 0.55, 3.8, "#ffffff", 0.12).box(0, 3.5, 0, 1.8, 0.5, 3.8, "#ffffff", 0.12), tint: true },
+      { make: (m) => m.box(-1.12, 1.35, 1.6, 0.62, 0.62, 0.06, "#ffffff", 0.02).box(1.12, 1.35, 1.6, 0.62, 0.62, 0.06, "#ffffff", 0.02).box(1.76, 1.3, 0, 0.06, 0.62, 0.86, "#ffffff", 0.02), look: "window" },
+    ],
+  },
+  windmill: {
+    body: (m) => m.box(0, 1.1, 0, 2.4, 2.2, 2.4, CREAM, 0.12).box(0, 3, 0, 1.95, 1.7, 1.95, CREAM, 0.12).box(0, 0.6, 1.2, 0.8, 1.2, 0.1, WOOD, 0.04).box(0, 2.15, 0, 2.5, 0.2, 2.5, STONE, 0.05).box(0, 4, 0.95, 0.2, 0.2, 0.7, WOOD, 0.03),
+    parts: [
+      { make: (m) => m.box(0, 4.15, 0, 2.2, 0.7, 2.2, "#ffffff", 0.16).box(0, 4.7, 0, 1.4, 0.5, 1.4, "#ffffff", 0.14), tint: true },
+      { make: (m) => { for (let k = 0; k < 4; k++) { const c = Math.cos(k * 1.571), n = Math.sin(k * 1.571); m.box(c * 0.75, n * 0.75, 0, Math.abs(c) * 1.4 + 0.12, Math.abs(n) * 1.4 + 0.12, 0.08, WOOD, 0.02).box(c * 0.9 - n * 0.22, n * 0.9 + c * 0.22, 0.03, Math.abs(c) * 1.05 + Math.abs(n) * 0.42, Math.abs(n) * 1.05 + Math.abs(c) * 0.42, 0.05, "#ffffff", 0.02); } return m.box(0, 0, 0.05, 0.3, 0.3, 0.16, GOLD, 0.05); }, move: (t, i, n) => at(0, 4, 1.36, AZ, -t * 1.1 - n) },
+    ],
+  },
+  lamp: {
+    body: (m) => m.box(0, 0.12, 0, 0.6, 0.24, 0.6, "#5b5e78", 0.05).box(0, 1.2, 0, 0.16, 2.1, 0.16, "#5b5e78", 0.03).box(0, 2.93, 0, 0.72, 0.12, 0.72, "#5b5e78", 0.04).box(0, 2.24, 0, 0.5, 0.1, 0.5, "#5b5e78", 0.03),
+    parts: [
+      { make: (m) => m.box(0, 2.58, 0, 0.56, 0.58, 0.56, "#ffffff", 0.12), tint: true, look: "glow" },
+      { make: () => ({ done: () => new L.PlaneGeometry(5.4, 5.4).rotateX(-Math.PI / 2).translate(0, 0.07, 0) }), look: "light" },
+    ],
+  },
+  wheel: {
+    body(m) {
+      m.box(0, 0.15, 0, 7, 0.3, 2.9, STONE, 0.06);
+      for (const z of [-1.2, 1.2]) for (const e of [-1, 1]) bar(m, e * 2.3, 0.3, 0, HUB, z, 0.28, "#ffffff");
+      return m.add(new L.CylinderGeometry(0.4, 0.4, 2.7, 14).rotateX(Math.PI / 2), GOLD, [0, HUB, 0]);
+    },
+    parts: [
+      { make(m) {
+        for (const z of [-0.72, 0.72]) for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, b = a + Math.PI / 6; bar(m, Math.cos(a) * WHEEL_R, Math.sin(a) * WHEEL_R, Math.cos(b) * WHEEL_R, Math.sin(b) * WHEEL_R, z, 0.24, i % 2 ? "#ffffff" : "#ffe9c9"); if (i % 2 === 0) bar(m, 0, 0, Math.cos(a) * WHEEL_R, Math.sin(a) * WHEEL_R, z, 0.12, "#fff7e4"); }
+        return m;
+      }, tint: true, move: (t) => at(0, HUB, 0, AZ, t * 0.35) },
+      { many: 6, make: (m) => m.box(0, -0.75, 0, 1.05, 0.5, 1.15, "#ffffff", 0.12).box(0, 0.16, 0, 1.15, 0.14, 1.2, "#ffffff", 0.05).box(-0.45, -0.25, 0, 0.07, 0.75, 0.07, "#8b8fa3", 0.01).box(0.45, -0.25, 0, 0.07, 0.75, 0.07, "#8b8fa3", 0.01), tint: (b, i) => CABINS[i], move: (t, i) => { const a = t * 0.35 + (i * Math.PI) / 3; return at(Math.cos(a) * WHEEL_R, HUB + Math.sin(a) * WHEEL_R, 0, AZ, Math.sin(t * 1.7 + i) * 0.07); } },
+    ],
+    seat: (t, i) => { const a = t * 0.35 + (i * Math.PI) / 3; return [Math.cos(a) * WHEEL_R, HUB + Math.sin(a) * WHEEL_R - 0.95, 0, 0]; },
+  },
+  carousel: {
+    body: (m) => m.add(new L.CylinderGeometry(2.35, 2.45, 0.3, 28), CREAM, [0, 0.15, 0]).add(new L.CylinderGeometry(0.34, 0.42, 3.1, 14), GOLD, [0, 1.8, 0]),
+    parts: [
+      { make(m) { m.add(new L.CylinderGeometry(0.25, 2.4, 0.95, 16), "#ffffff", [0, 3.75, 0]); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; m.box(Math.cos(a) * 2.1, 3.2, Math.sin(a) * 2.1, 0.5, 0.35, 0.5, i % 2 ? "#ffffff" : "#ffe6b0", 0.1); } return m.box(0, 4.3, 0, 0.3, 0.3, 0.3, "#ffffff", 0.06); }, tint: true, move: (t) => at(0, 0, 0, UP, t * 0.8) },
+      { many: 4, make: (m) => m.box(0, 0, 0, 1.15, 0.4, 0.75, "#ffffff", 0.15).box(-0.15, 0.2, 0, 0.6, 0.4, 0.6, "#ffffff", 0.14).box(0.42, 0.12, 0, 0.45, 0.42, 0.55, "#ffffff", 0.13).box(0.62, 0.18, 0.14, 0.08, 0.1, 0.08, "#33304a", 0.02).box(0.62, 0.18, -0.14, 0.08, 0.1, 0.08, "#33304a", 0.02).box(0.05, 1.2, 0, 0.07, 2.4, 0.07, GOLD, 0.01), move: (t, i) => { const a = t * 0.8 + (i * Math.PI) / 2; return at(Math.cos(a) * 1.6, 0.85 + Math.sin(t * 2.4 + i * 1.6) * 0.25, Math.sin(-a) * 1.6, UP, a + Math.PI / 2); } },
+    ],
+    seat: (t, i) => { const a = t * 0.8 + (i * Math.PI) / 2; return [Math.cos(a) * 1.6, 1.15 + Math.sin(t * 2.4 + i * 1.6) * 0.25, Math.sin(-a) * 1.6, a + Math.PI]; },
+  },
+  banana: {
+    body(m) {
+      m.box(0, 0.12, 0, 6, 0.24, 2.9, STONE, 0.06);
+      for (const z of [-1.25, 1.25]) for (const e of [-1, 1]) bar(m, e * 1.7, 0.2, 0, AXLE, z, 0.26, "#e8574f");
+      return m.add(new L.CylinderGeometry(0.16, 0.16, 2.9, 10).rotateX(Math.PI / 2), GOLD, [0, AXLE, 0]);
+    },
+    parts: [{ make(m) {
+      for (let i = -4; i <= 4; i++) { const a = i * 0.165, fat = 1.02 - Math.abs(i) * 0.14, g = new L.BoxGeometry(0.62, fat * 0.72, fat); m.add(g.rotateZ(a), Math.abs(i) === 4 ? "#7a5a34" : "#ffffff", [Math.sin(a) * SWING_R, -Math.cos(a) * SWING_R, 0]); }
+      for (const z of [-0.5, 0.5]) for (const e of [-1, 1]) bar(m, 0, 0, e * 1.2, -3.2, z * 1.1, 0.1, "#fff7e4");
+      return m.box(1.62, -2.75, 0.33, 0.12, 0.16, 0.1, "#33304a", 0.02).box(1.62, -2.75, -0.33, 0.12, 0.16, 0.1, "#33304a", 0.02);
+    }, tint: true, move: (t) => at(0, AXLE, 0, AZ, Math.sin(t * 1.5) * 0.62) }],
+    seat: (t, i) => { const a = Math.sin(t * 1.5) * 0.62 + (i - 1) * 0.4; return [Math.sin(a) * (SWING_R - 0.35), AXLE - Math.cos(a) * (SWING_R - 0.35), 0, Math.PI / 2]; },
+  },
+  slide: {
+    body(m) {
+      for (const x of [-0.95, 0.95]) for (const z of [-3.6, -2.2]) m.box(x, 1.7, z, 0.26, 3.4, 0.26, WOOD, 0.03);
+      m.box(0, 3.15, -2.9, 2.3, 0.25, 1.8, "#c08a55", 0.05);
+      for (let i = 0; i < 6; i++) m.box(0, 0.45 + i * 0.5, -3.72, 1.7, 0.12, 0.12, WOOD, 0.02);
+      m.box(0, 0.08, 2.3, 2.9, 0.16, 3.3, "#3aa7d8", 0.03);
+      for (const e of [-1, 1]) m.box(e * 1.38, 0.28, 2.3, 0.24, 0.56, 3.4, CREAM, 0.06);
+      return m.box(0, 0.28, 3.88, 2.9, 0.56, 0.24, CREAM, 0.06).box(-0.98, 0.28, 0.72, 0.9, 0.56, 0.24, CREAM, 0.06).box(0.98, 0.28, 0.72, 0.9, 0.56, 0.24, CREAM, 0.06);
+    },
+    parts: [
+      { make(m) {
+        const n = 18;
+        for (let i = 0; i < n; i++) {
+          const [, y0, z0] = slideAt(i / n), [, y1, z1] = slideAt((i + 1) / n), q = (x, up, first) => [x, (first ? y0 : y1) + up, first ? z0 : z1];
+          for (const e of [-1, 1]) {
+            m.face([q(e * 0.62, -0.1, 1), q(e * 0.62, 0.42, 1), q(e * 0.62, 0.42, 0), q(e * 0.62, -0.1, 0)], [0, y0, z0]);       // inside and outside of the wall
+            m.face([q(e * 0.76, -0.1, 1), q(e * 0.76, 0.42, 1), q(e * 0.76, 0.42, 0), q(e * 0.76, -0.1, 0)], [0, y0, z0]);
+            m.face([q(e * 0.62, 0.42, 1), q(e * 0.76, 0.42, 1), q(e * 0.76, 0.42, 0), q(e * 0.62, 0.42, 0)], [0, y0 - 5, z0]);
+            m.face([q(e * 0.62, -0.1, 1), q(e * 0.62, 0.42, 1), q(e * 0.62, 0.42, 0), q(e * 0.62, -0.1, 0)], [e * 5, y0, z0]);
+          }
+          m.face([q(-0.76, -0.12, 1), q(0.76, -0.12, 1), q(0.76, -0.12, 0), q(-0.76, -0.12, 0)], [0, y0 + 5, z0]);
+        }
+        for (const x of [-0.95, 0.95]) m.box(x, 4.1, -3.6, 0.2, 1.5, 0.2, "#ffffff", 0.03).box(x, 4.1, -2.2, 0.2, 1.5, 0.2, "#ffffff", 0.03);
+        return m.box(0, 4.88, -2.9, 2.5, 0.2, 2, "#ffffff", 0.06);
+      }, tint: true },
+      { make(m) {
+        for (let i = 0; i < 18; i++) { const [, y0, z0] = slideAt(i / 18), [, y1, z1] = slideAt((i + 1) / 18); m.face([[-0.62, y0, z0], [0.62, y0, z0], [0.62, y1, z1], [-0.62, y1, z1]], [0, -9, 0], WATER); }
+        return sheet(m, 2.6, 3.2, 0.42, 2.3);
+      }, look: "water" },
+    ],
+  },
+  pool: {
+    body: (m) => m.box(0, 0.06, 0, 4.9, 0.12, 3.9, "#3aa7d8", 0.03).box(1.6, 0.52, -1.78, 0.9, 0.08, 0.3, "#ff8b94", 0.02),
+    parts: [{ make: (m) => rim(m, 4.96, 3.96, 0.48, 0.34, "#ffffff"), tint: true }, { make: (m) => sheet(m, 4.3, 3.3, 0.34), look: "water" }],
+    seat: (t, i) => { const a = t * 0.3 + i * Math.PI; return [Math.cos(a) * 1.3, 0.02 + Math.sin(t * 2 + i) * 0.05, Math.sin(a) * 0.8, -a]; },
+  },
+  fountain: {
+    body: (m) => m.box(0, 0.06, 0, 2.9, 0.12, 2.9, "#3aa7d8", 0.03).box(0, 0.6, 0, 0.4, 1.1, 0.4, STONE, 0.05),
+    parts: [
+      { make: (m) => rim(m, 2.94, 2.94, 0.5, 0.3, "#ffffff").box(0, 1.15, 0, 1.1, 0.2, 1.1, "#ffffff", 0.06), tint: true },
+      { make: (m) => sheet(m, 2.4, 2.4, 0.36), look: "water" },
+      { many: 16, make: (m) => m.box(0, 0, 0, 0.17, 0.2, 0.17, "#c9f1ff", 0.03), look: "drop", move: (t, i) => { const u = (t * 0.85 + i / 16 + rnd3(i) * 0.05) % 1, a = i * 2.4, far = 1.05 * u; return at(Math.cos(a) * far, 1.3 + 2.9 * u - 3.9 * u * u, Math.sin(a) * far, UP, a); } },
+    ],
+  },
+};
+const FLOWER = (t, i, n) => { const a = i * 1.257 + 0.4, k = i ? 0.58 : 0; return at(Math.cos(a) * k, 0.1 + rnd3(i + 3) * 0.12, Math.sin(a) * k, AZ, sway(t, n + i, 0.09)); };
+const wave = paint(64, 64, (g) => { g.fillStyle = "#e4f7ff"; g.fillRect(0, 0, 64, 64); g.strokeStyle = "#ffffff"; g.lineWidth = 7; for (const y of [10, 42]) { g.beginPath(); for (let x = -4; x <= 68; x += 4) g.lineTo(x, y + Math.sin((x / 64) * Math.PI * 4) * 5); g.stroke(); } });
+const PART_LOOKS = {
+  water: new L.MeshPhongMaterial({ vertexColors: true, map: wave, transparent: true, opacity: 0.88, shininess: 60, specular: "#3a4a55", side: L.DoubleSide }),
+  window: new L.MeshBasicMaterial({ vertexColors: true, color: "#9fdcf5" }),
+  glow: new L.MeshLambertMaterial({ vertexColors: true, emissive: "#ffffff", emissiveIntensity: 0.15 }),
+  drop: new L.MeshBasicMaterial({ vertexColors: true, color: "#ffffff" }),
+  /* A round spot of light on the ground, only at night. 2 is additive blending. */
+  light: new L.MeshBasicMaterial({ map: paint(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, "#ffd98a"); r.addColorStop(0.5, "#7a5a2c"); r.addColorStop(1, "#000000"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), transparent: true, opacity: 0, blending: 2, depthWrite: false }),
+};
+PART_LOOKS.light.visible = false;
+/* One geometry with the body and all its parts, for the see-through piece and the pictures in the tray. */
+const wholeCache = {};
+function wholeThing(s, c) {
+  if (wholeCache[s + c]) return wholeCache[s + c];
+  const m = new Maker(), high = SHAPES[s].h * HALF / 2, normal = new V(), spot = new V(), hue = new L.Color();
+  const put = (g, tint) => {
+    const { position: p, normal: n, color: k } = g.attributes;
+    for (let i = 0; i < p.count; i++) {
+      spot.fromBufferAttribute(p, i).applyMatrix4(local); normal.fromBufferAttribute(n, i).transformDirection(local);
+      hue.setRGB(k.getX(i), k.getY(i), k.getZ(i)).multiply(tint);
+      m.p.push(spot.x, spot.y - high, spot.z); m.n.push(normal.x, normal.y, normal.z); m.c.push(hue.r, hue.g, hue.b); m.u.push(0, 0);
+    }
+  };
+  at(0, 0, 0); put(THINGS[s].body(new Maker()).done(), WHITE);
+  for (const part of THINGS[s].parts) for (let i = 0; i < (part.many || 1) && part.look !== "light"; i++) {
+    if (part.move) part.move(0.6, i, 0); else at(0, 0, 0);
+    put(partShape(part), part.tint === true ? TINTS[c] : part.tint ? part.tint(null, i) : WHITE);
+  }
+  return (wholeCache[s + c] = m.done());
+}
+const partShape = (part) => (part.shape ??= part.make(new Maker()).done());
+
+/* One crowd for each part of each kind of thing. */
+/* Every thing has its own clock: the shared time, and some extra when it was tapped and goes faster for a moment. */
+let rideTime = 0, movers = [], wheels = 0;
+const rides = new Map(), extra = new Map(), rush = new Map();   // things with seats, extra time, and until when they go faster
+const clockOf = (b) => rideTime + (extra.get(b.id) || 0);
+function sortParts() {
+  const kinds = new Map();
+  for (const list of [town.blocks, town.loose]) for (const b of list) if (ready(b.s)) { if (!kinds.has(b.s)) kinds.set(b.s, []); kinds.get(b.s).push(b); }
+  movers = []; rides.clear();
+  for (const b of town.blocks) if (SHAPES[b.s].seats) rides.set(b.id, b);
+  wheels = town.blocks.filter((b) => SHAPES[b.s].seats || b.s === "windmill" || b.s === "fountain").length;
+  for (const s of Object.keys(THINGS)) for (const part of THINGS[s].parts) {
+    const list = kinds.get(s) || [], many = part.many || 1;
+    if (part.crowd) part.crowd.count = 0;
+    if (!list.length) continue;
+    if (!part.crowd || part.crowd.room < list.length * many) {
+      if (part.crowd) { scene.remove(part.crowd); part.crowd.dispose(); }
+      const room = Math.ceil(list.length * 1.5 + 2) * many, crowd = new L.InstancedMesh(partShape(part), PART_LOOKS[part.look] || LOOKS[0], room);
+      crowd.room = room; crowd.frustumCulled = false; crowd.castShadow = !part.look; crowd.receiveShadow = !part.look;
+      crowd.setColorAt(0, WHITE);
+      part.crowd = crowd; scene.add(crowd);
+    }
+    part.crowd.count = list.length * many;
+    list.forEach((b, k) => { for (let i = 0; i < many; i++) part.crowd.setColorAt(k * many + i, part.tint === true ? TINTS[b.c] : part.tint ? part.tint(b, i) : WHITE); });
+    part.crowd.instanceColor.needsUpdate = true;
+    movers.push({ part, list, many });
+  }
+  moveParts(true);
+}
+const base = new L.Matrix4();
+/* Where a thing is, measured from the middle of its floor. Fallen things follow their body. */
+function baseOf(b) {
+  const body = b.p && bodies.get(b.id), high = SHAPES[b.s].h * HALF / 2;
+  if (body) { P.copy(body.translation()); Q.copy(body.rotation()); } else if (b.p) { P.fromArray(b.p); Q.fromArray(b.q); } else {
+    P.copy(middle(b)); Q.copy(turned(b.r));
+    const start = landing.get(b.id);
+    if (start !== undefined) { const t = Math.min(1, (performance.now() - start) / 110); P.y += 1.1 * (1 - t * t); }
+  }
+  return base.compose(P, Q, SCALE1).multiply(local.makeTranslation(0, -high, 0));
+}
+function moveParts(all) {
+  for (const { part, list, many } of movers) {
+    if (!all && !part.move && !falling && !landing.size) continue;
+    list.forEach((b, k) => {
+      baseOf(b);
+      for (let i = 0; i < many; i++) {
+        if (part.move) part.move(b.p ? 0 : clockOf(b), i, b.id % 7); else at(0, 0, 0);
+        part.crowd.setMatrixAt(k * many + i, M.multiplyMatrices(base, local));
+      }
+    });
+    part.crowd.instanceMatrix.needsUpdate = true;
+  }
+  if (movers.length) dirty = true;
+}
+let shadowTick = 0;
+/* One picture: everything goes on a little. The rides are always slow and calm, and at full speed when the town is alive. */
+let rideSpeed = 0.5;
+function moveThings(dt) {
+  rideSpeed += ((alive ? 1 : 0.5) - rideSpeed) * Math.min(1, dt * 1.5);
+  rideTime += dt * rideSpeed;
+  wave.offset.y = (wave.offset.y - dt * 0.35) % 1; wave.offset.x = Math.sin(rideTime * 0.4) * 0.08;
+  const now = performance.now();
+  for (const [id, end] of rush) { if (now > end) rush.delete(id); else extra.set(id, (extra.get(id) || 0) + dt * 3 * Math.min(1, (end - now) / 900)); }
+  moveParts(false);
+  /* Shadows cost more in a big town, so there they follow less often. */
+  const every = (town.blocks.length < 300 ? 2 : town.blocks.length < 700 ? 4 : 8) * (slow ? 3 : 1);
+  if (movers.length && ++shadowTick % every === 0) renderer.shadowMap.needsUpdate = true;
+}
+
+/* Little cubes that fly up: dust, puffs and confetti. */
+const BITS = 320, bits = [], bitCrowd = new L.InstancedMesh(new L.BoxGeometry(1, 1, 1), new L.MeshBasicMaterial({}), BITS);
+bitCrowd.frustumCulled = false; bitCrowd.count = 0; bitCrowd.setColorAt(0, WHITE); scene.add(bitCrowd);
+function burst(at, count, colours, speed = 3, big = 0.24, pull = 9) {
+  for (let i = 0; i < count && bits.length < BITS; i++) {
+    const a = Math.random() * 7, k = 0.4 + Math.random() * 0.6;
+    bits.push({ p: at.clone(), v: new V(Math.cos(a) * speed * k, speed * (0.4 + Math.random() * 0.9), Math.sin(a) * speed * k), t: 0, life: 0.5 + Math.random() * 0.6, big: big * (0.6 + Math.random() * 0.8), c: new L.Color(pick(colours)), a, pull });
+  }
+}
+function moveBits(dt) {
+  if (!bits.length && !bitCrowd.count) return;
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i];
+    b.t += dt;
+    if (b.t > b.life) { bits.splice(i, 1); continue; }
+    b.v.y -= b.pull * dt; b.p.addScaledVector(b.v, dt);
+  }
+  bits.forEach((b, i) => {
+    bitCrowd.setMatrixAt(i, M.compose(b.p, Q.setFromAxisAngle(UP, b.a + b.t * 6), S3.setScalar(b.big * (1 - b.t / b.life))));
+    bitCrowd.setColorAt(i, b.c);
+  });
+  bitCrowd.count = bits.length;
+  bitCrowd.instanceMatrix.needsUpdate = true; bitCrowd.instanceColor.needsUpdate = true;
+  dirty = true;
+}
+const PARTY = ["#ff8b94", "#ffd23f", "#7fe0a0", "#8fd8ff", "#c5a8ff"], SPLASH = ["#ffffff", "#c9f1ff", "#8fd8ff"];
+/* A ball of light over the town. */
+function firework() {
+  const at = skyPoint(Math.random() * 1.1 - 0.6, 0.45 + Math.random() * 0.3, view.far + 8), c = [pick(PARTY), "#ffffff"];
+  sound(320, 900, 0.35, 0.05);
+  setTimeout(() => {
+    for (let i = 0; i < 46 && bits.length < BITS; i++) {
+      const y = 1 - (i / 45) * 2, r = Math.sqrt(1 - y * y), a = i * 2.4, k = 6.5 + Math.random();
+      bits.push({ p: at.clone(), v: new V(Math.cos(a) * r * k, y * k, Math.sin(a) * r * k), t: 0, life: 1.1 + Math.random() * 0.5, big: 0.42, c: new L.Color(c[i % 4 ? 0 : 1]), a, pull: 4 });
+    }
+    sound(190, 60, 0.35, 0.16, "triangle"); [0, 1, 2].forEach((i) => sound(1500 + i * 300, 900, 0.08, 0.03, "sine", 0.12 + i * 0.07));
+  }, 380);
+}
+
+/* ---------- physics: only fallen blocks move, standing blocks are walls ---------- */
+let physics = null;
+const bodies = new Map(), walls = new Map(), wallOwner = new Map();   // block id to body, block id to colliders, collider to block
+function solid(s) {
+  const { w, d } = SHAPES[s], h = SHAPES[s].h * HALF, C = L.ColliderDesc, e = 0.015;
+  const hull = (...points) => C.convexHull(new Float32Array(points.flat()));
+  if (ready(s)) return SHAPES[s].solid.map(([x, y, z, a, b, c]) => C.cuboid(a / 2 - e, b / 2 - e, c / 2 - e).setTranslation(x, y - h / 2, z));
+  if (s === "round") return [C.cylinder(h / 2 - e, 0.98)];
+  if (s === "arch") return [C.cuboid(0.5 - e, 1.5 - e, 0.5 - e).setTranslation(-2, 0, 0), C.cuboid(0.5 - e, 1.5 - e, 0.5 - e).setTranslation(2, 0, 0), C.cuboid(1.5, 0.25 - e, 0.5 - e).setTranslation(0, 1.25, 0)];
+  if (s === "ramp") return [hull([-1, -0.5, -1], [1, -0.5, -1], [-1, 0.5, -1], [1, 0.5, -1], [-1, 0.5, 0], [1, 0.5, 0], [-1, -0.5, 1], [1, -0.5, 1], [-1, -0.38, 1], [1, -0.38, 1])];
+  if (s === "hill") return [hull([-1.5, -h / 2, -1.5], [1.5, -h / 2, -1.5], [-1.5, 0.5 - h / 2, -1.5], [1.5, 0.5 - h / 2, -1.5], [-1.5, h / 2, 1.5], [1.5, h / 2, 1.5], [-1.5, -h / 2, 1.5], [1.5, -h / 2, 1.5])];
+  return [C.cuboid(w / 2 - e, h / 2 - e, d / 2 - e)];
+}
+function newPhysics() {
+  physics = new L.World({ x: 0, y: -22, z: 0 });
+  physics.timestep = 1 / 60;
+  physics.createCollider(L.ColliderDesc.cuboid(WIDE / 2 + 0.8, 3, DEEP / 2 + 0.8).setTranslation(0, -3, 0).setFriction(0.8));
+  bodies.clear(); walls.clear(); wallOwner.clear();
+}
+/* The first crash of blocks is slow, because the browser is still preparing the physics code. So it happens once out of sight. */
+function warmUp() {
+  const real = physics, blocks = town;
+  newPhysics();
+  town = { blocks: [], loose: SHAPE_IDS.flatMap((s, i) => [0, 1].map((k) => ({ id: -1 - i * 2 - k, s, c: 0, m: 0, p: [(i % 4) * 2, 2 + k * 2, Math.floor(i / 4) * 2], q: [0, 0, 0, 1] }))) };
+  matchPhysics();
+  for (let i = 0; i < 90; i++) physics.step();
+  physics.free();
+  physics = real; town = blocks;
+}
+/* Makes the walls and bodies match the town. */
+function matchPhysics() {
+  if (!physics) return;
+  const want = new Map(town.blocks.map((b) => [b.id, b])), loose = new Map(town.loose.map((b) => [b.id, b]));
+  let changed = false;
+  for (const [id, list] of walls) if (!want.has(id)) { for (const c of list) { wallOwner.delete(c.handle); physics.removeCollider(c, true); } walls.delete(id); changed = true; }
+  for (const [id, body] of bodies) if (!loose.has(id) || body.record !== loose.get(id)) { physics.removeRigidBody(body); bodies.delete(id); changed = true; }
+  for (const b of want.values()) {
+    if (walls.has(b.id)) continue;
+    const at = middle(b), q = turned(b.r);
+    walls.set(b.id, solid(b.s).map((desc) => {
+      const t = desc.translation, p = new V(t.x, t.y, t.z).applyQuaternion(q).add(at), c = physics.createCollider(desc.setTranslation(p.x, p.y, p.z).setRotation(q).setFriction(0.7));
+      wallOwner.set(c.handle, b);
+      return c;
+    }));
+    changed = true;
+  }
+  for (const b of loose.values()) {
+    if (bodies.has(b.id)) continue;
+    const body = physics.createRigidBody(L.RigidBodyDesc.dynamic().setTranslation(...b.p).setRotation({ x: b.q[0], y: b.q[1], z: b.q[2], w: b.q[3] }).setAngularDamping(0.25));
+    for (const desc of solid(b.s)) { const c = physics.createCollider(desc.setFriction(0.6).setRestitution(0.28).setDensity(0.6), body); wallOwner.set(c.handle, b); }
+    if (b.v) body.setLinvel({ x: b.v[0], y: b.v[1], z: b.v[2] }, true);
+    if (b.spin) body.setAngvel({ x: b.spin[0], y: b.spin[1], z: b.spin[2] }, true);
+    body.record = b;
+    bodies.set(b.id, body);
+  }
+  if (changed) for (const body of bodies.values()) body.wakeUp();
+  asked = false;
+}
+/* Rays only see blocks after a step, so do one very small step before the first ray that follows a change. */
+let asked = false;
+function touchRay(x, y) {
+  if (!physics) return null;
+  const from = camera.position, to = new V((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5).unproject(camera).sub(from).normalize();
+  if (!asked) { const t = physics.timestep; physics.timestep = 1e-6; physics.step(); physics.timestep = t; asked = true; }
+  const hit = physics.castRayAndGetNormal(new L.Ray(from, to), 400, true);
+  if (!hit) return null;
+  return { at: from.clone().addScaledVector(to, hit.timeOfImpact), normal: hit.normal, block: wallOwner.get(hit.collider.handle), car: carOwner.get(hit.collider.handle) };
+}
+
+/* ---------- building ---------- */
+let townNow = -1;           // which saved town is open, -1 on the first screen
+let past = [], future = []; // for Undo and Redo: a town never changes, each change makes a new one
+let beforeFall = null, falling = null, fallTimer = 0;
+let tool = "long", colour = 2, material = 0, turnNow = 0, ghost = null, page = "blocks";
+const MOST_UNDO = 200;
+
+/* Reads where the loose blocks are now. */
+function withLoose() {
+  if (!bodies.size) return town;
+  const round = (n, k) => Math.round(n * k) / k;
+  const loose = town.loose.map((b) => {
+    const body = bodies.get(b.id);
+    if (!body) return b;
+    const p = body.translation(), q = body.rotation();
+    const next = { id: b.id, s: b.s, c: b.c, m: b.m, p: [p.x, p.y, p.z].map((n) => round(n, 1000)), q: [q.x, q.y, q.z, q.w].map((n) => round(n, 10000)) };
+    body.record = next;
+    return next;
+  });
+  return (town = { blocks: town.blocks, loose });
+}
+function persist() {
+  if (townNow < 0) return;
+  const now = withLoose(), keep = save.towns[townNow];
+  save.towns[townNow] = { blocks: now.blocks.map(packBlock), loose: now.loose.map(packLoose), before: beforeFall && now.loose.length ? beforeFall.blocks.map(packBlock) : null, pic: keep.pic };
+  store();
+}
+function refresh() {
+  matchPhysics();
+  drawBlocks();
+  readRoads();
+  labels();
+}
+function change(blocks, loose) {
+  past.push(withLoose());
+  if (past.length > MOST_UNDO) past.shift();
+  future = [];
+  beforeFall = null;
+  town = { blocks, loose: loose || town.loose };
+  $("undo").classList.remove("help");
+  refresh();
+  persist();
+  pictureSoon();
+  if (town.blocks.length >= 30 && !balloon.visible) { balloon.visible = true; Object.assign(balloon.userData, { x: -0.55, turn: view.turn }); if (!testing) say("Look up! A balloon!"); }
+}
+function put() {
+  if (!ghost || !fits(gridOf(town.blocks), ghost.s, ghost.r, ghost.x, ghost.y, ghost.z)) return;
+  if (town.blocks.length >= MOST_BLOCKS) { say("Wow! Your town is full."); return; }
+  if (SHAPES[ghost.s].seats && town.blocks.filter((o) => SHAPES[o.s].seats).length >= MOST_RIDES) { say("So many rides! Take one away first."); return; }
+  const b = { id: ++lastId, s: ghost.s, x: ghost.x, y: ghost.y, z: ghost.z, r: ghost.r, c: ghost.c, m: ghost.m };
+  landing.set(b.id, performance.now());
+  change([...town.blocks, b]);
+  plonk(b.y);
+  const at = middle(b), grass = pick(PARTY);
+  at.y = b.y * HALF + 0.1;
+  setTimeout(() => burst(at, 9, b.y ? [COLOURS[b.c][1], "#ffffff"] : ["#c9e8b4", "#ffffff", grass], 2.4, 0.2), 100);
+  afterPut(b);
+  follow();
+  checkFall([b], true);
+  bipsArrive();
+  const up = b.y + SHAPES[b.s].h;
+  if ([16, 24, 32, 40].some((n) => b.y < n && up >= n) && !oneLook(b.s) && save.step >= LEARNED) setTimeout(() => { if (town.blocks.includes(b) && !falling) climb(b); }, 700);
+  if (ready(b.s) && !happyThings.has(b.s)) { happyThings.add(b.s); burst(middle(b), 26, PARTY, 5, 0.28); giggle(); }   // a party for the first of each kind
+}
+const happyThings = new Set();
+/* The next piece already waits on top of the last one, or at the end of the road. So a tower or a road is quick to build. */
+function afterPut(b) {
+  if (SHAPES[b.s].ports) {
+    for (const end of ports(b).reverse()) {
+      const next = roadAt(end, b.s, turnNow);
+      if (next) { setGhost(next); return; }
+    }
+    setGhost(null);
+    return;
+  }
+  if (ready(b.s)) { setGhost(null); return; }   // one ride at a time, so that he can look at it
+  const y = restAt(gridOf(town.blocks), b.s, b.r, b.x, b.z, b.y + SHAPES[b.s].h);
+  setGhost(y === null || !cells(b.s, b.r).some((c) => c.top) ? null : { ...b, y });
+}
+/* Moves the camera when the piece is under the buttons or off the screen. */
+function follow() {
+  if (!ghost) return;
+  const now = { ...view }, at = middle(ghost);
+  Object.assign(view, goal); moveCamera(0);
+  const [x, y] = onScreen(at);
+  Object.assign(view, now); moveCamera(0);
+  if (x > 270 && x < innerWidth - 290 && y > 150 && y < innerHeight - 250) return;
+  goal.x += (at.x - goal.x) * 0.6; goal.z += (at.z - goal.z) * 0.6; goal.y += (at.y - goal.y) * 0.6;
+  keepGoal();
+}
+/* A road piece that goes on from an open road end. Tries the turn the player chose first. */
+function roadAt(end, s, first) {
+  const grid = gridOf(town.blocks), x = end.x + end.dx * 1.5, z = end.z + end.dz * 1.5;
+  for (let i = 0; i < 4; i++) {
+    const r = (first + i) % 4, piece = { s, r, x: x - 1.5, z: z - 1.5, y: 0, c: colour, m: 0 };
+    if (!Number.isInteger(piece.x) || !Number.isInteger(piece.z)) return null;
+    for (const p of ports(piece)) {
+      if (p.dx !== -end.dx || p.dz !== -end.dz) continue;
+      piece.y = end.y - p.y;
+      if (piece.y >= 0 && fits(grid, s, r, piece.x, piece.y, piece.z)) return piece;
+    }
+  }
+  return null;
+}
+const openEnds = (blocks) => {
+  const ends = new Map();
+  for (const b of blocks) for (const p of ports(b)) { const k = portKey(p); if (ends.has(k)) ends.delete(k); else ends.set(k, p); }
+  return [...ends.values()];
+};
+/* Puts the see-through piece near a place in the town. from: the height to start looking. ground: only on the grass, if there is room. */
+function aim(x, z, from, magnet = true, ground = false) {
+  const s = tool, [w, d] = size(s, turnNow), grid = gridOf(town.blocks);
+  if (magnet && SHAPES[s].ports) {   // roads jump to the end of another road
+    let best = null, near = 2.3;
+    for (const end of openEnds(town.blocks)) {
+      const far = Math.hypot(end.x + end.dx * 1.5 - x, end.z + end.dz * 1.5 - z);
+      if (far < near) { const piece = roadAt(end, s, turnNow); if (piece) { best = piece; near = far; } }
+    }
+    if (best) { setGhost(best); return; }
+  }
+  const px = Math.max(0, Math.min(WIDE - w, Math.round(x - w / 2))), pz = Math.max(0, Math.min(DEEP - d, Math.round(z - d / 2)));
+  /* The nearest place where it can stand: not on a tree or on the slope of a ramp. */
+  for (let reach = 0; reach < (ground ? 20 : 12); reach++) for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) {
+    if (Math.max(Math.abs(a), Math.abs(b)) !== reach || px + a < 0 || pz + b < 0 || px + a + w > WIDE || pz + b + d > DEEP) continue;
+    const y = restAt(grid, s, turnNow, px + a, pz + b, from);
+    if (y !== null && !(ground && y) && stands(grid, s, turnNow, px + a, y, pz + b)) { setGhost({ s, x: px + a, y, z: pz + b, r: turnNow, c: colour, m: oneLook(s) ? 0 : material }); return; }
+  }
+  if (ground) aim(x, z, from, false);
+}
+/* One arrow press: one square, or one road length for roads. */
+function nudge(dx, dz) {
+  if (!ghost) return;
+  const step = SHAPES[ghost.s].ports ? 3 : 1, [w, d] = size(ghost.s, ghost.r), grid = gridOf(town.blocks);
+  /* It jumps over things that it can't stand on. */
+  for (let i = 1; i < 16; i++) {
+    const x = Math.max(0, Math.min(WIDE - w, ghost.x + dx * step * i)), z = Math.max(0, Math.min(DEEP - d, ghost.z + dz * step * i));
+    if (x === ghost.x && z === ghost.z) break;
+    const y = restAt(grid, ghost.s, ghost.r, x, z, ghost.y);
+    if (y !== null && stands(grid, ghost.s, ghost.r, x, y, z)) { setGhost({ ...ghost, x, y, z }); break; }
+  }
+  follow();
+  sound(520, 600, 0.06, 0.06);
+}
+function turnPiece() {
+  turnNow = ((ghost ? ghost.r : turnNow) + 1) % 4;
+  sound(420, 640, 0.09, 0.08);
+  if (!ghost) return;
+  const [w, d] = size(ghost.s, ghost.r), [w2, d2] = size(ghost.s, turnNow), grid = gridOf(town.blocks);
+  const x = Math.max(0, Math.min(WIDE - w2, ghost.x + Math.floor((w - w2) / 2))), z = Math.max(0, Math.min(DEEP - d2, ghost.z + Math.floor((d - d2) / 2)));
+  /* a road that still joins its neighbour keeps its height, for bridges */
+  const joins = SHAPES[ghost.s].ports && openEnds(town.blocks).some((e) => ports({ ...ghost, r: turnNow }).some((p) => portKey(p) === portKey(e)));
+  const y = joins ? ghost.y : restAt(grid, ghost.s, turnNow, x, z, ghost.y);
+  if (y !== null) setGhost({ ...ghost, r: turnNow, x, y, z });
+}
+function takeAway(b) {
+  if (b.p) change(town.blocks, withLoose().loose.filter((l) => l.id !== b.id));
+  else {
+    const near = [...clips(town.blocks).get(b).keys()].filter((n) => n !== "ground");
+    change(town.blocks.filter((n) => n !== b));
+    checkFall(near);
+  }
+  const at = b.p ? new V(...b.p) : middle(b);
+  burst(at, 12, [SHAPES[b.s].ports ? ROAD : COLOURS[b.c][1], "#ffffff"], 3);
+  sound(500, 160, 0.16, 0.2, "triangle");
+}
+
+/* ---------- falling ---------- */
+/* A short moment before the fall, so that the player sees the piece land first. */
+function checkFall(near, added) {
+  const group = findFalling(town.blocks, near, added), then = town;
+  if (!group.size) return;
+  clearTimeout(fallTimer);
+  setGhost(null);
+  fallTimer = setTimeout(() => startFall(town === then ? group : findFalling(town.blocks), added), 230);
+}
+/* heavy: it fell because of a new block, not because one was taken away. */
+function startFall(group, heavy) {
+  if (!group.size || !physics) return;
+  beforeFall = past[past.length - 1] || null;
+  const now = withLoose(), from = falling ? falling.from : new Map(), extra = [];
+  let list = [...group].sort((a, b) => a.y - b.y);
+  if (list.length > MOST_LOOSE) extra.push(...list.splice(MOST_LOOSE));
+  const old = now.loose.slice(Math.max(0, now.loose.length + list.length - MOST_LOOSE));
+  const wild = () => (Math.random() - 0.5) * 1.6;
+  /* The higher blocks get a push to one side, so that a tower topples and doesn't just drop. */
+  const side = Math.random() * 7, lowest = list[0].y, push = (b) => Math.min(3.5, (b.y - lowest) * 0.2);
+  const loose = list.map((b) => {
+    const p = middle(b), q = turned(b.r);
+    from.set(b.id, { b, p });
+    return { id: b.id, s: b.s, c: b.c, m: b.m, p: p.toArray(), q: q.toArray(), v: [Math.cos(side) * push(b), 0, Math.sin(side) * push(b)], spin: [wild(), wild(), wild()] };
+  });
+  town = { blocks: now.blocks.filter((b) => !group.has(b)), loose: [...old, ...loose] };
+  falling = { from, time: 0, speed: new Map() };
+  for (const b of extra.slice(0, 12)) burst(middle(b), 6, [COLOURS[b.c][1], "#ffffff"], 4);
+  setGhost(null);
+  refresh();
+  persist();
+  $("undo").classList.add("help");
+  sound(900, 180, 0.5, 0.12);   // a falling whistle
+  const middleOfFall = middle(list[0]);
+  bipsCheer(middleOfFall);
+  if (townNow >= 0) say(`${pick(["Whoops! It fell down.", "Crash! That was funny.", heavy ? "Oh no! Too heavy on one side." : "Oh no! Nothing holds it up.", "Boom! Down it goes."])} Press Undo to fix it.`);
+}
+/* Blocks that did not really move clip on again. */
+function settle() {
+  const { from } = falling;
+  falling = null;
+  withLoose();
+  const back = [];
+  for (const b of town.loose) {
+    const start = from.get(b.id);
+    if (!start) continue;
+    const same = Math.abs(new L.Quaternion(...b.q).dot(turned(start.b.r)));
+    if (new V(...b.p).distanceTo(start.p) < 0.16 && same > 0.995) back.push(start.b);
+  }
+  const grid = gridOf(town.blocks), free = back.filter((b) => fits(grid, b.s, b.r, b.x, b.y, b.z)), blocks = [...town.blocks, ...free], bad = findFalling(blocks, free);
+  const good = new Set(free.filter((b) => !bad.has(b)).map((b) => b.id));
+  town = { blocks: blocks.filter((b) => !bad.has(b) || !free.includes(b)), loose: town.loose.filter((b) => !good.has(b.id) && b.p[1] > -3) };
+  refresh();
+  persist();
+  pictureSoon();
+}
+let owed = 0;
+function movePhysics(dt) {
+  if (!physics || (!falling && !(alive && bodies.size) && ![...bodies.values()].some((b) => !b.isSleeping()))) { owed = 0; return; }
+  owed = Math.min(owed + dt, 2.5 / 60);   // a slow computer sees a slower fall, not a jump
+  let moved = false;
+  while (owed >= 1 / 60) {
+    owed -= 1 / 60;
+    for (const c of cars) if (c.body) { c.body.setNextKinematicTranslation(c.p); c.body.setNextKinematicRotation(c.q); }
+    physics.step();
+    asked = true; moved = true;
+    if (falling) {
+      falling.time += 1 / 60;
+      for (const [id, body] of bodies) {
+        const v = body.linvel(), fast = Math.hypot(v.x, v.y, v.z), was = falling.speed.get(id) || 0;
+        if (was - fast > 3.5) {
+          knock(was - fast);
+          if (bits.length < 60) { const p = body.translation(); burst(new V(p.x, Math.max(0.1, p.y - 0.4), p.z), 2, ["#ffffff", "#f3e7c9"], 1.8, 0.22); }
+        }
+        falling.speed.set(id, fast);
+      }
+    }
+  }
+  if (!moved) return;
+  drawFallen();
+  if (falling && falling.time > 0.6 && (falling.time > 8 || [...bodies.values()].every((b) => b.isSleeping() || b.translation().y < -5))) settle();
+}
+
+function stepBack(from, to) {
+  if (!from.length) return false;
+  clearTimeout(fallTimer);
+  falling = null; beforeFall = null;
+  to.push(withLoose());
+  town = from.pop();
+  $("undo").classList.remove("help");
+  setGhost(null);
+  refresh();
+  persist();
+  pictureSoon();
+  return true;
+}
+function undo() {
+  const fallen = town.loose.length;
+  if (!stepBack(past, future)) return;
+  sound(300, 620, 0.16, 0.18, "triangle");
+  if (fallen && !town.loose.length) { say("All fixed!"); [0, 1, 2].forEach((i) => sound(noteAt(4 + i * 4), noteAt(4 + i * 4), 0.3, 0.14, "sine", i * 0.08)); }
+}
+function redo() { if (stepBack(future, past)) sound(620, 300, 0.16, 0.18, "triangle"); }
+function sweep() {
+  const loose = withLoose().loose;
+  if (!loose.length) return;
+  falling = null;
+  for (const b of loose.slice(0, 20)) burst(new V(...b.p), 5, [SHAPES[b.s].ports ? ROAD : COLOURS[b.c][1], "#ffffff"], 3.5);
+  sound(300, 900, 0.3, 0.1, "triangle");
+  change(town.blocks, []);
+}
+
+/* ---------- the see-through piece ---------- */
+const ghostBox = new L.Group();
+let ghostShape = "";
+scene.add(ghostBox);
+const ghostLook = new L.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.78 });
+const lineLook = new L.LineBasicMaterial({ color: "#ffffff" }), markLook = new L.MeshBasicMaterial({ color: "#ffffff" });
+const beamLook = new L.MeshBasicMaterial({ color: "#fff3b8", transparent: true, opacity: 0.26, depthWrite: false });
+function setGhost(next) {
+  ghost = next;
+  if (ghost) {
+    turnNow = ghost.r;
+    const kind = `${ghost.s}${ghost.m === 2}${ready(ghost.s) ? ghost.c : ""}`;
+    if (kind !== ghostShape) {
+      for (const child of [...ghostBox.children]) { if (child.isLineSegments || child.name) child.geometry.dispose(); ghostBox.remove(child); }
+      ghostShape = kind;
+      const { w, d, h } = SHAPES[ghost.s], edge = 0.13;
+      const body = new L.Group(), mesh = new L.Mesh(ready(ghost.s) ? wholeThing(ghost.s, ghost.c) : shapeOf(ghost.s, ghost.m), ghostLook);
+      body.add(mesh, new L.LineSegments(new L.EdgesGeometry(new L.BoxGeometry(w, h * HALF, d)), lineLook));
+      ghostBox.add(body);
+      for (const [x, z, a, b] of [[0, d / 2, w + edge, edge], [0, -d / 2, w + edge, edge], [w / 2, 0, edge, d], [-w / 2, 0, edge, d]]) {
+        const bar = new L.Mesh(new L.BoxGeometry(a, 0.05, b), markLook);
+        bar.position.set(x, -h * HALF / 2 + 0.04, z); bar.name = "mark";
+        ghostBox.add(bar);
+      }
+      const beam = new L.Mesh(new L.BoxGeometry(w - 0.1, 1, d - 0.1).translate(0, -0.5, 0), beamLook);
+      beam.name = "beam";
+      ghostBox.add(beam);
+    }
+    ghostLook.color.copy(tintOf(ghost)).lerp(WHITE, 0.12);
+    ghostBox.position.copy(middle(ghost));
+    ghostBox.quaternion.copy(turned(ghost.r));
+    const beam = ghostBox.children[ghostBox.children.length - 1], h = SHAPES[ghost.s].h * HALF;
+    beam.position.y = -h / 2; beam.scale.y = Math.max(0.02, ghost.y * HALF); beam.visible = ghost.y > 0;
+  }
+  ghostBox.visible = !!ghost;
+  $("put").hidden = $("turn").hidden = !ghost;
+  $("arrows").hidden = !ghost;
+  dirty = true;
+}
+const arrows = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => {
+  const el = document.createElement("button");
+  el.className = "hud arrow";
+  el.setAttribute("aria-label", "Move the piece");
+  el.innerHTML = '<svg width="32" height="32"><path d="M5 16h21M17 7l9 9-9 9"/></svg>';
+  el.addEventListener("click", () => { nudge(dx, dz); el.blur(); });
+  $("arrows").append(el);
+  return { el, dx, dz };
+});
+/* The arrows stand around the piece, on the side they point to. */
+function placeArrows() {
+  if (!ghost) return;
+  const [w, d] = size(ghost.s, ghost.r), at = middle(ghost), [cx, cy] = onScreen(at);
+  for (const a of arrows) {
+    const side = at.clone().add(new V(a.dx * (w / 2 + 1), 0, a.dz * (d / 2 + 1))), [ex, ey] = onScreen(side);
+    const long = Math.hypot(ex - cx, ey - cy) || 1, ux = (ex - cx) / long, uy = (ey - cy) / long;
+    const tall = Math.abs(uy) * (SHAPES[ghost.s].h * HALF * innerHeight) / (view.far * 1.25);
+    const far = Math.max(76, long + 26, 58 + tall);
+    a.angle = Math.atan2(uy, ux);
+    const x = Math.max(195, Math.min(innerWidth - 235, cx + ux * far - 29)), y = Math.max(80, Math.min(innerHeight - 205, cy + uy * far - 29));
+    a.el.style.transform = `translate(${x}px, ${y}px)`;
+    a.el.firstChild.style.transform = `rotate(${a.angle}rad)`;
+  }
+}
+/* The arrow that points most to the right, down, left or up on the screen, for the arrow keys. */
+function nudgeTo(angle) {
+  const off = (a) => Math.abs(Math.atan2(Math.sin(a.angle - angle), Math.cos(a.angle - angle)));
+  const a = arrows.reduce((x, y) => (off(y) < off(x) ? y : x));
+  nudge(a.dx, a.dz);
+}
+
+/* ---------- the town comes alive: cars ---------- */
+let alive = false, cars = [];
+let roadEnds = new Map(), roadList = [], blocked = new Set();
+const carOwner = new Map();
+const LANE = 0.68, MOST_CARS = 9, MOST_BIPS = 16;
+/* The Bips are egg-shaped, with a leaf on top. Their body takes a colour, the face doesn't. */
+function drawBip() {
+  const egg = new L.SphereGeometry(0.42, 16, 12).scale(1, 1.18, 0.96), body = new Maker().add(egg, "#ffffff", [0, 0.56, 0]);
+  for (const x of [-1, 1]) body.add(new L.SphereGeometry(0.1, 8, 6).scale(0.8, 1.9, 0.8), "#ffffff", [x * 0.46, 0.55, 0.04]).add(new L.SphereGeometry(0.13, 8, 6).scale(1, 0.55, 1.4), "#c9c4d6", [x * 0.17, 0.07, 0.07]);
+  return [body.done(), drawFace(0.56).done()];
+}
+function drawFace(y, m = new Maker(), z = 0) {
+  for (const x of [-1, 1]) m.add(new L.SphereGeometry(0.135, 10, 8), "#ffffff", [x * 0.16, y + 0.14, z + 0.31]).add(new L.SphereGeometry(0.07, 8, 6), "#22202e", [x * 0.155, y + 0.15, z + 0.41]);
+  m.add(new L.SphereGeometry(0.07, 8, 6).scale(1.5, 0.7, 0.5), "#8c2f45", [0, y - 0.08, z + 0.39]);
+  m.box(0, y + 0.58, z, 0.05, 0.22, 0.05, "#7a4a2c", 0.01);
+  return m.add(new L.SphereGeometry(0.17, 8, 6).scale(1.35, 0.3, 0.75).rotateZ(0.45), "#57bf66", [0.16, y + 0.74, z]);
+}
+function drawCar() {
+  const body = new Maker().box(0, 0.42, 0, 1.02, 0.4, 2.0, "#ffffff", 0.12).box(0, 0.68, -0.72, 0.96, 0.3, 0.5, "#ffffff", 0.1).box(0, 0.64, 0.68, 0.9, 0.16, 0.6, "#ffffff", 0.07);
+  const rest = new Maker().box(0, 0.06, 0, 1.0, 0.02, 1.9, "#3c3f54", 0.005).box(0, 0.86, 0.36, 0.86, 0.4, 0.06, "#b9ecfb", 0.02).box(0, 0.3, 1.0, 0.9, 0.14, 0.08, "#f3f0e6", 0.03);
+  for (const x of [-1, 1]) {
+    rest.add(new L.SphereGeometry(0.12, 8, 6), "#fff3a6", [x * 0.33, 0.5, 0.97]).add(new L.SphereGeometry(0.08, 6, 5), "#ff5a5a", [x * 0.36, 0.5, -0.99]);
+    for (const z of [-0.62, 0.62]) rest.add(new L.CylinderGeometry(0.26, 0.26, 0.2, 14).rotateZ(Math.PI / 2), "#33354a", [x * 0.5, 0.27, z]).add(new L.CylinderGeometry(0.12, 0.12, 0.22, 10).rotateZ(Math.PI / 2), "#ffd23f", [x * 0.51, 0.27, z]);
+  }
+  /* the driver */
+  rest.add(new L.SphereGeometry(0.36, 14, 10).scale(1, 1.1, 0.95), "#ff9f5a", [0, 0.92, -0.12]);
+  drawFace(0.92, rest, -0.12);
+  return [body.done(), rest.done()];
+}
+function crowdOf(geometry, most) {
+  const c = new L.InstancedMesh(geometry, LOOKS[0], most);
+  c.frustumCulled = false; c.count = 0; c.setColorAt(0, WHITE); c.instanceMatrix.setUsage(L.DynamicDrawUsage);
+  scene.add(c);
+  return c;
+}
+const carCrowds = drawCar().map((g) => crowdOf(g, MOST_CARS)), bipCrowds = drawBip().map((g) => crowdOf(g, MOST_BIPS + 1));
+/* The light in front of a car, at night. */
+const carLights = crowdOf(new L.PlaneGeometry(2.6, 3.6).rotateX(-Math.PI / 2).translate(0, 0.1, 2.3), MOST_CARS);
+carLights.material = PART_LOOKS.light;
+const CAR_COLOURS = ["#ea4f5c", "#ffd23f", "#3b86dd", "#57bf66", "#f78dba", "#fbf6ea", "#8c69d6", "#ff9636", "#27b3a5"].map((c) => new L.Color(c));
+
+/* Finds which roads join, and which have something standing on them. */
+function readRoads() {
+  const grid = gridOf(town.blocks);
+  roadEnds = new Map(); blocked = new Set();
+  roadList = town.blocks.filter((b) => SHAPES[b.s].ports);
+  for (const b of roadList) {
+    for (const p of ports(b)) { const k = portKey(p); if (!roadEnds.has(k)) roadEnds.set(k, []); roadEnds.get(k).push({ b, p }); }
+    /* a car needs two and a half squares of free air */
+    const top = b.y + (b.s === "hill" ? 3 : 1);
+    for (let x = 0; x < 3 && !blocked.has(b); x++) for (let z = 0; z < 3; z++) for (let y = top; y < top + 3; y++) if (grid.has(key(b.x + x, y, b.z + z))) blocked.add(b);
+  }
+  if (alive) fillCars();
+}
+const joined = (p) => { const ends = roadEnds.get(portKey(p)); return ends && ends.find((e) => e.p.dx === -p.dx && e.p.dz === -p.dz && !blocked.has(e.b)); };
+/* Height of the road surface under a point. */
+function roadHeight(b, x, z) {
+  const base = (b.y + 1) * HALF;
+  if (b.s !== "hill") return base;
+  const [low, high] = ports(b);
+  const t = ((x - low.x) * (high.x - low.x) + (z - low.z) * (high.z - low.z)) / 9;
+  return base + Math.max(0, Math.min(1, t));
+}
+/* The line a car follows on one piece of road, from one end to another. Coming back to the same end is a U-turn. */
+function lane(b, from, to) {
+  const list = [], add = (x, z) => list.push(new V(x - WIDE / 2, roadHeight(b, x, z), z - DEEP / 2));
+  const tx = -from.dx, tz = -from.dz, sx = from.x - tz * LANE, sz = from.z + tx * LANE;   // cars keep to the right
+  if (from === to) {
+    const cx = from.x + tx * 1.5, cz = from.z + tz * 1.5;
+    add(sx, sz);
+    for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI; add(cx - tz * LANE * Math.cos(a) + tx * LANE * Math.sin(a), cz + tx * LANE * Math.cos(a) + tz * LANE * Math.sin(a)); }
+    add(from.x + tz * LANE, from.z - tx * LANE);
+  } else {
+    const ex = to.x - to.dz * LANE, ez = to.z + to.dx * LANE, ahead = (ex - sx) * tx + (ez - sz) * tz, mx = sx + tx * ahead, mz = sz + tz * ahead, straight = to.dx === tx && to.dz === tz;
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      if (straight) add(sx + (ex - sx) * t, sz + (ez - sz) * t);
+      else add((1 - t) ** 2 * sx + 2 * t * (1 - t) * mx + t * t * ex, (1 - t) ** 2 * sz + 2 * t * (1 - t) * mz + t * t * ez);
+    }
+  }
+  const lengths = [0];
+  for (let i = 1; i < list.length; i++) lengths.push(lengths[i - 1] + list[i].distanceTo(list[i - 1]));
+  return { list, lengths, long: lengths[lengths.length - 1] };
+}
+function drive(car, b, from) {
+  const ways = ports(b).filter((p) => portKey(p) !== portKey(from) && joined(p));
+  car.b = b;
+  car.to = ways.length ? pick(ways) : ports(b).find((p) => portKey(p) === portKey(from));
+  car.path = lane(b, ports(b).find((p) => portKey(p) === portKey(from)), car.to);
+  car.at = 0;
+}
+function fillCars() {
+  const free = roadList.filter((b) => !blocked.has(b));
+  for (const c of [...cars]) if (!free.includes(c.b)) dropCar(c);
+  const want = Math.min(MOST_CARS, Math.ceil(free.length / 3));
+  for (let tries = 0; cars.length < want && tries < 30; tries++) {
+    const b = pick(free), at = middle(b);
+    if (cars.some((c) => c.p.distanceTo(at) < 3.2)) continue;
+    const car = { p: new V(), q: new L.Quaternion(), speed: 0, wait: 0, hop: 0, c: CAR_COLOURS.find((c) => !cars.some((o) => o.c === c)), hold: 0 };
+    drive(car, b, pick(ports(b)));
+    car.at = car.path.long * 0.4;
+    poseCar(car);
+    if (physics) {
+      car.body = physics.createRigidBody(L.RigidBodyDesc.kinematicPositionBased().setTranslation(car.p.x, car.p.y, car.p.z));
+      const c = physics.createCollider(L.ColliderDesc.cuboid(0.5, 0.45, 1).setTranslation(0, 0.5, 0), car.body);
+      carOwner.set(c.handle, car); car.handle = c.handle;
+      asked = false;
+    }
+    cars.push(car);
+    burst(car.p, 6, PARTY, 2.5, 0.2);
+  }
+}
+function dropCar(c) {
+  burst(c.p.clone().add(new V(0, 0.5, 0)), 10, ["#ffffff", "#ffd23f"], 3);
+  if (c.body && physics) { carOwner.delete(c.handle); physics.removeRigidBody(c.body); asked = false; }
+  cars.splice(cars.indexOf(c), 1);
+}
+function poseCar(c) {
+  const { list, lengths } = c.path;
+  let i = 1;
+  while (i < list.length - 1 && lengths[i] < c.at) i++;
+  const t = Math.max(0, Math.min(1, (c.at - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1)));
+  c.p.lerpVectors(list[i - 1], list[i], t);
+  const way = list[i].clone().sub(list[i - 1]).normalize(), turn = new L.Quaternion().setFromAxisAngle(UP, Math.atan2(way.x, way.z)).multiply(new L.Quaternion().setFromAxisAngle(new V(1, 0, 0), -Math.asin(way.y)));
+  c.way = way;
+  if (c.hold) c.q.slerp(turn, 0.25); else c.q.copy(turn);
+  c.hold = 1;
+}
+function moveCars(dt) {
+  if (!alive || !cars.length) { if (carCrowds[0].count) { carCrowds.forEach((c) => (c.count = 0)); carLights.count = 0; dirty = true; } return; }
+  for (const c of [...cars]) {
+    /* slow down behind another car, and wait before a busy crossing */
+    let want = 4.4;
+    for (const o of cars) {
+      if (o === c) continue;
+      const dx = o.p.x - c.p.x, dz = o.p.z - c.p.z, far = Math.hypot(dx, dz);
+      if (far < 3 && Math.abs(o.p.y - c.p.y) < 1 && dx * c.way.x + dz * c.way.z > far * 0.8 && o.way.x * c.way.x + o.way.z * c.way.z > -0.3) want = Math.min(want, far < 2.3 ? 0 : 1.6);
+    }
+    const next = joined(c.to);
+    if (next && next.b.s === "cross" && c.b !== next.b && c.path.long - c.at < 0.5 && cars.some((o) => o !== c && o.b === next.b)) want = 0;
+    c.wait = want ? 0 : c.wait + dt;
+    if (c.wait > 3.5) { want = 3; if (c.wait > 5) c.wait = 0; if (Math.random() < 0.02) honk(); }   // nobody waits for ever
+    c.speed += (want - c.speed) * Math.min(1, dt * 6);
+    c.at += c.speed * dt;
+    if (c.at >= c.path.long) {
+      const over = c.at - c.path.long;
+      if (next) { drive(c, next.b, next.p); c.at = over; } else if (portKey(c.to) && !blocked.has(c.b)) { drive(c, c.b, c.to); c.at = over; }
+    }
+    poseCar(c);
+    c.hop = Math.max(0, c.hop - dt);
+    if (c.body && !bodies.size) { c.body.setTranslation(c.p, false); c.body.setRotation(c.q, false); asked = false; }
+  }
+  cars.forEach((c, i) => {
+    P.copy(c.p); P.y += Math.sin((c.hop / 0.5) * Math.PI) * 0.9;
+    const bounce = 1 + Math.sin(performance.now() / 70 + i) * 0.015 * Math.min(1, c.speed);
+    M.compose(P, c.q, S3.set(0.9, 0.9 * bounce, 0.9));   // a little small, so that two cars pass in a curve without touching
+    carCrowds.forEach((crowd) => crowd.setMatrixAt(i, M)); carLights.setMatrixAt(i, M);
+    carCrowds[0].setColorAt(i, c.c); carCrowds[1].setColorAt(i, WHITE);
+  });
+  carLights.count = cars.length; carLights.instanceMatrix.needsUpdate = true;
+  for (const crowd of carCrowds) { crowd.count = cars.length; crowd.instanceMatrix.needsUpdate = true; crowd.instanceColor.needsUpdate = true; }
+  dirty = true;
+}
+function setAlive(on, quiet) {
+  alive = on;
+  if (on) { fillCars(); if (!quiet) { bipsCheer(null); for (let i = 0; i < 5; i++) burst(new V((i - 2) * 6, 3, 4), 12, PARTY, 6, 0.3); } }
+  else for (const c of [...cars]) dropCar(c);
+  labels();
+}
+function toggleLife() {
+  if (alive) { setAlive(false); return; }
+  setAlive(true);
+  if (cars.length) { honk(); say(pick(["Beep beep! Here come the cars!", "Your town is alive!", "Beep beep! Look at them go!"])); }
+  else if (rides.size) { honk(); say(pick(["Your town is alive!", "Round and round! Up and down!"])); }
+  else say("The cars need a road. Can you build one?");
+}
+
+/* ---------- the Bips, who live in the town ---------- */
+let bips = [];
+const BIP_COLOURS = ["#8fd8ff", "#ffd23f", "#ff9fb5", "#a4e38f", "#c5a8ff", "#ffb36b", "#7fe3d4", "#fff1c9"].map((c) => new L.Color(c));
+const bipsWanted = () => Math.min(MOST_BIPS, town.blocks.length ? 1 + Math.floor(town.blocks.length / 10) + rides.size : 0);
+/* Height a Bip can stand at in a square, or null when there is no room. They walk on the grass and on low, flat things, not on roads. */
+function bipFloor(x, z) {
+  if (x < 0 || z < 0 || x >= WIDE || z >= DEEP) return null;
+  const grid = gridOf(town.blocks), low = grid.get(key(x, 0, z));
+  if (grid.has(key(x, 1, z)) || grid.has(key(x, 2, z)) || (low && (oneLook(low.s) || low.m === 1))) return null;
+  for (const b of town.loose) if (Math.hypot(b.p[0] + WIDE / 2 - x - 0.5, b.p[2] + DEEP / 2 - z - 0.5) < 1.6 && b.p[1] < 2) return null;
+  return low ? HALF : 0;
+}
+function freeSquare(x, z, reach) {
+  for (let i = 0; i < 60; i++) {
+    const a = Math.round(x + (Math.random() - 0.5) * reach * (0.4 + i / 40)), b = Math.round(z + (Math.random() - 0.5) * reach * (0.4 + i / 40));
+    if (bipFloor(a, b) !== null && !bips.some((o) => o.x === a && o.z === b)) return [a, b];
+  }
+  return null;
+}
+function bipsArrive(quiet) {
+  const want = bipsWanted();
+  while (bips.length > want) bips.pop();
+  while (bips.length < want) {
+    const last = town.blocks[town.blocks.length - 1], spot = quiet ? freeSquare(WIDE / 2, DEEP / 2, 30) : freeSquare(last.x, last.z, 9);
+    if (!spot) return;
+    const first = !bips.length;
+    bips.push({ x: spot[0], z: spot[1], p: new V(), from: null, t: 0, wait: Math.random() * 2, turn: Math.random() * 6, joy: 0, sky: quiet ? 0 : 1, c: BIP_COLOURS[bips.length % BIP_COLOURS.length], seed: Math.random() * 9 });
+    if (!quiet) {
+      if (first) say("Look! A Bip wants to live here!");
+      else if (save.step >= LEARNED && Math.random() < 0.5) say(pick(["A new Bip is here!", "Hello, little Bip!", "One more Bip!"]));
+      giggle();
+    }
+  }
+}
+function bipsCheer(near) { for (const b of bips) { b.joy = 1.6 + Math.random(); if (near) b.flee = near; } if (bips.length) giggle(); }
+/* Where they can go: into the big wheel, down the slide, into a house. Each plan is a list of places, measured from the middle of the thing. */
+const PLANS = {
+  slide: () => [{ to: [0, 0, -4.4, 0], jump: 2, long: 0.7 }, { to: [0, 3.2, -3.5, 0], long: 1.8, hop: 6 }, { to: [0, 3.28, -2, 0], long: 0.6, hop: 2 }, { slide: true, long: 1.9 }, { seat: (t) => [Math.sin(t) * 0.3, 0.1, 2.7, t * 2], long: 1.6 }],
+  house: () => [{ to: [0, 0.1, 2.6, Math.PI], jump: 1.6, long: 0.6 }, { to: [0, 0.1, 1, Math.PI], long: 0.6, hop: 2, size: 0.8 }, { to: [0, 0.1, 0.6, 0], long: dark ? 12 : 4 + Math.random() * 5, home: true, size: 0.8 }, { to: [0, 0.1, 2.6, 0], long: 0.7, hop: 2, size: 0.8 }],
+  any: (thing, i) => { const seat = (t) => THINGS[thing.s].seat(t, i); return [{ seat, jump: 2.4, long: 0.8 }, { seat, long: 14 + Math.random() * 12, stay: true }]; },
+};
+const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85 };
+function getOn(b, thing) {
+  const used = new Set(bips.filter((o) => o !== b && o.ride && o.ride.id === thing.id).map((o) => o.ride.i));
+  let i = 0;
+  while (used.has(i)) i++;
+  if (i >= SHAPES[thing.s].seats) return false;
+  b.ride = { id: thing.id, i, steps: (PLANS[thing.s] || PLANS.any)(thing, i), n: 0, t: 0, from: b.p.clone() };
+  b.x = b.z = -9; b.wants = null; b.from = null; b.joy = 0; b.flee = null;
+  return true;
+}
+function getOff(b, jump = 1.8) {
+  const near = freeSquare(Math.floor(b.p.x + WIDE / 2), Math.floor(b.p.z + DEEP / 2), 10) || freeSquare(WIDE / 2, DEEP / 2, 40);
+  b.ride = null; b.wait = 1; b.size = 1; b.home = false;
+  if (near) go(b, near, jump, 0.75); else bips.splice(bips.indexOf(b), 1);
+}
+function go(b, spot, jump, long) {
+  b.from = b.p.clone(); [b.x, b.z] = spot; b.t = 0; b.jump = jump; b.long = long;
+  const to = place(b.x, b.z);
+  b.turn = Math.atan2(to.x - b.from.x, to.z - b.from.z);
+}
+/* One step of a Bip that is using something. Gives how high it hops. */
+function rideOn(b, dt) {
+  const r = b.ride, thing = rides.get(r.id);
+  if (!thing) { getOff(b, 3); return 0; }   // it fell or was taken away
+  const step = r.steps[r.n], t = clockOf(thing), before = r.t;
+  r.t += dt / step.long;
+  const u = Math.min(1, r.t), [x, y, z, turn] = step.slide ? [...slideAt(u), 0] : step.seat ? step.seat(t) : step.to;
+  baseOf(thing);
+  const to = new V(x, y, z).applyMatrix4(base);
+  if (step.stay || step.slide || (step.seat && !step.jump)) b.p.copy(to); else b.p.lerpVectors(r.from, to, u);
+  const facing = turn - (thing.r * Math.PI) / 2;
+  if (step.jump && u < 0.7) b.turn = Math.atan2(to.x - r.from.x, to.z - r.from.z); else b.turn = facing;
+  b.size = step.size || (step.jump || step.stay ? SEAT_SIZE[thing.s] || 1 : 1);
+  b.home = !!step.home;
+  if (step.home && Math.floor(before * 5) !== Math.floor(u * 5)) burst(new V(1, 4.6, -0.7).applyMatrix4(base), 3, ["#ffffff", "#e9e4f2"], 0.7, 0.42, -2);   // smoke from the chimney
+  if (step.slide && Math.floor(before * 8) !== Math.floor(u * 8)) burst(b.p, 2, SPLASH, 1.4, 0.16);
+  if (r.t >= 1) {
+    if (step.slide) { burst(b.p, 18, SPLASH, 4, 0.24); sound(900, 250, 0.22, 0.06); }
+    if (step.jump && thing.s === "pool") burst(b.p, 12, SPLASH, 3, 0.22);
+    r.t = 0; r.from.copy(b.p);
+    if (++r.n >= r.steps.length) {
+      if (thing.s === "slide" && Math.random() < 0.5) { r.steps = PLANS.slide(); r.steps[0].long = 1.1; r.n = 0; }   // again!
+      else getOff(b);
+    }
+  }
+  return step.jump ? Math.sin(u * Math.PI) * step.jump : step.hop ? Math.abs(Math.sin(u * Math.PI * step.hop)) * 0.22 : 0;
+}
+/* A thing with a free seat, for a Bip that wants to do something. At night they like to go home. */
+function wish() {
+  const free = [...rides.values()].filter((t) => bips.filter((b) => (b.ride && b.ride.id === t.id) || b.wants === t.id).length < SHAPES[t.s].seats);
+  const homes = free.filter((t) => t.s === "house");
+  return !free.length ? null : pick(dark && homes.length ? homes : free).id;
+}
+/* A Bip flies to the top of a very tall tower and dances there. */
+function climb(block) {
+  const b = bips.find((o) => !o.ride && !o.sky && !o.top);
+  if (!b) return;
+  const at = middle(block);
+  at.y = (block.y + SHAPES[block.s].h) * HALF;
+  b.top = { at, t: 0, from: b.p.clone(), block }; b.from = null; b.x = b.z = -9;
+  say(pick(["Wow! So tall!", "Look! A Bip on the very top!"]));
+}
+const place = (x, z) => new V(x + 0.5 - WIDE / 2, bipFloor(x, z) || 0, z + 0.5 - DEEP / 2);
+function moveBips(dt) {
+  if (!bips.length && !balloon.visible) { if (bipCrowds[0].count) { bipCrowds.forEach((c) => (c.count = 0)); dirty = true; } return; }
+  [...bips].forEach((b, i) => {
+    let height = 0, tilt = 0, squash = 1;
+    if (b.ride) height = rideOn(b, dt);
+    else if (b.top) {
+      const T = b.top;
+      T.t += dt;
+      if (!town.blocks.includes(T.block) || T.t > 9) { b.top = null; getOff(b, 2); }
+      else if (T.t < 2) { b.p.lerpVectors(T.from, T.at, T.t / 2); height = Math.sin((T.t / 2) * Math.PI) * 3; b.turn += dt * 5; tilt = Math.sin(T.t * 9) * 0.2; }
+      else { b.p.copy(T.at); height = Math.abs(Math.sin(T.t * 7)) * 0.7; b.turn += dt * 6; if (Math.random() < dt * 5) burst(b.p, 3, PARTY, 3, 0.22); }
+    } else if (b.sky > 0) {   // a new Bip comes down slowly, holding its leaf
+      b.sky = Math.max(0, b.sky - dt / 2.6);
+      b.p.copy(place(b.x, b.z)); height = b.sky * 11; tilt = Math.sin(b.sky * 14) * 0.25; b.turn += dt * 1.5;
+      if (!b.sky) { burst(b.p, 8, ["#ffffff", "#c9e8b4"], 2, 0.18); sound(500, 760, 0.12, 0.1); }
+    } else if (b.from) {
+      b.t += dt / b.long;
+      const to = place(b.x, b.z);
+      if (b.t >= 1) { b.from = null; b.p.copy(to); b.wait = b.wants || Math.random() < 0.6 ? 0 : 0.4 + Math.random() * 3; }
+      else { b.p.lerpVectors(b.from, to, b.t); height = Math.sin(b.t * Math.PI) * b.jump; }
+    } else {
+      const here = bipFloor(b.x, b.z), scared = b.flee && Math.hypot(b.p.x - b.flee.x, b.p.z - b.flee.z) < 5;
+      if (here === null || scared) {   // something is in the way: one big jump to a free place
+        const spot = freeSquare(b.x, b.z, scared ? 14 : 7);
+        b.flee = null;
+        if (spot) go(b, spot, 2.6, 0.55);
+      } else if (b.joy > 0) {
+        b.flee = null;
+        b.joy -= dt; b.p.copy(place(b.x, b.z));
+        const t = (performance.now() / 1000 + b.seed) * 2.4;
+        height = Math.abs(Math.sin(t * Math.PI)) * 0.8; b.turn += dt * 4;
+      } else if ((b.wait -= dt) <= 0) {
+        const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => [b.x + x, b.z + z]).filter(([x, z]) => { const f = bipFloor(x, z); return f !== null && !bips.some((o) => o !== b && o.x === x && o.z === z); });
+        const ahead = ways.find(([x, z]) => Math.abs(Math.sin(b.turn) - (x - b.x)) + Math.abs(Math.cos(b.turn) - (z - b.z)) < 0.3);
+        /* It walks to a ride and jumps in. After a while it gives up, when the way is closed. */
+        if (!b.wants && rides.size && Math.random() < 0.22) { b.wants = wish(); b.tries = 50; }
+        const want = b.wants && rides.get(b.wants), aim = want && middle(want), far = (x, z) => Math.hypot(x + 0.5 - WIDE / 2 - aim.x, z + 0.5 - DEEP / 2 - aim.z);
+        if (!want || --b.tries < 0) b.wants = null;
+        if (b.wants && far(b.x, b.z) < 6.5) { if (!getOn(b, want)) b.wants = null; }
+        else if (!ways.length) b.wait = 1;
+        else if (b.wants && Math.random() < 0.8) { go(b, ways.reduce((p, q) => (far(...q) < far(...p) ? q : p)), 0.22, 0.36); }
+        else go(b, ahead && Math.random() < 0.7 ? ahead : pick(ways), 0.22, 0.42);
+      } else { b.p.copy(place(b.x, b.z)); squash = 1 + Math.sin(performance.now() / 260 + b.seed) * 0.025; }
+    }
+    P.copy(b.p); P.y += height;
+    b.face = b.face === undefined ? b.turn : b.face + Math.atan2(Math.sin(b.turn - b.face), Math.cos(b.turn - b.face)) * Math.min(1, dt * 12);
+    Q.setFromAxisAngle(UP, b.face).multiply(new L.Quaternion().setFromAxisAngle(new V(0, 0, 1), tilt));
+    if (b.trick > 0) {   // a tapped Bip does a somersault
+      b.trick = Math.max(0, b.trick - dt / 0.9);
+      const u = 1 - b.trick, a = u * Math.PI * 2;
+      Q.multiply(new L.Quaternion().setFromAxisAngle(AX, a));
+      P.y += Math.sin(u * Math.PI) * 1.5 + (1 - Math.cos(a)) * 0.55;
+    }
+    const big = b.home ? 0 : 1.12 * (b.size || 1);
+    M.compose(P, Q, S3.set(big / squash, big * squash, big / squash));
+    bipCrowds.forEach((crowd) => crowd.setMatrixAt(i, M));
+    bipCrowds[0].setColorAt(i, b.c); bipCrowds[1].setColorAt(i, WHITE);
+  });
+  let count = bips.length;
+  if (balloon.visible) {
+    M.compose(P.set(0, 0.1, 0).applyMatrix4(balloon.matrix), balloon.quaternion, S3.setScalar(1.05));
+    bipCrowds.forEach((crowd) => crowd.setMatrixAt(count, M));
+    bipCrowds[0].setColorAt(count, BIP_COLOURS[5]); bipCrowds[1].setColorAt(count, WHITE);
+    count++;
+  }
+  for (const crowd of bipCrowds) { crowd.count = count; crowd.instanceMatrix.needsUpdate = true; crowd.instanceColor.needsUpdate = true; }
+  dirty = true;
+}
+
+/* ---------- fingers, mouse and keys ---------- */
+const fingers = new Map();
+let gesture = null, pinch = 0;
+const spot = (x, y) => {   // where a touch meets the town, in squares
+  const hit = touchRay(x, y);
+  if (!hit) return null;
+  const n = hit.normal, flat = Math.hypot(n.x, n.z), up = n.y > 0.5;
+  return { ...hit, up, x: hit.at.x + WIDE / 2, z: hit.at.z + DEEP / 2, nx: up || !flat ? 0 : n.x / flat, nz: up || !flat ? 0 : n.z / flat };
+};
+function aimAt(x, y) {
+  const hit = spot(x, y);
+  if (!hit) return false;
+  const [w, d] = size(tool, turnNow);
+  /* On a side, the piece goes next to it. On a top, it goes on it. */
+  const from = hit.block && hit.block.p ? 0 : hit.up ? Math.round(hit.at.y / HALF) : Math.floor(hit.at.y / HALF);
+  aim(hit.x + (hit.nx * w) / 2, hit.z + (hit.nz * d) / 2, Math.max(0, from));
+  return true;
+}
+/* Everything that is touched does something small: a Bip rolls, a ride goes faster, a tree loses leaves, the sun goes to bed. */
+function play(x, y, hit) {
+  const near = (p, size) => { const [a, b] = onScreen(p); return Math.hypot(a - x, b - y) < Math.max(24, (size * innerHeight) / (view.far * 0.6) / 2); };
+  const front = (p) => !hit || camera.position.distanceTo(p) < camera.position.distanceTo(hit.at) + 1.5;
+  const bip = bips.find((b) => !b.home && !b.sky && near(b.p.clone().setY(b.p.y + 0.6), 1.3) && front(b.p));
+  if (bip) { if (!bip.trick) bip.trick = 1; giggle(); return true; }
+  if (balloon.visible && near(balloon.position.clone().setY(balloon.position.y + 3), 5) && front(balloon.position)) {
+    balloon.userData.happy = 1.4; giggle();
+    for (let i = 0; i < 3; i++) setTimeout(() => burst(balloon.position, 26, PARTY, 3, 0.3, 3), i * 220);
+    return true;
+  }
+  if (!hit) {
+    const box = $("sun").getBoundingClientRect();
+    if (x < box.left - 8 || x > box.right + 8 || y > box.bottom + 8) return false;
+    setDark(!dark); say(dark ? "Good night, sun!" : "Good morning, sun!");
+    [0, 1, 2].forEach((i) => sound(dark ? 660 - i * 110 : 440 + i * 110, dark ? 600 - i * 110 : 480 + i * 110, 0.35, 0.09, "sine", i * 0.16));
+    return true;
+  }
+  const b = hit.block;
+  if (!b || b.p || !ready(b.s)) return false;
+  baseOf(b);
+  const at = (h) => new V(0, h, 0).applyMatrix4(base), colour = COLOURS[b.c][1];
+  rush.set(b.id, performance.now() + (b.s === "tree" || b.s === "flowers" ? 1300 : 4500));
+  if (b.s === "tree") { burst(at(3), 14, [colour, "#dff5d8"], 2.6, 0.26, 4); sound(260, 180, 0.2, 0.12, "triangle"); }
+  else if (b.s === "flowers") { burst(at(0.8), 10, [colour, "#ffffff"], 2, 0.18, 3); [0, 1, 2].forEach((i) => sound(noteAt(12 + i * 2), noteAt(12 + i * 2), 0.25, 0.07, "sine", i * 0.07)); }
+  else if (b.s === "fountain" || b.s === "pool" || b.s === "slide") { burst(at(b.s === "slide" ? 3.6 : 1), 24, SPLASH, 5, 0.26); sound(700, 200, 0.3, 0.09); }
+  else if (b.s === "house") { burst(new V(1, 4.6, -0.7).applyMatrix4(base), 10, ["#ffffff", "#e9e4f2"], 1.2, 0.5, -2); sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); }   // ding dong
+  else if (b.s === "lamp") { burst(at(2.8), 8, ["#fff3b8", colour], 2.4, 0.2, 2); sound(880, 1320, 0.12, 0.08); }
+  else { giggle(); sound(300, 760, 0.5, 0.07); }
+  return true;
+}
+function tap(x, y) {
+  const hit = spot(x, y);
+  if (tool !== "take" && play(x, y, hit)) return;
+  if (hit && hit.car) { hit.car.hop = 0.5; honk(); return; }
+  if (tool === "take") { if (hit && hit.block) takeAway(hit.block); return; }
+  if (!aimAt(x, y)) return;
+  goal.x += (ghostBox.position.x - goal.x) * 0.25; goal.z += (ghostBox.position.z - goal.z) * 0.25; keepGoal();
+  sound(440, 560, 0.07, 0.09);
+  if (save.oneTap) put();
+}
+canvas.addEventListener("pointerdown", (e) => {
+  if (townNow < 0) return;
+  canvas.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (fingers.size > 1) { gesture = { kind: "pinch" }; pinch = 0; return; }
+  let kind = "wait";
+  if (ghost) { const [x, y] = onScreen(ghostBox.position); if (Math.hypot(e.clientX - x, e.clientY - y) < 62) kind = "maybe carry"; }
+  gesture = { kind, x: e.clientX, y: e.clientY, lift: e.pointerType === "mouse" ? 0 : 46 };
+});
+canvas.addEventListener("pointermove", (e) => {
+  const f = fingers.get(e.pointerId);
+  if (!f || !gesture) return;
+  const dx = e.clientX - f.x, dy = e.clientY - f.y;
+  f.x = e.clientX; f.y = e.clientY;
+  if (gesture.kind === "pinch") {
+    if (fingers.size < 2) return;
+    const [a, b] = [...fingers.values()], far = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch) goal.far *= pinch / far;
+    pinch = far;
+    slide(dx / 2, dy / 2);
+    return;
+  }
+  if (gesture.kind === "wait" || gesture.kind === "maybe carry") {
+    if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 14) return;   // a small shake of the finger is still a tap
+    gesture.kind = gesture.kind === "maybe carry" ? "carry" : "camera";
+  }
+  if (gesture.kind === "carry") aimAt(e.clientX, e.clientY - gesture.lift);   // the piece floats above the finger
+  else if (gesture.kind === "camera") { goal.turn -= dx * 0.006; goal.lift += dy * 0.004; keepGoal(); }
+});
+function slide(dx, dy) {   // moves the picture along the ground
+  const k = view.far / innerHeight * 0.62, s = Math.sin(view.turn), c = Math.cos(view.turn);
+  goal.x -= (dx * c + dy * s * 1.6) * k; goal.z -= (-dx * s + dy * c * 1.6) * k;
+  keepGoal();
+}
+const lift = (e, cancelled) => {
+  if (!fingers.delete(e.pointerId) || !gesture) return;
+  const { kind } = gesture;
+  if (kind === "pinch") { if (!fingers.size) gesture = null; return; }
+  gesture = null;
+  if (!cancelled && (kind === "wait" || kind === "maybe carry")) tap(e.clientX, e.clientY);
+};
+canvas.addEventListener("pointerup", (e) => lift(e));
+canvas.addEventListener("pointercancel", (e) => lift(e, true));
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (townNow >= 0) zoom(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
+document.addEventListener("wheel", (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+document.addEventListener("contextmenu", (e) => { if (!e.target.closest("#panel")) e.preventDefault(); });
+document.addEventListener("dragstart", (e) => e.preventDefault());
+document.addEventListener("keydown", (e) => {
+  if (townNow < 0 || !$("panel").hidden) return;
+  const angles = { ArrowRight: 0, ArrowDown: Math.PI / 2, ArrowLeft: Math.PI, ArrowUp: -Math.PI / 2 };
+  if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); if (e.key.toLowerCase() === "y" || e.shiftKey) redo(); else undo(); return; }
+  if (e.key in angles) { e.preventDefault(); if (ghost) { placeArrows(); nudgeTo(angles[e.key]); } else goal.turn += { ArrowRight: 0.4, ArrowLeft: -0.4 }[e.key] || 0; }
+  else if (e.key === "r" || e.key === "R") turnPiece();
+  else if (e.key === "Enter" && e.target.tagName !== "BUTTON") put();
+  else if (e.key === "Escape") setGhost(null);
+});
+function zoom(k) {
+  /* Going closer also goes to the piece he is working on. */
+  if (k < 1 && ghost) { goal.x = ghostBox.position.x; goal.y = ghostBox.position.y; goal.z = ghostBox.position.z; }
+  goal.far *= k; keepGoal();
+}
+
+/* ---------- buttons ---------- */
+const on = (id, fn) => $(id).addEventListener("click", (e) => { fn(e); e.currentTarget.blur(); });
+on("put", put); on("turn", turnPiece); on("undo", undo); on("redo", redo); on("sweep", sweep); on("life", toggleLife);
+on("nearer", () => zoom(0.75)); on("further", () => zoom(1.33));
+on("spin-left", () => { goal.turn += Math.PI / 4; }); on("spin-right", () => { goal.turn -= Math.PI / 4; });
+on("whole", () => { const turn = goal.turn; Object.assign(goal, HOME_VIEW, { turn, far: farMost() }); });
+on("towns", () => { takePicture(); townNow = -1; home(); });
+on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
+/* The groups in the tray: name, picture, pieces. The last two come when the first steps are done. */
+const PAGES = {
+  blocks: ["Blocks", "short", SHAPE_IDS.filter((s) => !oneLook(s))], roads: ["Roads", "road", SHAPE_IDS.filter((s) => SHAPES[s].ports)],
+  fun: ["Fun", "wheel", ["wheel", "slide", "banana", "carousel", "pool", "fountain"]], nature: ["Homes and trees", "tree", ["tree", "house", "windmill", "flowers", "lamp"]],
+};
+const ownColour = {};   // each ready-made thing keeps the colour he chose for it
+const colourOf = (s) => (ready(s) ? ownColour[s] ?? SHAPES[s].first : blockColour);
+let blockColour = 2;
+/* The chosen piece appears in the middle of the picture, or at the end of a road. */
+function showPiece() {
+  if (SHAPES[tool].ports) for (const end of openEnds(town.blocks).reverse()) { const next = roadAt(end, tool, turnNow); if (next) { setGhost(next); follow(); return; } }
+  /* Roads and ready-made things start on the grass. Blocks start on what is in the middle of the picture. */
+  if (oneLook(tool)) aim(goal.x + WIDE / 2, goal.z + DEEP / 2, 0, false, true);
+  else if (!aimAt(innerWidth / 2, innerHeight * 0.42)) aim(WIDE / 2, DEEP / 2, 0);
+  follow();
+}
+function choose(s) {
+  const change = tool !== s, kind = (id) => (ready(id) ? 1 : oneLook(id) ? 2 : 0), other = kind(tool) !== kind(s);
+  tool = s;
+  colour = colourOf(s);
+  if (other && !falling) showPiece();
+  else if (ghost && change) {
+    const [w, d] = size(ghost.s, ghost.r), old = ghost;
+    aim(old.x + w / 2, old.z + d / 2, old.y);
+  } else if (!ghost && !falling) showPiece();
+  sound(600, 700, 0.06, 0.07);
+  trayLabels();
+}
+function buildTray() {
+  $("tabs").innerHTML = Object.entries(PAGES).map(([id, [name, s]]) => `<button data-page="${id}" aria-label="${name}"><img alt="" src="${pieceUrl(s)}"></button>`).join("");
+  $("tabs").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { page = el.dataset.page; showPieces(); choose(PAGES[page][2][page === "blocks" ? 1 : 0]); el.blur(); }));
+  $("colours").innerHTML = COLOURS.map(([name, c], i) => `<button data-c="${i}" aria-label="${name}" style="background:${c}"></button>`).join("");
+  $("colours").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { colour = Number(el.dataset.c); if (ready(tool)) ownColour[tool] = colour; else blockColour = colour; recolour(); el.blur(); }));
+  $("materials").innerHTML = MATERIALS.map((m, i) => `<button data-m="${i}" class="${m}">${m[0].toUpperCase()}${m.slice(1)}</button>`).join("");
+  $("materials").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => {
+    material = Number(el.dataset.m);
+    if (material === 2) colour = blockColour = 3;   // grass starts green, but it can be pink too
+    recolour(); el.blur();
+  }));
+}
+function recolour() {
+  if (ghost && !SHAPES[ghost.s].ports) setGhost({ ...ghost, c: colour, m: ready(ghost.s) ? 0 : material });
+  sound(660, 760, 0.06, 0.07);
+  if (tool === "take") { tool = "long"; page = "blocks"; }
+  if (page === "roads") { page = "blocks"; choose("long"); }   // roads have no colours, so he wants a block
+  showPieces();
+  trayLabels();
+}
+/* Small pictures of the pieces, drawn in the colour he chose. */
+const pictures = new Map();
+function pieceUrl(s) {
+  const road = oneLook(s), k = ready(s) ? `${s}${colourOf(s)}` : road ? s : `${s}${colour}${material}`;
+  if (!pictures.has(k)) {
+    const little = new L.Scene(), lamp = new L.DirectionalLight("#fff0d4", 2.4), mesh = new L.Mesh(ready(s) ? wholeThing(s, colourOf(s)) : shapeOf(s, material), LOOKS[road ? 0 : material].clone());
+    lamp.position.set(-2, 5, 3);
+    mesh.material.color.copy(road ? WHITE : TINTS[colour]);
+    if (ready(s)) mesh.rotation.y = s === "slide" ? 0.9 : -0.25;
+    if (s === "ramp" || s === "hill") mesh.rotation.y = s === "ramp" ? -0.55 : Math.PI * 0.75;
+    little.add(new L.HemisphereLight("#ffffff", "#b9ae93", 2.3), lamp, mesh);
+    const { w, d, h } = SHAPES[s], far = Math.hypot(w, d, h * HALF) * (ready(s) ? 1.9 : 2.05) + 0.5, eye = new L.PerspectiveCamera(28, 104 / 91, 0.1, 60);
+    eye.position.set(0.62, 0.7, 1).normalize().multiplyScalar(far); eye.lookAt(0, 0, 0);
+    renderer.setPixelRatio(1.6); renderer.setSize(104, 91, false);
+    renderer.render(little, eye);
+    pictures.set(k, canvas.toDataURL());
+    mesh.material.dispose();
+    resizeSoon = true;
+  }
+  return pictures.get(k);
+}
+let resizeSoon = false;
+function showPieces() {
+  const list = PAGES[page][2], box = $("pieces");
+  if (box.dataset.page !== page) {
+    box.dataset.page = page;
+    box.innerHTML = list.map((s) => `<button class="piece" data-s="${s}" aria-label="${SHAPES[s].name}"><img alt=""></button>`).join("");
+    box.querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { choose(el.dataset.s); el.blur(); }));
+  }
+  box.querySelectorAll("button").forEach((el) => { el.firstChild.src = pieceUrl(el.dataset.s); });
+  if (resizeSoon) { resizeSoon = false; resize(); draw(); }
+}
+function trayLabels() {
+  const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
+  mark($("tabs"), (el) => el.dataset.page === page);
+  mark($("pieces"), (el) => el.dataset.s === tool);
+  mark($("colours"), (el) => Number(el.dataset.c) === colour);
+  mark($("materials"), (el) => Number(el.dataset.m) === material);
+  $("take").classList.toggle("on", tool === "take");
+  $("colours").hidden = page === "roads"; $("materials").hidden = page !== "blocks";
+  for (const id of ["fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
+}
+function labels() {
+  /* A button only shows when it can do something, so the screen starts almost empty. */
+  $("undo").parentNode.hidden = !past.length && !future.length;
+  $("undo").disabled = !past.length; $("redo").style.visibility = future.length ? "visible" : "hidden";
+  $("take").disabled = !town.blocks.length && !town.loose.length;
+  $("life").hidden = !alive && !roadList.length && !rides.size;
+  $("sweep").hidden = !town.loose.length || !!falling || townNow < 0;
+  $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 4h12v12H4z"/></svg>Stop' : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>Bring it to life!';
+  $("life").classList.toggle("on", alive);
+}
+
+/* ---------- the first steps ---------- */
+/* The first time, a hand shows what to press next, and the voice says it. From the first block to a town with cars in about a minute.
+   It only looks at the town, so he can do something else at any time. It waits while he is busy. */
+let quietSince = 0, spoken = -1;
+for (const type of ["pointerdown", "pointermove", "keydown"]) document.addEventListener(type, () => { quietSince = performance.now(); }, true);
+function nextStep() {
+  const roads = roadList.length, blocks = town.blocks.length - roads;
+  if (falling || town.loose.length) return { step: save.step, at: $("undo") };
+  if (page === "fun" && save.step >= 5 || town.blocks.some((b) => ready(b.s))) return { step: LEARNED };
+  if (save.step >= 5 || (alive && roads)) return { step: 5, at: $("tabs").querySelector('[data-page="fun"]'), line: "Look, new things! Let's make a ride!" };
+  if (roads >= 4) return { step: 4, at: $("life"), line: "Press here! Bring it to life!" };
+  if (blocks >= 3 || roads) {
+    if (page !== "roads") return { step: 3, at: $("tabs").querySelector('[data-page="roads"]'), line: roads ? "" : "Now let's make a road!" };
+    return { step: 3, at: ghost ? $("put") : $("pieces").firstChild, line: roads ? "" : "Press the green button!" };
+  }
+  if (blocks) return { step: 2, at: ghost ? $("put") : null, line: blocks === 1 ? "Can you make it taller?" : "" };
+  return ghost ? { step: 1, at: $("put"), line: "Press the green button!" } : { step: 0, at: "grass", line: "Tap the grass!" };
+}
+setInterval(() => {
+  const hand = $("hand");
+  if (townNow < 0 || save.step >= LEARNED || testing || !$("panel").hidden) { hand.hidden = true; return; }
+  const { step, at, line } = nextStep(), quiet = performance.now() - quietSince;
+  if (step > save.step) { save.step = step; store(); trayLabels(); if (step === 5) { giggle(); burst(new V(goal.x, 3, goal.z), 40, PARTY, 7, 0.3); } }
+  if (step >= LEARNED || !at || at.disabled) { hand.hidden = true; return; }
+  hand.hidden = quiet < (step < 2 ? 700 : 2000);
+  if (hand.hidden) return;
+  const box = at === "grass" ? { left: innerWidth / 2, top: innerHeight * 0.4, width: 0, height: 0 } : at.getBoundingClientRect();
+  hand.style.transform = `translate(${box.left + box.width / 2 - 28}px, ${Math.min(innerHeight - 76, box.top + box.height * 0.8)}px)`;
+  /* Says it once, when the voice is free, and again if nothing happens for a long time. */
+  const what = `${step}${line}`;
+  if (line && performance.now() > voiceUntil && (spoken !== what || quiet > 14000)) { spoken = what; quietSince = Math.max(quietSince, performance.now() - 2500); say(line); }
+}, 250);
+
+/* ---------- screens ---------- */
+/* The picture of a town on the first screen. */
+let pictureTimer = 0;
+const pictureSoon = () => { clearTimeout(pictureTimer); pictureTimer = setTimeout(takePicture, 2500); };
+function takePicture() {
+  clearTimeout(pictureTimer);
+  if (townNow < 0) return;
+  const c = document.createElement("canvas"), g = c.getContext("2d"), keep = { ...view }, shown = ghostBox.visible, flying = balloon.visible, count = bipCrowds[0].count;
+  c.width = 348; c.height = 183;
+  Object.assign(view, HOME_VIEW, { far: 50, turn: 0.4 });
+  ghostBox.visible = balloon.visible = false;   // seen from here, the balloon could hide the town
+  for (const crowd of bipCrowds) crowd.count = Math.min(count, bips.length);
+  camera.clearViewOffset(); camera.aspect = 348 / 183; camera.updateProjectionMatrix();
+  moveCamera(0);
+  renderer.setPixelRatio(1); renderer.setSize(696, 366, false);
+  renderer.render(scene, camera);
+  const sky = g.createLinearGradient(0, 0, 0, 183);
+  sky.addColorStop(0, dark ? "#1c2258" : "#74c7f2"); sky.addColorStop(1, dark ? "#8d6bb0" : "#fdeed2");
+  g.fillStyle = sky; g.fillRect(0, 0, 348, 183);
+  g.drawImage(canvas, 0, 0, 348, 183);
+  save.towns[townNow].pic = town.blocks.length ? c.toDataURL("image/jpeg", 0.72) : "";
+  Object.assign(view, keep);
+  ghostBox.visible = shown; balloon.visible = flying;
+  for (const crowd of bipCrowds) crowd.count = count;
+  resize(); draw();
+  store();
+}
+function openTown(i) {
+  const t = save.towns[i];
+  townNow = i;
+  town = { blocks: openBlocks(t.blocks), loose: openLoose(t.loose) };
+  past = t.before && t.loose.length ? [{ blocks: openBlocks(t.before), loose: [] }] : [];
+  future = []; falling = null; beforeFall = past[0] || null; clearTimeout(fallTimer);
+  cars = []; carOwner.clear(); bips = []; alive = false; page = "blocks"; extra.clear(); rush.clear(); happyThings.clear(); for (const b of town.blocks) happyThings.add(b.s); setDark(false, true); balloon.visible = town.blocks.length >= 30; tool = "long"; turnNow = 0;
+  if (physics) newPhysics();
+  $("home").replaceChildren(); $("home").hidden = true; $("panel").hidden = true; $("hud").hidden = false;
+  setGhost(null);
+  slow = false;
+  ratio = town.blocks.length > 600 ? 1 : Math.min(devicePixelRatio, 1.25);
+  resize();
+  Object.assign(view, HOME_VIEW, { far: 60 }); Object.assign(goal, HOME_VIEW, { far: Math.min(44, farMost()) });
+  showPieces(); trayLabels(); refresh(); bipsArrive(true);
+  if (roadList.length || rides.size) setAlive(true, true);
+  subtitles.replaceChildren();
+  spoken = -1; quietSince = performance.now() - 2500;
+}
+const TITLE = [..."Plonk Town"].map((c) => (c === " " ? "&nbsp;" : `<span>${c}</span>`)).join("");
+function home() {
+  townNow = -1; falling = null; clearTimeout(fallTimer); clearTimeout(pictureTimer);
+  town = { blocks: exampleTown(), loose: [] };
+  past = []; future = []; cars = []; carOwner.clear(); bips = []; extra.clear(); rush.clear(); setDark(false, true); balloon.visible = true;
+  if (physics) newPhysics();
+  setGhost(null);
+  subtitles.replaceChildren(); voiceUntil = 0;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("hud").hidden = true; $("panel").hidden = true; $("home").hidden = false;
+  resize();
+  refresh(); bipsArrive(true); setAlive(true, true);
+  Object.assign(goal, HOME_VIEW, { far: 47, lift: 0.42, y: 2 }); Object.assign(view, goal);
+  $("home").innerHTML = `<button class="corner" id="games">🎮 All games</button><h1 aria-label="Plonk Town">${TITLE}</h1>
+    <div id="worlds">${save.towns.map((t, i) => `<button class="world" data-t="${i}"><span class="pic">${t.pic ? `<img alt="" src="${t.pic}">` : '<svg width="60" height="60" stroke-width="7"><path d="M30 8v44M8 30h44"/></svg>'}</span>${t.blocks.length || t.loose.length ? `Town ${i + 1}` : "New town"}</button>`).join("")}</div>
+    <button id="grown">Grown-ups</button>`;
+  $("home").querySelectorAll("[data-t]").forEach((el) => el.addEventListener("click", () => openTown(Number(el.dataset.t))));
+  on("games", () => { location.href = "../../"; });
+  on("grown", grownUps);
+}
+/* A small town behind the first screen. */
+function exampleTown() {
+  const list = [], b = (s, x, y, z, r = 0, c = 0, m = 0) => list.push({ id: ++lastId, s, x, y, z, r, c, m });
+  /* a road all the way round, with a bridge at the front */
+  const r = (s, x, z, turn, y = 0) => b(s, x, y, z, turn);
+  r("curve", 6, 3, 1); for (const x of [9, 12, 15, 18, 21, 24]) r("road", x, 3, 1); r("curve", 27, 3, 2);
+  for (const z of [6, 9, 12, 15, 18]) { r("road", 6, z, 0); r("road", 27, z, 0); }
+  r("curve", 6, 21, 0); r("curve", 27, 21, 3);
+  r("hill", 9, 21, 3); r("road", 12, 21, 1, 2); r("road", 15, 21, 1, 2); r("road", 18, 21, 1, 2); r("hill", 21, 21, 1); r("road", 24, 21, 1);
+  for (const x of [12, 18]) for (const z of [21, 23]) b("cube", x + 1, 0, z, 0, 8);
+  /* a tower of glass and colour */
+  for (let i = 0; i < 6; i++) { b("long", 23, i * 2, 7, 0, i % 2 ? 5 : 8, i % 2 ? 1 : 0); b("long", 23, i * 2, 9, 0, i % 2 ? 8 : 5, i % 2 ? 0 : 1); }
+  b("flat", 23, 12, 7, 0, 6); b("flat", 23, 12, 9, 0, 6); b("short", 24, 13, 8, 0, 1); b("cube", 24, 15, 8, 0, 2);
+  /* rides in the middle */
+  b("wheel", 10, 0, 7, 0, 0); b("carousel", 10, 0, 13, 0, 6); b("slide", 23, 0, 12, 0, 7); b("fountain", 17, 0, 12, 0, 8); b("pool", 17, 0, 17, 0, 5);
+  b("lamp", 16, 0, 16, 0, 2); b("lamp", 21, 0, 11, 0, 2); b("tree", 19, 0, 7, 0, 3); b("tree", 20, 0, 9, 0, 3); b("flowers", 15, 0, 18, 0, 7);
+  /* homes and trees outside */
+  b("house", 1, 0, 4, 1, 0); b("house", 31, 0, 13, 1, 5); b("windmill", 31, 0, 5, 0, 5); b("house", 1, 0, 15, 1, 6);
+  for (const [x, z, c] of [[2, 1, 3], [3, 9, 3], [1, 12, 4], [2, 20, 3], [32, 1, 3], [33, 9, 4], [32, 18, 3], [33, 22, 3], [12, 0, 3], [21, 0, 4]]) b("tree", x, 0, z, 0, c);
+  for (const [x, z, c] of [[1, 9, 7], [31, 10, 2], [31, 20, 7], [16, 0, 1]]) b("flowers", x, 0, z, 0, c);
+  return list;
+}
+
+/* ---------- for grown-ups ---------- */
+const plural = (n) => `${n} block${n === 1 ? "" : "s"}`;
+const summary = (s) => s.towns.map((t, i) => `town ${i + 1}: ${plural(t.blocks.length + t.loose.length)}`).join(", ");
+function panel(html) { $("panel").innerHTML = `<div>${html}</div>`; $("panel").hidden = false; }
+function grownUps() {
+  panel(`<h2>Grown-ups</h2>
+    <p>The towns stay in this browser (${summary(save)}). Save a backup file to keep a copy.</p>
+    <p><button id="backup">💾 Save backup</button><button id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+    <p id="backup-note" role="status"></p>
+    <p>Placing a block: <button id="taps"></button></p>
+    <p>Mouse and keys: click to choose a place, arrow keys to move, R to turn, Enter to put it there, Ctrl+Z to undo.</p>
+    <p>Start again: ${save.towns.map((t, i) => `<button data-erase="${i}">Erase town ${i + 1}</button>`).join("")}</p>
+    <p>Is it slow? <button id="speed">⏱️ Speed test</button> It takes about 40 seconds and doesn't change the towns.</p>
+    <p id="sound-note"></p>
+    <button class="main" id="close">🏠 Back</button>`);
+  const label = () => { $("taps").textContent = save.oneTap ? "One tap puts it there" : "Tap, look, then press the green button"; };
+  label();
+  on("taps", () => { save.oneTap = !save.oneTap; store(); label(); });
+  on("close", home); on("speed", speedTest); on("backup", saveBackup); on("load", () => $("file").click());
+  $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
+  $("panel").querySelectorAll("[data-erase]").forEach((el) => el.addEventListener("click", () => {
+    if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = "Click again to erase"; return; }
+    save.towns[Number(el.dataset.erase)] = emptyTown(); store(); grownUps();
+  }));
+  /* Says why the music can or can't be heard. */
+  setTimeout(() => {
+    if (!$("sound-note")) return;
+    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
+    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+  }, 1500);
+}
+function saveBackup() {
+  const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save })], { type: "application/json" }));
+  link.download = `plonk-town-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  $("backup-note").textContent = `Backup file made: ${link.download}`;
+}
+async function loadBackup(file) {
+  if (!file) return;
+  const note = $("backup-note");
+  let loaded;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.game !== KEY || !data.save) throw new Error("not a backup");
+    loaded = clean(data.save);
+  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
+  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  const use = document.createElement("button");
+  use.textContent = "Use the backup";
+  use.addEventListener("click", () => { save = loaded; store(); labelMusic(); grownUps(); $("backup-note").textContent = `Backup loaded: ${summary(save)}.`; });
+  note.append(use);
+}
+
+/* ---------- speed test ---------- */
+/* Shows how fast this computer draws and moves blocks. The numbers also go to window.speedResult. "Work" is the time to
+   calculate and draw one picture, waiting for the graphics chip. 60 pictures a second leaves 16.7 ms for each. */
+let testing = false;
+function manyBlocks(count) {
+  const list = [];
+  for (let y = 0; list.length < count && y < HIGHEST - 1; y += 2) for (let z = 0; z < DEEP - 2 && list.length < count; z += 3) for (let x = 0; x < WIDE && list.length < count; x += 4) {
+    const i = list.length, c = (x + y + z) % 10, m = i % 9 === 0 ? 1 : i % 7 === 0 ? 2 : 0;
+    if (i % 3) list.push({ id: ++lastId, s: "long", x, y, z, r: 0, c, m });
+    else list.push({ id: ++lastId, s: "short", x, y, z, r: 0, c, m }, { id: ++lastId, s: i % 2 ? "round" : "short", x: x + 2, y, z, r: 0, c: 9 - c, m });
+  }
+  return list;
+}
+async function speedTest() {
+  testing = true;
+  panel('<h2>Speed test</h2><div id="speed-result">Testing… please wait.</div>');
+  $("panel").style.background = "none";
+  const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info"), pixel = new Uint8Array(4), oldRatio = ratio, rows = [];
+  const stats = (list) => { const s = [...list].sort((a, b) => a - b), r = (n) => Math.round(n * 10) / 10; return { average: r(s.reduce((a, b) => a + b, 0) / s.length), slow: r(s[Math.floor(s.length * 0.95)]), slowest: r(s[s.length - 1]) }; };
+  const run = (name, seconds, step) => new Promise((done) => {
+    const work = [], gaps = [], moving = [];
+    let begin = 0, last = 0;
+    const frame = (now) => {
+      if (!begin) begin = now; else gaps.push(now - last);
+      last = now;
+      const start = performance.now();
+      goal.turn = view.turn = view.turn + 0.01; moveCamera(0);
+      if (step) { step(); moving.push(performance.now() - start); }
+      renderer.render(scene, camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      work.push(performance.now() - start);
+      if (now - begin < seconds * 1000) { requestAnimationFrame(frame); return; }
+      const row = { name, blocks: town.blocks.length + town.loose.length, pixelRatio: Math.round(ratio * 100) / 100, picturesPerSecond: Math.round(1000 / stats(gaps.slice(5)).average), work: stats(work.slice(5)) };
+      if (step) row.physics = stats(moving);
+      rows.push(row);
+      setTimeout(done, 100);
+    };
+    requestAnimationFrame(frame);
+  });
+  const stand = (n, sharp) => { newPhysics(); cars = []; bips = []; alive = false; falling = null; balloon.visible = false; town = { blocks: manyBlocks(n), loose: [] }; ratio = sharp; resize(); Object.assign(view, HOME_VIEW, { far: 60 }); refresh(); moveCars(0); moveBips(0); };
+  const sharp = Math.min(devicePixelRatio, 1.25);
+  while (!physics) await new Promise((r) => setTimeout(r, 100));
+  await run("first pictures", 1);
+  rows.length = 0;
+  stand(500, 1); await run("500 standing", 3);
+  stand(1000, 1); await run("1000 standing", 4);
+  if (sharp !== 1) { stand(1000, sharp); await run("1000 standing, sharper picture", 3); }
+  stand(2000, 1); await run("2000 standing", 3);
+  const time = (fn) => { const from = performance.now(); fn(); return Math.round((performance.now() - from) * 10) / 10; };
+  const checkAll = time(() => findFalling(town.blocks));
+  /* A full town with everything that moves: rides, houses, trees, cars and Bips. */
+  stand(900, 1);
+  const kinds = ["wheel", "carousel", "banana", "slide", "house", "pool"], more = ["tree", "windmill", "fountain", "flowers", "lamp"];
+  town = { blocks: [...exampleTown().filter((b) => SHAPES[b.s].ports), ...manyBlocks(850), ...Array.from({ length: 64 }, (_, i) => { const s = i < 24 ? kinds[i % 6] : more[i % 5]; return { id: ++lastId, s, x: (i % 8) * 3, y: 16, z: Math.floor(i / 8) * 2.5, r: 0, c: i % 10, m: 0 }; })], loose: [] };
+  refresh(); newPhysics(); setAlive(true, true); bipsArrive(true); setDark(true, true); balloon.visible = true;
+  await run(`lively town, ${town.blocks.length} blocks`, 6, () => { rush.clear(); moveSky(1 / 60, 0); moveThings(1 / 60); balloon.updateMatrix(); moveCars(1 / 60); moveBips(1 / 60); moveBits(1 / 60); });
+  setDark(false, true);
+  const big = manyBlocks(1000), one = big[big.length - 1], checkOne = time(() => findFalling(big, [one], true));
+  for (const n of [100, 150, 200]) {
+    stand(1000, 1);
+    const top = Math.max(...town.blocks.map((b) => b.y)) * HALF + 4;
+    town = { blocks: town.blocks, loose: manyBlocks(n).map((b, i) => ({ id: b.id, s: b.s, c: b.c, m: b.m, p: [(i % 10) * 3 - 13, top + Math.floor(i / 50) * 2.2, (Math.floor(i / 10) % 5) * 3 - 6], q: [0, 0, 0, 1], spin: [i % 3, 1, i % 2] })) };
+    refresh();
+    await run(`${n} falling on 1000`, 6, () => { physics.step(); drawFallen(); });
+  }
+  const result = { graphics: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown", window: [innerWidth, innerHeight], devicePixelRatio, browser: navigator.userAgent, checkOf2000BlocksMs: checkAll, checkOfOneNewBlockMs: checkOne, tests: rows };
+  window.speedResult = result;
+  ratio = oldRatio; testing = false;
+  $("panel").style.background = "";
+  panel(`<h2>Speed test</h2><div id="speed-result"></div><button class="main" id="close">🏠 Back</button>`);
+  $("speed-result").textContent = [`${result.graphics}`, `Window ${innerWidth} x ${innerHeight}, pixel ratio ${devicePixelRatio}. Falling check: ${checkAll} ms for 2000 blocks, ${checkOne} ms for one new block on 1000.`, "",
+    ...rows.map((r) => `${r.name}: ${r.picturesPerSecond} pictures a second, work ${r.work.average} ms (95%: ${r.work.slow}, slowest: ${r.work.slowest})${r.physics ? `, of that physics ${r.physics.average} ms (95%: ${r.physics.slow})` : ""}`)].join("\n");
+  on("close", home);
+}
+
+/* ---------- the clock of the game ---------- */
+function draw() {
+  renderer.render(scene, camera);
+  if (townNow >= 0) placeArrows();
+  dirty = false;
+}
+let lastFrame = 0, slowFrames = [], skipped = false;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (testing || document.hidden) return;
+  const busy = falling || cars.length || gesture || landing.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
+  /* When only the Bips walk around, or nobody touches anything for a minute, half the pictures are enough. That keeps the laptop cool. */
+  if (!busy && !skipped) { skipped = true; return; }
+  skipped = false;
+  const gap = now - lastFrame, dt = Math.min(0.05, gap / 1000);
+  lastFrame = now;
+  if (townNow < 0) goal.turn += dt * 0.05;
+  moveSky(dt, now);
+  moveCamera(dt);
+  movePhysics(dt);
+  if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
+  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveBips(dt); moveBits(dt);
+  dirty = true;   // the clouds always drift
+  if (ghost) { ghostBox.children[0].position.y = 0.16 + Math.sin(now / 260) * 0.1; dirty = true; }
+  draw();
+  /* If the pictures come too slowly, move the shadows less often and make the picture a little less sharp. */
+  if (busy && gap < 200) {
+    slowFrames.push(gap);
+    if (slowFrames.length >= 45) {
+      const average = slowFrames.reduce((a, b) => a + b, 0) / slowFrames.length;
+      slowFrames = [];
+      if (average > 21) slow = true;
+      if (average > 21 && ratio > 0.62) { ratio = Math.max(0.6, ratio * 0.85); resize(); }
+    }
+  }
+}
+window.addEventListener("resize", () => { resize(); dirty = true; });
+
+ratio = Math.min(devicePixelRatio, 1.25);
+buildTray();
+home();
+requestAnimationFrame(frame);
+L.init().then(() => {
+  cars = []; carOwner.clear();
+  warmUp();
+  newPhysics();
+  matchPhysics();
+  if (alive) fillCars();   // now they can also push fallen blocks
+  if (speedTestOnly) speedTest();
+});
+</script>
+</body>
+</html>
