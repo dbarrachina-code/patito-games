@@ -44,10 +44,11 @@
   #camera { left: 14px; bottom: 146px; display: grid; grid-template-columns: 66px 66px; gap: 9px; }
   #camera button { height: 62px; font-size: 34px; }
   #grow { background: #e4f6d4; }
+  .ask { text-align: center; } .ask p { font-size: 26px; line-height: 1.35; } #panel .ask button { font-size: 24px; min-height: 76px; padding: 12px 26px; margin: 6px 10px; }
   #count { right: 14px; top: 82px; display: flex; gap: 7px; pointer-events: none; font-size: 16px; font-weight: bold; }
   #count span { background: rgba(255, 253, 247, .88); border-radius: 12px; padding: 4px 11px; }
   #count .near { background: #f0761f; color: #fff; }
-  #whole, #grow { grid-column: 1 / 3; font-size: 17px !important; height: 52px !important; }
+  #whole, #grow, #shrink { grid-column: 1 / 3; font-size: 17px !important; height: 52px !important; }
   #build { right: 14px; bottom: 146px; width: 184px; display: flex; flex-direction: column; gap: 10px; }
   #put { height: 86px; background: #2f9e5f; color: #fff; font-size: 22px; line-height: 1.1; text-align: left; animation: ready 1.4s ease-in-out infinite; }
   @keyframes ready { 50% { background: #39bd72; } }
@@ -130,6 +131,7 @@
   <div class="hud" id="count" hidden></div>
   <div class="hud" id="camera">
     <button id="grow"><svg width="26" height="26"><path d="M10 16 3 23M3 16v7h7M16 10l7-7M16 3h7v7"/></svg>More land</button>
+    <button id="shrink" hidden><svg width="26" height="26"><path d="M3 23l7-7M10 23v-7H3M23 3l-7 7M16 3v7h7"/></svg>Less land</button>
     <button id="whole">🏝️ Whole town</button>
     <button id="nearer" aria-label="Closer">+</button><button id="further" aria-label="Further">−</button>
     <button id="spin-left" aria-label="Turn the town left"><svg width="34" height="34"><path d="M7 21a11 11 0 1 0 0-9M6 4v9h9"/></svg></button>
@@ -820,14 +822,28 @@ drawIsland();
     around.add(isle);
   }
 }
-/* Clouds made of soft blocks. They drift slowly while something else is moving. */
+/* Clouds made of soft blocks. They drift slowly round the island, never over it. A high cloud between the player and the town fades away. */
 const clouds = [];
 for (const [x, y, z, k] of [[-60, -16, 12, 2.4], [56, -20, 26, 2.8], [-26, -24, 52, 3], [30, -22, -46, 2.7], [-54, 4, -78, 2], [44, 6, -90, 2.4], [92, 0, -16, 2], [-94, 0, -20, 2.2], [0, -34, 8, 3.6]]) {
   const m = new Maker();
   for (const [a, b, c, w, h, d] of [[0, 0, 0, 5, 1.6, 3], [-1.6, 0.8, 0.2, 2.4, 1.8, 2.2], [1.2, 1.1, -0.2, 2.8, 2.4, 2.4], [3, 0.1, 0.4, 2.2, 1.2, 2]]) m.box(a, b, c, w, h, d, "#ffffff", 0.45);
   const cloud = new L.Mesh(m.done(), new L.MeshLambertMaterial({ color: "#ffffff", emissive: "#a9c6dc", emissiveIntensity: 0.5 }));
-  cloud.position.set(x, y, z); cloud.scale.setScalar(k);
+  cloud.scale.setScalar(k);
+  cloud.userData = { angle: Math.atan2(z, x), out: Math.hypot(x, z), y, seen: 1 };
   around.add(cloud); clouds.push(cloud);
+}
+const ahead = new V();
+function moveClouds(dt) {
+  camera.getWorldDirection(ahead);
+  for (const c of clouds) {
+    const u = c.userData;
+    u.angle += dt * 0.4 / Math.max(40, u.out);
+    c.position.set(Math.cos(u.angle) * u.out, u.y, Math.sin(u.angle) * u.out);
+    if (u.y < -9) continue;   // below the island, so never in front of the town
+    const near = c.getWorldPosition(P).sub(camera.position).dot(ahead) < view.far + 14 * around.scale.x;
+    u.seen = Math.max(0, Math.min(1, u.seen + (near ? -dt : dt) * 2.5));
+    c.material.transparent = u.seen < 1; c.material.opacity = u.seen; c.visible = u.seen > 0;
+  }
 }
 
 /* ---------- day and night ---------- */
@@ -851,8 +867,8 @@ function showNight() {
   renderer.shadowMap.needsUpdate = true; dirty = true;
 }
 function moveSky(dt, now) {
-  for (const c of clouds) { c.position.x += dt * 0.4; if (c.position.x > 105) c.position.x = -105; }
-  if (swell < 1) { swell = Math.min(1, swell + dt * 0.45); land.scale.set(swell, 1, swell); } else if (land.scale.x !== 1) land.scale.setScalar(1);
+  moveClouds(dt);
+  if (swell !== 1) { swell = swell < 1 ? Math.min(1, swell + dt * 0.45) : Math.max(1, swell - dt * 0.45); land.scale.set(swell, 1, swell); } else if (land.scale.x !== 1) land.scale.setScalar(1);
   const to = dark ? 1 : 0;
   if (night !== to) { night = Math.max(0, Math.min(1, night + Math.sign(to - night) * dt / 1.4)); showNight(); }
   if (dark && now > nextRocket && !falling && (rockets > 0 || alive)) { firework(); rockets--; nextRocket = now + (rockets > 0 ? 900 : 9000 + Math.random() * 8000); }
@@ -861,7 +877,12 @@ function moveSky(dt, now) {
   const fly = balloon.userData, k = fly.happy = Math.max(0, fly.happy - dt);
   fly.t += dt; fly.x += dt * 0.016 + (view.turn - fly.turn) * 1.6; fly.turn = view.turn;
   if (fly.x > 1.3) fly.x = -1.3; else if (fly.x < -1.3) fly.x = 1.3;
-  balloon.position.copy(skyPoint(fly.x, (townNow < 0 ? 0.3 : 0.55) + Math.sin(fly.t * 0.3) * 0.05, view.far + 26));
+  /* Further away than the island's edge, and bigger, so it looks the same. */
+  let out = view.far + 26;
+  const w = WIDE / 2 + edge + 6, d = DEEP / 2 + edge + 6, over = (q) => Math.abs(q.x) < w && Math.abs(q.z) < d, spot = (k) => skyPoint(fly.x, (townNow < 0 ? 0.3 : 0.55) + Math.sin(fly.t * 0.3) * 0.05, k);
+  while (over(spot(out)) && out < 400) out += 6;
+  fly.out = fly.out ? fly.out + (out - fly.out) * Math.min(1, dt * 3) : out;
+  balloon.position.copy(spot(fly.out)); balloon.scale.setScalar(fly.out / (view.far + 26));
   balloon.position.y = Math.max(4, balloon.position.y) + Math.sin(k * 9) * k * 0.6;   // not into the grass
   balloon.rotation.set(0, view.turn + Math.sin(fly.t * 0.2) * 0.5 + k * 5, Math.sin(fly.t * 0.5) * 0.05);
 }
@@ -903,10 +924,10 @@ function setEdge(squares) {
   drawIsland();
   HOME_VIEW.far = Math.round(116 * around.scale.x);
   camera.far = 420 * around.scale.x; camera.updateProjectionMatrix();
-  swell = was < 1 && townNow >= 0 ? was : 1;
+  swell = townNow >= 0 ? was : 1;
   dirty = true;
 }
-let swell = 1;   // below 1 while the island is growing on the screen
+let swell = 1;   // not 1 while the island grows or shrinks on the screen
 function keepGoal() {
   goal.far = Math.max(15, Math.min(farMost(), goal.far));
   goal.lift = Math.max(0.2, Math.min(1.35, goal.lift));
@@ -1306,8 +1327,13 @@ function solid(s) {
   if (s === "hill") return [hull([-1.5, -h / 2, -1.5], [1.5, -h / 2, -1.5], [-1.5, 0.5 - h / 2, -1.5], [1.5, 0.5 - h / 2, -1.5], [-1.5, h / 2, 1.5], [1.5, h / 2, 1.5], [-1.5, -h / 2, 1.5], [1.5, -h / 2, 1.5])];
   return [C.cuboid(w / 2 - e, h / 2 - e, d / 2 - e)];
 }
-const addGround = () => physics.createCollider(L.ColliderDesc.cuboid(WIDE / 2 + edge + 0.8, 3, DEEP / 2 + edge + 0.8).setTranslation(0, -3, 0).setFriction(0.8));
+let ground = null;
+function addGround() {
+  if (ground) physics.removeCollider(ground, true);
+  ground = physics.createCollider(L.ColliderDesc.cuboid(WIDE / 2 + edge + 0.8, 3, DEEP / 2 + edge + 0.8).setTranslation(0, -3, 0).setFriction(0.8));
+}
 function newPhysics() {
+  ground = null;
   physics = new L.World({ x: 0, y: -22, z: 0 });
   physics.timestep = 1 / 60;
   addGround();
@@ -1315,13 +1341,13 @@ function newPhysics() {
 }
 /* The first crash of blocks is slow, because the browser is still preparing the physics code. So it happens once out of sight. */
 function warmUp() {
-  const real = physics, blocks = town;
+  const real = physics, blocks = town, floor = ground;
   newPhysics();
   town = { blocks: [], loose: SHAPE_IDS.flatMap((s, i) => [0, 1].map((k) => ({ id: -1 - i * 2 - k, s, c: 0, m: 0, p: [(i % 4) * 2, 2 + k * 2, Math.floor(i / 4) * 2], q: [0, 0, 0, 1] }))) };
   matchPhysics();
   for (let i = 0; i < 90; i++) physics.step();
   physics.free();
-  physics = real; town = blocks;
+  physics = real; town = blocks; ground = floor;
 }
 /* Makes the walls and bodies match the town. */
 function matchPhysics() {
@@ -1531,20 +1557,55 @@ function takeAway(b) {
   sound(500, 160, 0.16, 0.2, "triangle");
 }
 
-/* ---------- a bigger island, and how full the town is ---------- */
+/* ---------- a bigger or smaller island, and how full the town is ---------- */
+function setLand(grown) {
+  save.towns[townNow].grown = grown;
+  setEdge(grown * GROW);
+  if (physics) { addGround(); asked = false; }
+  labels();
+  Object.assign(goal, HOME_VIEW, { turn: goal.turn, far: farMost() });
+}
 /* Only the new grass is added, so this needs no Undo. */
 function growIsland() {
   const t = save.towns[townNow];
   if (t.grown >= MOST_GROWN) { say("This is the biggest island!"); return; }
-  t.grown++;
-  setEdge(t.grown * GROW);
-  if (physics) { addGround(); asked = false; }
-  persist(); labels(); pictureSoon();
-  Object.assign(goal, HOME_VIEW, { turn: goal.turn, far: farMost() });
+  setLand(t.grown + 1);
+  persist(); pictureSoon();
   const w = WIDE / 2 + edge, d = DEEP / 2 + edge;
   setTimeout(() => { for (const [x, z] of [[-w, -d], [w, -d], [-w, d], [w, d]]) burst(new V(x * 0.94, 1, z * 0.94), 12, ["#c9e8b4", "#ffffff", ...PARTY], 9, 0.9); }, 350);
   sound(180, 520, 0.7, 0.16, "triangle"); [0, 1, 2].forEach((i) => sound(noteAt(4 + i * 4), noteAt(4 + i * 4), 0.35, 0.12, "sine", 0.4 + i * 0.1));
   say(t.grown === MOST_GROWN ? "Wow! This is the biggest island!" : pick(["Your island is bigger!", "More room to build!"]));
+}
+/* How many squares a piece sticks out of the first island. */
+const outBy = (b) => { const [w, d] = size(b.s, b.r); return Math.max(0, -b.x, -b.z, b.x + w - WIDE, b.z + d - DEEP); };
+const looseOut = (b) => Math.max(Math.abs(b.p[0]) - WIDE / 2, Math.abs(b.p[2]) - DEEP / 2);
+/* What stands on the grass that goes away falls off the island and is gone. The player has to say yes first. */
+function shrinkIsland() {
+  const grown = save.towns[townNow].grown - 1, now = withLoose();
+  if (grown < 0) return;
+  const lost = now.blocks.filter((b) => outBy(b) > grown * GROW), count = lost.length + now.loose.filter((b) => looseOut(b) > grown * GROW).length;
+  if (!count) { setLand(grown); persist(); pictureSoon(); sound(520, 180, 0.6, 0.14, "triangle"); say("Your island is smaller."); return; }
+  const things = count === 1 ? "1 thing" : `${count} things`;
+  setGhost(null);
+  panel(`<div class="ask"><h2>⚠️ Less land?</h2><p>There ${count === 1 ? "is" : "are"} <b>${things}</b> on that land.<br>${count === 1 ? "It" : "They"} will fall off the island and be gone.</p>
+    <button class="main" id="keep">Keep my things</button><button id="drop">Let ${count === 1 ? "it" : "them"} fall!</button></div>`);
+  say(`Be careful! ${things} will fall off the island.`);
+  on("keep", () => { $("panel").hidden = true; });
+  on("drop", () => {
+    $("panel").hidden = true;
+    past.push(withLoose()); future = [];
+    setLand(grown);
+    const stay = town.blocks.filter((b) => !lost.includes(b));
+    for (const body of bodies.values()) body.wakeUp();
+    if (lost.length) startFall(new Set([...lost, ...findFalling(stay)]), false, new Set(lost.map((b) => b.id)));
+    else { falling = { from: new Map(), time: 0, speed: new Map() }; persist(); }
+    say("Whee! Down they go!");
+  });
+}
+/* Undo can bring back things from grass that is gone. Then the grass comes back too. */
+function fitLand() {
+  const need = Math.ceil(Math.max(0, ...town.blocks.map(outBy)) / GROW);
+  if (townNow >= 0 && need > save.towns[townNow].grown) setLand(need);
 }
 const SOON = 150;   // the counter turns orange when only this many blocks are left
 const rideCount = () => town.blocks.filter((b) => SHAPES[b.s].seats).length;
@@ -1570,8 +1631,8 @@ function checkFall(near, added) {
   setGhost(null);
   fallTimer = setTimeout(() => startFall(town === then ? group : findFalling(town.blocks), added), 230);
 }
-/* heavy: it fell because of a new block, not because one was taken away. */
-function startFall(group, heavy) {
+/* heavy: it fell because of a new block, not because one was taken away. lost: what falls off the island because there is less land. */
+function startFall(group, heavy, lost) {
   if (!group.size || !physics) return;
   beforeFall = past[past.length - 1] || null;
   const now = withLoose(), from = falling ? falling.from : new Map(), extra = [];
@@ -1584,10 +1645,11 @@ function startFall(group, heavy) {
   const loose = list.map((b) => {
     const p = middle(b), q = turned(b.r);
     from.set(b.id, { b, p });
-    return { id: b.id, s: b.s, c: b.c, m: b.m, p: p.toArray(), q: q.toArray(), v: [Math.cos(side) * push(b), 0, Math.sin(side) * push(b)], spin: [wild(), wild(), wild()] };
+    const off = lost && lost.has(b.id) ? [Math.sign(p.x) * Math.max(0, Math.abs(p.x) - WIDE / 2 - edge + 3) * 0.7, Math.sign(p.z) * Math.max(0, Math.abs(p.z) - DEEP / 2 - edge + 3) * 0.7] : [Math.cos(side) * push(b), Math.sin(side) * push(b)];
+    return { id: b.id, s: b.s, c: b.c, m: b.m, p: p.toArray(), q: q.toArray(), v: [off[0], 0, off[1]], spin: [wild(), wild(), wild()] };
   });
   town = { blocks: now.blocks.filter((b) => !group.has(b)), loose: [...old, ...loose] };
-  falling = { from, time: 0, speed: new Map() };
+  falling = { from, time: 0, speed: new Map(), lost };
   for (const b of extra.slice(0, 12)) burst(middle(b), 6, [COLOURS[b.c][1], "#ffffff"], 4);
   setGhost(null);
   refresh();
@@ -1596,23 +1658,23 @@ function startFall(group, heavy) {
   sound(900, 180, 0.5, 0.12);   // a falling whistle
   const middleOfFall = middle(list[0]);
   bipsCheer(middleOfFall);
-  if (townNow >= 0) say(`${pick(["Whoops! It fell down.", "Crash! That was funny.", heavy ? "Oh no! Too heavy on one side." : "Oh no! Nothing holds it up.", "Boom! Down it goes."])} Press Undo to fix it.`);
+  if (townNow >= 0 && !lost) say(`${pick(["Whoops! It fell down.", "Crash! That was funny.", heavy ? "Oh no! Too heavy on one side." : "Oh no! Nothing holds it up.", "Boom! Down it goes."])} Press Undo to fix it.`);
 }
 /* Blocks that did not really move clip on again. */
 function settle() {
-  const { from } = falling;
+  const { from, lost } = falling;
   falling = null;
   withLoose();
   const back = [];
   for (const b of town.loose) {
     const start = from.get(b.id);
-    if (!start) continue;
+    if (!start || (lost && lost.has(b.id))) continue;
     const same = Math.abs(new L.Quaternion(...b.q).dot(turned(start.b.r)));
     if (new V(...b.p).distanceTo(start.p) < 0.16 && same > 0.995) back.push(start.b);
   }
   const grid = gridOf(town.blocks), free = back.filter((b) => fits(grid, b.s, b.r, b.x, b.y, b.z)), blocks = [...town.blocks, ...free], bad = findFalling(blocks, free);
   const good = new Set(free.filter((b) => !bad.has(b)).map((b) => b.id));
-  town = { blocks: blocks.filter((b) => !bad.has(b) || !free.includes(b)), loose: town.loose.filter((b) => !good.has(b.id) && b.p[1] > -3) };
+  town = { blocks: blocks.filter((b) => !bad.has(b) || !free.includes(b)), loose: town.loose.filter((b) => !good.has(b.id) && b.p[1] > -3 && !(lost && lost.has(b.id))) };
   refresh();
   persist();
   pictureSoon();
@@ -1641,7 +1703,7 @@ function movePhysics(dt) {
   }
   if (!moved) return;
   drawFallen();
-  if (falling && falling.time > 0.6 && (falling.time > 8 || [...bodies.values()].every((b) => b.isSleeping() || b.translation().y < -5))) settle();
+  if (falling && falling.time > 0.6 && (falling.time > 8 || [...bodies.values()].every((b) => b.isSleeping() || b.translation().y < -40))) settle();
 }
 
 function stepBack(from, to) {
@@ -1650,6 +1712,7 @@ function stepBack(from, to) {
   falling = null; beforeFall = null;
   to.push(withLoose());
   town = from.pop();
+  fitLand();
   $("undo").classList.remove("help");
   setGhost(null);
   refresh();
@@ -2223,7 +2286,7 @@ const on = (id, fn) => $(id).addEventListener("click", (e) => { fn(e); e.current
 on("put", put); on("turn", turnPiece); on("undo", undo); on("redo", redo); on("sweep", sweep); on("life", toggleLife);
 on("nearer", () => zoom(0.75)); on("further", () => zoom(1.33));
 on("spin-left", () => { goal.turn += Math.PI / 4; }); on("spin-right", () => { goal.turn -= Math.PI / 4; });
-on("grow", growIsland);
+on("grow", growIsland); on("shrink", shrinkIsland);
 on("whole", () => { const turn = goal.turn; Object.assign(goal, HOME_VIEW, { turn, far: farMost() }); });
 on("towns", () => { takePicture(); townNow = -1; home(); });
 on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
@@ -2309,6 +2372,7 @@ function showPieces() {
 }
 function trayLabels() {
   $("grow").hidden = save.step < LEARNED;
+  $("shrink").hidden = townNow < 0 || !save.towns[townNow].grown;
   const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
   mark($("tabs"), (el) => el.dataset.page === page);
   mark($("pieces"), (el) => el.dataset.s === tool);
@@ -2321,6 +2385,7 @@ function trayLabels() {
 function labels() {
   showCount();
   $("grow").hidden = save.step < LEARNED;
+  $("shrink").hidden = townNow < 0 || !save.towns[townNow].grown;
   /* A button only shows when it can do something, so the screen starts almost empty. */
   $("undo").parentNode.hidden = !past.length && !future.length;
   $("undo").disabled = !past.length; $("redo").style.visibility = future.length ? "visible" : "hidden";
