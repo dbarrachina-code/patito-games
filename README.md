@@ -8,6 +8,10 @@
 
 Progress stays in your browser. Nothing is sent anywhere.
 
+## What's new
+
+Each game has its own version. [CHANGELOG.md](CHANGELOG.md) says what changed, and so does each game, under Grown-ups.
+
 ## Credits
 
 Plonk Town uses [three.js](https://github.com/mrdoob/three.js) (MIT) and [Rapier](https://github.com/dimforge/rapier.js) (Apache 2.0). Their licences are in `games/plonk-town/lib/`.
