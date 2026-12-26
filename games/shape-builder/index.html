@@ -15,6 +15,9 @@
   body.tower { background: linear-gradient(#8fd4f7, #e2f6ff 72%, #8fd672 72%, #6cbf55); background-attachment: fixed; }
   body.wonky { background: linear-gradient(#ffe37d, #fff3bf 72%, #e39a5c 72%, #cf8347); background-attachment: fixed; }
   body.party { background: linear-gradient(#5b4b9c, #b277c4 72%, #46b3a5 72%, #35988b); background-attachment: fixed; }
+  body.show { background: linear-gradient(#6b4a9e, #a06ab4 72%, #8a4b5e 72%, #753c4e); background-attachment: fixed; }
+  body.wiggly { background: linear-gradient(#d4f5a6, #f3fbd3 72%, #7fb85a 72%, #6da34a); background-attachment: fixed; }
+  body.mirror { background: linear-gradient(#ffc9e3, #ffeef6 72%, #9ad6c4 72%, #82c4b0); background-attachment: fixed; }
   .panel { max-width: 1240px; margin: 0 auto; background: #fffdf6; border: 6px solid #0f8a80; border-radius: 28px; padding: 8px 18px 12px; }
   h1 { font-size: 40px; margin: 0; color: #0b756c; }
   p { font-size: 22px; margin: 6px 0; }
@@ -37,13 +40,16 @@
   .pick { width: 92px; height: 92px; background: #fff; border: 5px solid #bfe3dd; padding: 4px; color: #2b2f4a; font-size: 34px; }
   .pick.on { border-color: #ffb400; background: #fff4d0; }
   .pick svg { width: 100%; height: 100%; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); gap: 10px; margin: 8px 0; }
-  .chapter { border-radius: 22px; padding: 8px; background: #ffe3b8; }
+  /* The map: two rows of four, without scrolling on a small laptop. */
+  .chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 0; }
+  .chapter { border-radius: 22px; padding: 6px; background: #ffe3b8; }
   .chapter.paint { background: #dcebff; } .chapter.tower { background: #d5f1d0; } .chapter.wonky { background: #fff0a8; } .chapter.party { background: #ecd9f7; }
+  .chapter.show { background: #dccdf2; } .chapter.wiggly { background: #e3f5c2; } .chapter.mirror { background: #ffdcec; }
+  .chapter .row { flex-wrap: nowrap; gap: 0; }
   .chapter .face { width: 100%; margin: 0; padding: 0; background: none; box-shadow: none; color: inherit; font-size: 21px; }
-  .chapter .face svg { height: min(150px, 22dvh); max-width: 92%; margin: 0 auto; }
-  .level { width: 88px; height: 78px; padding: 0; margin: 4px; font-size: 32px; line-height: 1.05; background: #0b756c; }
-  .level small { display: block; font-size: 24px; }
+  .chapter .face svg { height: clamp(76px, calc(50dvh - 224px), 190px); max-width: 92%; margin: 0 auto; }
+  .level { flex: 0 1 62px; min-width: 0; height: 62px; padding: 0; margin: 3px; font-size: 27px; line-height: 1.05; background: #0b756c; }
+  .level small { display: block; font-size: 20px; }
   /* Playing: the bar and one big drawing fill the window, above the subtitles. */
   .play { height: calc(100dvh - 100px); min-height: 330px; display: flex; flex-direction: column; }
   .steps { font-size: 30px; letter-spacing: 2px; background: #fffdf6; border-radius: 14px; padding: 2px 12px; white-space: nowrap; }
@@ -93,6 +99,7 @@
   #again { position: fixed; z-index: 5; right: 10px; bottom: 14px; margin: 0; font-size: 24px; }
   @media (max-width: 760px) {
     body { padding-bottom: 150px; }
+    .chapters { grid-template-columns: repeat(2, 1fr); } .chapter .row { flex-wrap: wrap; } .level { flex-shrink: 0; }
     .play { height: calc(100dvh - 160px); }
     #subtitles { bottom: 66px; max-width: 96vw; font-size: 20px; }
     #switches { flex-direction: row; } #switches button { font-size: 14px; } #again { font-size: 15px; }
@@ -156,6 +163,9 @@ const SHELLS = {
   drum: [tr("A drum", "Un tambor"), `<path d="M-46 -22 V26 Q0 52 46 26 V-22Z" fill="#ff8fc4"/><path d="M-46 -14 L-23 36 L0 -4 L23 36 L46 -14" fill="none" stroke="#fff" stroke-width="5"/><ellipse cy="-22" rx="46" ry="15" fill="#fffdf6"/><path d="M-30 -58 L-4 -24 M34 -60 L10 -22" stroke="#a86a35" stroke-width="7"/>`],
   toaster: [tr("A toaster", "Una tostadora"), `<g fill="#e9b06a"><rect x="-32" y="-60" width="28" height="44" rx="9"/><rect x="6" y="-54" width="28" height="40" rx="9"/></g><rect x="-50" y="-24" width="100" height="62" rx="18" fill="#9fb2cc"/><path d="M50 -6 h12" stroke-width="8"/>${eye(-18, 4, 9)}${eye(18, 4, 9)}${smile(0, 18)}`],
   disco: [tr("A party ball", "Una bola de fiesta"), `<path d="M0 -62 V-48"/><circle r="47" cy="-4" fill="#b9a2f2"/><path d="M-45 -20 H45 M-45 12 H45 M0 -51 Q-34 -4 0 43 M0 -51 Q34 -4 0 43 M0 -51 V43" fill="none" stroke="#fff"/><path d="M56 -46 v18 M47 -37 h18 M-58 -40 v14 M-65 -33 h14" stroke="#ffd52e" stroke-width="5"/>`],
+  cactus: [tr("A cactus", "Un cactus"), `<path d="M-26 4 H-46 V-20 M26 -6 H48 V-32" fill="none" stroke-width="25"/><path d="M-26 4 H-46 V-20 M26 -6 H48 V-32" fill="none" stroke="#4fb95e" stroke-width="19"/><path d="M-24 14 V-32 Q-24 -60 0 -60 Q24 -60 24 -32 V14Z" fill="#4fb95e"/><path d="M-10 -40 v12 M10 -46 v12 M0 -18 v12 M-14 -8 v10 M13 -14 v10" stroke="#fff"/><path d="M-38 12 H38 L30 40 H-30Z" fill="#d9763f"/><g fill="#ff8fc4"><circle cx="-9" cy="-62" r="7"/><circle cx="9" cy="-62" r="7"/><circle cy="-68" r="7"/></g>`],
+  guitar: [tr("A guitar", "Una guitarra"), `<g transform="rotate(38)"><path d="M-7 -74 H7 V-20 H-7Z" fill="#8a4f2a"/><path d="M-11 -86 H11 V-70 H-11Z" fill="#ffd52e"/><path d="M0 -28 Q30 -30 26 -8 Q20 2 34 12 Q44 44 0 46 Q-44 44 -34 12 Q-20 2 -26 -8 Q-30 -30 0 -28Z" fill="#ff7a3d"/><circle cy="8" r="11" fill="#6b3f1d"/><path d="M-3 -70 V34 M3 -70 V34 M-12 34 H12" stroke="#fff" stroke-width="2"/></g>`],
+  castle: [tr("A castle", "Un castillo"), `<path d="M-52 38 V-34 H-38 V-24 H-28 V-34 H-14 V-8 H14 V-34 H28 V-24 H38 V-34 H52 V38Z" fill="#b9a2f2"/><path d="M-13 38 V20 Q0 4 13 20 V38Z" fill="#8a4f2a"/><path d="M-33 -34 V-64 L-12 -56 L-33 -48 M33 -34 V-64 L54 -56 L33 -48" fill="#ee3f46"/><circle cx="-33" cy="0" r="6" fill="#ffd52e"/><circle cx="33" cy="0" r="6" fill="#ffd52e"/>`],
 };
 
 /* Gus the snail, in a box of 200 x 200. */
@@ -216,6 +226,27 @@ const PLACES = {
 const PARTY_ORDER = ["eyes", "nose", "hat", "feet", "hands", "tummy"];
 const PARTY_JOKES = [tr("Wow! I am so pretty!", "¡Guau! ¡Qué guapo estoy!"), tr("Ha ha! I look like a pizza!", "¡Ja, ja! ¡Parezco una pizza!"), tr("Thank you! Let's dance!", "¡Gracias! ¡Vamos a bailar!"), tr("Oh! Is that me?", "¡Oh! ¿Ese soy yo?")];
 
+/* The shadow of a thing. */
+const shadowArt = (id) => `<g stroke="#241a3d">${THINGS[id].parts.map((p) => at(p.x, p.y, shapeArt(p, "#241a3d"))).join("")}</g>`;
+/* A piece in a square of s x s. */
+const inBox = (p, s) => { const flat = p.shape === "oval" || p.shape === "rectangle"; return { ...p, w: s, h: flat ? s * 0.58 : s, rot: 0 }; };
+/* Fuzzy the caterpillar: one ball for each piece. "null" is the place for the next one. step: from one ball to the next. */
+function caterpillar(row, total, step, wow) {
+  const r = step * 0.52, y = (k) => Math.round(Math.sin(k * 1.1) * 9);
+  const balls = Array.from({ length: total }, (_, k) => at(step * (k + 1.15), y(k), k < row.length
+    ? `<g data-slot="${k}"><path d="M${-r * 0.4} ${r * 0.8} v${r * 0.55} M${r * 0.4} ${r * 0.8} v${r * 0.55}" stroke-width="5"/><circle r="${r}" fill="${k % 2 ? "#a8dc6a" : "#bfe886"}"/>${shapeArt(inBox(row[k], r * 1.24))}</g>`
+    : `<circle class="${k === row.length ? "spot " : ""}hole" r="${r * 0.86}" fill="rgba(255,255,255,${k === row.length ? 0.9 : 0.35})"/>`)).reverse().join("");
+  return `${balls}<path d="M-14 -${r + 8} Q-22 -${r + 28} -34 -${r + 26} M12 -${r + 8} Q18 -${r + 30} 30 -${r + 28}" fill="none"/><circle cx="-36" cy="-${r + 26}" r="6" fill="#ff8f1f"/><circle cx="32" cy="-${r + 28}" r="6" fill="#ff8f1f"/><circle r="${r + 8}" fill="#8fce4d"/>${eye(-11, -8, 11, 3, 2)}${eye(14, -8, 11, 3, 2)}${wow ? '<ellipse cy="15" cx="2" rx="9" ry="10" fill="#a02f4a"/>' : smile(2, 11, 9, 6)}`;
+}
+/* A butterfly with two wings that must be the same. SPOTS are the places on the left wing. */
+const SPOTS = [[-84, -66], [-138, 76], [-158, -104], [-68, 110], [-168, -30]], SPOT = 58;
+function flutter(colors, pieces, done, wow) {
+  const side = (way) => `<g transform="scale(${way} 1)"><path d="M0 40 C-70 -10 -200 20 -188 96 C-176 176 -50 170 0 70Z" fill="${colors[1]}"/><path d="M0 30 C-40 40 -210 60 -222 -50 C-230 -170 -70 -190 0 -20Z" fill="${colors[0]}"/></g>`;
+  const left = pieces.map((p, k) => at(...SPOTS[k], `<g data-left="${k}">${shapeArt(inBox(p, SPOT))}</g>`)).join("");
+  const right = pieces.map((p, k) => `<g transform="translate(${-SPOTS[k][0]} ${SPOTS[k][1]})" data-slot="${k}" class="${done.has(k) ? "" : "todo"}">${done.has(k) ? shapeArt(inBox(p, SPOT)) : `<circle class="hole" r="${SPOT * 0.62}" fill="rgba(255,255,255,.75)"/>`}</g>`).join("");
+  return `${side(1)}${side(-1)}${left}${right}<path d="M-6 -72 Q-16 -120 -40 -124 M6 -72 Q16 -120 40 -124" fill="none"/><circle cx="-42" cy="-124" r="7" fill="#ffd52e"/><circle cx="42" cy="-124" r="7" fill="#ffd52e"/><ellipse cy="50" rx="21" ry="82" fill="#9657d6"/><path d="M-19 50 H19 M-18 80 H18 M-13 108 H13" stroke="#ffd52e" stroke-width="5"/><circle cy="-46" r="35" fill="#b583ea"/>${eye(-13, -52, 11, 2, 2)}${eye(13, -52, 11, -2, 2)}${wow ? '<ellipse cy="-29" rx="8" ry="9" fill="#a02f4a"/>' : smile(0, -33, 9, 6)}`;
+}
+
 const pot = (color) => `<path d="M-38 -26 Q0 -78 38 -26" fill="none" stroke-width="5"/><path d="M-42 -26 H42 L34 44 H-34Z" fill="#dfe6f2"/><ellipse cy="-26" rx="42" ry="13" fill="${COLORS[color]}"/><path d="M-30 -20 V12 Q-24 22 -18 12 V2 Q-12 -4 -6 2 V24 Q2 34 8 24 V-16Z" fill="${COLORS[color]}"/>`;
 
 /* ---------- chapters ----------
@@ -257,6 +288,24 @@ const CHAPTERS = [
     tune: { beat: 0.16, bar: 8, volume: 0.3, voice: "bell", minor: [], low: [0, 3, 6], chord: [2, 5], bass: [0, 0, 10, 5, 0, 0, 7, 0],
       notes: [12, null, 12, 7, null, 7, 9, 10, 12, null, null, 7, 4, null, null, null, 14, null, 14, 10, null, 10, 12, 14, 17, null, 12, null, 9, null, null, null,
         16, null, 16, 12, null, 12, 14, 16, 19, null, 16, null, 12, null, null, null, 14, 14, null, 11, null, 11, 7, null, 12, null, 12, null, 12, null, null, null] } },
+  { name: tr("Shadow show", "Teatro de sombras"), way: "shadow", body: "show", prize: "cactus", art: () => svg("-210 -185 420 370", `<ellipse rx="200" ry="178" fill="#ffe9a8"/>${at(0, 0, shadowArt("cat"), " scale(.82)")}`),
+    story: tr("Shh! It is dark! Who is it? Put the friends on their shadows!", "¡Chis! ¡Está oscuro! ¿Quién es? ¡Pon a los amigos en sus sombras!"),
+    levels: [{ count: 2, more: 0 }, { count: 3, more: 1 }, { count: 4, more: 2 }, { count: 5, more: 1, turned: true }],
+    tune: { beat: 0.22, bar: 8, volume: 0.32, voice: "wood", minor: [2, 7], low: [0, 4], chord: [2, 6], bass: [2, 2, 7, 9, 2, 10, 9, 2],
+      notes: [2, null, null, 5, null, null, 9, null, 5, null, null, 2, null, null, null, null, 7, null, null, 10, null, null, 14, null, 13, null, null, 9, null, null, null, null,
+        14, null, null, 9, null, null, 5, null, 10, null, null, 14, null, null, 10, null, 9, null, 13, null, 16, null, 13, null, 14, null, null, null, 2, null, null, null] } },
+  { name: tr("What is next?", "¿Cuál va ahora?"), way: "pattern", body: "wiggly", prize: "guitar", art: () => svg("-48 -72 330 140", caterpillar([["circle", "red"], ["square", "blue"], ["circle", "red"], ["square", "blue"]].map(([shape, color]) => ({ shape, color })), 5, 46)),
+    story: tr("This is Fuzzy. Fuzzy is long, long, long! What is next? Look and listen!", "Esta es Pelusa. ¡Pelusa es larga, larga, larga! ¿Cuál va ahora? ¡Mira y escucha!"),
+    levels: [{ units: ["AB"], shown: 4, count: 2, choices: 2 }, { units: ["AAB", "ABB"], shown: 6, count: 3, choices: 3 }, { units: ["ABC"], shown: 6, count: 4, choices: 4 }, { units: ["ABCB", "AABC", "ABC"], shown: 8, count: 5, choices: 5, alike: true }],
+    tune: { beat: 0.18, bar: 6, volume: 0.3, voice: "pluck", minor: [9], low: [0, 3], chord: [2, 5], bass: [7, 7, 0, 2, 7, 0, 2, 7],
+      notes: [7, null, 11, 14, null, 11, 7, null, 11, 14, null, null, 12, null, 16, 19, null, 16, 14, null, 9, 6, null, null,
+        7, 9, 11, 14, null, 11, 12, 11, 9, 7, null, null, 9, null, 6, 2, null, 6, 7, null, null, 7, null, null] } },
+  { name: tr("The magic mirror", "El espejo mágico"), way: "mirror", body: "mirror", prize: "castle", art: () => svg("-232 -190 464 370", flutter(["#a9dcff", "#ffe08a"], [["heart", "pink"], ["star", "yellow"], ["circle", "red"]].map(([shape, color]) => ({ shape, color })), new Set([0, 1, 2]))),
+    story: tr("A butterfly! Look at the two wings. Make them the same!", "¡Una mariposa! Mira las dos alas. ¡Haz que sean iguales!"),
+    levels: [{ count: 2, more: 0 }, { count: 3, more: 1 }, { count: 4, more: 2 }, { count: 5, more: 4 }],
+    tune: { beat: 0.26, bar: 6, volume: 0.28, voice: "box", minor: [9, 2], low: [0], chord: [2, 4], bass: [0, 9, 5, 7, 0, 9, 7, 0],
+      notes: [16, null, 12, 7, null, 12, 16, null, 12, 9, null, null, 17, null, 12, 9, null, 12, 14, null, 11, 7, null, null,
+        19, null, 16, 12, null, 16, 21, null, 16, 12, null, null, 14, null, 17, 11, null, 14, 12, null, null, null, null, null] } },
 ];
 const LEVEL_COUNT = 4, BUILDS = 3;
 const LEVELS = CHAPTERS.flatMap((c, ch) => c.levels.map((rule) => ({ ch, rule })));
@@ -295,7 +344,10 @@ const EVERY = (shapes, colors, sizes = [""]) => shapes.flatMap((shape) => colors
 /* What to build in one level: three plans. For each way:
    fit: "count" pieces are not on yet (all of them if the thing has fewer).  paint: "count" shapes to paint, with "pots" paint pots.
    tower: "count" pieces, and "more" pieces that are not in the picture.  turn: "count" wrong shapes, and a click turns "by" degrees.
-   party: "count" pieces, each picked from "choices"; "sizes": big or small too. */
+   party: "count" pieces, each picked from "choices"; "sizes": big or small too.
+   shadow: "count" shadows, and "more" things that have no shadow; "turned": the shadows are not straight.
+   pattern: a row that repeats one of "units"; "shown" pieces are there, "count" must be added; "alike": the pieces have one color or one shape.
+   mirror: "count" pieces on one wing to copy, and "more" pieces that are not there. */
 function levelPlan(i) {
   const { ch, rule } = LEVELS[i], way = CHAPTERS[ch].way;
   if (way === "tower") return Array.from({ length: BUILDS }, () => {
@@ -306,6 +358,23 @@ function levelPlan(i) {
     const rest = all.filter((p) => !pieces.some((q) => same(p, q)));
     const near = rest.filter((p) => pieces.some((q) => q.shape === p.shape || q.color === p.color));
     return { way, pieces, more: (near.length >= rule.more ? near : rest).slice(0, rule.more) };
+  });
+  if (way === "shadow") {
+    const all = shuffle(Object.keys(THINGS)), size = rule.count + rule.more;
+    return Array.from({ length: BUILDS }, (_, n) => {
+      const some = shuffle([...all.slice(n * size), ...all.slice(0, n * size)].slice(0, size));
+      return { way, ids: some.slice(0, rule.count), more: some.slice(rule.count), turns: some.map(() => (rule.turned ? oneOf([-90, 90, 180]) : 0)) };
+    });
+  }
+  if (way === "pattern") return Array.from({ length: BUILDS }, (_, n) => {
+    const unit = rule.units[n % rule.units.length], shapes = shuffle(["circle", "square", "triangle", "star", "heart"]), colors = shuffle(["red", "blue", "yellow", "orange", "purple", "pink"]);
+    const kinds = shapes.map((shape, k) => ({ shape: rule.alike && n % 2 ? shapes[0] : shape, color: rule.alike && !(n % 2) ? colors[0] : colors[k] }));
+    return { way, unit: unit.length, row: Array.from({ length: rule.shown + rule.count }, (_, k) => kinds["ABC".indexOf(unit[k % unit.length])]), shown: rule.shown, choices: shuffle(kinds.slice(0, rule.choices)) };
+  });
+  if (way === "mirror") return Array.from({ length: BUILDS }, () => {
+    const all = shuffle(EVERY(["circle", "square", "triangle", "star", "heart", "diamond"], PAINTS)), pieces = all.slice(0, rule.count), rest = all.slice(rule.count);
+    const near = rest.filter((p) => pieces.some((q) => q.shape === p.shape || q.color === p.color));
+    return { way, pieces, more: near.slice(0, rule.more), colors: shuffle(["#a9dcff", "#ffe08a", "#ffc2dc", "#c9f0b4", "#e2d2ff"]).slice(0, 2) };
   });
   if (way === "party") return shuffle(MONSTERS).slice(0, BUILDS).map((monster) => {
     const hard = i % LEVEL_COUNT, places = PARTY_ORDER.slice(0, rule.count);
@@ -1057,6 +1126,126 @@ const WAYS = {
     later(next, 1900);
   },
 };
+/* The place that was clicked: the nearest one. */
+function spotAt(spot, places, near) {
+  let best = null, least = near;
+  for (const { k, x, y } of places) { const far = Math.hypot(spot.x - x, spot.y - y); if (far < least) { least = far; best = k; } }
+  return best;
+}
+
+/* 6: whose shadow is it? */
+WAYS.shadow = ({ ids, more, turns }) => {
+  const g = game, cols = ids.length < 3 ? 2 : ids.length === 4 ? 2 : 3, rows = Math.ceil(ids.length / cols), cw = 456 / cols, ch = 372 / rows, size = Math.min(cw / 430, ch / 400) * 0.94;
+  const places = ids.map((id, k) => { const row = Math.floor(k / cols), inRow = Math.min(cols, ids.length - row * cols); return { k, id, x: 218 + ((k % cols) + 0.5 + (cols - inRow) / 2) * cw, y: 12 + (row + 0.5) * ch }; }), lit = new Set();
+  let wrong = 0;
+  const draw = () => {
+    $("middle").innerHTML = `<rect x="204" y="6" width="484" height="388" rx="14" fill="#4b3a78"/><g id="thing">${places.map(({ k, id, x, y }) => at(x, y, `<ellipse rx="${cw * 0.47}" ry="${ch * 0.47}" fill="${lit.has(k) ? "#fffbe6" : "#ffe08a"}"/><g data-slot="${k}" class="${lit.has(k) ? "" : "todo"}" ${lit.has(k) ? "" : `tabindex="0" role="button" aria-label="${tr("shadow", "sombra")}"`}><g transform="rotate(${lit.has(k) ? 0 : turns[k]}) scale(${n1(size * 100) / 100})">${lit.has(k) ? thingArt(id) : shadowArt(id)}</g></g>`)).join("")}</g>`;
+  };
+  draw();
+  const s = 0.32;
+  fillTray(shuffle([...ids, ...more]).map((id) => ({ id, shape: "thing", w: 400 * s, h: 350 * s, rot: 0, label: THINGS[id].name, spoken: `${tr("", "¡")}${THINGS[id].name}!` })), (p) => at(0, 0, thingArt(p.id), ` scale(${s})`));
+  const open = () => places.filter((p) => !lit.has(p.k)), line = tr("Who is it? Find the shadow!", "¿Quién es? ¡Busca la sombra!");
+  const hint = () => (g.chosen ? open().filter((p) => p.id === g.chosen.id).map((p) => slotEl(p.k)) : elsOf(inTray().filter((p) => ids.includes(p.id))));
+  g.use = (p, spot) => {
+    const k = spotAt(spot, open(), Math.max(cw, ch) * 0.6);
+    if (k === null) return goHome(p);
+    if (places[k].id !== p.id) {
+      back(p);
+      say(ids.includes(p.id) ? tr("Hmm. This is not the shadow!", "Mmm. ¡Esta no es la sombra!") : tr("Hmm. Look at the shadows again!", "Mmm. ¡Mira otra vez las sombras!"));
+      if (++wrong > 1) { const q = g.pieces.find((o) => !o.gone && o.id === places[k].id); replay(q.el, "glow"); replay(slotEl(k), "glow"); }
+      return;
+    }
+    wrong = 0;
+    lit.add(k); takeOut(p); draw();
+    replay(slotEl(k).firstChild.parentNode, "pop-in");
+    if (lit.size === ids.length) return ready(() => { for (const x of ids.keys()) slotEl(x).classList.add("move", "dance"); }, null, THINGS[p.id].noise, tr("Lights on! Hello, friends!", "¡Luces! ¡Hola, amigos!"));
+    noise[THINGS[p.id].noise]();
+    say(`${oneOf(YES)} ${tr("", "¡")}${THINGS[p.id].name}!`);
+    touched();
+  };
+  g.tap = (spot) => {
+    if (g.chosen) return g.use(g.chosen, spot);
+    if (spotAt(spot, open(), 90) === null) return pokeGus(spot);
+    say(tr("First, click a friend!", "¡Primero toca a un amigo!"));
+    inTray().forEach((p) => replay(p.el, "glow"));
+  };
+  task(line, hint);
+};
+
+/* 7: a row that repeats. Each kind of piece has its own note, so the row can be heard too. */
+WAYS.pattern = ({ row, shown, unit, choices }) => {
+  const g = game, step = Math.min(78, 640 / (row.length + 1)), notes = [523, 392, 659, 784, 330], noteOf = (p) => notes[choices.findIndex((q) => same(p, q))];
+  let n = shown, wrong = 0;
+  const draw = (wow) => { $("middle").innerHTML = at(44, 118, `<g id="thing" class="move">${caterpillar(row.slice(0, n), row.length, step, wow)}</g>`); };
+  const sing = () => { for (let k = 0; k < n; k++) later(() => { if (game !== g || g.busy) return; replay(slotEl(k)?.firstElementChild.parentNode, "pop-in"); chime([noteOf(row[k])], 0.09); }, 300 + k * 260); };
+  const next = tr("What is next?", "¿Cuál va ahora?"), names = (from) => row.slice(from, n).map((p) => nameOf(p)).join(", ");
+  /* Says the last part of the row, that repeats. */
+  const line = () => `${cap(names(n - (unit === 2 ? 4 : unit)))}... ${next}`, hint = () => [g.pieces.find((p) => same(p, row[n])).el];
+  const tray = () => fillTray(choices.map((p) => inBox(p, 84)));
+  draw(); tray();
+  g.quick = true;
+  g.use = (p) => {
+    g.busy = true;
+    if (!same(p, row[n])) {
+      back(p);
+      g.busy = false;
+      say(tr("Hmm. Not that one! Listen again!", "Mmm. ¡Esa no! ¡Escucha otra vez!"));
+      sing();
+      if (++wrong > 1) replay(hint()[0], "glow");
+      return;
+    }
+    wrong = 0;
+    moveTo(p, 44 + step * (n + 1.15), 118, 0.6);
+    later(() => {
+      n++; draw(); tray();
+      noise.clonk();
+      chime([noteOf(row[n - 1])], 0.12);
+      if (n < row.length) return task(`${oneOf(YES)} ${next}`, hint);
+      ready(() => draw(true), ["jump"], "giggle", oneOf([tr("Look! I am so long!", "¡Mira! ¡Qué larga soy!"), tr("Wiggle, wiggle! Thank you!", "¡Qué bien! ¡Gracias!"), tr("I have a lot of feet!", "¡Tengo muchos pies!")]));
+    }, 320);
+  };
+  g.tap = pokeGus;
+  task(line(), hint);
+  sing();
+};
+
+/* 8: one wing of the butterfly shows how the other one must be. */
+WAYS.mirror = ({ pieces, more, colors }) => {
+  const g = game, done = new Set(), places = pieces.map((p, k) => ({ k, x: MIDDLE + 8 - SPOTS[k][0], y: 200 + SPOTS[k][1] })), open = () => places.filter((p) => !done.has(p.k));
+  let wrong = 0;
+  const draw = (wow) => { $("middle").innerHTML = at(MIDDLE + 8, 200, `<g id="thing" class="move">${flutter(colors, pieces, done, wow)}</g>`); };
+  const leftOf = (k) => $("thing").querySelector(`[data-left="${k}"]`);
+  draw();
+  fillTray(shuffle([...pieces, ...more]).map((p) => inBox(p, SPOT)));
+  const hint = () => (g.chosen ? open().filter((p) => same(pieces[p.k], g.chosen)).flatMap((p) => [slotEl(p.k), leftOf(p.k)]) : elsOf(inTray().filter((p) => pieces.some((q) => same(p, q)))));
+  g.use = (p, spot) => {
+    const k = spotAt(spot, open(), 90);
+    if (k === null) return goHome(p);
+    if (!same(p, pieces[k])) {
+      back(p);
+      say(tr("Oops! Look at the other wing!", "¡Uy! ¡Mira la otra ala!"));
+      replay(leftOf(k), "glow");
+      if (++wrong > 1) replay(g.pieces.find((q) => !q.gone && same(q, pieces[k])).el, "glow");
+      return;
+    }
+    wrong = 0;
+    done.add(k); takeOut(p); draw();
+    replay(slotEl(k).firstElementChild, "pop-in");
+    noise.splat();
+    if (done.size === pieces.length) return ready(() => draw(true), ["fly"], "whoosh", oneOf([tr("The same! I can fly!", "¡Iguales! ¡Ya puedo volar!"), tr("I am so pretty! Bye-bye!", "¡Qué alas tan bonitas! ¡Adiós!")]));
+    say(tr(`${oneOf(YES)} The same!`, `${oneOf(YES)} ¡Son iguales!`));
+    touched();
+  };
+  g.tap = (spot) => {
+    if (g.chosen) return g.use(g.chosen, spot);
+    const k = spotAt(spot, open(), 50);
+    if (k === null) return pokeGus(spot);
+    say(tr(`${cap(an(nameOf(pieces[k])))} goes here!`, `¡Aquí va ${an(nameOf(pieces[k]))}!`));
+    replay(leftOf(k), "glow");
+  };
+  task(tr("Make the two wings the same!", "¡Haz las dos alas iguales!"), hint);
+};
+
 /* Gus is ticklish. */
 function pokeGus(spot) {
   if (spot.x > 200 || spot.y < 210) return;

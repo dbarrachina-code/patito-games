@@ -15,6 +15,9 @@
   body.garden { --a: #d3f0ff; --b: #a8dc84; --main: #2f7a35; --soft: #ecf9e2; }
   body.eggs { --a: #ffe3b0; --b: #f7b7a0; --main: #a8461f; --soft: #fff3df; }
   body.show { --a: #3b2468; --b: #a13c78; --main: #8c2367; --soft: #fdeaf5; }
+  body.rain { --a: #8fa9c4; --b: #c3d9d2; --main: #3d5f86; --soft: #e8eff7; }
+  body.notes { --a: #ffe9a8; --b: #ffc18a; --main: #9a5b12; --soft: #fff6dd; }
+  body.moon { --a: #1d2a5c; --b: #4a5fa8; --main: #3b4a9c; --soft: #e6eafb; }
   .panel { max-width: 1100px; margin: 0 auto; background: #fffef8; border: 6px solid var(--main); border-radius: 34px 14px 34px 14px; padding: 8px 20px 12px; }
   h1 { font-size: 36px; margin: 0; color: var(--main); }
   h2 { font-size: 24px; margin: 4px 0; }
@@ -34,15 +37,16 @@
   svg { display: block; }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
-  .chapter { --main: #11698a; --soft: #e6f8fb; border-radius: 22px 10px 22px 10px; padding: 6px 8px; background: var(--soft); border: 3px solid var(--main); }
+  .panel.wide { max-width: 1240px; padding: 8px 12px 12px; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; margin: 8px 0; }
+  .chapter { --main: #11698a; --soft: #e6f8fb; border-radius: 22px 10px 22px 10px; padding: 6px 4px; background: var(--soft); border: 3px solid var(--main); }
   .chapter.barn { --main: #8a3f1d; --soft: #fdeedb; } .chapter.garden { --main: #2f7a35; --soft: #ecf9e2; }
   .chapter.eggs { --main: #a8461f; --soft: #fff3df; } .chapter.show { --main: #8c2367; --soft: #fdeaf5; }
-  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; }
+  .chapter.rain { --main: #3d5f86; --soft: #e8eff7; } .chapter.notes { --main: #9a5b12; --soft: #fff6dd; } .chapter.moon { --main: #3b4a9c; --soft: #e6eafb; }
+  .chapter h2 { font-size: 21px; line-height: 1.15; min-height: 58px; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; }
   .chapter h2 svg { height: 56px; width: auto; }
-  .chapter p { font-size: 17px; margin: 2px 0; }
-  .level { width: 62px; padding: 5px 0; margin: 3px; line-height: 1.1; background: var(--main); }
-  .chapter.free { display: flex; flex-direction: column; justify-content: center; align-items: center; --main: #a02c78; --soft: #ffe9f6; }
+  .chapter .row { gap: 4px; } .chapter p { font-size: 16px; margin: 2px 0; }
+  .level { width: 56px; padding: 7px 0; margin: 2px; line-height: 1.1; background: var(--main); }
 
   /* The stage: a sign and the notes of the song above, the animals below. */
   .play { max-width: 1240px; margin: 0 auto; }
@@ -90,6 +94,27 @@
   .shape { height: 56px; } .shape svg { height: 100%; width: auto; background: #fffef8dd; border-radius: 12px; }
   .choose { font-size: 21px; padding: 7px 14px; margin: 2px 0 0; }
 
+  /* Rain drums: one big drum. */
+  .tomtom { background: none; box-shadow: none; padding: 0; margin: 0; align-self: flex-end; }
+  .tomtom:active { transform: none; box-shadow: none; }
+  .tomtom svg { height: clamp(210px, 48dvh, 420px); max-width: 60vw; transform-origin: 50% 100%; }
+  .tomtom.hit svg { animation: sing .25s; }
+  .listen .tomtom { cursor: default; }
+  .rhythm { display: flex; align-items: center; } .rhythm .long { width: 74px; }
+  /* Oops note: the song on five lines, high notes at the top. */
+  .sheet { position: relative; flex: 0 1 900px; height: 94%; align-self: center; border-radius: 22px; border: 5px solid var(--main); background: linear-gradient(#0000 0 0), #fffef8; }
+  .sheet i { position: absolute; left: 2%; right: 2%; height: 4px; background: #d9c39a; }
+  .notehead { position: absolute; width: clamp(66px, 9.5vw, 108px); aspect-ratio: 1; padding: 5px; margin: 0; border-radius: 50%; transform: translate(-50%, 50%); background: var(--c); border: 4px solid #1f2a44; box-shadow: none; display: grid; place-items: center; }
+  .notehead:active { box-shadow: none; transform: translate(-50%, 50%) scale(.94); }
+  .notehead svg { width: 100%; height: 100%; }
+  .notehead.now { outline: 8px solid #ffb400; z-index: 2; }
+  .notehead.bad { animation: wrongnote .5s 3; } .notehead.good { box-shadow: 0 0 0 7px #2fa35e; }
+  .notehead.tip { animation: tip .6s infinite alternate; }
+  @keyframes wrongnote { 25% { transform: translate(-50%, 50%) rotate(-14deg); } 75% { transform: translate(-50%, 50%) rotate(14deg); } }
+  @keyframes tip { to { box-shadow: 0 0 0 10px #ffc93c; } }
+  /* Sing together: one of the two was found. */
+  .singer.half b { background: #bff0c8; outline: 5px solid #2fa35e; }
+
   /* Make a song: one row for each animal, the high ones at the top. */
   .maker { display: grid; grid-template-columns: 92px repeat(8, 1fr); gap: 4px; max-width: 880px; margin: 5px auto; --r: clamp(38px, calc((100dvh - 262px) / 6), 74px); }
   .maker button { margin: 0; padding: 0; height: var(--r); border-radius: 14px; box-shadow: none; display: flex; justify-content: center; align-items: center; overflow: hidden; }
@@ -124,11 +149,11 @@
   @media (max-width: 760px) {
     .play .bar { font-size: 16px; } h1 { font-size: 26px; }
     .top { flex-wrap: wrap; justify-content: center; } .sign { min-width: 0; font-size: 20px; padding: 3px 12px; }
-    .singer b { font-size: 14px; padding: 0 5px; } .solo { width: 80px; } .choose { font-size: 15px; padding: 6px; }
+    .singer b { font-size: 14px; padding: 0 5px; } .solo { width: 80px; } .notehead { width: 46px; padding: 2px; } .choose { font-size: 15px; padding: 6px; }
     .panel { padding: 6px 8px; } .maker { grid-template-columns: 44px repeat(8, 1fr); gap: 2px; }
     .group { gap: 2px; padding: 0; } .choice { min-width: 0; padding: 2px 5px; font-size: 20px; margin: 2px; }
   }
-  @media (prefers-reduced-motion: reduce) { .singer svg, .egg svg, .maker svg { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .singer svg, .egg svg, .maker svg, .tomtom svg, .notehead { animation: none !important; } .notehead.tip { box-shadow: 0 0 0 10px #ffc93c; } }
   /* The way back: the same button, in the same corner, on every screen of every game. */
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -232,6 +257,11 @@ const SCENES = {
   show: scene(`<rect width="1200" height="460" fill="#4b2a7b"/>${many(12, (i) => `<path d="M600 -120 L${i * 200 - 520} 460 H${i * 200 - 420}Z" fill="#593491"/>`)}<path d="M260 0 L70 460 H470Z M940 0 L730 460 H1130Z" fill="#fff6c2" opacity=".2"/><path d="M0 400 H1200 V460 H0Z" fill="#d38b45"/><path d="M0 400 H1200" stroke="#8f5522" stroke-width="8"/>
     <path d="M0 0 H150 Q120 220 30 400 H0Z M1200 0 H1050 Q1080 220 1170 400 H1200Z" fill="#c9304f"/><path d="M40 0 Q50 200 10 390 M90 0 Q80 200 30 340 M1160 0 Q1150 200 1190 390 M1110 0 Q1120 200 1170 340" stroke="#8f1c38" stroke-width="6" fill="none"/>
     ${many(16, (i) => `<path d="M${i * 75} 0 h75 l-37 44Z" fill="${["#ffd23f", "#5fd0c5", "#ff8fb8"][i % 3]}"/>`)}${many(13, (i) => `<circle cx="${i * 98 + 12}" cy="430" r="8" fill="#ffe98f"/>`)}`),
+  rain: scene(`<rect width="1200" height="460" fill="#9db7d1"/><g fill="#6f87a6"><path d="M-20 90 q10 -70 90 -50 q60 -60 120 0 q80 -10 70 60Z M420 70 q20 -60 80 -44 q60 -50 110 4 q70 -10 66 50Z M860 100 q20 -80 100 -54 q70 -60 130 0 q80 -10 84 64Z"/></g><path d="M0 300 Q300 250 620 290 T1200 280 V460 H0Z" fill="#7fae7c"/><path d="M0 370 Q500 340 1200 376 V460 H0Z" fill="#6a9a68"/><g fill="#8fc3e6"><ellipse cx="180" cy="420" rx="130" ry="20"/><ellipse cx="960" cy="424" rx="170" ry="22"/></g>
+    <g stroke="#dcefff" stroke-width="5" stroke-linecap="round">${many(44, (i) => `<path d="M${(i * 113) % 1200} ${110 + (i * 67) % 260} l-7 26"/>`)}</g>`),
+  notes: scene(`<rect width="1200" height="460" fill="#ffe2a0"/>${many(13, (i) => `<rect x="${i * 96}" width="48" height="380" fill="#ffd98a"/>`)}<rect y="380" width="1200" height="80" fill="#b9783c"/><path d="M0 380 H1200" stroke="#8f5522" stroke-width="7"/><g fill="#e2483d"><path d="M20 0 H110 Q100 150 40 260 Q10 270 10 200Z M1180 0 H1090 Q1100 150 1160 260 Q1190 270 1190 200Z"/></g>`),
+  moon: scene(`<rect width="1200" height="460" fill="#26356e"/><circle cx="1010" cy="90" r="58" fill="#fff3b8"/><g fill="#efdf98"><circle cx="990" cy="74" r="11"/><circle cx="1030" cy="106" r="15"/></g><g fill="#fff">${many(38, (i) => `<circle cx="${(i * 197) % 1200}" cy="${(i * 71) % 230 + 8}" r="${2 + i % 3}"/>`)}</g><path d="M0 270 Q200 200 430 260 T860 240 T1200 260 V460 H0Z" fill="#2f4d74"/><path d="M0 340 Q400 300 1200 350 V460 H0Z" fill="#3d6a6e"/>
+    ${many(9, (i) => `<g transform="translate(${60 + i * 135} ${350 + (i % 2) * 14})"><path d="M0 0 v-46" stroke="#1f2a44" stroke-width="6"/><circle cy="-58" r="17" fill="${["#ffd23f", "#ff8fb8", "#8fe0ff"][i % 3]}"/><circle cy="-58" r="32" fill="${["#ffd23f", "#ff8fb8", "#8fe0ff"][i % 3]}" opacity=".25"/></g>`)}<path d="M0 440 Q600 400 1200 440 V460 H0Z" fill="#2c4f54"/>`),
 };
 /* The notes of the song at the top: empty ones are still to come. A different shape for each place. */
 const SHAPES = {
@@ -239,8 +269,15 @@ const SHAPES = {
   barn: "M50 8 A42 42 0 0 1 50 92 A42 42 0 0 1 50 8Z",
   garden: "M50 30 Q54 4 70 12 Q82 22 66 40 Q94 38 92 56 Q86 72 66 62 Q78 88 60 92 Q46 92 50 70 Q40 94 26 86 Q16 74 34 60 Q8 66 8 48 Q12 32 36 40 Q20 18 34 10 Q48 8 50 30Z",
   show: "M50 6 L63 36 L95 39 L71 61 L78 93 L50 76 L22 93 L29 61 L5 39 L37 36Z",
+  rain: "M50 6 Q86 48 82 66 Q76 94 50 94 Q24 94 18 66 Q14 48 50 6Z",
+  notes: "M50 8 A42 42 0 0 1 50 92 A42 42 0 0 1 50 8Z",
+  moon: "M50 92 Q6 60 8 34 Q14 10 36 14 Q47 17 50 30 Q53 17 64 14 Q86 10 92 34 Q94 60 50 92Z",
 };
 const mark = (place, who, now) => `<svg viewBox="0 0 100 100" class="${now ? "now" : ""}"><path d="${SHAPES[place]}" fill="${who === null ? "#ffffffcc" : BAND[who].color}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${who === null ? "" : '<g fill="#1f2a44"><circle cx="40" cy="46" r="5"/><circle cx="60" cy="46" r="5"/></g><path d="M38 58 Q50 72 62 58" fill="none" stroke="#1f2a44" stroke-width="5" stroke-linecap="round"/>'}</svg>`;
+
+/* Two animals together: one half of the heart for each. */
+const pairMark = (two, now) => `<svg viewBox="0 0 100 100" class="${now ? "now" : ""}">${two ? `<path d="M50 92 Q6 60 8 34 Q14 10 36 14 Q47 17 50 30Z" fill="${BAND[two[0]].color}"/><path d="M50 92 Q94 60 92 34 Q86 10 64 14 Q53 17 50 30Z" fill="${BAND[two[1]].color}"/>` : ""}<path d="${SHAPES.moon}" fill="${two ? "none" : "#ffffffcc"}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></svg>`;
+const DRUM = drawing("0 0 220 190", `<path d="M20 60 V130 Q24 178 110 180 Q196 178 200 130 V60Z" fill="#e2483d"/><path d="M22 74 L52 160 L84 84 L110 174 L138 84 L168 160 L198 74" fill="none" stroke="#ffe98f" stroke-width="6"/><path d="M20 128 Q24 176 110 178 Q196 176 200 128" fill="none" stroke="#ffd23f" stroke-width="11"/><ellipse cx="110" cy="58" rx="92" ry="36" fill="#ffd23f"/><ellipse cx="110" cy="54" rx="80" ry="28" fill="#fffaf0"/>${eye(84, 116, 14, 3)}${eye(136, 116, 14, -3)}<path d="M88 144 Q110 160 132 144" fill="none"/>`);
 
 const EGGS = ["#ff9f7a", "#7cc8f0", "#c39bea", "#9ed36a"];
 const nestArt = `<path d="M8 132 Q70 168 132 132 L124 158 Q70 178 16 158Z" fill="#a9713c"/><path d="M10 138 l34 16 M30 160 l36 -10 M60 166 l40 -14 M96 162 l32 -22 M50 150 l30 12" stroke="#6e4522"/>`;
@@ -257,6 +294,10 @@ const contour = (steps) => `<svg viewBox="0 0 ${steps.length * 24 + 8} 72"><path
      grow   the player sings it back and then adds the next note
      eggs   find the egg with the same song
      swap   the animals change places, so the player has to look for them
+     beat   a rhythm on one drum: how many times, and later also slow and fast
+     fix    the song is on the board, and one note is sung wrong: which?
+     duet   two animals sing at the same time: find both
+   "open" is for a chapter that everybody can start.
    For each of the 4 levels: singers is how many animals (or eggs), from and to are the first and the longest song, gap is the time between two notes.
    In the music, "notes" has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar.
    beat: the prize for level 1, for "Make a song". */
@@ -322,6 +363,42 @@ const CHAPTERS = [
         14, _, 17, 14, _, 10, _, _, 15, _, 12, _, 19, _, 15, _, 17, _, 21, _, 12, 15, _, 9, 10, _, _, 17, 22, _, _, _],
       bass: [10, 3, 5, 10, 10, 7, 5, 10, 3, 10, 7, 5, 10, 3, 5, 10] },
   },
+  {
+    name: tr("Rain Drums", "Tambores de lluvia"), body: "rain", way: "beat", beat: "rain", icon: 2, open: true,
+    singers: [2, 2, 2, 2], from: [1, 2, 3, 4], to: [3, 4, 5, 6], gap: [720, 640, 520, 460],
+    story: tr("Boom, boom! Clonk plays the drum. How many times? Now you play the same!", "¡Pom, pom! Clonk toca el tambor. ¿Cuántas veces? ¡Ahora toca tú lo mismo!"),
+    tune: { beat: 0.2, volume: 0.27, voice: "bell", bar: 8, minor: [10, 0, 5], low: [0, 4], chord: [2, 6],
+      notes: [
+        12, _, 10, _, _, _, 12, _, 15, 13, _, 10, 12, _, _, _, 13, _, 12, _, _, _, 13, _, 12, 10, _, 7, 8, _, _, _,
+        13, _, 12, _, _, _, 13, _, 15, 13, _, 10, 10, _, _, _, 15, _, 13, _, _, _, 15, _, 10, _, _, _, 7, _, _, _,
+        17, _, _, 15, _, _, 13, _, 19, _, 20, _, 19, _, _, _, 19, _, _, 17, _, _, 15, _, 17, _, 20, _, 17, _, _, _,
+        12, _, 10, _, _, _, 12, _, 13, 12, _, 8, 8, _, _, _, 15, _, 13, _, _, _, 15, _, 12, _, _, _, 8, _, _, _],
+      bass: [8, 8, 1, 8, 10, 3, 8, 3, 1, 3, 0, 5, 8, 1, 3, 8] },
+  },
+  {
+    name: tr("Oops, Wrong Note!", "¡Uy, qué nota!"), body: "notes", way: "fix", beat: "clock", icon: 1,
+    singers: [2, 3, 4, 5], from: [2, 3, 4, 4], to: [3, 4, 5, 6], gap: [950, 850, 760, 680],
+    story: tr("Look at the song on the board. The band sings it. Oops! One note is wrong. Click it!", "Mira la canción en la pizarra. La banda la canta. ¡Uy! Una nota está mal. ¡Tócala!"),
+    tune: { beat: 0.2, volume: 0.26, voice: "box", bar: 6, minor: [1], low: [0], chord: [2, 4],
+      notes: [
+        11, _, 9, _, 11, _, 13, _, _, 11, _, 9, 15, _, 13, _, 15, _, 11, _, _, 9, _, 8,
+        11, _, 9, _, 11, _, 13, _, _, 11, _, 9, 16, _, 15, _, 16, _, 11, _, _, _, 11, _,
+        16, 15, _, 11, _, _, 16, _, 18, _, 21, _, 20, 18, _, 15, _, _, 15, _, 16, _, 18, _,
+        11, _, 9, _, 11, _, 13, _, _, 11, _, 9, 15, _, 13, _, 15, _, 11, _, _, _, 16, _],
+      bass: [4, 9, 11, 4, 4, 1, 9, 11, 1, 9, 4, 11, 4, 9, 11, 4] },
+  },
+  {
+    name: tr("Sing Together", "Cantamos juntos"), body: "moon", way: "duet", beat: "circus", icon: 0,
+    singers: [3, 4, 5, 6], from: [1, 1, 2, 2], to: [2, 3, 4, 5], gap: [1100, 1000, 920, 840],
+    story: tr("Two animals sing at the same time! Who are they? Click the two.", "¡Dos animales cantan a la vez! ¿Quiénes son? Toca los dos."),
+    tune: { beat: 0.24, volume: 0.27, voice: "pluck", bar: 8, minor: [11, 4], low: [0, 4], chord: [2, 6],
+      notes: [
+        11, _, 13, 14, _, 11, 14, _, 14, _, _, 13, _, _, 14, _, 14, _, 16, 18, _, 14, 18, _, 9, _, _, 7, _, _, 9, _,
+        11, _, 13, 14, _, 11, 14, _, 14, _, _, 13, _, _, 14, _, 16, _, 18, 19, _, 16, 19, _, 9, _, 7, _, 14, _, _, _,
+        16, 18, _, 16, 19, _, 16, _, 18, _, 14, _, 14, _, _, _, 19, 21, _, 19, 19, _, 19, _, 16, _, 13, _, 9, _, _, _,
+        11, _, 13, 14, _, 11, 14, _, 14, _, _, 13, _, _, 14, _, 16, _, 18, 19, _, 16, 19, _, 9, _, 7, _, 14, _, _, _],
+      bass: [11, 7, 2, 9, 11, 7, 9, 2, 4, 11, 7, 9, 11, 7, 9, 2] },
+  },
 ];
 const LEVEL_COUNT = 4;   // levels in each chapter
 
@@ -329,6 +406,7 @@ const LEVEL_COUNT = 4;   // levels in each chapter
 const BEATS = {
   none: ["🚫", tr("No beat", "Sin ritmo"), "--------"], tap: ["🥄", tr("Spoons", "Cucharas"), "t-t-t-tt"], drops: ["💧", tr("Drops", "Gotas"), "d--dd-d-"], stomp: ["🥾", tr("Boots", "Botas"), "b-b-b-bb"],
   clap: ["👏", tr("Clap", "Palmas"), "b-c-b-cc"], shake: ["🥚", tr("Egg", "Huevo"), "tttbtttb"], drum: ["🥁", tr("Drums", "Tambores"), "b-tcbbtc"],
+  rain: ["☔", tr("Rain", "Lluvia"), "ddt-ddtd"], clock: ["⏰", tr("Clock", "Reloj"), "t-c-t-ct"], circus: ["🎪", tr("Circus", "Circo"), "btcbbtcc"],
 };
 
 /* ---------- making the puzzles ---------- */
@@ -352,6 +430,36 @@ function makeEggs(level, length, eggs) {
   }
   const mixed = shuffle(all);
   return { song, eggs: mixed, right: mixed.indexOf(song) };
+}
+
+/* A rhythm: the waits between the beats, 1 is short and LONG is slow. The first two levels only count. */
+const LONG = 2.2;
+function makeBeat(level, length) {
+  const slow = Math.min([0, 0, 1, 2][level], length - 2), places = shuffle([...Array(length - 1).keys()]).slice(0, Math.max(0, slow));
+  return Array.from({ length: length - 1 }, (x, i) => (places.includes(i) ? LONG : 1));
+}
+/* The player can be fast or slow: only the slow waits must be clearly longer than the short ones. */
+function sameBeat(gaps, times) {
+  const mine = times.slice(1).map((t, i) => t - times[i]);
+  if (mine.length !== gaps.length) return false;
+  const long = mine.filter((x, i) => gaps[i] > 1), short = mine.filter((x, i) => gaps[i] === 1);
+  return !long.length || Math.min(...long) > Math.max(...short) * 1.2;
+}
+/* A song and the same song with one wrong note. In the first two levels every animal has its own voice, then one voice sings all,
+   so there the wrong note is far away from the right one. */
+function makeFix(level, length, singers) {
+  const song = pickSong(singers).slice(0, length), wrong = Math.floor(Math.random() * length);
+  const others = GROUPS[singers].filter((x) => Math.abs(BAND[x].step - BAND[song[wrong]].step) >= [2, 2, 5, 3][level]);
+  const sung = [...song];
+  sung[wrong] = shuffle(others)[0];
+  return { song, sung, wrong };
+}
+/* Pairs that sound good together, never the same one twice in a row. */
+const TOGETHER = [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [2, 4], [2, 5], [3, 5], [4, 5]];
+function makeDuet(singers, length) {
+  const pairs = TOGETHER.filter((p) => p.every((x) => GROUPS[singers].includes(x))), song = [];
+  while (song.length < length) { const p = shuffle(pairs)[0]; if (p !== song[song.length - 1]) song.push(p); }
+  return song;
 }
 
 /* ---------- saved progress (stays on this computer) ---------- */
@@ -379,7 +487,7 @@ const isDone = (ch, lv, s = save) => s.done.includes(levelId(ch, lv));
 const chapterDone = (s, ch) => [0, 1, 2, 3].every((lv) => isDone(ch, lv, s));
 const myBeats = (s) => ["none", "tap", ...CHAPTERS.filter((c, ch) => isDone(ch, 0, s)).map((c) => c.beat)];
 /* Level 1 of a chapter also opens level 1 of the next, so a small child can see every chapter without the hard levels. */
-const isOpen = (ch, lv) => save.open || isDone(ch, lv) || (lv ? isDone(ch, lv - 1) : ch === 0 || isDone(ch - 1, 0));
+const isOpen = (ch, lv) => save.open || isDone(ch, lv) || (!lv && CHAPTERS[ch].open) || (lv ? isDone(ch, lv - 1) : ch === 0 || isDone(ch - 1, 0));
 
 /* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
    The real save is still there, so if nothing is found, reload up to 4 times before starting new.
@@ -711,11 +819,10 @@ function home() {
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a song", "Elige una canción")}</h1><b>${tr(`⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}`, `⭐ ${save.done.length} de ${CHAPTERS.length * LEVEL_COUNT}`)}</b></div>
+  show("map", `<div class="panel wide"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a song", "Elige una canción")}</h1><button class="plum small" id="make">${tr("🎼 Make a song", "🎼 Crear una canción")}</button><b>${tr(`⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}`, `⭐ ${save.done.length} de ${CHAPTERS.length * LEVEL_COUNT}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${animal(c.icon, true)}${ch + 1}. ${c.name}${chapterDone(save, ch) ? " 👑" : ""}</h2><div class="row">${[0, 1, 2, 3].map((lv) =>
       `<button class="level" data-ch="${ch}" data-lv="${lv}" ${isOpen(ch, lv) ? "" : "disabled"}>${lv + 1}<br><small>${isDone(ch, lv) ? "⭐" : isOpen(ch, lv) ? "▶" : "🔒"}</small></button>`).join("")}</div>
-      <p>${isDone(ch, 0) ? tr(`You have a new beat: ${BEATS[c.beat][0]}`, `Tienes un ritmo nuevo: ${BEATS[c.beat][0]}`) : tr("Finish 1 to win a new beat.", "Termina 1 para ganar un ritmo nuevo.")}</p></div>`).join("")}
-      <div class="chapter free"><button class="plum" id="make">${tr("🎼 Make a song", "🎼 Crear una canción")}</button><p>${tr(`Your beats: ${myBeats(save).slice(1).map((b) => BEATS[b][0]).join(" ")}`, `Tus ritmos: ${myBeats(save).slice(1).map((b) => BEATS[b][0]).join(" ")}`)}</p></div></div></div>`);
+      <p>${isDone(ch, 0) ? tr(`You have a new beat: ${BEATS[c.beat][0]}`, `Tienes un ritmo nuevo: ${BEATS[c.beat][0]}`) : tr("Finish 1 to win a new beat.", "Termina 1 para ganar un ritmo nuevo.")}</p></div>`).join("")}</div></div>`);
   on("make", maker);
   all("[data-lv]", (b) => b.addEventListener("click", () => begin(Number(b.dataset.ch), Number(b.dataset.lv))));
   say(tr("Pick a song.", "Elige una canción."));
@@ -739,17 +846,18 @@ function play(ch, lv) {
   const c = CHAPTERS[ch], n = c.singers[lv];
   chapterNow = ch;
   const g = game = { ch, lv, c, way: c.way, place: c.body, length: c.from[lv], to: c.to[lv], gap: c.gap[lv], phase: "listen", at: 0, misses: 0, praise: shuffle(PRAISE), tries: 0 };
-  const eggs = c.way === "eggs";
-  if (!eggs) {
+  /* These chapters have their own things on the stage. */
+  const own = { eggs: nextEggs, beat: nextBeat, fix: nextFix }[c.way];
+  if (!own) {
     g.order = [...GROUPS[n]];
-    g.song = pickSong(n);
+    g.song = c.way === "duet" ? makeDuet(n, g.to) : pickSong(n);
     if (c.way === "grow") g.song = g.song.slice(0, g.length);   // the player adds the rest
   }
   show("play", `<div class="play"><div class="bar"><span class="back-room"></span><span>${c.name} ${lv + 1}</span><button class="small" id="hear">${tr("🔁 Hear it again", "🔁 Escuchar otra vez")}</button></div>
     <div class="stage" id="stage"><div class="scene">${SCENES[c.body]}</div><div class="top"><div class="sign" id="sign"></div><div class="track" id="track"></div></div>
-    <div class="band" id="band">${eggs ? "" : g.order.map((i) => singer(i)).join("")}</div></div></div>`);
-  on("hear", () => { if (game.phase === "turn") listen(true); });
-  if (eggs) return nextEggs();
+    <div class="band" id="band">${own ? "" : g.order.map((i) => singer(i)).join("")}</div></div></div>`);
+  on("hear", () => { if (game.phase === "turn") ({ eggs: listenEggs, beat: listenBeat, fix: listenFix }[game.way] || listen)(true); });
+  if (own) return own();
   all("[data-who]", (b) => b.addEventListener("click", () => press(Number(b.dataset.who))));
   /* A new animal says hello first, so its sound is known. */
   const before = lv ? GROUPS[c.singers[lv - 1]] : g.order, guest = g.order.find((i) => !before.includes(i));
@@ -767,12 +875,12 @@ function setPhase(phase) {
   stage.classList.toggle("listen", phase === "listen");
   stage.classList.toggle("party", phase === "party");
   const sign = $("sign");
-  sign.textContent = { listen: tr("👂 Listen!", "👂 ¡Escucha!"), turn: g.way === "eggs" ? tr("🥚 Which egg?", "🥚 ¿Qué huevo?") : tr("👆 Your turn!", "👆 ¡Te toca!"), add: tr("➕ Add one!", "➕ ¡Añade una!"), party: tr("🎉 Yes!", "🎉 ¡Sí!") }[phase];
+  sign.textContent = { listen: tr("👂 Listen!", "👂 ¡Escucha!"), turn: g.way === "eggs" ? tr("🥚 Which egg?", "🥚 ¿Qué huevo?") : g.way === "fix" ? tr("🔍 Which is wrong?", "🔍 ¿Cuál está mal?") : g.way === "duet" ? tr("👆 Click two!", "👆 ¡Toca dos!") : tr("👆 Your turn!", "👆 ¡Te toca!"), add: tr("➕ Add one!", "➕ ¡Añade una!"), party: tr("🎉 Yes!", "🎉 ¡Sí!") }[phase];
   sign.classList.toggle("turn", phase === "turn" || phase === "add");
   $("hear").disabled = phase !== "turn";
 }
 function drawTrack(count, seen, now = -1) {
-  $("track").innerHTML = Array.from({ length: count }, (x, i) => mark(game.place, i < seen ? game.song[i] : null, i === now)).join("");
+  $("track").innerHTML = Array.from({ length: count }, (x, i) => (game.way === "duet" ? pairMark(i < seen ? game.song[i] : null, i === now) : mark(game.place, i < seen ? game.song[i] : null, i === now))).join("");
 }
 /* Sings the song so far. "words" is false between rounds, so the game doesn't talk all the time. */
 function listen(words = game.length === game.c.from[game.lv], line = tr("Listen!", "¡Escucha!")) {
@@ -781,6 +889,7 @@ function listen(words = game.length === game.c.from[game.lv], line = tr("Listen!
   quietMusic(true);
   setPhase("listen");
   g.at = 0;
+  g.part = [];
   clearHint();
   drawTrack(g.length, 0);
   /* The dark barn: after two mistakes the light stays on. */
@@ -788,7 +897,7 @@ function listen(words = game.length === game.c.from[game.lv], line = tr("Listen!
   if (words) say(line);
   afterVoice(() => {
     const run = ++runNow, song = g.song.slice(0, g.length);
-    song.forEach((i, n) => later(() => { if (run !== runNow) return; sing(i, BAND[i].step, g.gap / 1000 * 0.85); if (!$("stage").classList.contains("dark")) openMouth(i, g.gap * 0.75); drawTrack(g.length, 0, n); }, n * g.gap));
+    song.forEach((i, n) => later(() => { if (run !== runNow) return; for (const who of [i].flat()) { sing(who, BAND[who].step, g.gap / 1000 * 0.85, 0, g.way === "duet" ? 0.8 : 1); if (!$("stage").classList.contains("dark")) openMouth(who, g.gap * 0.75); } drawTrack(g.length, 0, n); }, n * g.gap));
     later(() => { if (run === runNow) ready(); }, song.length * g.gap + 250);
   }, words ? 900 : 700);
 }
@@ -807,7 +916,7 @@ function turn() {
   if (g.misses > 1) hint();
   if (g.length === g.c.from[g.lv]) say(tr("Your turn!", "¡Te toca!"));
   const run = runNow;
-  later(() => { if (run === runNow && g.phase === "turn" && g.at === 0) say(tr("Your turn! Click the animals.", "¡Te toca! Toca los animales.")); }, 11000);
+  later(() => { if (run === runNow && g.phase === "turn" && g.at === 0) say(g.way === "duet" ? tr("Your turn! Click the two animals.", "¡Te toca! Toca los dos animales.") : tr("Your turn! Click the animals.", "¡Te toca! Toca los animales.")); }, 11000);
 }
 function moveAround() {
   const g = game, band = $("band"), old = new Map([...band.children].map((el) => [el, el.getBoundingClientRect().x]));
@@ -818,8 +927,10 @@ function moveAround() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const [el, x] of old) el.animate([{ transform: `translateX(${x - el.getBoundingClientRect().x}px)` }, { transform: "none" }], { duration: 800, easing: "ease-in-out" });
 }
-const clearHint = () => all(".hint", (el) => el.classList.remove("hint"));
-function hint() { clearHint(); app.querySelector(`[data-who="${game.song[game.at]}"]`).classList.add("hint"); }
+const clearHint = () => all(".hint, .half", (el) => el.classList.remove("hint", "half"));
+/* Who must sing now: one animal, or the ones of a pair that are not found yet. */
+const wanted = () => [game.song[game.at]].flat().filter((i) => !game.part?.includes(i));
+function hint() { all(".hint", (el) => el.classList.remove("hint")); app.querySelector(`[data-who="${wanted()[0]}"]`).classList.add("hint"); }
 
 /* The player clicks an animal. */
 function press(i) {
@@ -836,7 +947,8 @@ function press(i) {
     setPhase("listen");
     return later(() => listen(false), 1100);
   }
-  if (i !== g.song[g.at]) {
+  if (g.part?.includes(i)) return;   // this one of the pair is found already
+  if (!wanted().includes(i)) {
     /* Never lost: listen again and start over. After two mistakes the next animal jumps. */
     g.misses++;
     setPhase("listen");
@@ -844,6 +956,13 @@ function press(i) {
     later(() => { all(`[data-who="${i}"]`, (el) => { el.classList.add("oops"); setTimeout(() => el.classList.remove("oops"), 600); }); listen(true, g.misses > 1 ? tr("Oops! I can help you.", "¡Uy! Te ayudo.") : tr("Oops! Listen again.", "¡Uy! Escucha otra vez.")); }, 550);
     return;
   }
+  if (wanted().length > 1) {   // the first of two
+    g.part.push(i);
+    app.querySelector(`[data-who="${i}"]`).classList.add("half");
+    if (g.misses > 1) hint();
+    return;
+  }
+  if (g.way === "duet") { g.part = []; clearHint(); }
   g.at++;
   drawTrack(g.length, g.at);
   if (g.at < g.length) { if (g.misses > 1) hint(); return; }
@@ -936,14 +1055,159 @@ function chooseEgg(i) {
   }, 2200);
 }
 
+/* The small drops at the top: how many rounds are done. Used by the chapters with 3 rounds. */
+function drawRounds() {
+  const g = game;
+  $("track").innerHTML = many(g.rounds, (i) => `<svg viewBox="0 0 100 100"><path d="${SHAPES[g.place]}" fill="${i < g.tries ? "#ffd23f" : "#ffffffcc"}" stroke="${INK}" stroke-width="5"/></svg>`);
+}
+/* A round is right: praise, then the next one or the end. */
+function roundDone(next, line = "") {
+  const g = game;
+  setPhase("party");
+  g.tries++;
+  drawRounds();
+  quietMusic(false);
+  say(`${g.praise[g.tries % g.praise.length]}${line}`);
+  afterVoice(() => {
+    if (g.tries >= g.rounds) return finish();
+    g.length = Math.min(g.to, g.c.from[g.lv] + Math.round(g.tries * (g.to - g.c.from[g.lv]) / (g.rounds - 1)));
+    next();
+  }, 2000);
+}
+
+/* ---------- rain drums ---------- */
+function nextBeat() {
+  const g = game;
+  Object.assign(g, { rounds: 3, gaps: makeBeat(g.lv, g.length), hits: [], misses: 0, turns: ++g.turns || 1 });
+  g.steps = [4, ...g.gaps.flatMap((x) => (x > 1 ? [0, 4] : [4]))];
+  if (!app.querySelector(".tomtom")) {
+    $("band").innerHTML = `<div class="solo">${singer(2)}</div><button class="tomtom" id="drum" aria-label="${tr("The drum", "El tambor")}">${DRUM}</button>`;
+    $("drum").addEventListener("click", tap);
+    app.querySelector("[data-who]").addEventListener("click", () => { if (g.phase === "turn") listenBeat(true); });
+  }
+  drawRounds();
+  listenBeat(g.tries === 0);
+}
+function boom() {
+  sing(2, 5, 0.4);
+  drum("b");
+  const el = $("drum");
+  el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
+}
+function listenBeat(words, line = tr("Listen!", "¡Escucha!")) {
+  const g = game;
+  runNow++;
+  quietMusic(true);
+  setPhase("listen");
+  g.hits = [];
+  if (words) say(line);
+  afterVoice(() => {
+    const run = ++runNow;
+    let at = 0;
+    [0, ...g.gaps].forEach((gap, n) => {
+      at += gap * g.gap;
+      later(() => { if (run !== runNow) return; boom(); openMouth(2, 250); if (g.misses) drawBeat(n + 1); }, at);
+    });
+    later(() => {
+      if (run !== runNow) return;
+      if (g.misses) drawBeat(0);
+      setPhase("turn");
+      if (!g.tries) say(tr("Your turn! Hit the drum.", "¡Te toca! Toca el tambor."));
+    }, at + 500);
+  }, words ? 900 : 700);
+}
+/* After a mistake the rhythm is shown: one drop for each beat, with more space after a slow one. */
+function drawBeat(done) {
+  $("track").innerHTML = `<div class="rhythm">${[0, ...game.gaps].map((gap, n) => `${gap > 1 ? '<span class="long"></span>' : ""}${mark("rain", n < done ? 0 : null)}`).join("")}</div>`;
+}
+function tap() {
+  const g = game;
+  if (g.phase !== "turn") return;
+  stopVoice();
+  boom();
+  g.hits.push(performance.now());
+  if (g.misses) drawBeat(g.hits.length);
+  const run = ++runNow, need = g.gaps.length + 1, now = g.hits.length;
+  if (now > need) return beatOops(tr("Oops! Too many. Listen again.", "¡Uy! Son demasiadas. Escucha otra vez."));
+  /* Waits a little: is there one more, or was that all? */
+  later(() => {
+    if (run !== runNow || g.phase !== "turn") return;
+    if (now < need) return beatOops(tr("Oops! There are more. Listen again.", "¡Uy! Hay más. Escucha otra vez."));
+    /* After two mistakes the number is enough. */
+    if (g.misses < 2 && !sameBeat(g.gaps, g.hits)) return beatOops(tr("Good number! But listen: slow and fast.", "¡Bien contado! Pero escucha: lento y rápido."));
+    roundDone(nextBeat);
+  }, now < need ? 3200 : 1200);
+}
+function beatOops(line) {
+  const g = game;
+  g.misses++;
+  setPhase("listen");
+  later(() => { drawBeat(0); listenBeat(true, line); }, 500);
+}
+
+/* ---------- oops, wrong note! ---------- */
+function nextFix() {
+  const g = game;
+  Object.assign(g, makeFix(g.lv, g.length, g.c.singers[g.lv]), { rounds: 3, misses: 0 });
+  g.solo = g.lv < 2 ? null : [0, 3, 4][Math.floor(Math.random() * 3)];   // in later levels one animal sings all the notes
+  const n = g.song.length;
+  $("band").innerHTML = `${g.solo === null ? "" : `<div class="solo">${singer(g.solo)}</div>`}<div class="sheet">${many(5, (i) => `<i style="bottom:${22 + i * 14}%"></i>`)}${g.song.map((x, i) => `<button class="notehead" data-note="${i}" style="--c:${BAND[x].color};left:${(i + 0.5) * 92 / n + 4}%;bottom:${20 + BAND[x].step * 5}%" aria-label="${tr(`Note ${i + 1}: ${BAND[x].name}`, `Nota ${i + 1}: ${BAND[x].name}`)}">${face(x, false)}</button>`).join("")}</div>`;
+  all("[data-note]", (b, i) => b.addEventListener("click", () => chooseNote(i)));
+  if (g.solo !== null) app.querySelector("[data-who]").addEventListener("click", () => { if (g.phase === "turn") listenFix(true); });
+  drawRounds();
+  listenFix(g.tries === 0);
+}
+/* Sings a song from the board, note by note. */
+function singBoard(song, then) {
+  const g = game, run = ++runNow;
+  song.forEach((x, n) => later(() => {
+    if (run !== runNow) return;
+    sing(g.solo ?? x, BAND[x].step, g.gap / 1000 * 0.85);
+    if (g.solo !== null) openMouth(g.solo, g.gap * 0.7);
+    all("[data-note]", (el, i) => el.classList.toggle("now", i === n));
+  }, n * g.gap));
+  later(() => { if (run === runNow) { all(".notehead.now", (el) => el.classList.remove("now")); then(); } }, song.length * g.gap + 150);
+}
+function listenFix(words, line = tr("Listen!", "¡Escucha!")) {
+  const g = game;
+  runNow++;
+  quietMusic(true);
+  setPhase("listen");
+  if (words) say(line);
+  afterVoice(() => {
+    /* After a mistake the right song comes first, then the one with the wrong note. */
+    const wrong = () => singBoard(g.sung, () => { setPhase("turn"); if (g.misses > 1) app.querySelector(`[data-note="${g.wrong}"]`).classList.add("tip"); if (!g.tries || g.misses) say(tr("Which note is wrong?", "¿Qué nota está mal?")); });
+    if (!g.misses) return wrong();
+    say(tr("This is right.", "Así está bien."));
+    afterVoice(() => singBoard(g.song, () => { say(tr("And this has a mistake.", "Y aquí hay un fallo.")); afterVoice(wrong); }));
+  }, words ? 900 : 700);
+}
+function chooseNote(i) {
+  const g = game;
+  if (g.phase !== "turn") return;
+  stopVoice();
+  runNow++;
+  const el = app.querySelector(`[data-note="${i}"]`);
+  if (i !== g.wrong) {
+    g.misses++;
+    el.classList.add("good");
+    return listenFix(true, tr("This note is good! Listen again.", "¡Esta nota está bien! Escucha otra vez."));
+  }
+  all("[data-note]", (b) => b.classList.remove("tip", "good"));
+  el.classList.add("bad");
+  setPhase("party");
+  say(tr("Yes! Now it is right. Listen!", "¡Sí! Ahora está bien. ¡Escucha!"));
+  afterVoice(() => { el.classList.remove("bad"); el.classList.add("good"); singBoard(g.song, () => roundDone(nextFix)); }, 1200);
+}
+
 /* The end of a level: the band plays the whole song with a beat. */
 function finish() {
   const { ch, lv, song, way } = game, c = CHAPTERS[ch], prize = !isDone(ch, 0) && lv === 0;
   if (!isDone(ch, lv)) save.done.push(levelId(ch, lv));
   store();
   const next = lv + 1 < LEVEL_COUNT ? [ch, lv + 1] : ch + 1 < CHAPTERS.length ? [ch + 1, 0] : null;
-  const steps = song.map((i) => 1 << i), page = save.pages.findIndex((p) => p.steps.every((x) => !x));
-  const who = [...new Set(song)].sort();
+  const steps = game.steps || song.map((i) => [i].flat().reduce((sum, x) => sum | 1 << x, 0)), page = save.pages.findIndex((p) => p.steps.every((x) => !x));
+  const who = BAND.map((b, i) => i).filter((i) => steps.some((s) => s >> i & 1));
   show("done", `<div class="panel"><h1>${tr("🎵 You did it! 🎵", "🎵 ¡Lo has conseguido! 🎵")}</h1><div id="stage">${lineup(who)}</div>
     <h2>${prize ? tr(`You win a new beat! ${BEATS[c.beat][0]}`, `¡Ganas un ritmo nuevo! ${BEATS[c.beat][0]}`) : way === "grow" ? tr("This is your song!", "¡Esta es tu canción!") : tr("What a song!", "¡Qué canción!")}</h2>
     ${next ? `<button id="next">${tr("Next ▶", "Siguiente ▶")}</button>` : ""}<button class="blue" id="replay">${tr("🔁 Play again", "🔁 Jugar otra vez")}</button><button class="blue" id="map">${tr("🗺️ Map", "🗺️ Mapa")}</button>
@@ -1032,13 +1296,13 @@ function drawPage() {
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^[1-6]$/.test(e.key) && (game || screenNow === "home")) return app.querySelectorAll(game?.way === "eggs" ? ".egg" : ".singer")[e.key - 1]?.click();
+  if (/^[1-6]$/.test(e.key) && (game || screenNow === "home")) return app.querySelectorAll({ eggs: ".egg", beat: ".tomtom", fix: ".notehead" }[game?.way] || ".singer")[e.key - 1]?.click();
   const way = ARROWS[e.key];
   if (!way || !(game || screenNow === "maker")) return;
   e.preventDefault();   // the arrows must not scroll the page
   const buttons = [...app.querySelectorAll("button:enabled")], middle = (b) => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   const now = document.activeElement;
-  if (!buttons.includes(now)) return (app.querySelector("[data-egg], [data-who], [data-cell]") || buttons[0]).focus();
+  if (!buttons.includes(now)) return (app.querySelector("[data-egg], [data-note], #drum, [data-who], [data-cell]") || buttons[0]).focus();
   const [x, y] = middle(now);
   let best = null, least = Infinity;
   for (const b of buttons) {
