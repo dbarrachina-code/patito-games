@@ -113,7 +113,19 @@
   #tabs button, #take { width: 60px; height: 47px; font-size: 16px; background: #ece7da; box-shadow: none; border-radius: 13px; }
   #take:disabled { color: #b9b3a5; }
   #take { height: 101px; width: 74px; flex-direction: column; font-size: 14px; gap: 2px; line-height: 1.1; }
-  #tabs .on, #take.on, .piece.on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
+  #tools { display: grid; gap: 7px; }
+  #pick { height: 47px; width: 84px; background: #ece7da; box-shadow: none; border-radius: 13px; font-size: 14px; flex-direction: column; gap: 0; line-height: 1; }
+  .two #take { height: 47px; width: 84px; line-height: 1; gap: 0; } .two #take svg { width: 24px; height: 24px; } .two #take br { display: none; }
+  #pieces p { margin: auto; font-size: 24px; font-weight: bold; }
+  #any-size img { height: 62px; } #any-size span { font-size: 14px; line-height: 1; } #any-size { gap: 2px; }
+  #studs { display: grid; grid-template-columns: repeat(12, 1fr); width: 552px; height: 368px; margin: 4px auto 8px; touch-action: none; cursor: pointer; }
+  #studs i { margin: 1.5px; border-radius: 6px; background: #ece7da radial-gradient(circle, #dcd5c4 0 34%, transparent 36%); }
+  #studs i.on { background: var(--c) radial-gradient(circle, rgba(255, 255, 255, .38) 0 34%, transparent 36%); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14); }
+  #sizes h2 { font-size: 30px; } #size-now { display: inline-block; min-width: 130px; color: #d95f0c; }
+  #heights { display: flex; justify-content: center; align-items: center; gap: 8px; } #panel #heights button { min-height: 62px; margin: 0; padding: 6px 18px; font-size: 20px; gap: 9px; }
+  #heights u { width: 26px; background: #8f887a; border-radius: 3px; } #panel #heights .on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
+  .act { flex-direction: column; font-size: 15px; gap: 4px; line-height: 1.05; }
+  #tabs .on, #take.on, #pick.on, .piece.on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
   #pieces { flex: 1; display: flex; gap: 9px; min-width: 0; overflow: hidden; padding: 5px; }
   .piece { flex: 1 0 66px; max-width: 104px; height: 91px; background: #f3efe5; box-shadow: none; border-radius: 15px; }
   #more { flex-direction: column; background: #ffe3cc; color: #f0761f; gap: 0; } #more i { font: 13px/1 sans-serif; letter-spacing: 2px; }
@@ -211,7 +223,10 @@
   </div>
   <div id="arrows" hidden></div>
   <div class="hud" id="tray">
-    <button id="take" data-es="Quitar"><svg width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg><span>Take<br>away</span></button>
+    <div id="tools">
+    <button id="pick" data-es="Elegir" hidden><svg width="26" height="26"><path d="M6 4l15 9-7 2-3 7z"/></svg>Choose</button>
+    <button id="take" data-es="Quitar"><svg viewBox="0 0 38 38" width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg><span>Take <br>away</span></button>
+    </div>
     <div id="tabs"></div>
     <div id="pieces"></div>
     <div id="colours"></div>
@@ -372,6 +387,15 @@ const SPANISH_NAMES = {
   ship: "Barco columpio", icecream: "Helados", dino: "Dinosaurio",
   school: "Colegio", playground: "Parque infantil", market: "Mercado", firestation: "Parque de bomberos", townhall: "Ayuntamiento", skyscraper: "Rascacielos",
 };
+/* Blocks of any size, up to 12 by 8 squares, in three heights. Their places in the save are fixed too: a new shape goes after this. */
+const LONGEST = 12, WIDEST = 8, HEIGHTS = [2, 1, 6], KNOWN = { "1 1 2": "cube", "2 2 2": "short", "4 2 2": "long", "4 2 1": "flat" };
+for (const h of HEIGHTS) for (let w = 1; w <= LONGEST; w++) for (let d = 1; d <= Math.min(w, WIDEST); d++) {
+  if (KNOWN[`${w} ${d} ${h}`]) continue;
+  const id = KNOWN[`${w} ${d} ${h}`] = `size${w}x${d}x${h}`;
+  SHAPES[id] = { name: `Block, ${w} by ${d}`, w, d, h, sized: true };
+  SPANISH_NAMES[id] = `Bloque de ${w} por ${d}`;
+}
+const plain = (s) => SHAPES[s] && KNOWN[`${SHAPES[s].w} ${SHAPES[s].d} ${SHAPES[s].h}`] === s;   // a block that can be longer or shorter
 const SHAPE_IDS = Object.keys(SHAPES);
 const COLOURS = [
   ["Red", "#ea4f5c", "Rojo"], ["Orange", "#ff9636", "Naranja"], ["Yellow", "#ffd23f", "Amarillo"], ["Green", "#57bf66", "Verde"], ["Brown", "#a87048", "Marrón"],
@@ -2517,6 +2541,7 @@ function drawLegs() {
   legCrowd.count = n; legCrowd.instanceMatrix.needsUpdate = true;
 }
 function refresh() {
+  checkChosen();
   matchPhysics();
   drawBlocks();
   drawLegs();
@@ -2537,6 +2562,7 @@ function change(blocks, loose) {
   if (town.blocks.length >= 30 && !balloon.visible && !mission) { balloon.visible = true; Object.assign(balloon.userData, { x: -0.55, turn: view.turn }); if (!testing) say(tr("Look up! A balloon!", "¡Mira arriba! ¡Un globo!")); }
 }
 function put() {
+  if (carry && ghost) { putChosen(); return; }
   if (!ghost || !fits(gridOf(town.blocks), ghost.s, ghost.r, ghost.x, ghost.y, ghost.z)) return;
   if (town.blocks.length >= MOST_BLOCKS) { say(tr("Your town is full. Take something away first.", "Tu ciudad está llena. Primero quita algo.")); return; }
   if (isRide(ghost.s) && rideCount() >= MOST_RIDES) { say(tr("So many rides! Take one away first.", "¡Cuántas atracciones! Primero quita una.")); return; }
@@ -2595,7 +2621,7 @@ function follow() {
 }
 /* A road piece that goes on from an open road end. Tries the turn the player chose first. good: says no to pieces that fit but aren't wanted. */
 function roadAt(end, s, first, good = () => true) {
-  const grid = gridOf(town.blocks);
+  const grid = gridOf(others());
   for (let i = 0; i < 4; i++) {
     const r = (first + i) % 4;
     for (const p of ports({ s, r, x: 0, y: 0, z: 0 })) {
@@ -2614,12 +2640,12 @@ const openEnds = (blocks) => {
 const inside = (n, last) => Math.max(-edge, Math.min(last + edge, n));   // keeps a piece on the island
 /* Puts the see-through piece near a place in the town. from: the height to start looking. ground: only on the grass, if there is room. */
 function aim(x, z, from, magnet = true, ground = false) {
-  const s = tool, face = faceStreet(s, x, z);
+  const s = held(), face = faceStreet(s, x, z);
   if (face !== null) turnNow = face;
-  const [w, d] = size(s, turnNow), grid = gridOf(town.blocks);
+  const [w, d] = size(s, turnNow), grid = gridOf(others());
   if (magnet && SHAPES[s].ports) {   // roads jump to the end of another road
     let best = null, near = 2.3;
-    for (const end of openEnds(town.blocks)) {
+    for (const end of openEnds(others())) {
       const far = Math.hypot(end.x + end.dx * 1.5 - x, end.z + end.dz * 1.5 - z);
       if (far < near) { const piece = roadAt(end, s, turnNow); if (piece) { best = piece; near = far; } }
     }
@@ -2630,14 +2656,14 @@ function aim(x, z, from, magnet = true, ground = false) {
   for (let reach = 0; reach < (ground ? 30 : 12); reach++) for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) {
     if (Math.max(Math.abs(a), Math.abs(b)) !== reach || px + a < -edge || pz + b < -edge || px + a + w > WIDE + edge || pz + b + d > DEEP + edge) continue;
     const y = restAt(grid, s, turnNow, px + a, pz + b, from);
-    if (y !== null && !(ground && y) && stands(grid, s, turnNow, px + a, y, pz + b)) { setGhost({ s, x: px + a, y, z: pz + b, r: turnNow, c: colour, m: oneLook(s) ? 0 : material }); return; }
+    if (y !== null && !(ground && y) && stands(grid, s, turnNow, px + a, y, pz + b)) { setGhost({ s, x: px + a, y, z: pz + b, r: turnNow, c: carry ? carry.c : colour, m: carry ? carry.m : oneLook(s) ? 0 : material }); return; }
   }
   if (ground) aim(x, z, from, false);
 }
 /* One arrow press: one square, or one road length for roads. */
 function nudge(dx, dz) {
   if (!ghost) return;
-  const step = SHAPES[ghost.s].ports ? 3 : 1, [w, d] = size(ghost.s, ghost.r), grid = gridOf(town.blocks);
+  const step = SHAPES[ghost.s].ports ? 3 : 1, [w, d] = size(ghost.s, ghost.r), grid = gridOf(others());
   /* It jumps over things that it can't stand on. */
   for (let i = 1; i < 16; i++) {
     const x = inside(ghost.x + dx * step * i, WIDE - w), z = inside(ghost.z + dz * step * i, DEEP - d);
@@ -2655,13 +2681,13 @@ function turnPiece() {
   /* A long or uneven piece at the end of a road shows the next way it fits there. */
   const { ports: ends, w: long, d: deep, twin } = SHAPES[ghost.s];
   if (ends && !twin && (long > 3 || deep > 3 || SHAPES[ghost.s].deck)) {
-    const mine = new Set(ports(ghost).map(portKey)), end = openEnds(town.blocks).find((e) => mine.has(portKey(e))), next = end && roadAt(end, ghost.s, turnNow);
+    const mine = new Set(ports(ghost).map(portKey)), end = openEnds(others()).find((e) => mine.has(portKey(e))), next = end && roadAt(end, ghost.s, turnNow);
     if (next && next.r !== ghost.r) { setGhost(next); return; }
   }
-  const [w, d] = size(ghost.s, ghost.r), [w2, d2] = size(ghost.s, turnNow), grid = gridOf(town.blocks);
+  const [w, d] = size(ghost.s, ghost.r), [w2, d2] = size(ghost.s, turnNow), grid = gridOf(others());
   const x = inside(ghost.x + Math.floor((w - w2) / 2), WIDE - w2), z = inside(ghost.z + Math.floor((d - d2) / 2), DEEP - d2);
   /* a road that still joins its neighbour keeps its height, for bridges */
-  const joins = SHAPES[ghost.s].ports && openEnds(town.blocks).some((e) => ports({ ...ghost, r: turnNow }).some((p) => portKey(p) === portKey(e)));
+  const joins = SHAPES[ghost.s].ports && openEnds(others()).some((e) => ports({ ...ghost, r: turnNow }).some((p) => portKey(p) === portKey(e)));
   const y = joins ? ghost.y : restAt(grid, ghost.s, turnNow, x, z, ghost.y);
   if (y !== null) setGhost({ ...ghost, r: turnNow, x, y, z });
 }
@@ -2873,6 +2899,7 @@ const lineLook = new L.LineBasicMaterial({ color: "#ffffff" }), markLook = new L
 const beamLook = new L.MeshBasicMaterial({ color: "#fff3b8", transparent: true, opacity: 0.26, depthWrite: false });
 function setGhost(next) {
   ghost = next;
+  if (!ghost && carry) { carry = null; if (tool === "pick") showPieces(); }
   if (ghost) {
     turnNow = ghost.r;
     const kind = `${ghost.s}${ghost.m === 2}${ready(ghost.s) ? ghost.c : ""}`;
@@ -2880,8 +2907,10 @@ function setGhost(next) {
       for (const child of [...ghostBox.children]) { if (child.isLineSegments || child.name) child.geometry.dispose(); ghostBox.remove(child); }
       ghostShape = kind;
       const { w, d, h } = SHAPES[ghost.s], edge = 0.13;
-      const body = new L.Group(), mesh = new L.Mesh(THINGS[ghost.s] ? wholeThing(ghost.s, ghost.c) : shapeOf(ghost.s, ghost.m), ghostLook);
-      body.add(mesh, new L.LineSegments(new L.EdgesGeometry(new L.BoxGeometry(w, h * HALF, d)), lineLook));
+      const body = new L.Group();
+      if (carry && carry.parts) body.add(...ghostParts());
+      else body.add(new L.Mesh(THINGS[ghost.s] ? wholeThing(ghost.s, ghost.c) : shapeOf(ghost.s, ghost.m), ghostLook));
+      body.add(new L.LineSegments(new L.EdgesGeometry(new L.BoxGeometry(w, h * HALF, d)), lineLook));
       ghostBox.add(body);
       for (const [x, z, a, b] of [[0, d / 2, w + edge, edge], [0, -d / 2, w + edge, edge], [w / 2, 0, edge, d], [-w / 2, 0, edge, d]]) {
         const bar = new L.Mesh(new L.BoxGeometry(a, 0.05, b), markLook);
@@ -2892,7 +2921,7 @@ function setGhost(next) {
       beam.name = "beam";
       ghostBox.add(beam);
     }
-    ghostLook.color.copy(tintOf(ghost)).lerp(WHITE, 0.12);
+    ghostLook.color.copy(carry && carry.parts ? WHITE : tintOf(ghost)).lerp(WHITE, 0.12);
     ghostBox.position.copy(middle(ghost));
     ghostBox.quaternion.copy(turned(ghost.r));
     const beam = ghostBox.children[ghostBox.children.length - 1], h = SHAPES[ghost.s].h * HALF;
@@ -2903,6 +2932,244 @@ function setGhost(next) {
   $("arrows").hidden = !ghost;
   dirty = true;
 }
+/* ---------- choose: something that already stands there can be moved, turned, copied, painted or taken away ---------- */
+/* chosen: the pieces, of town.blocks or town.loose. carry: what is on its way to a new place. Its ghost is a piece like any other:
+   one piece uses its own shape, and many pieces make the shape "chosen", which only lives here and is never in a town or a save. */
+const MOST_CHOSEN = 400;
+let chosen = [], carry = null, one = null, partsOf = 0;
+const others = () => (carry && carry.move ? town.blocks.filter((b) => !carry.from.has(b)) : town.blocks);
+const held = () => (carry ? carry.s : tool);
+const chosenBox = new L.Group(), chosenLook = new L.MeshBasicMaterial({ color: "#ffb03a", transparent: true, opacity: 0.22, depthWrite: false }), chosenLine = new L.MeshBasicMaterial({ color: "#f0761f" });
+chosenBox.add(new L.Mesh(new L.BoxGeometry(1, 1, 1), chosenLook), ...Array.from({ length: 12 }, () => new L.Mesh(new L.BoxGeometry(1, 1, 1), chosenLine)));
+chosenBox.visible = false; scene.add(chosenBox);
+/* The smallest box around some pieces, in squares: [x, y, z, w, h, d]. */
+function boxOf(list) {
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+  for (const b of list) { const [w, d] = size(b.s, b.r); [b.x, b.y, b.z].forEach((n, i) => { low[i] = Math.min(low[i], n); high[i] = Math.max(high[i], n + [w, SHAPES[b.s].h, d][i]); }); }
+  return [...low, ...high.map((n, i) => n - low[i])];
+}
+function drawChosen() {
+  chosenBox.visible = chosen.length > 0; dirty = true;
+  if (!chosen.length) return;
+  let at, w, h, d;
+  const b = chosen[0], [fill, ...bars] = chosenBox.children, thick = 0.13;
+  if (b.p) { at = new V(...b.p); ({ w, d, h } = SHAPES[b.s]); h *= HALF; chosenBox.quaternion.set(...b.q); }
+  else { const box = boxOf(chosen); [, , , w, h, d] = box; h *= HALF; at = new V(box[0] + w / 2 - WIDE / 2, box[1] * HALF + h / 2, box[2] + d / 2 - DEEP / 2); chosenBox.quaternion.identity(); }
+  chosenBox.position.copy(at);
+  w += 0.16; h += 0.16; d += 0.16;
+  fill.scale.set(w, h, d);
+  let i = 0;
+  for (const a of [-0.5, 0.5]) for (const c of [-0.5, 0.5]) {
+    bars[i].position.set(0, a * h, c * d); bars[i++].scale.set(w + thick, thick, thick);
+    bars[i].position.set(a * w, 0, c * d); bars[i++].scale.set(thick, h, thick);
+    bars[i].position.set(a * w, c * h, 0); bars[i++].scale.set(thick, thick, d + thick);
+  }
+}
+/* Everything that is joined to one piece: a house of blocks, or a whole railway. The grass joins nothing. */
+function wholeOf(first) {
+  const near = clips(town.blocks), seen = new Set([first]);
+  for (const b of seen) { for (const n of near.get(b).keys()) if (n !== "ground") seen.add(n); if (seen.size > MOST_CHOSEN) return []; }
+  return [...seen];
+}
+function choosePieces(list, quiet) {
+  chosen = list; carry = null; setGhost(null);
+  if (list.length === 1) { one = list[0]; partsOf = one.p ? 1 : wholeOf(one).length; }
+  if (list.length && !quiet) { sound(520, 780, 0.08, 0.1); if (list.length === 1) say(tr(`${SHAPES[one.s].name}!`, `¡${SPANISH_NAMES[one.s]}!`)); }
+  drawChosen(); showPieces(); trayLabels();
+}
+function startChoosing() {
+  if (tool === "pick") { choosePieces([]); return; }
+  tool = "pick"; sound(600, 700, 0.06, 0.07);
+  choosePieces([]);
+  say(tr("Tap something in your town!", "¡Toca algo de tu ciudad!"));
+}
+function stopChoosing() { if (tool !== "pick") return; chosen = []; tool = "long"; setGhost(null); drawChosen(); }
+/* After a change that this section didn't make, such as Undo or a fall, only what is still there stays chosen. */
+function checkChosen() {
+  if (tool !== "pick" || !chosen.length) return;
+  const here = new Set([...town.blocks, ...town.loose]);
+  if (!chosen.every((b) => here.has(b))) choosePieces([]);
+}
+/* Picks the chosen pieces up, to move them or to put a copy somewhere. */
+function pickUp(move) {
+  const [x, y, z, w, h, d] = chosen[0].p ? [0, 0, 0] : boxOf(chosen), own = chosen.length === 1, b = chosen[0];
+  if (!own) {
+    const full = new Set();
+    for (const p of chosen) for (const c of cells(p.s, p.r)) full.add(key(p.x - x + c.x, p.y - y + c.y, p.z - z + c.z));
+    for (let r = 0; r < 4; r++) delete cellCache["chosen" + r];
+    SHAPES.chosen = { name: "", w, d, h, empty: (a, up, c) => !full.has(key(a, up, c)) };
+  }
+  carry = { move, from: new Set(chosen), s: own ? b.s : "chosen", c: b.c, m: b.m, parts: own ? null : chosen.map((p) => ({ ...p, x: p.x - x, y: p.y - y, z: p.z - z })) };
+  turnedByHand = true; turnNow = own && !b.p ? b.r : 0; ghostShape = "";
+}
+function carryChosen(move) {
+  if (!chosen.length) return;
+  if (!move && !roomFor(chosen)) return;
+  const was = boxOf(chosen[0].p ? [{ ...chosen[0], r: 0, x: Math.round(chosen[0].p[0] + WIDE / 2 - 1), y: 0, z: Math.round(chosen[0].p[2] + DEEP / 2 - 1) }] : chosen);
+  pickUp(move);
+  /* To move it, it starts where it stands. A copy waits next to it. */
+  const [x, y, z, w, , d] = was;
+  if (move && !chosen[0].p) setGhost({ s: carry.s, x, y, z, r: turnNow, c: carry.c, m: carry.m });
+  else aim(x + w / 2 + (move ? 0 : w + 1), z + d / 2, 0);
+  if (!ghost) { choosePieces(chosen, true); return; }
+  follow(); showPieces(); trayLabels();
+  sound(440, 700, 0.12, 0.12);
+  say(tr("Where does it go?", "¿Dónde va?"));
+}
+function roomFor(list) {
+  if (town.blocks.length + list.length > MOST_BLOCKS) { say(tr("Your town is full. Take something away first.", "Tu ciudad está llena. Primero quita algo.")); return false; }
+  if (rideCount() + list.filter((b) => isRide(b.s)).length > MOST_RIDES) { say(tr("So many rides! Take one away first.", "¡Cuántas atracciones! Primero quita una.")); return false; }
+  return true;
+}
+/* The pieces of a carry, at the place and with the turn of its ghost. */
+function unpack(at) {
+  if (!carry.parts) return [{ id: ++lastId, s: at.s, x: at.x, y: at.y, z: at.z, r: at.r, c: at.c, m: at.m }];
+  return carry.parts.map((p) => {
+    let { x, z, r } = p, [w, d] = size(p.s, r), deep = SHAPES.chosen.d, wide = SHAPES.chosen.w;
+    for (let i = 0; i < at.r; i++) { [x, z] = [deep - z - d, x]; [w, d] = [d, w]; [wide, deep] = [deep, wide]; r = (r + 1) % 4; }
+    return { id: ++lastId, s: p.s, x: at.x + x, y: at.y + p.y, z: at.z + z, r, c: p.c, m: p.m };
+  });
+}
+/* Changes the chosen pieces for other ones, in one step for Undo. Then what lost its support falls. */
+function swapChosen(next, away) {
+  const gone = new Set(away), near = new Set(), all = away.length && !away[0].p ? clips(town.blocks) : null;
+  if (all) for (const b of away) for (const n of all.get(b).keys()) if (n !== "ground" && !gone.has(n)) near.add(n);
+  change([...town.blocks.filter((b) => !gone.has(b)), ...next], withLoose().loose.filter((l) => !away.some((b) => b.id === l.id)));
+  checkFall([...near, ...next]);
+}
+function putChosen() {
+  if (!fits(gridOf(others()), ghost.s, ghost.r, ghost.x, ghost.y, ghost.z)) return;
+  if (!carry.move && !roomFor([...carry.from])) return;
+  const next = unpack(ghost), away = carry.move ? [...carry.from] : [];
+  chosen = []; carry = null; setGhost(null);
+  for (const b of next.slice(0, 60)) landing.set(b.id, performance.now());
+  swapChosen(next, away);
+  plonk(next[0].y);
+  burst(chosenMiddle(next), 14, PARTY, 3, 0.2);
+  bipsArrive();
+  if (next.length === 1) choosePieces(next, true); else { chosen = next; one = next[0]; partsOf = next.length; drawChosen(); showPieces(); trayLabels(); }
+}
+const chosenMiddle = (list) => { const [x, y, z, w, , d] = boxOf(list); return new V(x + w / 2 - WIDE / 2, y * HALF + 0.2, z + d / 2 - DEEP / 2); };
+function keepChosen(next, away) {
+  const many = next.length > 1 || partsOf === next.length;
+  chosen = []; swapChosen(next, away);
+  chosen = next; one = next[0]; if (many) partsOf = next.length;
+  drawChosen(); showPieces(); trayLabels();
+}
+/* The ghost of many pieces: one mesh for each kind. */
+function ghostParts() {
+  const kinds = new Map(), { w, d, h } = SHAPES.chosen, spot = new L.Matrix4();
+  for (const p of carry.parts) { const k = `${p.s} ${ready(p.s) ? p.c : p.m === 2}`; if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(p); }
+  return [...kinds.values()].map((list) => {
+    const { s, c, m } = list[0], mesh = new L.InstancedMesh(THINGS[s] ? wholeThing(s, c) : shapeOf(s, m), ghostLook, list.length);
+    mesh.frustumCulled = false;
+    list.forEach((p, i) => {
+      const [a, b] = size(p.s, p.r);
+      mesh.setMatrixAt(i, spot.compose(new V(p.x + a / 2 - w / 2, (p.y + SHAPES[p.s].h / 2 - h / 2) * HALF, p.z + b / 2 - d / 2), turned(p.r), new V(1, 1, 1)));
+      mesh.setColorAt(i, tintOf(p));
+    });
+    return mesh;
+  });
+}
+/* It turns where it stands. When there is no room for that, it is picked up. */
+function turnChosen() {
+  if (chosen[0].p) { carryChosen(true); return; }
+  const [x, y, z, w, , d] = boxOf(chosen);
+  pickUp(true);
+  const r = (turnNow + 1) % 4, grid = gridOf(others()), a = x + Math.floor((w - d) / 2), b = z + Math.floor((d - w) / 2), there = { s: carry.s, x: a, y, z: b, r, c: carry.c, m: carry.m };
+  if (fits(grid, carry.s, r, a, y, b) && (!y || stands(grid, carry.s, r, a, y, b))) {
+    const next = unpack(there), away = chosen;
+    carry = null; sound(420, 640, 0.09, 0.08); keepChosen(next, away);
+  } else { carryChosen(true); turnNow = r; aim(x + w / 2, z + d / 2, 0, true, true); }
+}
+function awayChosen() {
+  const list = chosen, at = list[0].p ? new V(...list[0].p) : chosenMiddle(list);
+  chosen = [];
+  swapChosen([], list);
+  burst(at, 14, [COLOURS[list[0].c][1], "#ffffff"], 3); sound(500, 160, 0.16, 0.2, "triangle");
+  choosePieces([], true);
+}
+function paintChosen(ink) {
+  if (carry) return;
+  const list = chosen.filter((b) => !SHAPES[b.s].ports), next = list.map((b) => ({ ...b, id: ++lastId, ...(ready(b.s) ? { c: ink.c ?? b.c } : ink) }));
+  if (!list.length) return;
+  sound(660, 760, 0.06, 0.07);
+  if (list[0].p) { chosen = []; change(town.blocks, [...withLoose().loose.filter((l) => l.id !== list[0].id), ...next]); choosePieces(next, true); return; }
+  keepChosen([...next, ...chosen.filter((b) => SHAPES[b.s].ports).map((b) => ({ ...b, id: ++lastId }))], chosen);
+}
+/* ---------- blocks of any size ---------- */
+/* One tap on a plate with studs says how long and how wide. Sliding the finger over it works too. */
+let ownSize = [6, 4, 2];
+function askSize(now, done) {
+  let [w, d, h] = now;
+  panel(`<div class="ask" id="sizes"><h2>${tr("How big?", "¿Cómo de grande?")} <b id="size-now"></b></h2><div id="studs">${Array.from({ length: LONGEST * WIDEST }, () => "<i></i>").join("")}</div>
+    <div id="heights">${[[1, tr("Thin", "Fino")], [2, tr("Normal", "Normal")], [6, tr("Tall", "Alto")]].map(([n, name]) => `<button data-h="${n}"><u style="height:${n * 6}px"></u>${name}</button>`).join("")}<button class="main" id="size-done">✓ ${tr("This one!", "¡Este!")}</button></div></div>`);
+  const studs = $("studs"), show = () => {
+    [...studs.children].forEach((el, i) => el.classList.toggle("on", i % LONGEST < w && Math.floor(i / LONGEST) < d));
+    studs.style.setProperty("--c", COLOURS[tool === "pick" && chosen.length ? chosen[0].c : colour][1]);
+    $("size-now").textContent = `${w} × ${d}`;
+    $("heights").querySelectorAll("[data-h]").forEach((el) => el.classList.toggle("on", Number(el.dataset.h) === h));
+  };
+  const point = (e) => {
+    const box = studs.getBoundingClientRect(), a = Math.min(LONGEST, Math.max(1, Math.ceil((e.clientX - box.left) / box.width * LONGEST))), b = Math.min(WIDEST, Math.max(1, Math.ceil((e.clientY - box.top) / box.height * WIDEST)));
+    if (a === w && b === d) return;
+    w = a; d = b; sound(300 + w * 30 + d * 20, 340 + w * 30 + d * 20, 0.05, 0.07); show();
+  };
+  studs.addEventListener("pointerdown", (e) => { studs.setPointerCapture(e.pointerId); point(e); });
+  studs.addEventListener("pointermove", (e) => { if (studs.hasPointerCapture(e.pointerId)) point(e); });
+  $("heights").querySelectorAll("[data-h]").forEach((el) => el.addEventListener("click", () => { h = Number(el.dataset.h); sound(420, 520, 0.06, 0.08); show(); el.blur(); }));
+  on("size-done", () => { $("panel").hidden = true; done([w, d, h]); });
+  show(); say(tr("How big? Tap the studs!", "¿Cómo de grande? ¡Toca los círculos!"));
+}
+const ofSize = ([w, d, h]) => KNOWN[`${Math.max(w, d)} ${Math.min(w, d)} ${h}`];
+function newSize() {
+  askSize(ownSize, (size) => { ownSize = size; choose(ofSize(size)); if (ghost && ghost.r % 2 !== (size[1] > size[0] ? 1 : 0)) turnPiece(); showPieces(); trayLabels(); });
+}
+/* A block that stands there gets another size. It stays where it is when there is room, or it is picked up. */
+function sizeChosen() {
+  const b = chosen[0], old = SHAPES[b.s];
+  askSize([old.w, old.d, old.h], (size) => {
+    const s = ofSize(size), r = (b.r + (size[1] > size[0] ? 1 : 0)) % 4;
+    if (!here(b) || s === b.s && r === b.r) return;
+    ownSize = size;
+    pickUp(true); Object.assign(carry, { s, parts: null }); turnNow = r;
+    const [w, d] = [SHAPES[s].w, SHAPES[s].d], [a, c] = r % 2 ? [d, w] : [w, d];
+    const [wide, deep] = b.p ? [0, 0] : (b.r % 2 ? [old.d, old.w] : [old.w, old.d]), grid = gridOf(others());
+    for (const x of b.p ? [] : [b.x, b.x + wide - a]) for (const z of [b.z, b.z + deep - c]) {
+      if (!fits(grid, s, r, x, b.y, z) || (b.y && !stands(grid, s, r, x, b.y, z))) continue;
+      const next = unpack({ s, r, x, y: b.y, z, c: b.c, m: b.m });
+      carry = null; landing.set(next[0].id, performance.now()); plonk(b.y); chosen = [b]; partsOf = 0; keepChosen(next, [b]); partsOf = wholeOf(next[0]).length; showPieces(); trayLabels();
+      return;
+    }
+    if (b.p) aim(b.p[0] + WIDE / 2, b.p[2] + DEEP / 2, 0); else aim(b.x + wide / 2, b.z + deep / 2, b.y);
+    if (!ghost) { choosePieces([b], true); return; }
+    follow(); showPieces(); trayLabels(); say(tr("Where does it go?", "¿Dónde va?"));
+  });
+}
+const here = (b) => town.blocks.includes(b) || town.loose.some((l) => l.id === b.id);
+/* What can be done with it takes the place of the pieces in the tray. */
+function showActions() {
+  const box = $("pieces"), some = chosen.length > 0;
+  $("colours").hidden = !some || !!carry || !chosen.some((b) => !SHAPES[b.s].ports);
+  $("materials").hidden = $("colours").hidden || !chosen.some((b) => !oneLook(b.s));
+  box.dataset.page = "pick";
+  const button = (id, icon, text) => `<button class="piece act" id="${id}"><svg width="40" height="40" stroke-width="4.5">${icon}</svg><span>${text}</span></button>`;
+  if (carry) box.innerHTML = `<p>👆 ${tr("Tap the place!", "¡Toca el sitio!")}</p>${button("act-no", '<path d="M10 10l20 20M30 10 10 30"/>', tr("Leave it", "Déjalo"))}`;
+  else if (!some) box.innerHTML = `<p>👆 ${tr("Tap something in your town!", "¡Toca algo de tu ciudad!")}</p>`;
+  else box.innerHTML = button("act-move", '<path d="M20 5v30M5 20h30M15 10l5-5 5 5M15 30l5 5 5-5M10 15l-5 5 5 5M30 15l5 5-5 5"/>', tr("Move it", "Mover")) +
+    button("act-turn", '<path d="M32 26a13 13 0 1 1 0-12M33 5v10H23"/>', tr("Turn it", "Girar")) +
+    button("act-copy", '<path d="M15 15h19v19H15zM10 25H6V6h19v4"/>', tr("One more", "Otro igual")) +
+    button("act-away", '<path d="M8 12h24M16 12V7h8v5M11 12l2 22h14l2-22M17 18v10M23 18v10"/>', tr("Take away", "Quitar")) +
+    (chosen.length === 1 && plain(one.s) ? button("act-size", '<path d="M6 14h28v14H6zM11 14V9h5v5M24 14V9h5v5M2 36h36"/>', tr("Size", "Tamaño")) : "") +
+    (partsOf > 1 ? button("act-all", '<path d="M5 13V5h8M27 5h8v8M35 27v8h-8M13 35H5v-8M13 13h14v14H13z"/>', tr("All of it", "Todo junto")) : "");
+  if (carry) on("act-no", () => { const was = [...carry.from]; choosePieces([], true); chosen = was; drawChosen(); showPieces(); trayLabels(); });
+  else if (some) {
+    on("act-move", () => carryChosen(true)); on("act-turn", turnChosen); on("act-copy", () => carryChosen(false)); on("act-away", awayChosen);
+    if ($("act-size")) on("act-size", sizeChosen);
+    if (partsOf > 1) { on("act-all", () => { if (chosen.length > 1) choosePieces([one], true); else choosePieces(wholeOf(one)); }); }
+  }
+}
+
 const arrows = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => {
   const el = document.createElement("button");
   el.className = "hud arrow";
@@ -3681,7 +3948,7 @@ const spot = (x, y) => {   // where a touch meets the town, in squares
 function aimAt(x, y) {
   const hit = spot(x, y);
   if (!hit) return false;
-  const [w, d] = size(tool, turnNow);
+  const [w, d] = size(held(), turnNow);
   /* On a side, the piece goes next to it. On a top, it goes on it. */
   const from = hit.block && hit.block.p ? 0 : hit.up ? Math.round(hit.at.y / HALF) : Math.floor(hit.at.y / HALF);
   aim(hit.x + (hit.nx * w) / 2, hit.z + (hit.nz * d) / 2, Math.max(0, from));
@@ -3754,9 +4021,10 @@ function play(x, y, hit) {
 function tap(x, y) {
   const hit = spot(x, y);
   if (mission && mission.won) { play(x, y, hit); return; }
-  if (tool !== "take" && play(x, y, hit)) return;
+  if (tool !== "take" && tool !== "pick" && play(x, y, hit)) return;
   if (hit && hit.car) { hit.car.hop = 0.5; honk(); return; }
   if (tool === "take") { if (hit && hit.block) takeAway(hit.block); return; }
+  if (tool === "pick" && !carry) { choosePieces(hit && hit.block ? [hit.block] : []); return; }
   if (!aimAt(x, y)) return;
   /* From far away, a tap goes to that place, close enough to build there. That way he can get anywhere without a gesture. */
   const there = ghostBox.position, far = goal.far > 66 * wider(), much = far ? 1 : 0.35;
@@ -3775,6 +4043,7 @@ canvas.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" && (e.button || e.shiftKey)) { gesture = { kind: "slide" }; return; }   // the right or the middle button moves the map
   let kind = "wait";
   if (ghost) { const [x, y] = onScreen(ghostBox.position); if (Math.hypot(e.clientX - x, e.clientY - y) < 62) kind = "maybe carry"; }
+  else if (chosen.length) { const hit = spot(e.clientX, e.clientY); if (hit && chosen.includes(hit.block)) kind = "maybe carry"; }   // a chosen piece can be dragged away
   gesture = { kind, x: e.clientX, y: e.clientY, lift: e.pointerType === "mouse" ? 0 : 46 };
 });
 canvas.addEventListener("pointermove", (e) => {
@@ -3794,6 +4063,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (gesture.kind === "wait" || gesture.kind === "maybe carry") {
     if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 14) return;   // a small shake of the finger is still a tap
     gesture.kind = gesture.kind === "maybe carry" ? "carry" : "camera";
+    if (gesture.kind === "carry" && !ghost && chosen.length) carryChosen(true);
   }
   if (gesture.kind === "carry") aimAt(e.clientX, e.clientY - gesture.lift);   // the piece floats above the finger
   else if (gesture.kind === "camera") { goal.turn -= dx * 0.006; goal.lift += dy * 0.004; keepGoal(); }
@@ -3825,7 +4095,8 @@ document.addEventListener("keydown", (e) => {
   else if (e.key in angles) { e.preventDefault(); if (ghost) { placeArrows(); nudgeTo(angles[e.key]); } else goal.turn += { ArrowRight: 0.4, ArrowLeft: -0.4 }[e.key] || 0; }
   else if (e.key === "r" || e.key === "R") turnPiece();
   else if (e.key === "Enter" && e.target.tagName !== "BUTTON") put();
-  else if (e.key === "Escape") setGhost(null);
+  else if (e.key === "Escape") { if (tool === "pick") choosePieces([], true); else setGhost(null); }
+  else if (e.key === "Delete" && chosen.length && !carry) awayChosen();
 });
 function zoom(k) {
   /* Going closer also goes to the piece he is working on. */
@@ -3870,7 +4141,8 @@ on("go-back", () => {
   if (!$("panel").hidden) { $("panel").hidden = true; return; }   // a question in a town: the same as "no"
   takePicture(); townNow = -1; home();
 });
-on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
+on("pick", startChoosing);
+on("take", () => { stopChoosing(); tool = "take"; setGhost(null); showPieces(); trayLabels(); });
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
   blocks: [tr("Blocks", "Bloques"), "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]],
@@ -3895,10 +4167,11 @@ function showPiece() {
 }
 function choose(s) {
   if (lockedBy(s)) { sayLocked(s); return; }
-  turnedByHand = false;
+  stopChoosing(); turnedByHand = false;
   const change = tool !== s, kind = (id) => (ready(id) ? 1 : oneLook(id) ? 2 : 0), other = kind(tool) !== kind(s);
   tool = s;
   colour = colourOf(s);
+  if ($("pieces").dataset.page === "pick") showPieces();
   if (other && !falling) showPiece();
   else if (ghost && change) {
     const [w, d] = size(ghost.s, ghost.r), old = ghost;
@@ -3911,11 +4184,12 @@ function choose(s) {
 const named = new Set();   // says what a piece is, the first time he takes it
 function buildTray() {
   $("tabs").innerHTML = Object.entries(PAGES).filter(([id]) => id !== "mission").map(([id, [name, s]]) => `<button data-page="${id}" aria-label="${name}"><img alt="" src="${pieceUrl(s)}"></button>`).join("");
-  $("tabs").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { page = el.dataset.page; showPieces(); choose(PAGES[page][2][page === "blocks" ? 1 : 0]); el.blur(); }));
+  $("tabs").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { stopChoosing(); page = el.dataset.page; showPieces(); choose(PAGES[page][2][page === "blocks" ? 1 : 0]); el.blur(); }));
   $("colours").innerHTML = COLOURS.map(([name, c, es], i) => `<button data-c="${i}" aria-label="${tr(name, es)}" style="background:${c}"></button>`).join("");
-  $("colours").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { colour = Number(el.dataset.c); if (ready(tool)) ownColour[tool] = colour; else blockColour = colour; recolour(); el.blur(); }));
+  $("colours").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { if (tool === "pick") { paintChosen({ c: Number(el.dataset.c) }); el.blur(); return; } colour = Number(el.dataset.c); if (ready(tool)) ownColour[tool] = colour; else blockColour = colour; recolour(); el.blur(); }));
   $("materials").innerHTML = MATERIALS.map((m, i) => `<button data-m="${i}" class="${m}">${tr(["Plain", "Glass", "Grass"], ["Liso", "Cristal", "Hierba"])[i]}</button>`).join("");
   $("materials").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => {
+    if (tool === "pick") { const m = Number(el.dataset.m); paintChosen(m === 2 ? { m, c: 3 } : { m }); el.blur(); return; }
     material = Number(el.dataset.m);
     if (material === 2) colour = blockColour = 3;   // grass starts green, but it can be pink too
     recolour(); el.blur();
@@ -3955,23 +4229,31 @@ let resizeSoon = false;
 const shelf = {};   // which part of a long list of pieces is showing, for each group
 let turnedPage = false;
 function showPieces() {
+  if (tool === "pick") { showActions(); return; }
   const list = PAGES[page][2], box = $("pieces");
   if (!list.length) { box.innerHTML = ""; box.dataset.page = ""; $("colours").hidden = $("materials").hidden = true;  return; }
   $("colours").hidden = noColours(); $("materials").hidden = page !== "blocks";   // more room for pieces
   /* When not all of them fit, the last button shows the next ones, so nobody has to slide the list. */
-  const room = Math.max(3, Math.floor((box.clientWidth - 2) / 76)), many = list.length > room ? room - 1 : room, sets = Math.ceil(list.length / many);
+  const room = Math.max(3, Math.floor((box.clientWidth - 2) / 76) - (page === "blocks" && !mission && save.step >= LEARNED ? 1 : 0)), many = list.length > room ? room - 1 : room, sets = Math.ceil(list.length / many);
   
   if (list.includes(tool) && !turnedPage) shelf[page] = Math.floor(list.indexOf(tool) / many);
   turnedPage = false;
-  const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many}${mission ? `${mission.M.id} ${mission.M.most ? leftOf(list[0]) : ""}` : GIFTS.filter(lockedBy).length}`;
+  const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many} ${save.step >= LEARNED}${mission ? `${mission.M.id} ${mission.M.most ? leftOf(list[0]) : ""}` : GIFTS.filter(lockedBy).length}`;
   if (box.dataset.page !== now) {
     box.dataset.page = now;
     box.innerHTML = list.slice(from, from + many).map((s) => `<button class="piece${lockedBy(s) ? " locked" : ""}" data-s="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="">${mission && (mission.M.most || {})[s] ? `<u>${leftOf(s)}</u>` : ""}</button>`).join("") +
       (sets > 1 ? `<button class="piece" id="more" aria-label="${tr("More pieces", "Más piezas")}"><svg width="40" height="40" stroke-width="6"><path d="M14 7l13 13-13 13"/></svg><i>${Array.from({ length: sets }, (_, i) => (i === from / many ? "●" : "○")).join("")}</i></button>` : "");
+    if (page === "blocks" && !mission && save.step >= LEARNED) {   // any size, after the first four blocks
+      const el = document.createElement("button");
+      el.className = "piece act"; el.id = "any-size"; el.innerHTML = `<img alt=""><span></span>`;
+      if (from) box.prepend(el); else box.children[3].after(el);
+      on("any-size", newSize);
+    }
     box.querySelectorAll("[data-s]").forEach((el) => el.addEventListener("click", () => { choose(el.dataset.s); el.blur(); }));
     if (sets > 1) on("more", () => { shelf[page] = (from / many + 1) % sets; turnedPage = true; sound(520, 700, 0.07, 0.07); showPieces(); trayLabels(); });
   }
   box.querySelectorAll("[data-s]").forEach((el) => { el.firstChild.src = pieceUrl(el.dataset.s); });
+  if ($("any-size")) { $("any-size").firstChild.src = pieceUrl(ofSize(ownSize)); $("any-size").lastChild.textContent = tr("Any size", "Tamaño"); }
   sharp();
 }
 function trayLabels() {
@@ -3979,10 +4261,15 @@ function trayLabels() {
   $("shrink").hidden = townNow < 0 || !!mission || !save.towns[townNow].grown;
   const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
   mark($("tabs"), (el) => el.dataset.page === page);
-  mark($("pieces"), (el) => el.dataset.s === tool);
+  mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1);
   mark($("colours"), (el) => Number(el.dataset.c) === colour);
   mark($("materials"), (el) => Number(el.dataset.m) === material);
-  $("take").classList.toggle("on", tool === "take");
+  $("take").classList.toggle("on", tool === "take"); $("pick").classList.toggle("on", tool === "pick");
+  if (tool === "pick") {
+    const now = chosen[0];
+    for (const el of $("tabs").children) el.classList.remove("on");
+    mark($("colours"), (el) => now && Number(el.dataset.c) === now.c); mark($("materials"), (el) => now && Number(el.dataset.m) === now.m);
+  }
   for (const id of ["tracks", "city", "fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
 }
 function labels() {
@@ -3993,6 +4280,7 @@ function labels() {
   $("undo").parentNode.hidden = !past.length && !future.length;
   $("undo").disabled = !past.length; $("redo").style.visibility = future.length ? "visible" : "hidden";
   $("take").disabled = !town.blocks.length && !town.loose.length;
+  $("tools").classList.toggle("two", !($("pick").hidden = save.step < LEARNED || !!mission || !town.blocks.length && tool !== "pick"));
   $("life").hidden = !alive && !roadList.length && !rides.size;
   $("sweep").hidden = !town.loose.length || !!(mission && mission.won) || !!falling || townNow < 0;
   $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 4h12v12H4z"/></svg>' + tr("Stop", "Parar") : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>' + tr("Bring it to life!", "¡Dale vida!");
@@ -4540,7 +4828,7 @@ function thankYou() {
 /* The bubble stays above the home. It hides when he is building there. */
 function placeWish(now) {
   for (const s of signs) if (s.visible) s.userData.board.rotation.y = view.turn;
-  if (townNow < 0 || mission || falling || !$("panel").hidden || tool === "take") { bubble.hidden = true; return; }
+  if (townNow < 0 || mission || falling || !$("panel").hidden || tool === "take" || tool === "pick") { bubble.hidden = true; return; }
   if (wished && !town.blocks.includes(wished.home)) wished = null;
   if (!wished && now > wishTimer) {
     wishTimer = now + 1500;
@@ -4562,6 +4850,7 @@ bubble.addEventListener("click", () => {
 /* Takes a piece and shows a good place for it: next to the street, with the door to the road. */
 function suggest(s, n, home) {
   if (lockedBy(s)) { sayLocked(s); return; }
+  stopChoosing();
   page = Object.keys(PAGES).find((k) => k !== "mission" && PAGES[k][2].includes(s)) || page;
   tool = s; colour = colourOf(s); turnedByHand = false;
   setGhost(null); showPieces(); trayLabels();
