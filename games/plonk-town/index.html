@@ -78,6 +78,21 @@
   .mission.done { background: #ffe9a8; } .mission:disabled img { opacity: .3; } .mission:disabled { color: #a9a394; }
   .world .best { font-size: 58px; flex-direction: column; line-height: 1; background: linear-gradient(#ffcf5c, #ff9d5c); } .world .best small { font-size: 23px; font-weight: bold; }
 
+  /* The town talks: a wish above a home, news at the top, and the album with stickers. */
+  #wish { left: 0; top: 0; width: 84px; height: 78px; border-radius: 26px; animation: wish 2.6s ease-in-out infinite; will-change: transform; } #wish img { width: 70px; height: 62px; object-fit: contain; pointer-events: none; }
+  #wish::after { content: ""; position: absolute; left: 33px; bottom: -13px; border: 9px solid transparent; border-top: 14px solid #fffdf7; border-bottom: 0; }
+  @keyframes wish { 50% { background: #fff0c4; } }
+  #news { left: 230px; right: 230px; top: 84px; display: flex; align-items: center; justify-content: center; gap: 14px; width: fit-content; margin: 0 auto; padding: 8px 20px 8px 10px; background: #fffdf7; border-radius: 26px; box-shadow: 0 5px 0 rgba(40, 36, 80, .22); font-size: 24px; animation: drop .5s ease-out; }
+  @keyframes drop { from { transform: translateY(-160px); } } #news i { font: 34px/1 sans-serif; } #news .gift { background: #ffe9a8; width: 84px; height: 76px; } #news .gift img { width: 76px; height: 66px; object-fit: contain; }
+  .sticker { position: relative; width: 84px; height: 76px; border-radius: 22px; background: #ece7da; box-shadow: none; } .sticker img { width: 62px; height: 54px; object-fit: contain; pointer-events: none; } .sticker img + img { margin-left: -26px; } .sticker img { filter: brightness(0); opacity: .2; }
+  .sticker.got { background: radial-gradient(circle at 50% 40%, #fff6d2, #ffd978); box-shadow: 0 0 0 5px #fff, 0 3px 8px 5px rgba(40, 36, 80, .25); } .sticker.got img { filter: none; opacity: 1; }
+  #panel.wide > div { width: min(960px, 96vw); } #panel h2 small { font-size: 22px; }
+  #stickers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; padding: 6px; } #panel #stickers button { display: grid; grid-template: 74px 28px / auto auto; justify-content: center; align-items: center; width: auto; height: 112px; margin: 0; padding: 4px 8px; font-size: 17px; line-height: 1; } #stickers img { width: 78px; height: 68px; } #stickers b { grid-column: 1 / -1; text-align: center; } #stickers .on { outline: 5px solid #f0761f; }
+  #hint { font-size: 22px; font-weight: bold; text-align: center; min-height: 28px; }
+  #needs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 60px; } #panel #needs button { flex-direction: column; gap: 0; width: 118px; font-size: 24px; } #needs img { width: 88px; height: 72px; object-fit: contain; } #panel #needs .good { background: #cdeec2; }
+  .piece.locked img { filter: brightness(0); opacity: .22; } .piece.locked::after { content: "🔒"; position: absolute; font-size: 26px; }
+  .playing #news, .playing #wish { display: none !important; }
+
   #build { right: 14px; bottom: 146px; width: 184px; display: flex; flex-direction: column; gap: 10px; }
   #put { height: 86px; background: #2f9e5f; color: #fff; font-size: 22px; line-height: 1.1; text-align: left; animation: ready 1.4s ease-in-out infinite; }
   @keyframes ready { 50% { background: #39bd72; } }
@@ -161,9 +176,12 @@
 <div id="hud" hidden>
   <div class="hud" id="topleft">
     <button id="life"></button>
+    <button id="album" aria-label="Stickers" data-es="Pegatinas" hidden></button>
   </div>
   <button class="hud" id="sweep" data-es="🧹 Barrer" hidden>🧹 Sweep up</button>
   <div class="hud" id="count" hidden></div>
+  <div class="hud" id="news" hidden></div>
+  <button class="hud" id="wish" hidden></button>
   <div class="hud" id="camera">
     <button id="grow" data-es="Más tierra"><svg width="26" height="26"><path d="M10 16 3 23M3 16v7h7M16 10l7-7M16 3h7v7"/></svg>More land</button>
     <button id="shrink" data-es="Menos tierra" hidden><svg width="26" height="26"><path d="M3 23l7-7M10 23v-7H3M23 3l-7 7M16 3v7h7"/></svg>Less land</button>
@@ -328,6 +346,13 @@ const SHAPES = {
   ship: { name: "Swing ship", w: 9, d: 4, h: 12, bare: () => true, first: 6, seats: 4, solid: [[0, 0.15, 0, 8.4, 0.3, 3.8], [0, 1.6, 0, 4.6, 1.6, 1.8], [0, 5, 0, 0.8, 0.8, 3.2]] },
   icecream: { name: "Ice cream", w: 4, d: 4, h: 9, bare: () => true, first: 7, seats: 3, empty: (x, y, z) => z > 2 && y > 0, solid: [[0, 1.1, -0.5, 3.2, 2.2, 2.4], [0, 3, -0.5, 1.3, 1.8, 1.3]] },
   dino: { name: "Dinosaur", w: 8, d: 4, h: 11, bare: () => true, first: 3, seats: 2, empty: (x, y) => (x > 5 && y < 4) || (x < 5 && y > 6), solid: [[-0.4, 1.7, 0, 3.6, 2, 2], [2, 3.4, 0, 1, 3, 1]] },
+  /* A town that grows. */
+  school: { name: "School", w: 8, d: 6, h: 10, bare: () => true, first: 1, seats: 4, empty: (x, y, z) => z > 3 && y > 0, solid: [[0, 1.6, -1, 7.4, 3.2, 3.6], [0, 0.1, 0, 7.9, 0.2, 5.9]] },
+  playground: { name: "Playground", w: 6, d: 6, h: 6, bare: () => true, first: 5, seats: 4, empty: (x, y, z) => y > 2 && z > 2, solid: [[0, 0.1, 0, 5.9, 0.2, 5.9], [-1.3, 1.4, -1.7, 2.9, 2.6, 0.5], [1.7, 1.3, -2, 1.5, 2.5, 1.3]] },
+  market: { name: "Market", w: 8, d: 5, h: 6, bare: () => true, first: 0, seats: 3, empty: (x, y, z) => z > 3 && y > 0, solid: [[0, 0.1, 0, 7.9, 0.2, 4.9], [0, 1.3, -0.4, 7.6, 2.4, 1.6]] },
+  firestation: { name: "Fire station", w: 7, d: 7, h: 15, bare: () => true, first: 8, seats: 2, empty: (x, y, z) => y > 0 && (z > 4 || (y > 7 && (x < 5 || z > 2))), solid: [[0, 0.1, 0, 6.9, 0.2, 6.9], [-0.9, 1.9, -1.2, 5, 3.6, 4.2], [2.4, 3.5, -1.6, 1.7, 6.8, 1.9]] },
+  townhall: { name: "Town hall", w: 8, d: 7, h: 17, bare: () => true, first: 5, seats: 2, empty: (x, y, z) => y > 0 && (z > 5 || (y > 8 && (x < 2 || x > 5 || z > 4))), solid: [[0, 2, -0.6, 7.4, 4, 5], [0, 5.6, -0.6, 2.2, 3.2, 2.2]] },
+  skyscraper: { name: "Skyscraper", w: 5, d: 5, h: 36, bare: () => true, first: 5, seats: 1, empty: (x, y) => y > 32 && x !== 2, solid: [[0, 3.6, 0, 4.4, 7.2, 4.4], [0, 9.7, 0, 3.6, 5, 3.6], [0, 13.9, 0, 2.7, 3.4, 2.7]] },
 };
 const ready = (s) => !!(SHAPES[s] && SHAPES[s].solid);   // a ready-made thing, not a block, a road or the hand that takes away
 const isRide = (s) => !!SHAPES[s].seats && !SHAPES[s].ports;   // these count for MOST_RIDES
@@ -345,6 +370,7 @@ const SPANISH_NAMES = {
   tent: "Tienda de campaña", campfire: "Hoguera", caravan: "Caravana", camper: "Autocaravana", wall: "Muro", window: "Ventana", fence: "Valla",
   trampoline: "Cama elástica", football: "Fútbol", airport: "Aeropuerto", helipad: "Helicóptero", rocket: "Cohete", coaster: "Montaña rusa",
   ship: "Barco columpio", icecream: "Helados", dino: "Dinosaurio",
+  school: "Colegio", playground: "Parque infantil", market: "Mercado", firestation: "Parque de bomberos", townhall: "Ayuntamiento", skyscraper: "Rascacielos",
 };
 const SHAPE_IDS = Object.keys(SHAPES);
 const COLOURS = [
@@ -556,13 +582,110 @@ function findFalling(blocks, near, added) {
 }
 /* ---------- end of pieces and rules ---------- */
 
+/* ---------- places: what belongs together (no drawing here, town.test.js runs it) ---------- */
+/* Homes along one street are a neighbourhood. It grows from a village to a big city when it gets what it needs. */
+const NEAR_STREET = 4;   // squares between a home and its street
+const HOMES = { house: 1, flats: 1, skyscraper: 6 };
+/* What counts for each need. The first one is the picture in the wish. */
+const NEEDS = {
+  homes: Object.keys(HOMES), shop: ["shop"], green: ["tree", "flowers", "fountain"], play: ["playground", "pool", "trampoline", "football", "slide", "carousel", "banana"],
+  school: ["school"], busstop: ["busstop", "tramstop"], market: ["market"], firestation: ["firestation"], townhall: ["townhall"], skyscraper: ["skyscraper"],
+};
+/* The steps: what it is then, what it needs, and the new pieces that come with it. */
+const STEPS = [
+  { id: "village", needs: { homes: 3 }, gifts: ["market"] },
+  { id: "town", needs: { homes: 6, shop: 1, green: 2, play: 1 }, gifts: ["firestation", "townhall"] },
+  { id: "city", needs: { homes: 12, school: 1, busstop: 1, market: 1 }, gifts: ["skyscraper"] },
+  { id: "bigcity", needs: { homes: 20, firestation: 1, townhall: 1, skyscraper: 1 }, gifts: [] },
+];
+const GIFTS = STEPS.flatMap((s) => s.gifts);
+/* The street next to each thing, and the squares of each street. Roads that are joined are one street. */
+function streetsOf(blocks) {
+  const ends = new Map(), roads = blocks.filter((b) => ports(b).some((p) => !p.k)), street = new Map(), squares = new Map(), list = [];
+  for (const b of roads) for (const p of ports(b)) if (!p.k) { const k = portKey(p); if (!ends.has(k)) ends.set(k, []); ends.get(k).push(b); }
+  for (const b of roads) {
+    if (street.has(b)) continue;
+    const one = { roads: [b], things: [] };
+    list.push(one); street.set(b, one);
+    for (const r of one.roads) for (const p of ports(r)) if (!p.k) for (const o of ends.get(portKey(p))) if (!street.has(o)) { street.set(o, one); one.roads.push(o); }
+    for (const r of one.roads) for (const c of cells(r.s, r.r)) if (c.low) squares.set(key(r.x + c.x, 0, r.z + c.z), one);
+  }
+  for (const b of blocks) {
+    if (!ready(b.s)) continue;
+    const [w, d] = size(b.s, b.r);
+    let found = null;
+    for (let out = 1; out <= NEAR_STREET && !found; out++) {
+      for (let x = b.x - out; x < b.x + w + out && !found; x++) found = squares.get(key(x, 0, b.z - out)) || squares.get(key(x, 0, b.z + d - 1 + out));
+      for (let z = b.z - out; z < b.z + d + out && !found; z++) found = squares.get(key(b.x - out, 0, z)) || squares.get(key(b.x + w - 1 + out, 0, z));
+    }
+    if (found) { found.things.push(b); street.set(b, found); }
+  }
+  return { list, street, squares };
+}
+/* The neighbourhoods. step: how far it has grown, 0 is only a street. has: what it has. need: the next thing it wants, or null. */
+function neighbourhoods(blocks) {
+  const { list, street, squares } = streetsOf(blocks);
+  const all = list.map((one) => {
+    const homes = one.things.filter((b) => HOMES[b.s]), has = {};
+    for (const [need, shapes] of Object.entries(NEEDS)) has[need] = need === "homes" ? homes.reduce((n, b) => n + HOMES[b.s], 0) : [...one.things, ...one.roads].filter((b) => shapes.includes(b.s)).length;
+    let step = 0;
+    while (step < STEPS.length && Object.entries(STEPS[step].needs).every(([k, n]) => has[k] >= n)) step++;
+    const wants = step < STEPS.length ? Object.entries(STEPS[step].needs).filter(([k, n]) => has[k] < n).sort((a, b) => (a[0] === "homes") - (b[0] === "homes")) : [];
+    return { ...one, homes, has, step, need: wants.length ? wants[0][0] : null, wants };
+  });
+  return { list: all.filter((n) => n.homes.length), street, squares };
+}
+const spread = (b, o) => Math.max(0, Math.max(b.x, o.x) - Math.min(b.x + size(b.s, b.r)[0], o.x + size(o.s, o.r)[0]), Math.max(b.z, o.z) - Math.min(b.z + size(b.s, b.r)[1], o.z + size(o.s, o.r)[1]));   // squares between two things
+/* Around one thing of the first kind there have to be enough of the others. needs: [[shapes, how many, different kinds]] */
+const together = (blocks, first, far, ...needs) => blocks.some((b) => b.s === first && needs.every(([shapes, n, kinds]) => { const near = blocks.filter((o) => o !== b && shapes.includes(o.s) && spread(b, o) <= far); return (kinds ? new Set(near.map((o) => o.s)).size : near.length) >= n; }));
+const joinedKinds = (blocks, first, kind, test) => blocks.some((b) => b.s === first && test([...joinedTo(blocks, b, kind).seen]));
+const FUN = ["wheel", "coaster", "slide", "ship", "dino", "trampoline", "football", "banana", "carousel", "pool", "disco"];
+/* The stickers of the album. pictures: what it is made of, also the hint. here: is it in this town? */
+const STICKERS = [
+  { id: "village", name: ["Village", "Pueblo"], pictures: ["house", "road"], hint: ["Three homes on one street", "Tres casas en una calle"] },
+  { id: "town", name: ["Town", "Villa"], pictures: ["shop", "playground"], hint: ["A village with a shop, trees and a playground", "Un pueblo con tienda, árboles y parque infantil"] },
+  { id: "city", name: ["City", "Ciudad"], pictures: ["school", "market"], hint: ["A town with a school, a bus stop and a market", "Una villa con colegio, parada de autobús y mercado"] },
+  { id: "bigcity", name: ["Big city", "Gran ciudad"], pictures: ["skyscraper", "townhall"], hint: ["A city with a fire station, a town hall and a skyscraper", "Una ciudad con bomberos, ayuntamiento y rascacielos"] },
+  { id: "camp", name: ["Camp", "Campamento"], pictures: ["tent", "campfire"], hint: ["Two tents, a fire and two trees", "Dos tiendas, una hoguera y dos árboles"], here: (b) => together(b, "campfire", 9, [["tent", "caravan", "camper"], 2], [["tree"], 2]) },
+  { id: "funfair", name: ["Funfair", "Feria"], pictures: ["wheel", "icecream"], hint: ["Ice cream and four different rides", "Helados y cuatro atracciones distintas"], here: (b) => together(b, "icecream", 18, [FUN, 4, true]) },
+  { id: "forest", name: ["Forest", "Bosque"], pictures: ["tree"], hint: ["Ten trees close together", "Diez árboles muy juntos"], here: (b) => together(b, "tree", 6, [["tree"], 9]) },
+  { id: "party", name: ["Party", "Fiesta"], pictures: ["disco", "spots"], hint: ["A disco with two lights", "Una discoteca con dos focos"], here: (b) => together(b, "disco", 6, [["spots"], 2]) },
+  { id: "boats", name: ["Boat trip", "Paseo en barco"], pictures: ["waterfall", "lake"], hint: ["A river from a waterfall to a lake", "Un río de una cascada a un lago"], here: (b) => joinedKinds(b, "waterfall", "w", (l) => l.some((o) => o.s === "lake")) },
+  { id: "trains", name: ["Train trip", "Viaje en tren"], pictures: ["station", "rail"], hint: ["Two stations on one track", "Dos estaciones en una vía"], here: (b) => joinedKinds(b, "station", "r", (l) => l.filter((o) => o.s === "station").length > 1) },
+  { id: "space", name: ["Space port", "Puerto espacial"], pictures: ["rocket", "airport"], hint: ["A rocket next to an airport", "Un cohete junto a un aeropuerto"], here: (b) => together(b, "rocket", 14, [["airport"], 1]) },
+  { id: "dinos", name: ["Dino park", "Parque de dinos"], pictures: ["dino", "fence"], hint: ["A dinosaur with four fences and two trees", "Un dinosaurio con cuatro vallas y dos árboles"], here: (b) => together(b, "dino", 5, [["fence"], 4], [["tree"], 2]) },
+  { id: "mill", name: ["Flower farm", "Granja de flores"], pictures: ["windmill", "flowers"], hint: ["A windmill and five flower beds", "Un molino y cinco jardines de flores"], here: (b) => together(b, "windmill", 7, [["flowers"], 5]) },
+];
+/* Everything there is in a town: ids of stickers. */
+function placesIn(blocks, homes = neighbourhoods(blocks).list) {
+  const best = Math.max(0, ...homes.map((n) => n.step));
+  return STICKERS.filter((s) => (s.here ? s.here(blocks) : STEPS.findIndex((t) => t.id === s.id) < best)).map((s) => s.id);
+}
+/* The way from the front door of a home to its street: the squares in between, or null. The door is at the front (+z) of the piece. */
+const DOOR = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+function footpath(b, grid, squares, most = 12) {
+  const [w, d] = size(b.s, b.r), [dx, dz] = DOOR[b.r], first = [b.x + (dx > 0 ? w : dx < 0 ? -1 : Math.floor(w / 2)), b.z + (dz > 0 ? d : dz < 0 ? -1 : Math.floor(d / 2))];
+  const name = ([x, z]) => key(x, b.y, z), free = ([x, z]) => !grid.has(key(x, b.y, z)) && x >= -edge && z >= -edge && x < WIDE + edge && z < DEEP + edge;
+  if (squares.has(key(first[0], 0, first[1]))) return [];
+  if (!free(first)) return null;
+  const before = new Map([[name(first), null]]), todo = [first];
+  for (const here of todo) {
+    const way = [];
+    for (let p = here; p; p = before.get(name(p))) way.unshift(p);
+    if ([[0, 1], [1, 0], [0, -1], [-1, 0]].some(([x, z]) => squares.has(key(here[0] + x, 0, here[1] + z)))) return way;
+    if (way.length < most) for (const [x, z] of [[dx, dz], [dz, dx], [-dz, -dx]]) { const p = [here[0] + x, here[1] + z]; if (free(p) && !before.has(name(p))) { before.set(name(p), here); todo.push(p); } }
+  }
+  return null;
+}
+/* ---------- end of places ---------- */
+
 /* ---------- saved towns (they stay on this computer) ---------- */
 const KEY = "plonk-town-v1", TOWNS = 3;
 /* wide and deep: the size of the floor when it was saved. The first saves don't have them.
    A town is { blocks, loose, before, pic, grown }. grown: how many times the player made the island bigger. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
 const LEARNED = 6;   // after this many first steps, the pointing hand stays away
-const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0 });
-const fresh = () => ({ musicOff: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null } });
+const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0, cities: [] });
+const fresh = () => ({ musicOff: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null }, album: [] });
 /* Blocks are kept as short lists of numbers. */
 const packBlock = (b) => [SHAPE_IDS.indexOf(b.s), b.x, b.y, b.z, b.r, b.c, b.m];
 const packLoose = (b) => [SHAPE_IDS.indexOf(b.s), b.c, b.m, ...b.p.map((n) => Math.round(n * 100) / 100), ...b.q.map((n) => Math.round(n * 1000) / 1000)];
@@ -596,6 +719,7 @@ function clean(data) {
   /* Missions: the ids of the ones that are done, and the one he is playing. */
   const m = s.missions && typeof s.missions === "object" ? s.missions : {}, id = (n) => typeof n === "string" && /^[a-z]\d{1,2}$/.test(n);
   s.missions = { done: Array.isArray(m.done) ? [...new Set(m.done.filter(id))] : [], now: m.now && id(m.now.id) ? { id: m.now.id, blocks: openBlocks(m.now.blocks).map(packBlock) } : null };
+  s.album = Array.isArray(s.album) ? [...new Set(s.album.filter((k) => typeof k === "string" && /^[a-z]{2,16}$/.test(k)))] : [];   // the stickers he has
   const list = Array.isArray(s.towns) ? s.towns : [];
   s.towns = Array.from({ length: TOWNS }, (_, i) => {
     const t = Object.assign(emptyTown(), list[i]), now = edge;
@@ -606,6 +730,8 @@ function clean(data) {
       before: Array.isArray(t.before) ? openBlocks(t.before, inX, inZ).map(packBlock) : null,
       pic: typeof t.pic === "string" && /^data:image\/jpeg;base64,[\w+/=]+$/.test(t.pic) ? t.pic : "",
       grown: t.grown,
+      /* The names of the neighbourhoods: n is the name, l how far it has grown, at the square of its sign. */
+      cities: (Array.isArray(t.cities) ? t.cities : []).filter((c) => c && whole(c.n, 16) && whole(c.l, 5)).slice(0, 16).map((c) => ({ n: c.n, l: c.l, at: Array.isArray(c.at) && c.at.length === 2 && c.at.every(Number.isInteger) ? c.at : null })),
     };
     edge = now;
     return kept;
@@ -1542,6 +1668,10 @@ function shelter(m, roof, picture) {
   return picture(m);
 }
 /* Road pieces. Some have parts that move, such as the traffic lights. */
+/* How far the fire station is open (0 to 1), where the lift is, and the hands of the four clocks of the town hall. */
+const FIRE = (t) => { const u = ((t % 15) + 15) % 15; return Math.max(0, Math.min(1, u < 7 ? (u - 5) / 1.2 : (11 - u) / 1.2)); };
+const LIFT = (t) => { const u = (t * 0.07) % 1, k = Math.max(0, Math.min(1, (u < 0.5 ? u - 0.08 : 0.92 - u) / 0.3)); return 0.1 + k * k * (3 - 2 * k) * 5.3; };
+const HAND = (i, turn) => { at(0, 5.3, -0.6, UP, (i * Math.PI) / 2); return local.multiply(M4.makeTranslation(0, 0, 1.09)).multiply(M4.makeRotationZ(turn)); };
 const POLES = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 Object.assign(THINGS, {
   tee: { body: (m) => crossing(m, [[0, -1], [1, 0], [0, 1]]), parts: [] },
@@ -1970,6 +2100,122 @@ Object.assign(THINGS, {
     ],
     seat: (t, i) => [-0.15 - i * 0.8, 2.84 + Math.abs(Math.sin(t * 2.4 + i)) * 0.14, 0, Math.PI / 2],
   },
+  /* The town grows: a school, a playground, and more. */
+  school: {
+    body(m) {
+      m.box(0, 0.08, 0, 7.96, 0.16, 5.96, "#d9c9a4", 0.03).box(0, 1.5, -1, 7.2, 2.8, 3.4, CREAM, 0.08).box(0, 2.1, 0.95, 2.4, 4, 0.9, "#ffffff", 0.08).box(0, 0.75, 1.42, 1.2, 1.4, 0.1, "#8a5a34", 0.04).box(0, 0.75, 1.48, 0.06, 1.4, 0.06, "#6d4527", 0.01);
+      m.add(new L.CylinderGeometry(0.46, 0.46, 0.12, 20).rotateX(Math.PI / 2), "#ffffff", [0, 3.3, 1.44]).add(new L.CylinderGeometry(0.52, 0.52, 0.08, 20).rotateX(Math.PI / 2), "#5b5e78", [0, 3.3, 1.42]);
+      /* hopping squares, and big pencils at the gate */
+      [["#ff8b94", 0], ["#ffd23f", 0], ["#7fe0a0", -0.35], ["#8fd8ff", 0.35], ["#c5a8ff", 0]].forEach(([c, x], i) => stripe(m, 2.4 + x - 0.3, 0.9 + Math.min(i, i > 2 ? i - 1 : i) * 0.55, 2.4 + x + 0.3, 1.4 + Math.min(i, i > 2 ? i - 1 : i) * 0.55, 0.17, c));
+      for (const [x, c] of [[-1.5, "#ffd23f"], [1.1, "#ea4f5c"]]) m.box(x, 0.75, 2.6, 0.24, 1.2, 0.24, c, 0.04).add(new L.CylinderGeometry(0.03, 0.16, 0.36, 8), "#f0d2a4", [x, 1.53, 2.6]);
+      return m.box(3.4, 1.9, 2.5, 0.09, 3.6, 0.09, "#cfd6e4", 0.01);
+    },
+    parts: [
+      { make: (m) => { m.box(0, 3.05, -1, 7.5, 0.34, 3.7, "#ffffff", 0.1); return m.box(0, 4.25, 0.95, 2.7, 0.34, 1.3, "#ffffff", 0.1).box(0, 4.55, 0.95, 1.7, 0.34, 1.1, "#ffffff", 0.1); }, tint: true },
+      { make: (m) => { for (const e of [-1, 1]) for (const x of [1.75, 2.95]) m.box(e * x, 1.65, 0.72, 0.85, 1, 0.06, "#ffffff", 0.02); for (let i = 0; i < 4; i++) m.box(-2.7 + i * 1.8, 1.65, -2.72, 1, 1, 0.06, "#ffffff", 0.02); return m; }, look: "window" },
+      { make: (m) => m.box(0, 0.16, 0, 0.06, 0.34, 0.05, "#33304a", 0.01), move: (t) => at(0, 3.3, 1.53, AZ, -t * 0.02) },
+      { make: (m) => m.box(0, 0.13, 0, 0.05, 0.28, 0.05, "#ea4f5c", 0.01), move: (t) => at(0, 3.3, 1.55, AZ, -t * 0.25) },
+      { make: (m) => m.box(0.5, 0, 0, 1, 0.6, 0.05, "#ffffff", 0.02).box(0.5, 0, 0, 0.3, 0.3, 0.08, "#ffd23f", 0.05), tint: true, move: (t, i, n) => at(3.44, 3.35, 2.5, UP, -0.5 + sway(t * 1.5, n, 0.25)) },
+    ],
+  },
+  playground: {
+    body(m) {
+      m.box(0, 0.06, 0, 5.96, 0.12, 5.96, "#f0d79a", 0.03);
+      for (const e of [-1, 1]) { for (const z of [-0.6, 0.6]) m.add(new L.BoxGeometry(0.16, 2.75, 0.16).rotateX(z > 0 ? -0.23 : 0.23), "#ea4f5c", [-1.3 + e * 1.35, 1.4, -1.7 + z * 0.55]); }
+      m.box(-1.3, 2.72, -1.7, 2.9, 0.16, 0.16, "#ea4f5c", 0.03);
+      /* a sandpit with a castle */
+      m.box(1.75, 0.2, 1.7, 2.1, 0.28, 2.1, WOOD, 0.05).box(1.75, 0.3, 1.7, 1.8, 0.14, 1.8, "#ffe6ac", 0.03).box(1.6, 0.6, 1.5, 0.6, 0.5, 0.6, "#f5cf83", 0.04).box(1.6, 0.95, 1.5, 0.34, 0.3, 0.34, "#f5cf83", 0.04).box(2.2, 0.5, 2.1, 0.26, 0.26, 0.26, "#4fb0ff", 0.05);
+      return m.box(-1.5, 0.3, 1.7, 0.5, 0.5, 0.36, "#8c69d6", 0.06);   // under the seesaw
+    },
+    parts: [
+      /* two swings */
+      { many: 2, make: (m) => m.box(0, -1.95, 0, 0.62, 0.1, 0.34, WOOD, 0.02).box(-0.27, -0.97, 0, 0.04, 1.95, 0.04, "#8b8fa3", 0.01).box(0.27, -0.97, 0, 0.04, 1.95, 0.04, "#8b8fa3", 0.01), move: (t, i) => at(-1.95 + i * 1.3, 2.7, -1.7, AX, Math.sin(t * 2.1 + i * 1.4) * 0.6) },
+      { make: (m) => m.box(0, 0, 0, 3, 0.12, 0.42, "#ffffff", 0.03).box(-1.2, 0.22, 0, 0.07, 0.36, 0.3, "#33304a", 0.02).box(1.2, 0.22, 0, 0.07, 0.36, 0.3, "#33304a", 0.02), tint: true, move: (t) => at(-1.5, 0.62, 1.7, AZ, Math.sin(t * 1.8) * 0.24) },
+      /* a small slide with a roof */
+      { make: (m) => { for (const x of [1.1, 2.3]) for (const z of [-2.5, -1.5]) m.box(x, 1.2, z, 0.14, 2.4, 0.14, WOOD, 0.02); m.box(1.7, 1.15, -2, 1.3, 0.12, 1.2, "#c08a55", 0.03); return m.add(new L.BoxGeometry(0.8, 0.1, 2).rotateX(0.55), "#ffd23f", [1.7, 0.66, -0.62]).add(new L.BoxGeometry(0.08, 0.26, 2).rotateX(0.55), "#ff9636", [1.3, 0.76, -0.62]).add(new L.BoxGeometry(0.08, 0.26, 2).rotateX(0.55), "#ff9636", [2.1, 0.76, -0.62]); } },
+      { make: (m) => m.box(1.7, 2.45, -2, 1.6, 0.2, 1.5, "#ffffff", 0.06).box(1.7, 2.65, -2, 1, 0.24, 1, "#ffffff", 0.06), tint: true },
+    ],
+    seat: (t, i) => { if (i < 2) { const a = Math.sin(t * 2.1 + i * 1.4) * 0.6; return [-1.95 + i * 1.3, 2.7 - Math.cos(a) * 1.86, -1.7 - Math.sin(a) * 1.86, 0]; } const a = Math.sin(t * 1.8) * 0.24, e = i === 2 ? -1 : 1; return [-1.5 + e * 1.35, 0.7 + e * Math.sin(a) * 1.35, 1.7, (-e * Math.PI) / 2]; },
+  },
+  market: {
+    body(m) {
+      m.box(0, 0.06, 0, 7.96, 0.12, 4.96, "#e2d6bd", 0.03);
+      const goods = [["#ff9636", "#ffd23f"], ["#ea4f5c", "#a4e38f"], ["#c5a8ff", "#ff8bb0"]];
+      goods.forEach(([a, b], k) => {
+        const x = -2.65 + k * 2.65;
+        m.box(x, 0.6, -0.4, 2, 0.9, 1, WOOD, 0.05).box(x, 1.08, -0.35, 2.1, 0.1, 1.2, "#c9935d", 0.03);
+        for (const e of [-1, 1]) for (const z of [-1.2, 0.35]) m.box(x + e * 1, 1.25, z, 0.1, 2.3, 0.1, "#ffffff", 0.02);
+        for (let i = 0; i < 8; i++) m.add(new L.SphereGeometry(0.15, 8, 6), i < 4 ? a : b, [x - 0.72 + (i % 4) * 0.2 + (i < 4 ? 0 : 0.8), 1.24, -0.25 + (i % 2) * 0.24]);
+        m.add(new L.SphereGeometry(0.34, 12, 9).scale(1, 1.1, 0.95), ["#8fd8ff", "#ffd23f", "#a4e38f"][k], [x, 1.5, -0.95]); drawFace(1.5, m, -0.98 + 0.03, x);
+      });
+      for (const x of [-3.8, 3.8]) m.box(x, 1.55, 1.9, 0.12, 3, 0.12, "#5b5e78", 0.02);
+      return m;
+    },
+    parts: [
+      { make: (m) => { for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) m.add(new L.BoxGeometry(0.36, 0.1, 2.1).rotateX(0.16), "#ffffff", [-2.65 + k * 2.65 - 0.72 + i * 0.72, 2.45, -0.35]); return m; }, tint: true },
+      { make: (m) => { for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) m.add(new L.BoxGeometry(0.36, 0.1, 2.1).rotateX(0.16), "#ffffff", [-2.65 + k * 2.65 - 0.36 + i * 0.72, 2.45, -0.35]); return m; } },
+      /* little lamps on a string */
+      { many: 9, make: (m) => m.add(new L.SphereGeometry(0.16, 8, 6), "#ffffff", [0, 0, 0]), look: "glow", tint: (b, i) => CABINS[i % 6], move: (t, i, n) => { const u = i / 8; return at(-3.8 + u * 7.6, 2.95 - Math.sin(u * Math.PI) * 0.55 + sway(t, n + i, 0.03), 1.9); } },
+      { make: () => ({ done: () => new L.PlaneGeometry(10, 7).rotateX(-Math.PI / 2).translate(0, 0.14, 0.6) }), look: "light" },
+    ],
+  },
+  firestation: {
+    body(m) {
+      m.box(0, 0.08, 0, 6.96, 0.16, 6.96, STONE, 0.03).box(-0.9, 1.8, -1.2, 5, 3.4, 4.2, "#d9524a", 0.08).box(2.4, 2.9, -1.6, 1.7, 5.6, 1.9, "#c9453f", 0.08).box(-0.9, 1.35, 0.92, 3.5, 2.6, 0.1, "#3f3a4c", 0.02);
+      m.box(-0.9, 2.9, 0.98, 2.6, 0.5, 0.12, "#ffffff", 0.04).add(new L.SphereGeometry(0.24, 10, 8).scale(1, 1.2, 0.5), "#ff9636", [-0.9, 2.86, 1.06]);
+      for (const e of [-1, 1]) m.box(2.4 + e * 0.6, 6.2, -1.6, 0.12, 1.1, 0.12, "#ffffff", 0.02);
+      return m.add(new L.CylinderGeometry(0.12, 0.34, 0.5, 12), GOLD, [2.4, 6.3, -1.6]);
+    },
+    parts: [
+      { make: (m) => m.box(-0.9, 3.65, -1.2, 5.3, 0.32, 4.5, "#ffffff", 0.08).box(2.4, 5.8, -1.6, 2, 0.24, 2.2, "#ffffff", 0.06).box(2.4, 6.85, -1.6, 1.9, 0.26, 2, "#ffffff", 0.08).box(2.4, 7.1, -1.6, 1.1, 0.24, 1.2, "#ffffff", 0.06), tint: true },
+      { make: (m) => { for (const y of [1.6, 3.2, 4.6]) m.box(2.4, y, -0.62, 0.8, 0.8, 0.06, "#ffffff", 0.02); for (const z of [-2.2, -0.6]) m.box(-3.43, 2, z, 0.06, 0.9, 1, "#ffffff", 0.02); return m; }, look: "window" },
+      /* the door goes up, and the fire engine comes out to look */
+      { make: (m) => { for (let i = 0; i < 4; i++) m.box(0, 0.32 + i * 0.62, 0, 3.4, 0.56, 0.08, i % 2 ? "#ffffff" : "#f3ede0", 0.03); return m; }, move: (t) => { at(-0.9, 0.12 + FIRE(t) * 2.35, 1.02); return local.scale(LS.set(1, 1 - FIRE(t) * 0.88, 1)); } },
+      { make(m) {
+        m.box(0, 0.85, -0.3, 1.5, 0.9, 2.6, "#e2413a", 0.1).box(0, 1.05, 1.2, 1.5, 1.3, 0.8, "#e2413a", 0.1).box(0, 1.35, 1.6, 1.3, 0.5, 0.06, "#9fdcf5", 0.02).box(0, 0.75, 1.62, 1.5, 0.16, 0.06, "#ffffff", 0.02);
+        for (const e of [-1, 1]) for (const z of [-0.95, 1.05]) m.add(new L.CylinderGeometry(0.32, 0.32, 0.24, 14).rotateZ(Math.PI / 2), "#33354a", [e * 0.7, 0.36, z]);
+        return m.box(0, 1.45, -0.3, 0.6, 0.12, 2.6, "#ffffff", 0.03);
+      }, move: (t) => at(-0.9, 0.12, -0.6 + FIRE(t - 0.8) * 2.1) },
+      { make: (m) => m.box(0, 1.82, 1.2, 0.5, 0.2, 0.26, "#4fb0ff", 0.05), look: "lit", move: (t) => { at(-0.9, 0.12, -0.6 + FIRE(t - 0.8) * 2.1); return Math.sin(t * 12) > 0 && FIRE(t) > 0.05 ? local : local.scale(LS.set(0.01, 0.01, 0.01)); } },
+    ],
+  },
+  townhall: {
+    body(m) {
+      m.box(0, 0.1, 0, 7.96, 0.2, 6.96, STONE, 0.03).box(0, 2, -1, 7.2, 3.6, 4.4, CREAM, 0.08).box(0, 0.35, 2, 4.4, 0.3, 1.6, "#ece6d8", 0.03).box(0, 0.55, 1.7, 3.8, 0.3, 1, "#ece6d8", 0.03);
+      for (const x of [-1.6, -0.55, 0.55, 1.6]) m.add(new L.CylinderGeometry(0.17, 0.2, 2.7, 12), "#ffffff", [x, 2.05, 1.7]);
+      m.box(0, 3.55, 1.6, 4.1, 0.36, 1.1, "#ffffff", 0.05).box(0, 3.88, 1.6, 2.7, 0.34, 1, "#ffffff", 0.05).box(0, 1.55, 1.24, 1, 1.9, 0.1, "#8a5a34", 0.04);
+      m.box(0, 5, -0.6, 2, 2.4, 2, "#fff8ea", 0.08);
+      for (const [x, z, turn] of [[0, 0.43, 0], [1.03, -0.6, 1], [-1.03, -0.6, 1], [0, -1.63, 0]]) { const g = new L.CylinderGeometry(0.7, 0.7, 0.1, 22).rotateX(Math.PI / 2); m.add(turn ? g.rotateY(Math.PI / 2) : g, "#ffffff", [x, 5.3, z]); }
+      return m.box(0, 7.9, -0.6, 0.08, 1.4, 0.08, "#cfd6e4", 0.01);
+    },
+    parts: [
+      { make: (m) => m.box(0, 3.95, -1, 7.5, 0.3, 4.7, "#ffffff", 0.1).box(0, 6.35, -0.6, 2.4, 0.34, 2.4, "#ffffff", 0.08).box(0, 6.7, -0.6, 1.7, 0.4, 1.7, "#ffffff", 0.08).box(0, 7.05, -0.6, 0.9, 0.4, 0.9, "#ffffff", 0.08), tint: true },
+      { make: (m) => { for (const e of [-1, 1]) { m.box(e * 2.75, 2.7, 1.22, 0.8, 1.1, 0.06, "#ffffff", 0.02).box(e * 2.75, 1.1, 1.22, 0.8, 0.9, 0.06, "#ffffff", 0.02); for (const z of [-2.2, -0.4]) m.box(e * 3.62, 2.3, z, 0.06, 1.3, 0.9, "#ffffff", 0.02); } return m; }, look: "window" },
+      { many: 4, make: (m) => m.box(0, 0.22, 0, 0.08, 0.5, 0.04, "#33304a", 0.01), move: (t, i) => HAND(i, -t * 0.02) },
+      { many: 4, make: (m) => m.box(0, 0.2, 0.02, 0.06, 0.42, 0.04, "#ea4f5c", 0.01), move: (t, i) => HAND(i, -t * 0.25) },
+      { make: (m) => m.box(0.55, 0, 0, 1.1, 0.64, 0.05, "#ffffff", 0.02).box(0.55, 0, 0, 0.36, 0.36, 0.08, "#ffd23f", 0.06), tint: true, move: (t, i, n) => at(0.04, 8.25, -0.6, UP, -0.4 + sway(t * 1.5, n, 0.25)) },
+    ],
+  },
+  skyscraper: {
+    body(m) {
+      m.box(0, 0.1, 0, 4.96, 0.2, 4.96, STONE, 0.03);
+      const steps = [[4.4, 0.2, 7], [3.6, 7.2, 5], [2.7, 12.2, 3.4]];
+      steps.forEach(([w, y, h]) => { m.box(0, y + h / 2, 0, w - 0.24, h, w - 0.24, "#dfe6f2", 0.05).box(0, y + h, 0, w, 0.2, w, "#ffffff", 0.05); for (const [x, z] of POLES) m.box((x * (w - 0.24)) / 2, y + h / 2, (z * (w - 0.24)) / 2, 0.3, h, 0.3, "#ffffff", 0.04); });
+      return m.box(0, 1, 2.12, 1.2, 1.7, 0.1, "#5b4a3a", 0.03).box(0, 1.95, 2.4, 1.8, 0.12, 0.8, GOLD, 0.03).box(0, 16.7, 0, 0.14, 2.2, 0.14, "#8b8fa3", 0.02);
+    },
+    parts: [
+      { make(m) {
+        for (const [w, y, n] of [[4.4, 0.2, 6], [3.6, 7.2, 5], [2.7, 12.2, 3]]) for (let i = 0; i < n; i++) for (const [x, z] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { if (!i && w > 4 && z === 1) continue; const long = (w - 1) / 2; for (const e of [-1, 1]) m.box(x ? (x * (w - 0.2)) / 2 : (e * (long + 0.16)) / 2, y + 0.65 + i, z ? (z * (w - 0.2)) / 2 : (e * (long + 0.16)) / 2, x ? 0.06 : long, 0.6, z ? 0.06 : long, "#ffffff", 0.01); }
+        return m;
+      }, look: "window" },
+      { make: (m) => { for (const [w, y] of [[4.44, 6.9], [3.64, 11.9], [2.74, 15.3]]) m.box(0, y, 0, w, 0.36, w, "#ffffff", 0.05); return m.box(0, 15.8, 0, 1.5, 0.6, 1.5, "#ffffff", 0.1); }, tint: true },
+      /* a glass lift on the outside */
+      { make: (m) => { m.box(0, 0.5, 0, 0.95, 0.08, 0.8, "#5b5e78", 0.02).box(0, 1.55, 0, 0.95, 0.08, 0.8, "#5b5e78", 0.02); for (const x of [-0.42, 0.42]) m.box(x, 1.02, 0.34, 0.07, 1, 0.07, "#cfd6e4", 0.01); return m; }, move: (t) => at(1.45, LIFT(t), 2.45) },
+      { make: (m) => m.box(1.45, 3.6, 2.1, 0.1, 6.9, 0.1, "#8b8fa3", 0.01) },
+      { make: (m) => m.add(new L.SphereGeometry(0.2, 10, 8), "#ff5f6d", [0, 0, 0]), look: "lit", move: (t) => { at(0, 17.9, 0); const k = 0.7 + Math.max(0, Math.sin(t * 2.4)) * 0.8; return local.scale(LS.set(k, k, k)); } },
+    ],
+    seat: (t) => [1.45, LIFT(t) + 0.55, 2.45, 0],
+  },
   fast: { body: (m) => fastway(m, "fast", 0), parts: [] },
   fastcurve: { body: (m) => fastway(m, "fastcurve", 0), parts: [] },
   fastclimb: { body: (m) => fastway(m, "fastclimb", 0), parts: [] },
@@ -2255,7 +2501,7 @@ function persist() {
   if (townNow < 0) return;
   if (mission) { if (!town.loose.length && !mission.won) { save.missions.now = { id: mission.M.id, blocks: town.blocks.map(packBlock) }; store(); } return; }
   const now = withLoose(), keep = save.towns[townNow];
-  save.towns[townNow] = { blocks: now.blocks.map(packBlock), loose: now.loose.map(packLoose), before: beforeFall && now.loose.length ? beforeFall.blocks.map(packBlock) : null, pic: keep.pic, grown: keep.grown };
+  save.towns[townNow] = { blocks: now.blocks.map(packBlock), loose: now.loose.map(packLoose), before: beforeFall && now.loose.length ? beforeFall.blocks.map(packBlock) : null, pic: keep.pic, grown: keep.grown, cities: keep.cities };
   store();
 }
 /* The legs of roads in the air. */
@@ -2275,6 +2521,7 @@ function refresh() {
   drawBlocks();
   drawLegs();
   readRoads();
+  lookAround();
   labels();
 }
 function change(blocks, loose) {
@@ -2367,7 +2614,9 @@ const openEnds = (blocks) => {
 const inside = (n, last) => Math.max(-edge, Math.min(last + edge, n));   // keeps a piece on the island
 /* Puts the see-through piece near a place in the town. from: the height to start looking. ground: only on the grass, if there is room. */
 function aim(x, z, from, magnet = true, ground = false) {
-  const s = tool, [w, d] = size(s, turnNow), grid = gridOf(town.blocks);
+  const s = tool, face = faceStreet(s, x, z);
+  if (face !== null) turnNow = face;
+  const [w, d] = size(s, turnNow), grid = gridOf(town.blocks);
   if (magnet && SHAPES[s].ports) {   // roads jump to the end of another road
     let best = null, near = 2.3;
     for (const end of openEnds(town.blocks)) {
@@ -2400,7 +2649,7 @@ function nudge(dx, dz) {
   sound(520, 600, 0.06, 0.06);
 }
 function turnPiece() {
-  turnNow = ((ghost ? ghost.r : turnNow) + 1) % 4;
+  turnNow = ((ghost ? ghost.r : turnNow) + 1) % 4; turnedByHand = true;
   sound(420, 640, 0.09, 0.08);
   if (!ghost) return;
   /* A long or uneven piece at the end of a road shows the next way it fits there. */
@@ -2696,11 +2945,11 @@ function drawBip() {
   for (const x of [-1, 1]) body.add(new L.SphereGeometry(0.1, 8, 6).scale(0.8, 1.9, 0.8), "#ffffff", [x * 0.46, 0.55, 0.04]).add(new L.SphereGeometry(0.13, 8, 6).scale(1, 0.55, 1.4), "#c9c4d6", [x * 0.17, 0.07, 0.07]);
   return [body.done(), drawFace(0.56).done()];
 }
-function drawFace(y, m = new Maker(), z = 0) {
-  for (const x of [-1, 1]) m.add(new L.SphereGeometry(0.135, 10, 8), "#ffffff", [x * 0.16, y + 0.14, z + 0.31]).add(new L.SphereGeometry(0.07, 8, 6), "#22202e", [x * 0.155, y + 0.15, z + 0.41]);
-  m.add(new L.SphereGeometry(0.07, 8, 6).scale(1.5, 0.7, 0.5), "#8c2f45", [0, y - 0.08, z + 0.39]);
-  m.box(0, y + 0.58, z, 0.05, 0.22, 0.05, "#7a4a2c", 0.01);
-  return m.add(new L.SphereGeometry(0.17, 8, 6).scale(1.35, 0.3, 0.75).rotateZ(0.45), "#57bf66", [0.16, y + 0.74, z]);
+function drawFace(y, m = new Maker(), z = 0, x0 = 0) {
+  for (const x of [-1, 1]) m.add(new L.SphereGeometry(0.135, 10, 8), "#ffffff", [x0 + x * 0.16, y + 0.14, z + 0.31]).add(new L.SphereGeometry(0.07, 8, 6), "#22202e", [x0 + x * 0.155, y + 0.15, z + 0.41]);
+  m.add(new L.SphereGeometry(0.07, 8, 6).scale(1.5, 0.7, 0.5), "#8c2f45", [x0, y - 0.08, z + 0.39]);
+  m.box(x0, y + 0.58, z, 0.05, 0.22, 0.05, "#7a4a2c", 0.01);
+  return m.add(new L.SphereGeometry(0.17, 8, 6).scale(1.35, 0.3, 0.75).rotateZ(0.45), "#57bf66", [x0 + 0.16, y + 0.74, z]);
 }
 function drawCar() {
   const body = new Maker().box(0, 0.42, 0, 1.02, 0.4, 2.0, "#ffffff", 0.12).box(0, 0.68, -0.72, 0.96, 0.3, 0.5, "#ffffff", 0.1).box(0, 0.64, 0.68, 0.9, 0.16, 0.6, "#ffffff", 0.07);
@@ -3250,6 +3499,10 @@ const PLANS = {
   /* An ice cream at the window, and a happy dance. */
   icecream: (thing, i) => { const spot = [-1 + i, 0.16, 1.6, Math.PI]; return [{ to: spot, jump: 1.4, long: 0.6 }, { to: spot, long: 2.5, hop: 3 }, { seat: (t) => [-1 + i, 0.16 + Math.abs(Math.sin(t * 5 + i)) * 0.6, 1.6, t * 4], long: 2.5, stay: true }]; },
   shop: () => goIn([0, 0.1, 2.6], [0, 0.1, 1], 1),
+  school: () => goIn([0, 0.1, 2.4], [0, 0.1, 1], 0.85),
+  firestation: () => goIn([2.4, 0.1, 1.4], [2.4, 0.1, -1], 0.8),
+  townhall: () => goIn([0, 0.75, 2], [0, 0.6, 0.8], 0.85),
+  market: (thing, i) => { const spot = [-2.65 + i * 2.65, 0.1, 0.95, Math.PI]; return [{ to: spot, jump: 1.4, long: 0.6 }, { to: spot, long: 3.5, hop: 4 }, { seat: (t) => [spot[0], 0.1 + Math.abs(Math.sin(t * 4 + i)) * 0.4, 1.3, t * 3], long: 2.5, stay: true }]; },
   tent: () => goIn([0, 0.1, 2.4], [0, 0.1, 0.8], 0.75),
   caravan: () => goIn([1.1, 0.1, 1], [0, 0.35, 1], 0.8, -Math.PI / 2),
   camper: () => goIn([2.1, 0.1, -0.9], [0.8, 0.4, -0.9], 0.8, -Math.PI / 2),
@@ -3440,6 +3693,8 @@ function play(x, y, hit) {
   const front = (p) => !hit || camera.position.distanceTo(p) < camera.position.distanceTo(hit.at) + 1.5;
   const train = trains.find((t) => t.rows.some((w) => near(w.p.clone().setY(w.p.y + 0.8), 1.8) && front(w.p)));
   if (train) { train.hop = 1; toot(); return true; }
+  const sign = signs.find((s) => s.visible && near(s.position.clone().setY(s.userData.board.position.y), 4) && front(s.position.clone().setY(s.userData.board.position.y)));
+  if (sign && townNow >= 0) { openCity(sign.userData.place); return true; }
   const bip = bips.find((b) => !b.home && !b.sky && near(b.p.clone().setY(b.p.y + 0.6), 1.3) && front(b.p));
   if (bip) { if (!bip.trick) bip.trick = 1; giggle(); return true; }
   if (balloon.visible && near(balloon.position.clone().setY(balloon.position.y + 3), 5) && front(balloon.position)) {
@@ -3484,6 +3739,11 @@ function play(x, y, hit) {
   else if (b.s === "campfire") { burst(at(1), 26, ["#ffd23f", "#ff9636", "#ff5f3f"], 3, 0.2, 1.5); [0, 1, 2, 3].forEach((i) => sound(noteAt([0, 4, 7, 12][i]), noteAt([0, 4, 7, 12][i]), 0.4, 0.09, "triangle", i * 0.22)); }
   else if (b.s === "mountain") { burst(at(9), 40, ["#ffffff", "#e6f3ff"], 5, 0.4, 5); sound(170, 60, 0.7, 0.16, "triangle"); [0, 1, 2].forEach((i) => sound(620, 540, 0.3, 0.06 / (i + 1), "sine", i * 0.42)); }   // yodel, and the echo
   else if (b.s === "shop") { burst(at(3.6), 16, ["#ea4f5c", "#ff9636", "#a4e38f"], 4, 0.3); [0, 1].forEach((i) => sound(1250, 1250, 0.09, 0.07, "square", i * 0.16)); }
+  else if (b.s === "school") { [0, 1, 2, 3].forEach((i) => sound(i % 2 ? 1180 : 940, i % 2 ? 1180 : 940, 0.35, 0.07, "sine", i * 0.2)); burst(at(4), 18, PARTY, 4, 0.26); giggle(); }
+  else if (b.s === "firestation") { for (let i = 0; i < 4; i++) sound(i % 2 ? 480 : 640, i % 2 ? 480 : 640, 0.32, 0.07, "triangle", i * 0.34); burst(at(3), 16, ["#ea4f5c", "#ffd23f", "#ffffff"], 4, 0.26); rush.delete(b.id); const u = clockOf(b) % 15; if (u < 5) extra.set(b.id, (extra.get(b.id) || 0) + 5 - u); }
+  else if (b.s === "townhall") { [7, 5, 3, 0].forEach((k, i) => sound(noteAt(k * 2) / 1.5, noteAt(k * 2) / 1.5, 0.7, 0.12, "sine", i * 0.42)); burst(at(6), 18, PARTY, 4, 0.28); }
+  else if (b.s === "skyscraper") { burst(at(17), 26, PARTY, 5, 0.34); [0, 2, 4, 6, 8, 10].forEach((k, i) => sound(noteAt(k + 6), noteAt(k + 6), 0.18, 0.08, "sine", i * 0.08)); }
+  else if (b.s === "market") { burst(at(2.4), 20, ["#ff9636", "#a4e38f", "#ff8bb0", "#ffd23f"], 4, 0.28); [0, 4, 2, 7].forEach((k, i) => sound(noteAt(k + 10), noteAt(k + 10), 0.16, 0.07, "triangle", i * 0.11)); }
   else if (b.s === "football") { burst(at(1), 20, PARTY, 4, 0.24); sound(2300, 2300, 0.4, 0.05); giggle(); }
   else if (b.s === "tent" || b.s === "caravan" || b.s === "camper") { giggle(); burst(at(2.4), 10, [colour, "#ffffff"], 2.4, 0.22, 3); }
   else if (b.s === "flats") { sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); burst(at(1), 8, [colour, "#ffffff"], 3, 0.22); }
@@ -3592,7 +3852,7 @@ on("spin-left", () => { goal.turn += Math.PI / 4; }); on("spin-right", () => { g
 on("grow", growIsland); on("shrink", shrinkIsland);
 /* The whole island, or everything there is in a mission. */
 function showAll() { const turn = goal.turn; Object.assign(goal, mission ? townView() : HOME_VIEW, mission ? { turn } : { turn, far: farMost() }); }
-on("whole", showAll);
+on("whole", showAll); on("album", () => openAlbum());
 on("goal-say", () => { if (mission) sayGoal(); }); on("help", help); $("help-text").textContent = tr("Help", "Ayuda");
 on("again", () => {
   if (!mission) return;
@@ -3616,7 +3876,7 @@ const PAGES = {
   blocks: [tr("Blocks", "Bloques"), "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]],
   roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
   tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop", "airport", "helipad", "rocket"]],
-  city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
+  city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "playground", "school", "market", "firestation", "townhall", "skyscraper", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
   fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
   mission: ["", "", []],   // the pieces of the mission that is open
   nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend", "lake", "waterfall", "mountain"]],
@@ -3634,6 +3894,8 @@ function showPiece() {
   follow();
 }
 function choose(s) {
+  if (lockedBy(s)) { sayLocked(s); return; }
+  turnedByHand = false;
   const change = tool !== s, kind = (id) => (ready(id) ? 1 : oneLook(id) ? 2 : 0), other = kind(tool) !== kind(s);
   tool = s;
   colour = colourOf(s);
@@ -3701,16 +3963,16 @@ function showPieces() {
   
   if (list.includes(tool) && !turnedPage) shelf[page] = Math.floor(list.indexOf(tool) / many);
   turnedPage = false;
-  const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many}${mission ? `${mission.M.id} ${mission.M.most ? leftOf(list[0]) : ""}` : ""}`;
+  const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many}${mission ? `${mission.M.id} ${mission.M.most ? leftOf(list[0]) : ""}` : GIFTS.filter(lockedBy).length}`;
   if (box.dataset.page !== now) {
     box.dataset.page = now;
-    box.innerHTML = list.slice(from, from + many).map((s) => `<button class="piece" data-s="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="">${mission && (mission.M.most || {})[s] ? `<u>${leftOf(s)}</u>` : ""}</button>`).join("") +
+    box.innerHTML = list.slice(from, from + many).map((s) => `<button class="piece${lockedBy(s) ? " locked" : ""}" data-s="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="">${mission && (mission.M.most || {})[s] ? `<u>${leftOf(s)}</u>` : ""}</button>`).join("") +
       (sets > 1 ? `<button class="piece" id="more" aria-label="${tr("More pieces", "Más piezas")}"><svg width="40" height="40" stroke-width="6"><path d="M14 7l13 13-13 13"/></svg><i>${Array.from({ length: sets }, (_, i) => (i === from / many ? "●" : "○")).join("")}</i></button>` : "");
     box.querySelectorAll("[data-s]").forEach((el) => el.addEventListener("click", () => { choose(el.dataset.s); el.blur(); }));
     if (sets > 1) on("more", () => { shelf[page] = (from / many + 1) % sets; turnedPage = true; sound(520, 700, 0.07, 0.07); showPieces(); trayLabels(); });
   }
   box.querySelectorAll("[data-s]").forEach((el) => { el.firstChild.src = pieceUrl(el.dataset.s); });
-  if (resizeSoon) { resizeSoon = false; resize(); draw(); }
+  sharp();
 }
 function trayLabels() {
   $("grow").hidden = save.step < LEARNED || !!mission; $("pad").hidden = save.step < 2 && !mission;
@@ -3735,6 +3997,7 @@ function labels() {
   $("sweep").hidden = !town.loose.length || !!(mission && mission.won) || !!falling || townNow < 0;
   $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 4h12v12H4z"/></svg>' + tr("Stop", "Parar") : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>' + tr("Bring it to life!", "¡Dale vida!");
   $("life").classList.toggle("on", alive);
+  $("album").hidden = !save.album.length; $("album").textContent = `📖 ${save.album.length}`;
   checkGoals();
 }
 
@@ -3899,7 +4162,7 @@ starCrowd.material = PART_LOOKS.lit;
 let stars = [];   // [x, y, z, taken]
 function openMission(M, again) {
   const now = save.missions.now, going = !again && now && now.id === M.id ? openBlocks(now.blocks) : [];
-  hero = null; document.body.classList.add("playing");
+  leaveMission(); document.body.classList.add("playing");
   mission = { M, fixed: new Set(), fell: 0, won: false, waiting: 0 };
   const own = M.start.map(missionBlock);
   mission.fixed = new Set(own.map(spotOf));
@@ -3919,7 +4182,7 @@ function openMission(M, again) {
   sayGoal();
 }
 const sayGoal = () => say(tr(...mission.M.say));
-function leaveMission() { mission = null; document.body.classList.remove("playing"); hero = null; stars = []; starCrowd.count = 0; $("goal").hidden = $("won").hidden = true; $("tray").hidden = $("build").hidden = false; $("hand").hidden = true; }
+function leaveMission() { mission = null; lookedAt = null; telling = []; clearTimeout(newsEnd); newsEnd = 0; clearTimeout(newsTimer); wished = null; wishTimer = performance.now() + 4000; $("news").hidden = $("wish").hidden = true; document.body.classList.remove("playing"); hero = null; stars = []; starCrowd.count = 0; $("goal").hidden = $("won").hidden = true; $("tray").hidden = $("build").hidden = false; $("hand").hidden = true; }
 /* The goals as pictures, with how many are done. */
 function showGoals() {
   const list = goalsOf(mission.M, town.blocks, { fell: mission.fell, dark });
@@ -4047,7 +4310,7 @@ function missionScreen() {
     /* The first two are open. The others open when enough of the group is done. */
     const open = i < 2 || done.has(M.id) || g.missions.slice(0, i).filter((o) => done.has(o.id)).length >= i - 1;
     return `<button class="mission${done.has(M.id) ? " done" : ""}" data-mission="${M.id}" ${open ? "" : "disabled"} aria-label="${tr(...M.say)}"><i>${i + 1}</i><img alt="" src="${pieceUrl(M.icon)}"><b>${done.has(M.id) ? "⭐" : open ? "" : "🔒"}</b></button>`; }).join("")}<em class="${groupDone(g) ? "" : "no"}">${g.hat}</em></section>`).join("")}</div>`;
-  if (resizeSoon) { resizeSoon = false; resize(); draw(); }
+  sharp();
   $("home").querySelectorAll("[data-mission]").forEach((el) => el.addEventListener("click", () => openMission(MISSIONS.find((M) => M.id === el.dataset.mission))));
 }
 /* The hats that the Bips won. They wear them in every town. */
@@ -4061,6 +4324,291 @@ const HATS = {
 const hatCrowds = GROUPS.map((g) => crowdOf(HATS[g.id](new Maker()).done(), MOST_BIPS + 2));
 let hatsWon = [];
 const countHats = () => { hatsWon = GROUPS.map((g, i) => (groupDone(g) ? i : -1)).filter((i) => i >= 0); };
+
+/* ---------- neighbourhoods: homes on a street get a path, a lamp, a name and wishes ---------- */
+const NAMES = [["Pancakeville", "Villatortita"], ["Puddlebury", "Villacharco"], ["Cloudberry", "Villanube"], ["Pickleport", "Puerto Pepinillo"], ["Wobbleton", "Villaflán"], ["Sockville", "Villacalcetín"], ["Bubbleton", "Villaburbuja"], ["Muffinham", "Villamagdalena"],
+  ["Giggleford", "Villarrisa"], ["Noodle Bay", "Bahía Fideo"], ["Starfield", "Villaestrella"], ["Popcorn Hill", "Monte Palomita"], ["Jellybean", "Villagominola"], ["Bananaton", "Villaplátano"], ["Snoozebury", "Villasiesta"], ["Cookie Corner", "Rincón Galleta"]];
+const STEP_NAMES = { village: [tr("a village", "un pueblo")], town: [tr("a town", "una villa")], city: [tr("a city", "una ciudad")], bigcity: [tr("a big city", "una gran ciudad")] };
+const WISHES = {
+  road: ["house", tr("There is no road to my house!", "¡No hay carretera hasta mi casa!")],
+  homes: ["house", tr("More friends want to live here! Build a home!", "¡Más amigos quieren vivir aquí! ¡Haz otra casa!")],
+  shop: ["shop", tr("I'm hungry, but there is no shop!", "¡Tengo hambre, pero no hay tienda!")],
+  green: ["tree", tr("Can we have trees or flowers?", "¿Nos pones árboles o flores?")],
+  play: ["playground", tr("I want to play! We need a playground.", "¡Quiero jugar! Necesitamos un parque infantil.")],
+  school: ["school", tr("I want to learn! We need a school.", "¡Quiero aprender! Necesitamos un colegio.")],
+  busstop: ["busstop", tr("I want to see my friends. We need a bus stop!", "Quiero ver a mis amigos. ¡Necesitamos una parada de autobús!")],
+  market: ["market", tr("Let's have a market, with little lamps!", "¡Queremos un mercado con lucecitas!")],
+  firestation: ["firestation", tr("Who can help us? We need a fire station!", "¿Quién nos ayuda? ¡Necesitamos un parque de bomberos!")],
+  townhall: ["townhall", tr("We need a town hall, with a big clock!", "¡Necesitamos un ayuntamiento con un reloj grande!")],
+  skyscraper: ["skyscraper", tr("Build something really, really tall!", "¡Haz algo muy, muy alto!")],
+};
+WISHES.road[0] = "road";
+/* A gift can be used after the step that brings it, in all the towns. */
+const lockedBy = (s) => { const step = STEPS.find((t) => t.gifts.includes(s)); return step && !save.album.includes(step.id) && !mission ? step.id : null; };
+let places = { list: [], street: new Map(), squares: new Map() }, demoCities = [], lookedAt = null;
+const cities = () => (mission ? [] : townNow >= 0 ? save.towns[townNow].cities : demoCities);
+
+/* Everything along the streets is drawn as three meshes: stones and lamp posts, the lamps, and their light at night. */
+const streetParts = [new L.Mesh(new L.BufferGeometry(), LOOKS[0]), new L.Mesh(new L.BufferGeometry(), PART_LOOKS.glow), new L.Mesh(new L.BufferGeometry(), PART_LOOKS.light)];
+streetParts[0].receiveShadow = true;
+for (const mesh of streetParts) { mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh); }
+const pathSquares = new Set();   // where the stones are
+function slab(m, x, y, z, w, h, d, colour) {
+  const [a, b, c, e] = [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], o = [x, y - 5, z];
+  m.face([a, b, c, e].map(([i, k]) => [i, y + h, k]), o, colour);
+  [[a, b], [b, c], [c, e], [e, a]].forEach(([p, q]) => m.face([[p[0], y, p[1]], [q[0], y, q[1]], [q[0], y + h, q[1]], [p[0], y + h, p[1]]], [x, y + h / 2, z], "#cbbf9f"));
+}
+function drawStreets() {
+  const stones = new Maker(), lamps = new Maker(), light = new Maker(), grid = gridOf(town.blocks);
+  pathSquares.clear();
+  let count = 0;
+  for (const n of places.list) for (const b of n.things) {
+    if (b.y || !FRONT.has(b.s)) continue;
+    const way = footpath(b, grid, places.squares);
+    if (!way || !way.length) continue;
+    way.forEach(([x, z], i) => { const k = key(x, 0, z); if (!pathSquares.has(k)) { pathSquares.add(k); slab(stones, x + 0.5 - WIDE / 2 + (rnd3(x * 7 + z) - 0.5) * 0.12, b.y * HALF + 0.015, z + 0.5 - DEEP / 2 + (rnd3(z * 5 + x) - 0.5) * 0.12, 0.84, 0.05, 0.8, i % 2 ? "#e9dfc6" : "#f3ead3"); } });
+    /* a lamp next to the path, where there is room */
+    const [x, z] = way[way.length - 1], [dx, dz] = DOOR[b.r], side = [[dz, dx], [-dz, -dx]].map(([i, k]) => [x + i, z + k]).find(([i, k]) => !grid.has(key(i, 0, k)) && !places.squares.has(key(i, 0, k)));
+    if (!side || count++ > 120) continue;
+    const px = side[0] + 0.5 - WIDE / 2 - (side[0] - x) * 0.2, pz = side[1] + 0.5 - DEEP / 2 - (side[1] - z) * 0.2, py = b.y * HALF;
+    stones.box(px, py + 0.55, pz, 0.1, 1.1, 0.1, "#5b5e78", 0.01).box(px, py + 1.52, pz, 0.42, 0.08, 0.42, "#5b5e78", 0.03);
+    lamps.box(px, py + 1.3, pz, 0.32, 0.36, 0.32, "#ffe9a8", 0.06);
+    light.add(new L.PlaneGeometry(4, 4).rotateX(-Math.PI / 2), "#ffffff", [px, py + 0.08, pz]);
+  }
+  [stones, lamps, light].forEach((m, i) => { streetParts[i].geometry.dispose(); streetParts[i].geometry = i === 2 ? flatLight(m) : m.done(); streetParts[i].visible = m.p.length > 0; });
+}
+/* The light needs its picture from corner to corner of each plane. */
+function flatLight(m) { const g = m.done(), uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < p.count; i += 6) { let x = Infinity, z = Infinity; for (let k = 0; k < 6; k++) { x = Math.min(x, p.getX(i + k)); z = Math.min(z, p.getZ(i + k)); } for (let k = 0; k < 6; k++) uv.setXY(i + k, (p.getX(i + k) - x) / 4, (p.getZ(i + k) - z) / 4); } return g; }
+
+/* The name of a neighbourhood is on a sign on a pole. It turns to the player, and a star comes with every step. */
+const signs = [], signPictures = new Map(), poleShape = new Maker().box(0, 0.5, 0, 0.18, 1, 0.18, "#8b8fa3", 0.02).done(), boardShape = new Maker().box(0, 0, 0, 5, 1.7, 0.22, "#a06c42", 0.1).done();
+function signLook(name, step) {
+  const k = name + step;
+  if (!signPictures.has(k)) signPictures.set(k, new L.MeshBasicMaterial({ map: paint(640, 208, (g) => {
+    g.fillStyle = "#fff8ea"; g.fillRect(0, 0, 640, 208);
+    g.fillStyle = "#33304a"; g.textAlign = "center"; g.textBaseline = "middle";
+    let big = 92; do { g.font = `bold ${big}px sans-serif`; big -= 4; } while (g.measureText(name).width > 590);
+    g.fillText(name, 320, 76); g.font = "62px sans-serif"; g.fillText("⭐".repeat(step), 320, 164);
+  }) }));
+  return signPictures.get(k);
+}
+function drawSigns() {
+  const list = places.list.filter((n) => n.city && n.step && n.city.at);
+  while (signs.length < list.length) {
+    const s = new L.Group(), pole = new L.Mesh(poleShape, LOOKS[0]), board = new L.Group(), wood = new L.Mesh(boardShape, LOOKS[0]), front = new L.Mesh(new L.PlaneGeometry(4.7, 1.5));
+    front.position.z = 0.13; pole.castShadow = wood.castShadow = true; board.add(wood, front); s.add(pole, board); s.userData = { pole, board, front };
+    scene.add(s); signs.push(s);
+  }
+  signs.forEach((s, i) => {
+    const n = list[i];
+    s.visible = !!n;
+    if (!n) return;
+    const [x, z] = n.city.at, { pole, board, front } = s.userData;
+    s.position.set(x + 0.5 - WIDE / 2, 0, z + 0.5 - DEEP / 2);
+    pole.scale.y = n.high; board.position.y = n.high + 0.8; front.material = signLook(tr(...NAMES[n.city.n]), n.step); s.userData.place = n;
+  });
+}
+/* A free square next to the street, near the middle of the homes. The sign stays there until something is built on it. */
+function signSpot(n, old) {
+  const grid = gridOf(town.blocks), free = (x, z) => x > -edge && z > -edge && x < WIDE + edge - 1 && z < DEEP + edge - 1 && !grid.has(key(x, 0, z)) && !grid.has(key(x, 1, z)) && !pathSquares.has(key(x, 0, z));
+  const byRoad = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => places.squares.get(key(x + a, 0, z + b)) === n.squareOf);
+  if (old && free(...old) && byRoad(...old)) return old;
+  const mid = n.homes.reduce(([x, z], b) => [x + b.x / n.homes.length, z + b.z / n.homes.length], [2, 5]);
+  let best = null, near = Infinity;
+  for (const r of n.roads) for (let x = r.x - 1; x <= r.x + size(r.s, r.r)[0]; x++) for (let z = r.z - 1; z <= r.z + size(r.s, r.r)[1]; z++) {
+    const far = Math.hypot(x - mid[0], z - mid[1]);
+    if (far < near && free(x, z) && byRoad(x, z)) { best = [x, z]; near = far; }
+  }
+  return best;
+}
+/* Finds the name that belongs to each neighbourhood, or gives it a new one. */
+function nameCities() {
+  const known = cities(), used = new Set(), grid = gridOf(town.blocks);
+  for (const n of [...places.list].sort((a, b) => b.step - a.step || b.homes.length - a.homes.length)) {
+    n.squareOf = n.roads.length ? places.squares.get(key(n.roads[0].x + (cells(n.roads[0].s, n.roads[0].r).find((c) => c.low) || { x: 0 }).x, 0, n.roads[0].z + (cells(n.roads[0].s, n.roads[0].r).find((c) => c.low) || { z: 0 }).z)) : null;
+    const close = (c) => c.at && n.roads.some((r) => { const [w, d] = size(r.s, r.r); return c.at[0] >= r.x - 5 && c.at[0] < r.x + w + 5 && c.at[1] >= r.z - 5 && c.at[1] < r.z + d + 5; });
+    let c = known.filter((k) => !used.has(k) && close(k)).sort((a, b) => b.l - a.l)[0];
+    if (!c) {
+      if (!n.step) continue;
+      const free = NAMES.map((_, i) => i).filter((i) => !known.some((k) => k.n === i));
+      c = { n: townNow < 0 ? 0 : free.length ? pick(free) : Math.floor(Math.random() * NAMES.length), l: 0, at: null };
+      known.push(c); if (known.length > 16) known.shift();
+    }
+    used.add(c); n.city = c;
+    if (n.step) c.at = signSpot(n, c.at) || c.at;
+    if (!c.at) continue;
+    /* above what stands around it */
+    let top = 3;
+    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) for (let y = 16; y > top; y--) if (grid.has(key(c.at[0] + x, y, c.at[1] + z))) top = y + 1;
+    n.high = Math.max(2, top * HALF + 0.3);
+  }
+}
+/* Runs after every change in the town. */
+let newsTimer = 0;
+function lookAround() {
+  if (lookedAt === town.blocks) return;
+  lookedAt = town.blocks;
+  if (mission) places = { list: [], street: new Map(), squares: new Map() }; else places = neighbourhoods(town.blocks);
+  drawStreets(); nameCities(); drawSigns();
+  clearTimeout(newsTimer);
+  if (townNow >= 0 && !mission && !testing) newsTimer = setTimeout(lookForNews, 950);
+}
+/* Something new: a neighbourhood that has grown, or a place for the album. */
+function lookForNews() {
+  if (townNow < 0 || mission || falling || testing) return;
+  const news = [], now = placesIn(town.blocks, places.list), fresh = now.filter((id) => !save.album.includes(id));
+  for (const n of places.list) if (n.city && n.step > n.city.l) { n.city.l = n.step; news.push({ id: STEPS[n.step - 1].id, name: tr(...NAMES[n.city.n]), n }); }
+  thankYou();
+  if (!news.length && !fresh.length) return;
+  save.album.push(...fresh);
+  for (const id of fresh) if (!news.some((x) => x.id === id) && STICKERS.find((s) => s.id === id).here) news.push({ id });
+  /* The last step is the best one, so the smaller ones are only in the album. */
+  tellNews(news.slice(-3).map((x) => ({ ...x, isNew: fresh.includes(x.id) })), fresh);
+  store(); labels(); showPieces(); trayLabels();
+}
+/* Drawing a small picture changes the size of the big one, so set it right again. */
+const sharp = () => { if (resizeSoon) { resizeSoon = false; resize(); draw(); } };
+const stickerPicture = (s) => s.pictures.map((p) => `<img alt="" src="${pieceUrl(p)}">`).join("");
+let telling = [], newsEnd = 0;
+function tellNews(list, fresh) { telling.push(...list); if (!newsEnd) nextNews(fresh); }
+function nextNews(fresh = []) {
+  const one = telling.shift(), box = $("news");
+  clearTimeout(newsEnd); newsEnd = 0;
+  box.hidden = !one;
+  if (!one) return;
+  const s = STICKERS.find((k) => k.id === one.id), step = STEPS.find((k) => k.id === one.id), gifts = step && one.isNew ? STEPS.slice(0, STEPS.indexOf(step) + 1).filter((k) => fresh.includes(k.id)).flatMap((k) => k.gifts) : [];
+  const words = step ? tr(`${one.name} is ${STEP_NAMES[one.id][0]} now!`, `¡${one.name} ya es ${STEP_NAMES[one.id][0]}!`) : tr(`A new sticker: ${s.name[0]}!`, `¡Pegatina nueva: ${s.name[1]}!`);
+  box.innerHTML = `<button id="news-sticker" class="sticker got">${stickerPicture(s)}</button><b>${words}</b>${gifts.length ? `<i>🎁</i>${gifts.map((g) => `<button class="gift" data-gift="${g}" aria-label="${tr(SHAPES[g].name, SPANISH_NAMES[g])}"><img alt="" src="${pieceUrl(g)}"></button>`).join("")}` : ""}`;
+  sharp();
+  on("news-sticker", () => { nextNews(); openAlbum(one.id); });
+  box.querySelectorAll("[data-gift]").forEach((el) => el.addEventListener("click", () => { nextNews(); suggest(el.dataset.gift, one.n || places.list[0]); }));
+  say(words + (gifts.length ? tr(" You have new things to build!", " ¡Tienes cosas nuevas para construir!") : ""));
+  [0, 4, 7, 12, 16].forEach((k, i) => sound(noteAt(k), noteAt(k), 0.32, 0.12, "triangle", i * 0.12));
+  const at = one.n && one.n.city && one.n.city.at ? new V(one.n.city.at[0] - WIDE / 2, 4, one.n.city.at[1] - DEEP / 2) : new V(goal.x, 4, goal.z);
+  for (let i = 0; i < 4; i++) setTimeout(() => burst(at.clone().add(new V((i - 1.5) * 4, i % 2, 0)), 30, PARTY, 7, 0.32), i * 240);
+  bipsCheer(null);
+  newsEnd = setTimeout(nextNews, gifts.length ? 13000 : 8000);
+}
+
+/* ---------- the album ---------- */
+function openAlbum(show) {
+  const got = new Set(save.album);
+  setGhost(null);
+  panel(`<h2>📖 ${tr("Stickers", "Pegatinas")} <small>${STICKERS.filter((s) => got.has(s.id)).length}/${STICKERS.length}</small></h2><div id="stickers">${STICKERS.map((s) => `<button class="sticker${got.has(s.id) ? " got" : ""}" data-sticker="${s.id}">${stickerPicture(s)}<b>${got.has(s.id) ? tr(...s.name) : "?"}</b></button>`).join("")}</div><p id="hint">${tr("Tap one!", "¡Toca una!")}</p>`);
+  sharp();
+  const tell = (id) => {
+    const s = STICKERS.find((k) => k.id === id), words = got.has(id) ? tr(`${s.name[0]}: ${s.hint[0]}.`, `${s.name[1]}: ${s.hint[1]}.`) : `${tr(...s.hint)}.`;
+    $("stickers").querySelectorAll("button").forEach((el) => el.classList.toggle("on", el.dataset.sticker === id));
+    $("hint").textContent = words;
+    return words;
+  };
+  $("panel").classList.add("wide");
+  $("stickers").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { say(tell(el.dataset.sticker)); el.blur(); }));
+  if (show) tell(show);
+}
+/* What a neighbourhood has and what it needs for the next step. */
+function openCity(n) {
+  const step = STEPS[n.step], name = tr(...NAMES[n.city.n]);
+  setGhost(null);
+  const words = step ? tr(`To be ${STEP_NAMES[step.id][0]}, ${name} needs:`, `Para ser ${STEP_NAMES[step.id][0]}, ${name} necesita:`) : tr(`${name} has everything. Wow!`, `${name} lo tiene todo. ¡Hala!`);
+  panel(`<div class="ask"><h2>${name} ${"⭐".repeat(n.step)}</h2><p>${words}</p><div id="needs">${step ? Object.entries(step.needs).map(([k, many]) => `<button data-need="${k}" class="${n.has[k] >= many ? "good" : ""}"><img alt="" src="${pieceUrl(WISHES[k][0])}">${n.has[k] >= many ? "✓" : `${n.has[k]}/${many}`}</button>`).join("") : "🏆"}</div></div>`);
+  sharp();
+  say(words.replace(/:$/, "."));
+  $("panel").querySelectorAll("[data-need]").forEach((el) => el.addEventListener("click", () => { $("panel").hidden = true; suggest(WISHES[el.dataset.need][0], n); }));
+}
+
+/* ---------- wishes: a Bip shows in a bubble what its street needs ---------- */
+let wished = null, wishTimer = 0;   // { need, n: how many there were, home }
+const bubble = $("wish");
+function nextWish() {
+  if (townNow < 0 || mission || falling || save.step < LEARNED || testing) return null;
+  const lost = town.blocks.filter((b) => !b.y && HOMES[b.s] && !places.street.has(b)), all = places.list.filter((n) => n.need).map((n) => ({ need: n.need, home: pick(n.homes.filter((b) => !b.y)) || n.homes[0], n }));
+  if (lost.length) all.push({ need: "road", home: pick(lost), n: null });
+  const near = (w) => { const p = middle(w.home); return Math.hypot(p.x - goal.x, p.z - goal.z); };
+  return all.sort((a, b) => near(a) - near(b))[0] || null;
+}
+function thankYou() {
+  if (!wished || !town.blocks.includes(wished.home)) { wished = null; return; }
+  const n = places.list.find((k) => k.homes.includes(wished.home)), better = wished.need === "road" ? !!n : n && n.has[wished.need] > wished.had;
+  if (!better) return;
+  const at = middle(wished.home); at.y = wished.home.y * HALF + SHAPES[wished.home.s].h * HALF + 0.5;
+  burst(at, 26, ["#ff5f8f", "#ff8bb0", "#ffd23f"], 4, 0.32, 5);
+  if (telling.length === 0 && !newsEnd) say(pick([tr("Thank you! Just what I wanted!", "¡Gracias! ¡Es justo lo que quería!"), tr("Yay! Now it's a nice place to live!", "¡Bien! ¡Qué bonito es vivir aquí!")]));
+  bipsCheer(null);
+  wished = null; wishTimer = performance.now() + 9000;
+}
+/* The bubble stays above the home. It hides when he is building there. */
+function placeWish(now) {
+  for (const s of signs) if (s.visible) s.userData.board.rotation.y = view.turn;
+  if (townNow < 0 || mission || falling || !$("panel").hidden || tool === "take") { bubble.hidden = true; return; }
+  if (wished && !town.blocks.includes(wished.home)) wished = null;
+  if (!wished && now > wishTimer) {
+    wishTimer = now + 1500;
+    const w = nextWish();
+    if (w) { wished = { ...w, had: w.n ? w.n.has[w.need] : 0 }; bubble.innerHTML = `<img alt="" src="${pieceUrl(WISHES[w.need][0])}">`; bubble.setAttribute("aria-label", WISHES[w.need][1]); sharp(); }
+  }
+  if (!wished) { bubble.hidden = true; return; }
+  const p = middle(wished.home); p.y = wished.home.y * HALF + SHAPES[wished.home.s].h * HALF + 0.3;
+  const [x, y] = onScreen(p), g = ghost && onScreen(ghostBox.position), busy = g && Math.hypot(g[0] - x, g[1] - y + 40) < 170;
+  bubble.hidden = busy || x < 220 || x > innerWidth - 220 || y < 70 || y > innerHeight - 180;
+  if (!bubble.hidden) bubble.style.transform = `translate(${Math.round(x - 42)}px, ${Math.max(80, Math.round(y - 92))}px)`;
+}
+bubble.addEventListener("click", () => {
+  if (!wished) return;
+  const { need, home } = wished;
+  say(WISHES[need][1]); giggle();
+  suggest(WISHES[need][0], places.list.find((n) => n.homes.includes(home)), home);
+});
+/* Takes a piece and shows a good place for it: next to the street, with the door to the road. */
+function suggest(s, n, home) {
+  if (lockedBy(s)) { sayLocked(s); return; }
+  page = Object.keys(PAGES).find((k) => k !== "mission" && PAGES[k][2].includes(s)) || page;
+  tool = s; colour = colourOf(s); turnedByHand = false;
+  setGhost(null); showPieces(); trayLabels();
+  const spot = SHAPES[s].ports ? (s === "road" && home ? roadTo(home) : n && streetEnd(s, n)) : n && spotByStreet(s, n, home);
+  if (spot) { setGhost(spot); follow(); return; }
+  /* No room next to the street: first it has to be longer. */
+  const more = n && !SHAPES[s].ports && streetEnd("road", n);
+  if (more) {
+    page = "roads"; tool = "road"; showPieces(); trayLabels(); setGhost(more); follow();
+    say(tr("This street is full. Make it longer!", "Esta calle está llena. ¡Hazla más larga!"));
+  } else {
+    showPiece();
+    if (n && !SHAPES[s].ports) say(tr("This street is full. Take something away, or find a place near it!", "Esta calle está llena. ¡Quita algo o busca un sitio cerca!"));
+  }
+}
+const streetEnd = (s, n) => { const mine = new Set(n.roads.flatMap((r) => ports(r).map(portKey))); for (const end of openEnds(town.blocks)) if (mine.has(portKey(end))) { const next = roadAt(end, s, turnNow); if (next) return next; } return null; };
+/* The first piece of a street in front of a home. */
+function roadTo(b) {
+  const [w, d] = size(b.s, b.r), [dx, dz] = DOOR[b.r], r = dx ? 0 : 1;
+  for (const gap of [1, 2, 0]) { const x = dx > 0 ? b.x + w + gap : dx < 0 ? b.x - 3 - gap : b.x + Math.floor(w / 2) - 1, z = dz > 0 ? b.z + d + gap : dz < 0 ? b.z - 3 - gap : b.z + Math.floor(d / 2) - 1; if (fits(gridOf(town.blocks), "road", r, x, 0, z)) return { s: "road", r, x, y: 0, z, c: colour, m: 0 }; }
+  return null;
+}
+function spotByStreet(s, n, home) {
+  const grid = gridOf(town.blocks), to = home ? middle(home) : new V(goal.x, 0, goal.z), first = DOOR.length;
+  /* The two ends of the street stay free, so that it can always grow. */
+  const mine = new Set(n.roads.flatMap((r) => ports(r).map(portKey))), keep = openEnds(town.blocks).filter((e) => mine.has(portKey(e))).map((e) => roadAt(e, "road", turnNow)).filter(Boolean);
+  let best = null, near = Infinity;
+  for (const road of n.roads) for (const c of cells(road.s, road.r)) if (c.low) for (let r = 0; r < first; r++) {
+    const [dx, dz] = DOOR[r], [w, d] = size(s, r), rx = road.x + c.x, rz = road.z + c.z;   // the door looks at the road
+    const x = dx < 0 ? rx + 2 : dx > 0 ? rx - 1 - w : rx - Math.floor(w / 2), z = dz < 0 ? rz + 2 : dz > 0 ? rz - 1 - d : rz - Math.floor(d / 2);
+    const far = Math.hypot(x + w / 2 - WIDE / 2 - to.x, z + d / 2 - DEEP / 2 - to.z);
+    if (far >= near || keep.some((k) => x < k.x + 3 && x + w > k.x && z < k.z + 3 && z + d > k.z) || !fits(grid, s, r, x, 0, z)) continue;
+    near = far; best = { s, r, x, y: 0, z, c: colour, m: 0 };
+  }
+  return best;
+}
+const FRONT = new Set(["house", "flats", "shop", "school", "market", "firestation", "townhall", "skyscraper", "icecream"]);   // these have a door or a window for the street
+let turnedByHand = false;
+/* The turn that brings the front of a piece to the nearest street, or null. */
+function faceStreet(s, x, z) {
+  if (turnedByHand || !FRONT.has(s) || mission || !places.squares.size) return null;
+  let best = null, near = 100;
+  for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) if (a * a + b * b < near && places.squares.has(key(Math.floor(x) + a, 0, Math.floor(z) + b))) { near = a * a + b * b; best = [a, b]; }
+  if (!best) return null;
+  return Math.abs(best[0]) > Math.abs(best[1]) ? (best[0] > 0 ? 3 : 1) : best[1] > 0 ? 0 : 2;
+}
+const sayLocked = (s) => { say({ village: tr("First make a village! Three homes on one street.", "¡Primero haz un pueblo! Tres casas en una calle."), town: tr("First make a town! Listen to the Bips.", "¡Primero haz una villa! Escucha a los Bips."), city: tr("First make a city! Listen to the Bips.", "¡Primero haz una ciudad! Escucha a los Bips.") }[lockedBy(s)]); sound(240, 180, 0.15, 0.12, "triangle"); };
 
 /* ---------- the first steps ---------- */
 /* The first time, a hand shows what to press next, and the voice says it. From the first block to a town with cars in about a minute.
@@ -4206,7 +4754,7 @@ function exampleTown() {
 /* ---------- for grown-ups ---------- */
 const plural = (n) => tr(`${n} block`, `${n} bloque`) + (n === 1 ? "" : "s");
 const summary = (s) => s.towns.map((t, i) => `${tr("town", "ciudad")} ${i + 1}: ${plural(t.blocks.length + t.loose.length)}`).join(", ");
-function panel(html) { $("panel").innerHTML = `<div>${html}</div>`; $("panel").hidden = false; }
+function panel(html) { $("panel").classList.remove("wide"); $("panel").innerHTML = `<div>${html}</div>`; $("panel").hidden = false; }
 function grownUps() {
   panel(`<h2>${tr("Grown-ups", "Para mayores")}</h2>
     <p>${tr(`The towns stay in this browser (${summary(save)}). Save a backup file to keep a copy.`, `Las ciudades se guardan en este navegador (${summary(save)}). Guarda una copia en un archivo para no perderlas.`)}</p>
@@ -4375,6 +4923,7 @@ function frame(now) {
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
   moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveMission(dt); moveBits(dt);
   dirty = true;   // the clouds always drift
+  placeWish(now);
   if (ghost) { ghostBox.children[0].position.y = 0.16 + Math.sin(now / 260) * 0.1; dirty = true; }
   draw();
   /* If the pictures come too slowly, move the shadows less often and make the picture a little less sharp. */
