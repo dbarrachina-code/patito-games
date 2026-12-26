@@ -15,6 +15,9 @@
   body.go { background: linear-gradient(#bfe0ff, #cfd3dc 80%); background-attachment: fixed; }
   body.house { background: linear-gradient(#d9ccff, #fbe4f2 80%); background-attachment: fixed; }
   body.party { background: linear-gradient(#ff9fc4, #ffe48a 80%); background-attachment: fixed; }
+  body.paint { background: linear-gradient(#ffd6a8, #ffb9dd 80%); background-attachment: fixed; }
+  body.song { background: linear-gradient(#c5c9ff, #bdf0e4 80%); background-attachment: fixed; }
+  body.garden { background: linear-gradient(#9fdcff, #a5e07c 80%); background-attachment: fixed; }
   .panel { max-width: 1080px; margin: 0 auto; background: #fffdf6; border: 6px solid #0f8b8d; border-radius: 28px; padding: 10px 20px 14px; }
   h1 { font-size: 38px; margin: 0; color: #0b7476; }
   h2 { font-size: 26px; margin: 4px 0; }
@@ -36,11 +39,12 @@
   .wear { width: 92px; padding: 5px; background: #fff; border: 5px solid #cfe6e6; font-size: 34px; min-height: 92px; }
   .wear.on { border-color: #ffb400; background: #fff4d0; }
   .wear svg { width: 100%; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
-  .chapter { border-radius: 20px; padding: 6px 8px; background: #dff5cf; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 8px; margin: 6px 0 0; }
+  .chapter { border-radius: 20px; padding: 5px 8px; background: #dff5cf; }
   .chapter.food { background: #ffe9c4; } .chapter.go { background: #dbe8f9; } .chapter.house { background: #e8defc; } .chapter.party { background: #ffdbe8; }
+  .chapter.paint { background: #ffe5cc; } .chapter.song { background: #dfe1ff; } .chapter.garden { background: #d3f0ff; }
   .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; }
-  .chapter h2 svg { width: 64px; height: 64px; }
+  .chapter h2 svg { width: min(64px, 8.5dvh); height: min(64px, 8.5dvh); }
   .level { width: 66px; padding: 6px 0; margin: 3px; line-height: 1.15; background: #0f7f81; }
   .level small { font-size: 20px; }
 
@@ -68,6 +72,16 @@
   .cell { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .cell .opt { padding: calc(var(--size) * .08) 4px; }
   .letter .opt { width: min(150px, 25dvh); min-height: min(150px, 25dvh); font-size: min(96px, 16dvh); }
+  .pot .opt { width: min(190px, 30dvh, calc(var(--size))); padding: 2px; }
+  .rhyme { --size: min(215px, 33dvh, calc((min(100vw, 1240px) - 290px) / var(--n) - 18px)); }
+  .rhyme .cell { gap: 6px; } .rhyme .cell .opt { padding: 0 4px 2px; line-height: 1; font-size: min(calc(var(--size) * .2), calc(var(--size) * 1.4 / var(--letters, 1))); } .rhyme .ear { font-size: 26px; padding: 4px 14px; }
+  .slots { display: flex; gap: 8px; }
+  .slots i { font-style: normal; font-weight: bold; font-size: min(12dvh, 84px); line-height: 1.2; width: 1.05em; border-radius: 18px; background: #fff; border: 5px dashed #33294a; color: #c9c3d6; }
+  .slots i.next { border-color: #ff8a00; } .slots i.fill { border-style: solid; color: #33294a; }
+  .spell { --size: min(150px, 25dvh, calc((min(100vw, 1240px) - 290px) / var(--n) - 18px)); }
+  .spell .opt { min-height: var(--size); padding: 0; font-size: min(96px, calc(var(--size) * .66)); }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
   .opt.no { opacity: .22; transform: scale(.8); }
   .opt.pick { border-color: #ffb400; background: #fff1c2; transform: scale(1.06); }
   .opt.yes { border-color: #2fa35e; background: #e5fae0; animation: yes 1s 2; }
@@ -190,8 +204,33 @@ const HOUSE = {
   pot: { word: tr("pot", "olla"), joke: tr("The pot has noodle hair!", "¡La olla tiene pelo de fideos!"), art: `<path d="M20 44 Q8 40 12 24 Q18 6 34 14 Q42 0 56 8 Q72 0 78 14 Q94 20 84 44Z" fill="#ffe08a"/><path d="M22 42 Q20 26 32 24 Q40 26 38 42 M40 42 Q36 16 52 18 Q62 20 58 42 M62 42 Q62 24 74 26 Q82 30 78 42 M12 40 Q4 52 12 62 M88 40 Q98 50 90 60" fill="none" stroke="#e0a800" stroke-width="3.500"/><path d="M14 44 H86 V80 Q86 94 72 94 H28 Q14 94 14 80Z" fill="#7d8aa5"/><path d="M14 54 H4 V64 H14 M86 54 H96 V64 H86" fill="#54465e"/><circle cx="44" cy="9" r="7" fill="#c95a3a"/>${eyes(38, 62, 60, 8, 0, 1)}${laugh(50, 73, 10, 11)}` },
 };
 
+/* Chapter 7: things that rhyme with the others. Chapter 8: things in the garden. */
+const RHYMING = {
+  spoon: { word: "spoon", art: `<path d="M44 46 H56 L60 94 H40Z" fill="#c9ccd8"/><ellipse cx="50" cy="28" rx="25" ry="27" fill="#e4e7f0"/>${eyes(41, 59, 24, 7, 0, 1)}${laugh(50, 34, 9, 10)}` },
+  star: { word: "star", art: `<path d="M50 4 L63 36 L97 39 L71 61 L79 95 L50 77 L21 95 L29 61 L3 39 L37 36Z" fill="#ffd23f"/>${eyes(41, 59, 46, 7, 0, 1)}${laugh(50, 57, 9, 10)}` },
+  snake: { word: "snake", art: `<path d="M12 84 H70 Q90 84 90 70 Q90 56 70 56 H34 Q18 56 18 42 Q18 30 40 30" fill="none" stroke-width="21"/><path d="M12 84 H70 Q90 84 90 70 Q90 56 70 56 H34 Q18 56 18 42 Q18 30 40 30" fill="none" stroke="#69c24e" stroke-width="15"/><path d="M26 77 v14 M44 77 v14 M62 77 v14 M56 49 v14 M40 49 v14" stroke="#2f8a3c" stroke-width="4"/><ellipse cx="56" cy="24" rx="24" ry="19" fill="#7fd662"/>${eyes(48, 65, 18, 7, 1, 1)}<path d="M46 32 Q58 40 72 30 M79 26 H90 L96 21 M90 26 L96 31" fill="none"/>` },
+  pato: { word: "pato", art: `<path d="M14 62 Q4 50 6 40 Q18 48 28 50 Q60 44 76 56 Q92 74 74 88 Q50 98 30 88 Q14 80 14 62Z" fill="#ffd83d"/><path d="M34 66 Q48 82 62 64 Q48 56 34 66Z" fill="#ffb52e"/><circle cx="70" cy="30" r="22" fill="#ffd83d"/><path d="M64 10 Q58 -2 68 3 Q74 -4 76 9" fill="#ffd83d"/>${eyes(64, 79, 26, 6, 1, 0)}<path d="M66 38 Q84 30 98 38 Q88 48 66 38Z" fill="#ff8a2a"/>` },
+  gorro: { word: "gorro", art: `<path d="M16 68 Q14 20 50 20 Q86 20 84 68Z" fill="#3f8fe0"/><path d="M18 50 L30 40 L40 50 L50 40 L60 50 L70 40 L82 50" fill="none" stroke="#fff" stroke-width="5"/><rect x="8" y="64" width="84" height="24" rx="11" fill="#ff5c7a"/><path d="M24 66 v20 M38 66 v20 M62 66 v20 M76 66 v20" stroke="#fff"/><circle cx="50" cy="13" r="12" fill="#fff"/>` },
+  caracol: { word: "caracol", art: `<path d="M8 90 Q4 78 20 78 H64 Q74 78 74 58 Q74 40 86 40 Q98 42 96 60 Q94 90 70 90Z" fill="#ffd9a0"/><circle cx="42" cy="54" r="28" fill="#ff8a5c"/><path d="M42 54 q6 -6 8 2 t-12 8 t-10 -14 t18 -10 t18 18" fill="none" stroke="#fff" stroke-width="5"/><path d="M82 42 L78 26 M90 42 L94 26" fill="none"/>${eye(77, 22, 7, 1, 1)}${eye(94, 22, 7, -1, 1)}${smile(87, 58, 6, 4)}` },
+  camión: { word: "camión", art: `<rect x="4" y="22" width="58" height="54" rx="5" fill="#ffc93c"/><path d="M62 38 H80 Q88 40 92 54 L96 58 V76 H62Z" fill="#3fb6e8"/><path d="M68 44 H78 Q84 46 86 56 H68Z" fill="#d6f1ff"/>${wheel(22, 80, 11)}${wheel(50, 80, 11)}${wheel(80, 80, 11)}${eyes(24, 42, 42, 8, 1, 1)}${laugh(33, 55, 10, 11)}` },
+  delfín: { word: "delfín", art: `<path d="M6 60 Q18 22 56 24 Q50 8 64 6 Q68 18 72 30 Q90 42 88 70 L98 86 L82 84 L68 94 L74 74 Q66 56 46 58 Q30 62 20 60 Q8 68 2 64Z" fill="#5fa8e8"/><path d="M20 60 Q44 48 66 60 Q56 56 46 58 Q30 62 20 60Z" fill="#dff0ff"/><path d="M44 58 Q42 74 52 76 Q58 66 56 58Z" fill="#4b8fd0"/>${eye(34, 42, 7, -1, 1)}<path d="M8 58 Q18 58 26 52" fill="none"/>` },
+  campana: { word: "campana", art: `<path d="M42 14 Q42 4 50 4 Q58 4 58 14" fill="none" stroke-width="5"/><circle cx="50" cy="86" r="10" fill="#e8903a"/><path d="M12 78 Q24 66 24 44 Q26 14 50 14 Q74 14 76 44 Q76 66 88 78Z" fill="#ffd23f"/>${eyes(40, 60, 42, 8, 0, 1)}${laugh(50, 56, 10, 12)}<path d="M6 40 Q0 50 6 60 M94 40 Q100 50 94 60" fill="none"/>` },
+  calabaza: { word: "calabaza", art: `<path d="M50 24 Q46 10 58 4" fill="none" stroke="#3f8a3c" stroke-width="8"/><ellipse cx="24" cy="58" rx="20" ry="30" fill="#ff9430"/><ellipse cx="76" cy="58" rx="20" ry="30" fill="#ff9430"/><ellipse cx="50" cy="58" rx="27" ry="35" fill="#ffa64d"/>${eyes(39, 61, 50, 8, 0, 1)}<path d="M30 66 Q50 74 70 66 Q66 84 50 84 Q34 84 30 66Z" fill="#8c2f45"/><path d="M42 70 v8 h7 v-7Z" fill="#fff" stroke-width="2"/>` },
+  boca: { word: "boca", art: `<path d="M4 44 Q24 14 42 26 Q50 32 58 26 Q76 14 96 44 Q80 90 50 90 Q20 90 4 44Z" fill="#ff5c7a"/><path d="M16 46 Q50 34 84 46 Q74 76 50 76 Q26 76 16 46Z" fill="#8c2f45"/><path d="M28 42 H72 L68 54 H32Z" fill="#fff"/><path d="M41 41 v13 M50 40 v14 M59 41 v13" stroke-width="2"/><ellipse cx="50" cy="69" rx="16" ry="8" fill="#ff9db0" stroke="none"/>` },
+};
+const GARDEN = {
+  sun: { word: tr("sun", "sol"), joke: tr("The sun is hot, hot, hot!", "¡Qué calor hace al sol!"), art: `<path d="M50 2 V14 M50 86 V98 M2 50 H14 M86 50 H98 M16 16 L25 25 M84 16 L75 25 M16 84 L25 75 M84 84 L75 75" stroke="#ff9d2e" stroke-width="7"/><circle cx="50" cy="50" r="31" fill="#ffd23f"/><g fill="#2a2140"><rect x="24" y="38" width="23" height="15" rx="6"/><rect x="53" y="38" width="23" height="15" rx="6"/><path d="M47 42 H53"/></g>${laugh(50, 60, 11, 11)}` },
+  log: { word: tr("log", "tronco"), joke: tr("Shh! The log is asleep!", "¡Chis! ¡El tronco está dormido!"), art: `<path d="M70 34 L82 16" stroke-width="13"/><path d="M70 34 L82 16" stroke="#a8713d" stroke-width="7"/><path d="M82 16 Q98 4 98 18 Q92 26 82 16Z" fill="#6cc05a"/><path d="M26 32 H78 Q94 34 94 56 Q94 80 78 82 H26Z" fill="#a8713d"/><path d="M58 44 H80 M62 72 H84 M66 58 H76" stroke="#7a4e27" stroke-width="4"/><ellipse cx="27" cy="57" rx="22" ry="26" fill="#f0cf9a"/><path d="M15 52 q5 5 10 0 M31 52 q5 5 10 0" fill="none"/><ellipse cx="28" cy="68" rx="5" ry="6" fill="#8c2f45"/><path d="M42 18 h10 l-10 11 h10 M28 6 h7 l-7 8 h7" fill="none" stroke="#6a86e8"/>` },
+  mud: { word: tr("mud", "barro"), joke: tr("Splash! Jump in the mud!", "¡Chof! ¡Salta en el barro!"), art: `<path d="M4 74 Q2 60 22 60 Q36 52 54 58 Q74 52 82 62 Q98 62 97 76 Q92 94 50 94 Q8 94 4 74Z" fill="#8a5a34"/><path d="M28 6 H46 V52 H62 Q70 60 66 70 H28Z M58 2 H76 V44 H88 Q96 52 92 62 H58Z" fill="#ffd23f"/><path d="M28 16 H46 M58 12 H76" stroke="#e0353f" stroke-width="5"/><path d="M18 78 Q22 62 38 68 Q52 60 66 68 Q84 58 92 72 Q80 84 56 82 Q30 86 18 78Z" fill="#8a5a34"/><g fill="#8a5a34"><circle cx="12" cy="44" r="6"/><circle cx="18" cy="26" r="4"/><circle cx="50" cy="42" r="4"/><circle cx="92" cy="30" r="5"/></g><path d="M24 84 Q34 90 48 86" fill="none" stroke="#b98a5e" stroke-width="4"/>` },
+  leaf: { word: tr("leaf", "hoja"), joke: tr("Whee! The leaf can fly!", "¡Yupi! ¡La hoja vuela!"), art: `<path d="M14 90 L34 68" stroke="#3f8a3c" stroke-width="7"/><path d="M28 74 Q8 24 88 8 Q100 78 28 74Z" fill="#6cc05a"/><path d="M34 68 L76 22 M46 56 L42 38 M56 45 L74 50" fill="none" stroke="#3f8a3c"/>${eyes(48, 66, 40, 7, 1, 0)}${laugh(56, 52, 8, 9)}<path d="M4 30 H16 M2 44 H12 M84 88 H96" stroke="#9ab8d8" stroke-width="4"/>` },
+  moon: { word: tr("moon", "luna"), joke: tr("Good night, moon!", "¡Buenas noches, luna!"), art: `<path d="M62 6 Q22 8 20 50 Q22 92 62 94 Q82 92 90 78 Q54 78 54 48 Q54 20 84 16 Q76 6 62 6Z" fill="#ffe9a0"/><path d="M30 46 q5 6 10 0" fill="none"/><path d="M36 64 q6 5 11 0" fill="none"/><path d="M58 8 Q30 -2 18 28 L8 44 Q30 40 58 8Z" fill="#6a86e8"/><circle cx="8" cy="46" r="6" fill="#fff"/><path d="M80 34 l3 7 l7 1 l-5 5 l1 7 l-6 -4 l-6 4 l1 -7 l-5 -5 l7 -1Z" fill="#ffd23f" stroke-width="2"/>` },
+  tree: { word: tr("tree", "árbol"), joke: tr("Hello! I am a tall tree!", "¡Hola! ¡Soy un árbol muy alto!"), art: `<path d="M40 56 H60 L66 96 H34Z" fill="#a8713d"/><path d="M50 4 Q74 2 76 22 Q96 26 88 46 Q84 64 62 58 Q50 68 38 58 Q14 64 12 44 Q6 26 24 22 Q28 2 50 4Z" fill="#58b34a"/><g fill="#e5444b" stroke-width="2"><circle cx="24" cy="44" r="5"/><circle cx="78" cy="38" r="5"/><circle cx="50" cy="13" r="5"/></g>${eyes(40, 60, 32, 8, 0, 1)}${laugh(50, 43, 9, 10)}` },
+  rock: { word: tr("rock", "roca"), joke: tr("The rock has green hair!", "¡La roca tiene el pelo verde!"), art: `<path d="M8 90 Q2 66 16 48 L34 28 L62 24 L84 42 Q98 62 92 90Z" fill="#a7adbf"/><path d="M62 24 L70 44 L92 60 M70 44 L58 50" fill="none" stroke="#7f869c"/><path d="M24 40 Q18 14 28 22 Q30 6 40 18 Q46 0 52 16 Q64 4 62 20 Q76 14 72 34 Q60 26 48 32 Q34 30 24 40Z" fill="#6cc05a"/>${eyes(38, 62, 60, 8, 1, 0)}<path d="M40 77 H60" fill="none"/>` },
+  cloud: { word: tr("cloud", "nube"), joke: tr("Oops! The cloud made rain!", "¡Uy! ¡La nube hace pipí!"), art: `<path d="M20 64 Q2 62 6 46 Q8 34 22 34 Q24 12 46 14 Q62 14 66 28 Q90 24 94 46 Q94 64 76 64Z" fill="#fff"/>${eyes(40, 60, 40, 7, 0, 1)}<ellipse cx="50" cy="54" rx="5" ry="5" fill="#8c2f45"/><g fill="#5bc4f5" stroke-width="2"><path d="M24 74 q-7 11 0 13 q7 -2 0 -13Z M44 80 q-7 11 0 13 q7 -2 0 -13Z M64 74 q-7 11 0 13 q7 -2 0 -13Z M82 80 q-7 11 0 13 q7 -2 0 -13Z"/></g>` },
+};
+
 /* Spanish: el gato, la vaca; un gato, una vaca. */
-const LA = ["gallina", "vaca", "abeja", "rana", "mermelada", "empanada", "nuez", "tarta", "leche", "pera", "furgoneta", "bici", "cama", "taza", "caja", "bolsa", "llave", "olla"];
+const LA = ["gallina", "vaca", "abeja", "rana", "mermelada", "empanada", "nuez", "tarta", "leche", "pera", "furgoneta", "bici", "cama", "taza", "caja", "bolsa", "llave", "olla", "hoja", "luna", "roca", "nube", "campana", "calabaza", "boca"];
 const the = (word) => `${LA.includes(word.split(" ")[0]) ? "la" : "el"} ${word}`, a = (word) => `${LA.includes(word.split(" ")[0]) ? "una" : "un"} ${word}`;
 /* The drawings by their word in the chosen language. The first levels use the first words, so in Spanish the short words go first. */
 const byWord = (list) => Object.fromEntries((spanish ? Object.values(list).sort((x, y) => x.word.length - y.word.length) : Object.values(list)).map((d) => [d.word, d]));
@@ -201,6 +240,24 @@ const picture = (d) => draw(d.art + (d.extra || ""));
 /* An animal on a thing, for chapter 5. */
 const mixed = (a, thing) => draw(`<g transform="translate(19 39) scale(.62)">${thing.art}</g><g transform="translate(23 ${39 + thing.seat * 0.62 - 96 * 0.54 + 3}) scale(.54)">${a.art}</g>`);
 
+/* Words that sound the same at the end, and a line for each pair. */
+const RHYMES = spanish ? [
+  [ANIMALS.cat, RHYMING.pato, "¡El gato y el pato!"], [HOUSE.sock, RHYMING["delfín"], "¡Un delfín con calcetín!"], [ANIMALS.fox, RHYMING.gorro, "¡Un zorro con gorro!"], [GARDEN.rock, RHYMING.boca, "¡Una roca en la boca!"],
+  [GARDEN.sun, RHYMING.caracol, "¡Un caracol al sol!"], [FOOD.ham, RHYMING["camión"], "¡Un jamón en el camión!"], [ANIMALS.frog, RHYMING.campana, "¡La rana toca la campana!"], [HOUSE.cup, RHYMING.calabaza, "¡Una taza en la calabaza!"],
+] : [
+  [ANIMALS.cat, HOUSE.hat, "A big hat for the cat!"], [ANIMALS.fox, HOUSE.box, "A fox in a box!"], [ANIMALS.bee, GARDEN.tree, "A bee in a tree!"], [HOUSE.sock, GARDEN.rock, "A sock on a rock!"],
+  [ANIMALS.frog, GARDEN.log, "A frog on a log!"], [GARDEN.moon, RHYMING.spoon, "The moon has a spoon!"], [GO.car, RHYMING.star, "A car on a star!"], [FOOD.cake, RHYMING.snake, "A cake for a snake!"],
+];
+
+/* Chapter 6: the colors, and the animals without their color. In Spanish the word changes: gato rojo, vaca roja. */
+const PAINTS = { red: "#f0474f", blue: "#4a8df0", green: "#4fb94a", yellow: "#ffd92e", pink: "#ff8fc4", purple: "#9a62dd" };
+const PAINT_ES = { red: ["rojo", "roja"], blue: ["azul", "azul"], green: ["verde", "verde"], yellow: ["amarillo", "amarilla"], pink: ["rosa", "rosa"], purple: ["morado", "morada"] };
+const paintWord = (color, animal) => tr(color, PAINT_ES[color][LA.includes(animal) ? 1 : 0]);
+const COATS = { cat: ["#8ea4c8"], dog: ["#c98a54"], pig: ["#ffb0c4", "#ff8fa8"], hen: ["#f08a4b", "#d9663a"], fox: ["#f0732e"], bee: ["#ffd02e"], frog: ["#6cc94f", "#5cb84c"] };
+const TO_PAINT = byWord(Object.fromEntries(Object.keys(COATS).map((id) => [id, { ...ANIMALS[id], id }])));
+const painted = (d, color) => draw(COATS[d.id].reduce((art, coat) => art.replaceAll(coat, color || "#fff"), d.art));
+const paintPot = (color) => draw(`<path d="M18 36 Q50 -20 82 36" fill="none" stroke-width="5"/><path d="M14 36 H86 L78 92 H22Z" fill="#e4e9f4"/><ellipse cx="50" cy="36" rx="36" ry="11" fill="${color}"/><path d="M24 42 V66 Q29 76 34 66 V56 Q39 50 44 56 V76 Q50 86 56 76 V44Z" fill="${color}"/>`);
+
 /* Bo, a small shaggy yak in yellow boots. */
 const WEAR = {
   none: "",
@@ -208,6 +265,9 @@ const WEAR = {
   spoon: `<path d="M34 22 Q34 -2 60 -2 Q86 -2 86 22Z" fill="#c9ccd8"/><path d="M28 22 H92" stroke-width="6"/><circle cx="60" cy="-5" r="5" fill="#e0353f"/><path d="M74 0 L92 -12" stroke="#e8903a" stroke-width="6"/>`,
   wheel: `<path d="M36 22 Q36 -4 60 -4 Q84 -4 84 22Z" fill="#e8483f"/><path d="M30 22 H98 Q96 14 84 14 H36Z" fill="#e8483f"/><path d="M60 -4 V22" stroke="#fff" stroke-width="7"/><circle cx="60" cy="-7" r="4" fill="#ffd23f"/>`,
   pants: `<path d="M32 26 V4 H88 V26 L72 28 L60 16 L48 28Z" fill="#fff"/><path d="M32 8 H88" stroke="#ff5c7a" stroke-width="5"/><g fill="#5b9df0" stroke="none"><circle cx="43" cy="18" r="3.500"/><circle cx="77" cy="18" r="3.500"/><circle cx="60" cy="13" r="2.500"/></g>`,
+  flower: `<path d="M60 24 V-2" stroke="#3f8a3c" stroke-width="7"/><path d="M36 26 Q60 10 84 26Z" fill="#c9764a"/><g fill="#ff8fc4"><circle cx="48" cy="-10" r="8"/><circle cx="72" cy="-10" r="8"/><circle cx="53" cy="2" r="8"/><circle cx="67" cy="2" r="8"/><circle cx="60" cy="-14" r="7"/></g><circle cx="60" cy="-6" r="6" fill="#ffd23f"/>`,
+  banana: `<path d="M58 -14 H66 L68 -4 Q96 10 98 30 Q84 34 76 22 Q72 32 60 30 Q48 32 44 22 Q36 34 22 30 Q26 8 56 -4Z" fill="#ffe14d"/><path d="M62 -2 V28 M58 0 Q46 8 44 22 M66 0 Q76 8 76 22" fill="none" stroke="#c9a21a"/>`,
+  propeller: `<path d="M34 24 Q34 0 60 0 Q86 0 86 24Z" fill="#ffd23f"/><path d="M60 0 Q48 6 47 24 H73 Q72 6 60 0Z" fill="#e0353f"/><path d="M60 0 V-9" stroke-width="5"/><ellipse cx="42" cy="-11" rx="17" ry="6" fill="#5b9df0"/><ellipse cx="78" cy="-11" rx="17" ry="6" fill="#5b9df0"/>`,
   crown: `<path d="M34 24 L30 -6 L46 8 L60 -12 L74 8 L90 -6 L86 24Z" fill="#ffd23f"/><g fill="#e0353f"><circle cx="46" cy="17" r="3.500"/><circle cx="60" cy="15" r="4.500"/><circle cx="74" cy="17" r="3.500"/></g>`,
 };
 const FACES = {
@@ -232,6 +292,9 @@ const bo = (face, wear, width) => `<svg class="bo" width="${width}" viewBox="0 -
      pairs   put every word with its picture
      letter  a letter of the word is gone, click it
      mix     read a few words ("cat on a bus"), click the right silly picture
+     paint   read "blue pig", click the paint; with "words", see a blue pig and click the word
+     rhyme   click the picture that sounds the same at the end; "pool" counts pairs
+     spell   click the letters of the word in order; "ghost" shows them in grey, "more" adds letters that are not in the word
    Each level: pool = how many words of the chapter it uses, rounds, n = how many answers to choose from.
    "read" levels don't say the word at once: the child tries to read first. "close" levels use words that look alike.
    A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
@@ -286,6 +349,33 @@ const CHAPTERS = [
       B: [[14, 14, 11, _, 14, _, 18, _, 16, 16, 13, _, 9, _, _, _, 11, 11, 7, _, 11, _, 14, _, 9, _, 13, _, 16, _, _, _], [11, 9, 7, 9]],
     }, "AABA", { beat: 0.16, bar: 8, volume: 0.28, voice: "bell", minor: [11], low: [0, 4], chord: [2, 6] }),
   },
+  {
+    name: tr("Splat! Colors!", "¡Plaf! ¡Colores!"), body: "paint", way: "paint", words: TO_PAINT, icon: tr("frog", "rana"), prize: "flower",
+    story: tr("Oh no! The animals are all white! Read the color. Click the paint!", "¡Oh, no! ¡Los animales están blancos! Lee el color. ¡Toca la pintura!"),
+    levels: [{ pool: 7, rounds: 4, n: 2 }, { pool: 7, rounds: 5, n: 3 }, { pool: 7, rounds: 5, n: 4, read: true }, { pool: 7, rounds: 6, n: 3, words: true }],
+    tune: tune({
+      A: [[4, _, 7, _, 11, 9, 7, _, 9, _, 12, _, 16, _, 12, _, 14, _, 11, _, 7, 9, 11, _, 12, _, _, _, 7, _, _, _], [0, 9, 7, 0]],
+      B: [[5, _, 9, _, 12, _, 9, 5, 7, _, 12, _, 16, _, _, _, 14, 14, 9, _, 5, _, 9, _, 11, _, 14, _, 7, _, _, _], [5, 0, 2, 7]],
+    }, "ABA", { beat: 0.2, bar: 8, volume: 0.24, voice: "box", minor: [9, 2], low: [0, 4], chord: [2, 6] }),
+  },
+  {
+    name: tr("Bo can sing!", "¡Bo canta!"), body: "song", way: "rhyme", words: Object.fromEntries(RHYMES.flatMap(([x, y]) => [x, y]).map((d) => [d.word, d])), icon: tr("star", "caracol"), prize: "banana",
+    story: tr("La, la, la! Bo makes a song. Which words sound the same? Listen!", "¡La, la, la! Bo hace una canción. ¿Qué palabras suenan igual? ¡Escucha!"),
+    levels: [{ pool: 4, rounds: 4, n: 2 }, { pool: 6, rounds: 5, n: 2 }, { pool: 8, rounds: 5, n: 3 }, { pool: 8, rounds: 6, n: 4 }],
+    tune: tune({
+      A: [[10, _, 14, 17, _, 14, 12, _, 17, 9, _, _, 15, _, 12, 7, _, 12, 14, _, _, 10, _, _], [10, 5, 0, 10]],
+      B: [[15, _, 19, 15, _, 12, 14, _, 17, 14, _, 10, 12, _, 9, 5, _, 9, 10, _, _, _, _, _], [3, 10, 5, 10]],
+    }, "ABAB", { beat: 0.21, bar: 6, volume: 0.24, voice: "pluck", minor: [0], low: [0, 3], chord: [2, 5] }),
+  },
+  {
+    name: tr("Letter soup", "Sopa de letras"), body: "garden", way: "spell", words: byWord(GARDEN), icon: tr("sun", "sol"), prize: "propeller",
+    story: tr("Slurp! The letters are in Bo's soup! Click them one by one. Make the word!", "¡Slurp! ¡Las letras están en la sopa de Bo! Tócalas una a una. ¡Haz la palabra!"),
+    levels: [{ pool: 4, rounds: 4, ghost: true }, { pool: 4, rounds: 4 }, { pool: 8, rounds: 5 }, { pool: 8, rounds: 6, more: 2 }],
+    tune: tune({
+      A: [[2, _, 6, 9, 14, _, 9, _, 11, _, 14, 11, 7, _, _, _, 9, _, 13, _, 16, _, 13, _, 14, _, _, _, 9, _, _, _], [2, 7, 9, 2]],
+      B: [[11, _, 14, _, 18, _, 14, _, 16, _, 13, _, 9, _, _, _, 7, _, 11, _, 14, _, 11, _, 9, _, 13, _, 16, _, _, _], [11, 9, 7, 9]],
+    }, "ABA", { beat: 0.18, bar: 8, volume: 0.3, voice: "wood", minor: [11], low: [0, 4], chord: [2, 6] }),
+  },
 ];
 const LEVEL_COUNT = 4;   // levels in each chapter
 const LEVELS = CHAPTERS.flatMap((c, ch) => c.levels.map((l) => ({ ch, ...l })));
@@ -327,6 +417,23 @@ function questions(l) {
   if (c.way === "pairs") return Array.from({ length: l.rounds }, () => {
     const word = order.shift() || shuffle(pool)[0], options = choose(word, l, pool);
     for (const w of options) if (order.includes(w)) order.splice(order.indexOf(w), 1);
+    return { word, options };
+  });
+  if (c.way === "rhyme") return shuffle(RHYMES.slice(0, l.pool)).slice(0, l.rounds).map(([x, y, song]) => {
+    const [d, e] = shuffle([x, y]), others = shuffle(RHYMES.slice(0, l.pool).filter((p) => p[0] !== x)).slice(0, l.n - 1);
+    return { word: d.word, right: e.word, song, options: shuffle([e, ...others.map((p) => shuffle(p.slice(0, 2))[0])].map((o) => o.word)) };
+  });
+  if (c.way === "paint") {
+    const colors = [...shuffle(Object.keys(PAINTS)), ...shuffle(Object.keys(PAINTS))];
+    return order.slice(0, l.rounds).map((word, i) => {
+      const color = colors[i], options = shuffle([color, ...shuffle(Object.keys(PAINTS).filter((x) => x !== color)).slice(0, l.n - 1)]);
+      return { word, color, right: paintWord(color, word), options: options.map((x) => paintWord(x, word)), paints: options };
+    });
+  }
+  if (c.way === "spell") return order.slice(0, l.rounds).map((word) => {
+    const more = shuffle("aeiolmnrstp").filter((x) => !word.includes(x)).slice(0, l.more || 0);
+    let options;
+    do options = shuffle([...word, ...more]); while (options.join("").startsWith(word));
     return { word, options };
   });
   const things = c.things && shuffle(Object.keys(c.things));
@@ -576,7 +683,7 @@ function home() {
     ${bo("smile", save.wear, 200)}
     <div class="row"><button class="big glow" id="go">${tr("▶ Play", "▶ Jugar")}</button><button class="blue" id="map">${tr("🗺️ Map", "🗺️ Mapa")}</button></div>
     <h2>${tr("Hats for Bo", "Gorros para Bo")}</h2>
-    <div class="row">${Object.keys(WEAR).map((id) => `<button class="wear ${save.wear === id ? "on" : ""}" data-wear="${id}" aria-label="${tr(`hat: ${id}`, `gorro: ${{ none: "ninguno", party: "de fiesta", spoon: "de cocina", wheel: "gorra", pants: "calzoncillos", crown: "corona" }[id]}`)}" aria-pressed="${save.wear === id}" ${mine.includes(id) ? "" : "disabled"}>${mine.includes(id) ? bo("smile", id, 72) : "🔒"}</button>`).join("")}</div></div>`);
+    <div class="row">${Object.keys(WEAR).map((id) => `<button class="wear ${save.wear === id ? "on" : ""}" data-wear="${id}" aria-label="${tr(`hat: ${id}`, `gorro: ${{ flower: "flor", banana: "plátano", propeller: "hélice", none: "ninguno", party: "de fiesta", spoon: "de cocina", wheel: "gorra", pants: "calzoncillos", crown: "corona" }[id]}`)}" aria-pressed="${save.wear === id}" ${mine.includes(id) ? "" : "disabled"}>${mine.includes(id) ? bo("smile", id, 72) : "🔒"}</button>`).join("")}</div></div>`);
   for (const b of app.querySelectorAll("[data-wear]")) b.addEventListener("click", () => { save.wear = b.dataset.wear; store(); home(); say(save.wear === "none" ? tr("No hat!", "¡Sin gorro!") : tr("Ha ha! A silly hat!", "¡Ja, ja! ¡Qué gorro tan loco!")); });
   on("grown", grownUps);
   on("map", map);
@@ -601,7 +708,7 @@ function begin(i) {
   chapterNow = LEVELS[i].ch;
   playMusic();
   if (i % LEVEL_COUNT) return play(i);
-  const pictures = c.way === "mix" ? [[ANIMALS.pig, FOOD.cake], [ANIMALS.cow, GO.boat], [ANIMALS.frog, HOUSE.bed], [ANIMALS.hen, GO.car]].map(([animal, thing]) => mixed(animal, thing)) : shuffle(Object.values(c.words)).slice(0, 5).map(picture);
+  const pictures = c.way === "paint" ? Object.values(c.words).slice(0, 5).map((d) => painted(d)) : c.way === "mix" ? [[ANIMALS.pig, FOOD.cake], [ANIMALS.cow, GO.boat], [ANIMALS.frog, HOUSE.bed], [ANIMALS.hen, GO.car]].map(([animal, thing]) => mixed(animal, thing)) : shuffle(Object.values(c.words)).slice(0, 5).map(picture);
   show("story", `<div class="panel"><h1>${c.name}</h1><div class="row show">${pictures.join("")}</div>
     ${bo(c.way === "letter" ? "sneeze" : c.way === "feed" ? "eat" : "smile", save.wear, 190)}<p>${c.story}</p><button class="big glow" id="go">${tr("▶ Go!", "▶ ¡Vamos!")}</button></div>`);
   on("go", () => play(i));
@@ -614,7 +721,7 @@ function done(i) {
   const prize = !before && chapterDone(save, l.ch), next = i + 1 < LEVELS.length;
   if (prize) save.wear = c.prize;
   store();
-  const words = Object.values(c.words).slice(0, l.pool);
+  const words = Object.values(c.words).slice(0, c.way === "rhyme" ? 8 : l.pool);
   show("done", `<div class="panel"><h1>${tr("You did it! ⭐", "¡Lo has conseguido! ⭐")}</h1><span class="hop">${bo("eat", save.wear, 180)}</span>
     ${prize ? `<h2>${tr("Bo has a new hat!", "¡Bo tiene un gorro nuevo!")}</h2>` : ""}
     <div class="row show">${words.map((d, n) => `<button data-word="${n}">${picture(d)}${d.word}</button>`).join("")}</div>
@@ -622,7 +729,7 @@ function done(i) {
   if (next) on("next", () => begin(i + 1));
   on("replay", () => play(i));
   on("map", map);
-  for (const b of app.querySelectorAll("[data-word]")) b.addEventListener("click", () => { const d = words[b.dataset.word]; say(`${tr("", "¡")}${capital(d.word)}! ${d.joke}`); });
+  for (const b of app.querySelectorAll("[data-word]")) b.addEventListener("click", () => { const d = words[b.dataset.word]; say(`${tr("", "¡")}${capital(d.word)}! ${d.joke || ""}`.trim()); });
   chime([523, 659, 784, 1047, 1319]);
   say(tr(`You did it!${prize ? " Bo has a new hat!" : ""}${next ? "" : " You are a word star!"}`, `¡Lo has conseguido!${prize ? " ¡Bo tiene un gorro nuevo!" : ""}${next ? "" : " ¡Eres una estrella de las palabras!"}`));
 }
@@ -661,6 +768,22 @@ function ask() {
     top = `<span class="bubble">${pictureOf(q.word)}</span>${ear}`;
     bottom = q.options.map((x) => `<div class="cell">${option(x, x)}<button class="ear" data-say="${x}" aria-label="${tr("Hear this word", "Escuchar esta palabra")}">👂</button></div>`).join("");
     line = g.hint = tr(`Bo wants the ${q.word}. Find the word.`, `Bo quiere ${the(q.word)}. Busca la palabra.`);
+  } else if (c.way === "paint") {
+    const d = c.words[q.word], both = tr(`${q.right} ${q.word}`, `${q.word} ${q.right}`);
+    top = l.words ? `<span class="bubble" id="canvas">${painted(d, PAINTS[q.color])}</span>${ear}` : `<span class="bubble" id="canvas">${painted(d)}</span><span class="word long">${both}</span>${ear}`;
+    bottom = q.options.map((x, k) => (l.words ? option(x, x) : `<button class="opt" data-answer="${x}">${paintPot(PAINTS[q.paints[k]])}</button>`)).join("");
+    q.both = both;
+    g.hint = l.words ? tr(`This ${q.word} is ${q.right}. Find ${q.right}.`, `${capital(the(q.word))} es ${q.right}. Busca ${q.right}.`) : tr(`A ${both}! Find the ${q.right} paint.`, `¡${capital(a(both))}! Busca la pintura de color ${PAINT_ES[q.color][0]}.`);
+    line = l.read ? tr("Read the words. Find the paint.", "Lee las palabras. Busca la pintura.") : l.words ? tr(`What color is the ${q.word}?`, `¿De qué color es ${the(q.word)}?`) : g.hint;
+  } else if (c.way === "rhyme") {
+    top = `<span class="bubble">${pictureOf(q.word)}</span><span class="word long">${q.word}</span>${ear}`;
+    bottom = q.options.map((x) => `<div class="cell">${option(x, `${pictureOf(x)}${x}`)}<button class="ear" data-say="${x}" aria-label="${tr("Hear this word", "Escuchar esta palabra")}">👂</button></div>`).join("");
+    line = g.hint = `${capital(q.word)}. ${tr("What sounds the same?", "¿Qué suena igual?")} ${q.options.map((x) => `${tr("", "¿")}${capital(x)}?`).join(" ")}`;
+  } else if (c.way === "spell") {
+    g.typed = 0;
+    top = `${pictureOf(q.word)}<span class="slots" id="slots">${[...q.word].map((x) => `<i>${l.ghost ? x : "&nbsp;"}</i>`).join("")}</span>${ear}`;
+    bottom = q.options.map((x) => option(x, x)).join("");
+    line = g.hint = tr(`${capital(q.word)}. Make the word!`, `${capital(q.word)}. ¡Haz la palabra!`);
   } else if (c.way === "letter") {
     const at = gapAt(q.word, l.spot);   // the first level shows the letter for a moment before it flies away
     top = `${pictureOf(q.word)}<span class="word">${q.word.slice(0, at)}<span class="gap" id="gap">&nbsp;${l.n === 2 ? `<span class="fly">${q.right}</span>` : ""}</span>${q.word.slice(at + 1)}</span>${ear}`;
@@ -676,15 +799,17 @@ function ask() {
     line = g.hint = tr("Click a word. Then click its picture.", "Toca una palabra. Luego toca su dibujo.");
   }
   if (c.way !== "pairs") {
-    $("main").innerHTML = `<div class="ask">${top}</div><div class="answers ${c.way}" style="--n:${q.options.length}">${bottom}</div>`;
-    on("ear", () => { if (!g.busy) say(capital(q.word) + "."); });
+    $("main").innerHTML = `<div class="ask">${top}</div><div class="answers ${c.way === "paint" && !l.words ? "pot" : c.way}" style="--n:${q.options.length}">${bottom}</div>`;
+    on("ear", () => { if (!g.busy) say(capital(c.way === "paint" && !l.words ? q.both : q.word) + "."); });
+    if (c.way === "spell") $("slots").firstChild.classList.add("next");
     for (const b of app.querySelectorAll("[data-say]")) b.addEventListener("click", () => { if (!g.busy) say(capital(b.dataset.say) + "."); });
   }
   for (const b of app.querySelectorAll(".opt")) {
     b.addEventListener("click", () => pick(b));
     b.addEventListener("pointerdown", () => { g.down = b; });
     if (b.dataset.answer.length > 4) b.style.setProperty("--letters", b.dataset.answer.length);   // a long word gets smaller letters
-    if (g.c.way !== "letter" && !b.querySelector("svg")) b.setAttribute("aria-label", b.dataset.answer);
+    if (g.c.way === "spell") b.setAttribute("aria-label", b.dataset.answer);
+    else if (g.c.way !== "letter" && !b.querySelector("svg")) b.setAttribute("aria-label", b.dataset.answer);
     else if (b.querySelector("svg")) b.setAttribute("aria-label", tr(`picture: ${b.dataset.answer}`, `dibujo: ${b.dataset.answer}`));
   }
   say(line);
@@ -717,7 +842,8 @@ function pick(b) {
   /* The short wait stops a double click from answering the next question. */
   if (!g || g.busy || b.disabled || performance.now() - g.since < 400) return;
   if (g.c.way === "pairs") return pair(b);
-  const { q, c } = g, answer = b.dataset.answer;
+  if (g.c.way === "spell") return spell(b);
+  const { q, c, l } = g, answer = b.dataset.answer;
   if (answer !== q.right) {
     b.disabled = true;
     b.classList.add("no");
@@ -726,6 +852,8 @@ function pick(b) {
     chime([330, 294], 0.08);
     const right = app.querySelector(`.opt[data-answer="${q.right}"]`);
     if (g.misses > 1 || q.options.length === 2) right.classList.add("glow");
+    if (c.way === "rhyme") return say(tr(`${capital(q.word)}, ${answer}. No! ${capital(q.word)}...`, `${capital(q.word)}, ${answer}. ¡No! ${capital(q.word)}...`));
+    if (c.way === "paint") return say(tr(`Oops! That is ${answer}. Find ${q.right}.`, l.words ? `¡Uy! Ahí pone ${answer}. Busca ${q.right}.` : `¡Uy! Ese color es el ${PAINT_ES[Object.keys(PAINTS).find((x) => PAINT_ES[x].includes(answer))][0]}. Busca el ${PAINT_ES[q.color][0]}.`));
     return say(c.way === "letter" ? tr(`That is ${answer.toUpperCase()}. Find ${q.right.toUpperCase()}.`, `Esa es la ${answer.toUpperCase()}. Busca la ${q.right.toUpperCase()}.`) : tr(`Oops! ${capital(answer)}. Find the ${q.right}.`, `¡Uy! ${capital(answer)}. Busca ${the(q.right)}.`));
   }
   g.busy = true;
@@ -735,6 +863,16 @@ function pick(b) {
     $("gap").classList.add("fill");
   }
   if (c.way === "feed") { face("eat"); later(() => b.classList.add("gone"), 1900); }
+  if (c.way === "paint") {
+    $("canvas").innerHTML = painted(c.words[q.word], PAINTS[q.color]);
+    $("canvas").firstChild.classList.add("hop");
+    good(b, tr(`Splat! Ha ha! A ${q.both}!`, `¡Plaf! ¡Ja, ja! ¡${capital(a(q.both))}!`));
+    return forward();
+  }
+  if (c.way === "rhyme") {
+    good(b, `${tr("", "¡")}${capital(q.word)}, ${q.right}! ${q.song}`, [523, 659, 784, 659, 1047]);
+    return forward();
+  }
   const d = c.words[q.word];
   good(b, d ? `${tr("", "¡")}${capital(q.word)}! ${d.joke}` : tr(`Ha ha! A ${q.word}!`, `¡Ja, ja! ¡${capital(a(q.word))}!`));
   forward();
@@ -744,6 +882,35 @@ function forward() {
   $("dots").children[g.at].classList.add("on");
   $("bo").firstChild.classList.add("hop");
   afterVoice(() => { g.at++; if (g.at < g.list.length) ask(); else done(g.i); }, 2300);
+}
+
+/* Chapter 8: the letters of a word, one after the other. A wrong letter only shakes. */
+function spell(b) {
+  const g = game, { word } = g.q, want = word[g.typed], letter = b.dataset.answer, slots = $("slots").children;
+  if (b.classList.contains("gone")) return;
+  if (letter !== want) {
+    b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    chime([330, 294], 0.08);
+    if (++g.misses > 1) app.querySelector(`.opt[data-answer="${want}"]:not(.gone)`).classList.add("glow");
+    return say(tr(`That is ${letter.toUpperCase()}. Find ${want.toUpperCase()}.`, `Esa es la ${letter.toUpperCase()}. Busca la ${want.toUpperCase()}.`));
+  }
+  g.misses = 0;
+  for (const x of app.querySelectorAll(".opt.glow")) x.classList.remove("glow");
+  b.classList.add("gone");
+  slots[g.typed].textContent = letter;
+  slots[g.typed].classList.remove("next");
+  slots[g.typed].classList.add("fill");
+  g.typed++;
+  if (g.typed < word.length) {
+    slots[g.typed].classList.add("next");
+    chime([440 + g.typed * 60], 0.1);
+    return say(`${tr("", "¡")}${letter.toUpperCase()}!`);
+  }
+  g.busy = true;
+  face("eat");
+  chime([523, 659, 784]);
+  say(`${tr("", "¡")}${capital(word)}! ${g.c.words[word].joke}`);
+  forward();
 }
 
 /* Chapter 3: a word and a picture, in any order. */
