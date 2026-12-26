@@ -275,6 +275,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["5.3", "2026-12-26", tr("Roundabouts: a little one, a big one with room to build in the middle, and one with a giant duck. Tap a crossing to change it into a roundabout.", "Rotondas: una pequeña, una grande con sitio para construir en el centro y una con un pato gigante. Toca un cruce para cambiarlo por una rotonda.")],
   ["5.2", "2026-12-26", tr("Roads and tracks go smoothly over a lake and come down again on the other side. Over a river they make a bridge by themselves.", "Las carreteras y las vías pasan suavemente por encima de un lago y bajan otra vez al otro lado. Sobre un río hacen un puente ellas solas.")],
   ["5.1", "2026-12-26", tr("A shopping mall with an escalator, a cinema and a slide.", "Un centro comercial con escalera mecánica, cine y tobogán.")],
   ["5.0", "2026-12-26", tr("A volcano that sleeps until you wake it, with paths and a bath for its lava. Without a path, the lava burns what it touches, and Undo brings it back. Also forests, pine trees and five volcano missions.", "Un volcán que duerme hasta que lo despiertas, con caminos y un baño para su lava. Sin camino, la lava quema lo que toca, y Deshacer lo arregla. También bosques, pinos y cinco misiones del volcán.")],
@@ -361,7 +362,7 @@ const SHAPES = {
     empty: (x, y, z) => { const up = bridgeUp((z + 0.5) / 14); return y > Math.ceil(up) + (x === 1 ? 0 : 1) || (z > 4 && z < 9 && y < 4); } },
   tunnel: { name: "Tunnel", w: 5, d: 3, h: 6, twin: true, ports: [[0, -1, 0], [0, 1, 0]], empty: (x, y) => x > 0 && x < 4 && y > 0 && y < 5, clear: (x) => x < 1 || x > 3 },
   lights: { name: "Traffic lights", w: 3, d: 3, h: 6, bare: () => true, empty: (x, y, z) => y > 0 && (x === 1 || z === 1), clear: (x, z) => x !== 1 && z !== 1, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] },
-  circle: { name: "Round and round", w: 9, d: 9, h: 1, bare: (x, z) => x < 3 || x > 5 || z < 3 || z > 5, clear: (x, z) => x > 2 && x < 6 && z > 2 && z < 6, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] },
+  circle: { name: "Roundabout", w: 9, d: 9, h: 1, round: 3.1, bare: (x, z) => x < 3 || x > 5 || z < 3 || z > 5, clear: (x, z) => x > 2 && x < 6 && z > 2 && z < 6, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] },
   zebra: { name: "Zebra crossing", w: 3, d: 3, h: 1, twin: true, bare: () => true, seats: 2, ports: [[0, -1, 0], [0, 1, 0]] },
   parking: { name: "Car park", w: 9, d: 6, h: 1, bare: () => true, ports: [[0, -1, 0]] },
   busstop: { name: "Bus stop", w: 5, d: 6, h: 6, bare: () => true, empty: (x, y) => x < 3 && y > 0, clear: (x) => x > 2, seats: 4, ports: [[0, -1, 0, -1, -3], [0, 1, 0, -1, 3]] },
@@ -488,6 +489,10 @@ const MORE = {
   step: [{ name: "Little ramp", ...slopeOf(3, 3, 1) }, "Rampa pequeña"],
   railhill: [{ name: "Track hill", ...slopeOf(3, 6, 2), kind: "r" }, "Colina de tren"], railstep: [{ name: "Little track ramp", ...slopeOf(3, 3, 1), kind: "r" }, "Rampa pequeña de tren"],
   fasthill: [{ name: "Fast hill", ...slopeOf(5, 6, 2), wide: true }, "Colina de autopista"], faststep: [{ name: "Little fast ramp", ...slopeOf(5, 6, 1), wide: true }, "Rampa pequeña de autopista"],
+  /* Roundabouts. round: how far from the middle the cars drive. The big one has room to build in the middle. */
+  minicircle: [{ name: "Little roundabout", w: 3, d: 3, h: 1, round: 0.98, bare: () => true, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] }, "Rotonda pequeña"],
+  circle15: [{ name: "Big roundabout", w: 15, d: 15, h: 1, round: 5.75, bare: (x, z) => Math.hypot(x - 7, z - 7) > 3.7, empty: (x, y, z) => Math.hypot(x - 7, z - 7) > 7.9, clear: (x, z) => Math.hypot(x - 7, z - 7) < 3.8, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] }, "Rotonda grande"],
+  duckcircle: [{ name: "Duck roundabout", w: 9, d: 9, h: 9, round: 3.1, bare: () => true, clear: (x, z) => x > 2 && x < 6 && z > 2 && z < 6, empty: (x, y, z) => y > 0 && (x < 3 || x > 5 || z < 3 || z > 5), ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] }, "Rotonda del pato"],
 };
 for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
 const TREES = ["tree", "pine"], WOODS = [["tree", 0, 0], ["pine", 4, 0], ["tree", 7, 1], ["pine", 2, 2], ["tree", 5, 3], ["pine", 0, 4], ["tree", 3, 5], ["pine", 7, 4], ["tree", 1, 7], ["pine", 4, 7], ["tree", 7, 7]];
@@ -1366,6 +1371,19 @@ function dashes(m, s, side, colour = LINE) {
   for (let i = 0; i < n; i++) band(m, roadLine(s, arc ? 3 : 1, (i + 0.22) / n, (i + 0.78) / n), side - 0.07, side + 0.07, 0.028, colour);
   return m;
 }
+/* A round road with a kerb outside and a green place in the middle. R: outside, r: the middle, line: where the cars drive. */
+function roundabout(m, R, r, line) {
+  const ring = Math.round(R * 9), parts = Math.round(line * 5.2);
+  m.add(new L.CylinderGeometry(R, R, 0.5, ring), KERB, [0, 0.25, 0]).add(new L.CylinderGeometry(R - 0.26, R - 0.26, 0.02, ring), ROAD, [0, 0.503, 0]);
+  for (const [x, z] of SIDES) {
+    const near = R - 0.7, far = R + 0.04;
+    if (R > 5) m.box(x * (R - 0.6), 0.25, z * (R - 0.6), x ? 1.2 : 2.985, 0.5, z ? 1.2 : 2.985, KERB, 0.02);
+    stripe(m, x ? Math.min(x * near, x * far) : -1.25, z ? Math.min(z * near, z * far) : -1.25, x ? Math.max(x * near, x * far) : 1.25, z ? Math.max(z * near, z * far) : 1.25, 0.514, ROAD);
+  }
+  for (let i = 0; i < parts; i++) { const a = (i / parts) * Math.PI * 2; m.add(new L.BoxGeometry(0.12, 0.012, 0.62).rotateY(-a), LINE, [Math.cos(a) * line, 0.52, Math.sin(a) * line]); }
+  return R > 5 ? m.add(new L.CylinderGeometry(r, r, 0.03, 48), KERB, [0, 0.51, 0]).add(new L.CylinderGeometry(r - 0.2, r - 0.2, 0.03, 48), "#8ed872", [0, 0.515, 0])
+    : m.add(new L.CylinderGeometry(r - 0.06, r, 0.62, 32), KERB, [0, 0.31, 0]).add(new L.CylinderGeometry(r - 0.22, r - 0.22, 0.02, 32), "#8ed872", [0, 0.63, 0]);
+}
 /* A fast road: two lanes each way, with a wall in the middle. gap: where the wall and the edge are open, from 0 to 1. */
 function fastway(m, s, low, gap) {
   const line = roadLine(s);
@@ -2225,13 +2243,33 @@ Object.assign(THINGS, {
       move: (t, i, n, b) => { const on = lightFor(b, i % 2) === (green ? "go" : "stop"); at(POLES[i][0] * 1.36, 0, POLES[i][1] * 1.36); return on === !!lit ? local : local.scale(LS.setScalar(0)); },
     }))),
   },
-  circle: {
+  circle: { body: (m) => roundabout(m.box(0, 0.24, 0, 8.97, 0.48, 8.97, "#8ed872", 0.05), 4.46, 2.2, 3.1), parts: [] },
+  circle15: { body: (m) => roundabout(m, 7.46, 4.35, 5.75), parts: [] },
+  minicircle: {
     body(m) {
-      m.box(0, 0.24, 0, 8.97, 0.48, 8.97, "#8ed872", 0.05).add(new L.CylinderGeometry(4.46, 4.46, 0.5, 40), KERB, [0, 0.25, 0]).add(new L.CylinderGeometry(4.2, 4.2, 0.02, 40), ROAD, [0, 0.503, 0]);
-      for (const [x, z] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) stripe(m, x ? Math.min(x * 3.8, x * 4.5) : -1.25, z ? Math.min(z * 3.8, z * 4.5) : -1.25, x ? Math.max(x * 3.8, x * 4.5) : 1.25, z ? Math.max(z * 3.8, z * 4.5) : 1.25, 0.514, ROAD);
-      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; m.add(new L.BoxGeometry(0.12, 0.012, 0.62).rotateY(-a), LINE, [Math.cos(a) * 3.1, 0.52, Math.sin(a) * 3.1]); }
-      return m.add(new L.CylinderGeometry(2.14, 2.2, 0.62, 32), KERB, [0, 0.31, 0]).add(new L.CylinderGeometry(1.98, 1.98, 0.02, 32), "#8ed872", [0, 0.63, 0]);
+      crossing(m, SIDES);
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; m.add(new L.BoxGeometry(0.07, 0.012, 0.2).rotateY(-a), LINE, [Math.cos(a) * 0.62, 0.54, Math.sin(a) * 0.62]); }
+      m.add(new L.CylinderGeometry(0.44, 0.5, 0.16, 20), "#ffffff", [0, 0.56, 0]).add(new L.CylinderGeometry(0.36, 0.38, 0.12, 20), "#8ed872", [0, 0.66, 0]).box(0, 0.86, 0, 0.07, 0.34, 0.07, "#4a9a48", 0.02);
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; m.box(Math.cos(a) * 0.14, 1.06, Math.sin(a) * 0.14, 0.17, 0.12, 0.17, "#f78dba", 0.05); }
+      return m.box(0, 1.1, 0, 0.14, 0.14, 0.14, "#ffd23f", 0.05);
     }, parts: [],
+  },
+  /* A very big rubber duck that turns slowly in its bath. It quacks when it is tapped. */
+  duckcircle: {
+    body(m) {
+      roundabout(m.box(0, 0.24, 0, 8.97, 0.48, 8.97, "#8ed872", 0.05), 4.46, 2.2, 3.1);
+      return m.add(new L.CylinderGeometry(1.86, 1.86, 0.04, 32), "#4db9ee", [0, 0.66, 0]);
+    },
+    parts: [
+      { make(m) {
+          m.add(new L.SphereGeometry(1.3, 20, 14).scale(0.92, 0.72, 1.12), "#ffd23f", [0, 0.72, -0.1]).add(new L.SphereGeometry(0.5, 14, 10).scale(0.8, 0.8, 1), "#ffd23f", [0, 1.15, -1.3]);
+          for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.62, 14, 10).scale(0.4, 0.62, 1.1), "#f7bd2a", [e * 1.12, 0.86, -0.2]).add(new L.SphereGeometry(0.17, 10, 8), "#ffffff", [e * 0.42, 2.42, 0.9]).add(new L.SphereGeometry(0.105, 10, 8), "#22202e", [e * 0.45, 2.43, 1.01]);
+          m.add(new L.SphereGeometry(0.82, 18, 14), "#ffd23f", [0, 2.2, 0.42]).add(new L.SphereGeometry(0.42, 14, 10).scale(1, 0.34, 0.9), "#ff9636", [0, 2.12, 1.25]);
+          return m.box(0, 3.0, 0.42, 1.1, 0.14, 1.1, "#e94f5b", 0.06).box(0, 3.3, 0.42, 0.74, 0.5, 0.74, "#e94f5b", 0.1).box(0, 3.14, 0.42, 0.78, 0.12, 0.78, "#ffffff", 0.03);
+        },
+        move: (t, i, n, b) => { const hop = rush.has(b.id) ? Math.abs(Math.sin(performance.now() * 0.009)) * 0.55 : 0; at(0, 0.62 + hop + Math.sin(t * 1.7 + n) * 0.05, 0, UP, -t * 0.35 - n); return local.multiply(M4.makeRotationZ(Math.sin(t * 1.3 + n) * 0.05)); } },
+      { many: 3, make: (m) => m.add(new L.SphereGeometry(0.2, 10, 8), "#ffffff"), look: "", move: (t, i, n) => { const a = t * 0.5 + i * 2.1 + n; at(Math.cos(a) * 1.55, 0.7 + Math.sin(t * 2 + i) * 0.04, Math.sin(a) * 1.55); } },
+    ],
   },
   zebra: {
     body(m) {
@@ -3017,7 +3055,7 @@ function sortParts() {
   for (const list of [town.blocks, town.loose]) for (const b of list) if (THINGS[b.s] && THINGS[b.s].parts.length) { if (!kinds.has(b.s)) kinds.set(b.s, []); kinds.get(b.s).push(b); }
   movers = []; rides.clear();
   for (const b of town.blocks) if (SHAPES[b.s].seats) rides.set(b.id, b);
-  wheels = town.blocks.filter((b) => SHAPES[b.s].seats || b.s === "windmill" || b.s === "fountain").length;
+  wheels = town.blocks.filter((b) => SHAPES[b.s].seats || b.s === "windmill" || b.s === "fountain" || b.s === "duckcircle").length;
   for (const s of Object.keys(THINGS)) for (const part of THINGS[s].parts) {
     const list = kinds.get(s) || [], many = part.many || 1;
     if (part.crowd) part.crowd.count = 0;
@@ -3333,7 +3371,8 @@ function withJunctions(blocks, added) {
 function put() {
   if (carry && ghost) { putChosen(); return; }
   if (ghost && ghost.s === "woods") { plantWoods(ghost); return; }
-  if (!ghost || !fits(gridOf(town.blocks), ghost.s, ghost.r, ghost.x, ghost.y, ghost.z)) return;
+  const swap = ghost && swapped(ghost);
+  if (!ghost || !fits(swap ? gridOf(swap.left) : gridOf(town.blocks), ghost.s, ghost.r, ghost.x, ghost.y, ghost.z)) return;
   if (town.blocks.length >= MOST_BLOCKS) { say(tr("Your town is full. Take something away first.", "Tu ciudad está llena. Primero quita algo.")); return; }
   if (isRide(ghost.s) && rideCount() >= MOST_RIDES) { say(tr("So many rides! Take one away first.", "¡Cuántas atracciones! Primero quita una.")); return; }
   const most = mission && (mission.M.most || {})[ghost.s];
@@ -3341,7 +3380,7 @@ function put() {
   if (mission) clearHelp();
   let b = { id: ++lastId, s: ghost.s, x: ghost.x, y: ghost.y, z: ghost.z, r: ghost.r, c: ghost.c, m: ghost.m };
   landing.set(b.id, performance.now());
-  change(withJunctions([...town.blocks, b], b));
+  change(withJunctions([...(swap ? swap.left : town.blocks), b], b));
   b = town.blocks[town.blocks.length - 1];   // it can be a crossing now
   plonk(b.y);
   const at = middle(b), grass = pick(PARTY);
@@ -3383,6 +3422,12 @@ function afterPut(b) {
   if (b.s === "volcano") {
     tool = "lava"; setGhost(roadOn(ports(b)[0], "lava", turnNow)); showPieces(); trayLabels();
     say(tr("Shh! The volcano sleeps. Make a path for its lava!", "¡Chsss! El volcán duerme. ¡Haz un camino para su lava!"));
+    return;
+  }
+  /* From a roundabout the roads go on. */
+  if (SHAPES[b.s].round && !mission) {
+    const ways = openEnds([b]).filter((end) => openEnds(town.blocks).some((o) => portKey(o) === portKey(end))), next = ways.reduce((found, end) => found || roadOn(end, "road", turnNow), null);
+    if (next) { tool = "road"; setGhost(next); showPieces(); trayLabels(); } else setGhost(null);
     return;
   }
   if (SHAPES[b.s].ports) {
@@ -3546,8 +3591,32 @@ function tidy(grid, s, x, z, face) {
   }
   return [x, z];
 }
+/* A roundabout goes in the place of a crossing: the small road pieces that it takes away, when all the roads around it still meet it. null when it can't. */
+const SWAPS = [...SMALL, "lights", "zebra"];
+function swapped({ s, r, x, y, z }) {
+  if (mission || !SHAPES[s].round) return null;
+  const grid = gridOf(town.blocks), away = new Set(), w = SHAPES[s].w;
+  for (const c of cells(s, r)) { const b = grid.get(key(x + c.x, y + c.y, z + c.z)); if (b) away.add(b); }
+  for (const b of away) if (!(SWAPS.includes(b.s) || SHAPES[b.s].round) || b.y !== y || b.x < x || b.z < z || b.x + SHAPES[b.s].w > x + w || b.z + SHAPES[b.s].d > z + w) return null;
+  const mine = new Set(ports({ s, r, x, y, z }).map(portKey)), left = town.blocks.filter((b) => !away.has(b)), ends = new Set(left.flatMap((b) => ports(b).map(portKey)));
+  for (const b of away) for (const p of ports(b)) if (ends.has(portKey(p)) && !mine.has(portKey(p))) return null;
+  return away.size && stands(gridOf(left), s, r, x, y, z) ? { away, left } : null;
+}
+let noRoom = 0;   // from when it can say again that there is no room
+function overCrossing(s, x, z, from) {
+  if (mission || carry || !SHAPES[s].round) return null;
+  const grid = gridOf(town.blocks), under = [from, from - 1, groundAt(Math.floor(x), Math.floor(z))].map((y) => grid.get(key(Math.floor(x), y, Math.floor(z)))).find(Boolean);
+  if (!under || under.s === s || !(SWAPS.includes(under.s) || SHAPES[under.s].round)) return null;
+  const off = (SHAPES[s].w - SHAPES[under.s].w) / 2, piece = { s, r: 0, x: under.x - off, y: under.y, z: under.z - off, c: colour, m: 0 };
+  const ends = new Set(others().flatMap((b) => (b === under ? [] : ports(b).map(portKey))));
+  if (ports(under).filter((p) => ends.has(portKey(p))).length < 2) return null;   // at the end of a road it goes on as always
+  if (swapped(piece)) return piece;
+  if (s !== "minicircle" && under.s !== "road" && performance.now() > noRoom) { noRoom = performance.now() + 15000; say(tr("No room here for this one. The little roundabout fits!", "Aquí no cabe. ¡La rotonda pequeña sí!")); }
+  return null;
+}
 function aim(x, z, from, magnet = true, ground = false) {
-  const s = held(), face = faceStreet(s, x, z);
+  const s = held(), face = faceStreet(s, x, z), over = overCrossing(s, x, z, from);
+  if (over) { setGhost(over); return; }
   if (face !== null) turnNow = face;
   const [w, d] = size(s, turnNow), grid = gridOf(others());
   if (magnet && SHAPES[s].ports) {   // roads jump to the end of another road
@@ -4546,14 +4615,14 @@ function lane(b, from, to, o0 = LANE, o1 = LANE) {
   const list = [], add = (x, z) => list.push(new V(x - WIDE / 2, roadHeight(b, x, z), z - DEEP / 2));
   const tx = -from.dx, tz = -from.dz, sx = from.x - tz * o0, sz = from.z + tx * o0;   // cars keep to the right
   const ex = to.x - to.dz * o1, ez = to.z + to.dx * o1;
-  if (b.s === "circle" || SHAPES[b.s].ring) {   // always the same way round
-    const cx = b.x + 4.5, cz = b.z + 4.5, R = b.s === "circle" ? 3.1 : 2.4, a0 = Math.atan2(from.dz, from.dx) - 0.62, a1 = Math.atan2(to.dz, to.dx) + 0.62;
+  if (SHAPES[b.s].round || SHAPES[b.s].ring) {   // always the same way round
+    const wide = SHAPES[b.s].w, cx = b.x + wide / 2, cz = b.z + wide / 2, R = SHAPES[b.s].round || 2.4, off = Math.min(0.62, 1.95 / R), a0 = Math.atan2(from.dz, from.dx) - off, a1 = Math.atan2(to.dz, to.dx) + off, on = wide < 4 ? 0.1 : 0.7;
     let sweep = (a0 - a1) % (Math.PI * 2);
     if (sweep < 0) sweep += Math.PI * 2;
     const n = Math.max(2, Math.ceil(sweep / 0.25));
-    add(sx, sz); add(sx + tx * 0.7, sz + tz * 0.7);
+    add(sx, sz); add(sx + tx * on, sz + tz * on);
     for (let i = 0; i <= n; i++) { const a = a0 - (sweep * i) / n; add(cx + Math.cos(a) * R, cz + Math.sin(a) * R); }
-    add(ex - to.dx * 0.7, ez - to.dz * 0.7); add(ex, ez);
+    add(ex - to.dx * on, ez - to.dz * on); add(ex, ez);
     return pathOf(soften(list));
   }
   if (from === to) {
@@ -4694,7 +4763,11 @@ function mustWait(c, next) {
   if (me === "lights" && lightFor(b, p.dx ? 1 : 0) === "stop") return true;
   if (me === "zebra" && bipOn(b)) return true;
   if (me === "railcross") { const out = joined(ports(b).find((q) => !q.k && q.dx === -p.dx && q.dz === -p.dz)); return gateOf(b) > 0.05 || (!!out && cars.some((o) => o !== c && o.b === out.b && o.at < 2.6 && o.speed < 2)); }
-  if (me === "circle") return cars.some((o) => o !== c && o.b === b && o.from && portKey(o.from) !== portKey(p) && Math.hypot(o.p.x + WIDE / 2 - p.x + p.dx * 1.4, o.p.z + DEEP / 2 - p.z + p.dz * 1.4) < 2.6);
+  if (me === "minicircle") {   // it waits for each car that still has to pass in front of it
+    const mid = middle(b), turn = (from, to) => ((from - to) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), at = (q) => Math.atan2(q.dz, q.dx);
+    return cars.some((o) => { if (o === c || o.b !== b || !o.from) return false; const start = at(o.from), here = turn(start, at(p)), out = turn(start, at(o.to)) || Math.PI * 2, now = turn(start, Math.atan2(o.p.z - mid.z, o.p.x - mid.x)); return here > 0.1 && here < out - 0.1 && (now > 5.5 && out < 6 || now < here + 0.5); });
+  }
+  if (SHAPES[me].round) return cars.some((o) => o !== c && o.b === b && o.from && portKey(o.from) !== portKey(p) && Math.hypot(o.p.x + WIDE / 2 - p.x + p.dx * 1.4, o.p.z + DEEP / 2 - p.z + p.dz * 1.4) < 2.6);
   if (me === "parking") return cars.some((o) => o !== c && o.b === b && o.plan && (o.back || o.plan.length === 1 && !o.stay));
   if (!CROSSINGS.has(me)) return false;
   if ((me === "cross" || me === "tee") && lightFor(b, p.dx ? 1 : 0) === "stop" && officers.some((o) => Math.abs(o.x + 0.5 - b.x - 1.5) < 5 && Math.abs(o.z + 0.5 - b.z - 1.5) < 5)) return true;   // a police Bip directs the traffic here
@@ -4705,12 +4778,12 @@ function moveCars(dt) {
   const spots = cars.flatMap((c) => (c.tail ? [[c, c.p, 1], [c, c.tail.p, 1.15]] : [[c, c.p, VEHICLES[c.kind].long / 2]]));
   for (const c of [...cars]) {
     /* slow down behind another car, and wait before a busy crossing */
-    const half = VEHICLES[c.kind].long / 2, wide = SHAPES[c.b.s].wide;
+    const half = VEHICLES[c.kind].long / 2, wide = SHAPES[c.b.s].wide, tight = c.b.s === "minicircle";   // round the little roundabout it doesn't stop for a car that waits at the side
     let want = VEHICLES[c.kind].net ? (c.kind === "pan" && !eruptions.size ? 1.4 : 1.9) : c.plan ? 2.6 : wide ? 8 : 4.4;
     for (const [o, at, long] of spots) {
       if (o === c || o.bay !== undefined && o.stay > 0.5) continue;
       const dx = at.x - c.p.x, dz = at.z - c.p.z, far = Math.hypot(dx, dz), need = half + long + 0.3;
-      if (far < need + (wide ? 2.6 : 0.7) && Math.abs(at.y - c.p.y) < 1 && dx * c.way.x + dz * c.way.z > far * (wide ? 0.95 : 0.8) && o.way.x * c.way.x + o.way.z * c.way.z > -0.3) want = Math.min(want, far < need ? 0 : wide ? Math.max(1.6, o.speed) : 1.6);
+      if (far < need + (wide ? 2.6 : 0.7) && Math.abs(at.y - c.p.y) < 1 && dx * c.way.x + dz * c.way.z > far * (wide ? 0.95 : 0.8) && o.way.x * c.way.x + o.way.z * c.way.z > (tight ? 0.6 : -0.3)) want = Math.min(want, far < need ? 0 : wide ? Math.max(1.6, o.speed) : 1.6);
     }
     const next = !c.plan || c.plan.length === 0 ? joined(c.to) : null, left = c.path.long - c.at;
     if (next && c.b !== next.b && left < 0.55 && mustWait(c, next)) want = 0;
@@ -5536,6 +5609,11 @@ function play(x, y, hit) {
     if (!["look", "mission"].includes(modeNow()) || !erupt([b])) { giggle(); burst(middle(b).setY(b.y * HALF + 7.8), 8, ["#ffffff", "#efe8ee"], 1.6, 0.4, -1); }
     return true;
   }
+  if (b && !b.p && b.s === "duckcircle" && hit.at.y > b.y * HALF + 0.8) {
+    rush.set(b.id, performance.now() + 2400);
+    [0, 0.16, 0.42, 0.56].forEach((t, i) => sound(430 - (i % 2) * 40, 290, 0.13, 0.08, "sawtooth", t)); burst(middle(b).setY(b.y * HALF + 1.4), 20, SPLASH, 4, 0.24);
+    return true;
+  }
   if (!b || b.p || !ready(b.s)) return false;
   baseOf(b);
   const at = (h) => new V(0, h, 0).applyMatrix4(base), colour = COLOURS[b.c][1];
@@ -5601,6 +5679,8 @@ function tap(x, y) {
   if (mission && mission.won) { play(x, y, hit); return; }
   if (modeNow() === "look") { lookAt(x, y, hit); return; }
   if (tool !== "take" && tool !== "pick" && play(x, y, hit)) return;
+  /* A crossing is often full of cars, so with a roundabout in the hand a car is only a place on the road. */
+  if (hit && hit.car && !carry && SHAPES[tool] && SHAPES[tool].round && hit.car.b) { const { p, b } = hit.car; aim(p.x + WIDE / 2, p.z + DEEP / 2, b.y); sound(440, 560, 0.07, 0.09); if (save.oneTap) put(); return; }
   if (hit && hit.car) { hit.car.hop = 0.5; if (hit.car.kind === "police") siren(); else if (hit.car.kind === "pan") { giggle(); burst(hit.car.p.clone().setY(hit.car.p.y + 0.8), 8, ["#ffffff", "#ffd23f"], 2.4, 0.2); } else honk(); return; }
   if (tool === "take") { if (hit && hit.block) takeAway(hit.block); return; }
   if (tool === "pick" && !carry) {
@@ -5761,7 +5841,7 @@ on("take", () => { stopChoosing(); tool = "take"; setGhost(null); showPieces(); 
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
   blocks: [tr("Blocks", "Bloques"), "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]],
-  roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "hill", "climb", "spiral6", "bridge15", "tunnel", "cross", "tee", "fork", "sideroad", "sideroad2", "lights", "circle", "zebra", "works", "parking", "busstop", "fast", "fastcurve10", "fastclimb", "exit7"]],
+  roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "circle", "cross", "bridge15", "climb", "minicircle", "duckcircle", "circle15", "tee", "hill", "spiral6", "tunnel", "fork", "sideroad", "sideroad2", "lights", "zebra", "works", "parking", "busstop", "fast", "fastcurve10", "fastclimb", "exit7"]],
   tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve6", "railclimb", "railbridge15", "railtunnel", "railcross", "station", "tram", "tramcurve6", "tramstop", "airport", "helipad", "rocket"]],
   city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "mall", "playground", "school", "market", "firestation", "townhall", "skyscraper", "police", "officer", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
   fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
