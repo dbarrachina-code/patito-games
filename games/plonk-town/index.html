@@ -42,13 +42,20 @@
   #sweep { left: 50%; top: 14px; transform: translateX(-50%); height: 56px; padding: 0 20px; font-size: 19px; background: #ffd23f; }
 
   #camera { left: 14px; bottom: 146px; display: grid; grid-template-columns: 66px 66px; gap: 9px; }
-  #camera button { height: 62px; font-size: 34px; }
+  #camera button { height: 58px; font-size: 34px; }
   #grow { background: #e4f6d4; }
   .ask { text-align: center; } .ask p { font-size: 26px; line-height: 1.35; } #panel .ask button { font-size: 24px; min-height: 76px; padding: 12px 26px; margin: 6px 10px; }
   #count { right: 14px; top: 82px; display: flex; gap: 7px; pointer-events: none; font-size: 16px; font-weight: bold; }
   #count span { background: rgba(255, 253, 247, .88); border-radius: 12px; padding: 4px 11px; }
   #count .near { background: #f0761f; color: #fff; }
-  #whole, #grow, #shrink { grid-column: 1 / 3; font-size: 17px !important; height: 52px !important; }
+  #grow, #shrink { grid-column: 1 / 3; font-size: 17px !important; height: 52px !important; }
+  /* Four arrows that move the map, with the whole town in the middle. */
+  #pad { grid-column: 1 / 3; height: 138px; display: grid; grid-template: "a up b" 1fr "left whole right" 1fr "c down d" 1fr / 1fr 1fr 1fr; background: #fffdf7; border-radius: 34px; box-shadow: 0 5px 0 rgba(40, 36, 80, .22); }
+  #camera #pad button { width: auto; height: auto; min-width: 0; padding: 0; background: none; box-shadow: none; border-radius: 16px; color: #f0761f; touch-action: none; }
+  #camera #pad button:active { background: #ffe3cc; }
+  #pad svg { stroke-width: 5; }
+  #go-up { grid-area: up; } #go-down { grid-area: down; } #go-left { grid-area: left; } #go-right { grid-area: right; } #whole { grid-area: whole; font-size: 28px !important; }
+
   #build { right: 14px; bottom: 146px; width: 184px; display: flex; flex-direction: column; gap: 10px; }
   #put { height: 86px; background: #2f9e5f; color: #fff; font-size: 22px; line-height: 1.1; text-align: left; animation: ready 1.4s ease-in-out infinite; }
   @keyframes ready { 50% { background: #39bd72; } }
@@ -115,7 +122,7 @@
 
   @media (max-width: 1150px) { #colours { grid-template-columns: repeat(5, 36px); } #colours button { height: 46px; } #materials button { width: 66px; font-size: 13px; } .piece { flex-basis: 64px; } }
   @media (max-width: 900px) { #tabs button { width: 62px; font-size: 13px; } #colours { grid-template-columns: repeat(5, 28px); } h1 { font-size: 52px; } .world { width: 200px; } .world .pic { width: 182px; height: 96px; } #life { font-size: 17px !important; } }
-  @media (max-height: 560px) { #whole { display: none; } #put { height: 66px; } #turn { height: 50px; } #undo { height: 58px; } }
+  @media (max-height: 560px) { #pad { display: none; } #put { height: 66px; } #turn { height: 50px; } #undo { height: 58px; } }
   /* The way back: the same button, in the same corner, on every screen of every game. */
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -138,7 +145,13 @@
   <div class="hud" id="camera">
     <button id="grow" data-es="Más tierra"><svg width="26" height="26"><path d="M10 16 3 23M3 16v7h7M16 10l7-7M16 3h7v7"/></svg>More land</button>
     <button id="shrink" data-es="Menos tierra" hidden><svg width="26" height="26"><path d="M3 23l7-7M10 23v-7H3M23 3l-7 7M16 3v7h7"/></svg>Less land</button>
-    <button id="whole" data-es="🏝️ Ver todo">🏝️ Whole town</button>
+    <div id="pad">
+      <button data-move="0 1" id="go-up" aria-label="Move the map up" data-es="Mover el mapa arriba"><svg width="26" height="26"><path d="M4 18l9-10 9 10"/></svg></button>
+      <button data-move="1 0" id="go-left" aria-label="Move the map left" data-es="Mover el mapa a la izquierda"><svg width="26" height="26"><path d="M18 4 8 13l10 9"/></svg></button>
+      <button id="whole" aria-label="Whole town" data-es="Ver todo">🏝️</button>
+      <button data-move="-1 0" id="go-right" aria-label="Move the map right" data-es="Mover el mapa a la derecha"><svg width="26" height="26"><path d="M8 4l10 9-10 9"/></svg></button>
+      <button data-move="0 -1" id="go-down" aria-label="Move the map down" data-es="Mover el mapa abajo"><svg width="26" height="26"><path d="M4 8l9 10 9-10"/></svg></button>
+    </div>
     <button id="nearer" aria-label="Closer" data-es="Más cerca">+</button><button id="further" aria-label="Further" data-es="Más lejos">−</button>
     <button id="spin-left" aria-label="Turn the town left" data-es="Girar la ciudad a la izquierda"><svg width="34" height="34"><path d="M7 21a11 11 0 1 0 0-9M6 4v9h9"/></svg></button>
     <button id="spin-right" aria-label="Turn the town right" data-es="Girar la ciudad a la derecha"><svg width="34" height="34"><path d="M27 21a11 11 0 1 1 0-9M28 4v9h-9"/></svg></button>
@@ -3436,9 +3449,11 @@ function tap(x, y) {
 }
 canvas.addEventListener("pointerdown", (e) => {
   if (townNow < 0) return;
+  if (e.pointerType === "mouse" && e.button) e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (fingers.size > 1) { gesture = { kind: "pinch" }; pinch = 0; return; }
+  if (e.pointerType === "mouse" && (e.button || e.shiftKey)) { gesture = { kind: "slide" }; return; }   // the right or the middle button moves the map
   let kind = "wait";
   if (ghost) { const [x, y] = onScreen(ghostBox.position); if (Math.hypot(e.clientX - x, e.clientY - y) < 62) kind = "maybe carry"; }
   gesture = { kind, x: e.clientX, y: e.clientY, lift: e.pointerType === "mouse" ? 0 : 46 };
@@ -3456,6 +3471,7 @@ canvas.addEventListener("pointermove", (e) => {
     slide(dx / 2, dy / 2);
     return;
   }
+  if (gesture.kind === "slide") { slide(dx, dy); return; }
   if (gesture.kind === "wait" || gesture.kind === "maybe carry") {
     if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 14) return;   // a small shake of the finger is still a tap
     gesture.kind = gesture.kind === "maybe carry" ? "carry" : "camera";
@@ -3485,7 +3501,9 @@ document.addEventListener("keydown", (e) => {
   if (townNow < 0 || !$("panel").hidden) return;
   const angles = { ArrowRight: 0, ArrowDown: Math.PI / 2, ArrowLeft: Math.PI, ArrowUp: -Math.PI / 2 };
   if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) { e.preventDefault(); if (e.key.toLowerCase() === "y" || e.shiftKey) redo(); else undo(); return; }
-  if (e.key in angles) { e.preventDefault(); if (ghost) { placeArrows(); nudgeTo(angles[e.key]); } else goal.turn += { ArrowRight: 0.4, ArrowLeft: -0.4 }[e.key] || 0; }
+  const map = { w: [0, 1], a: [1, 0], s: [0, -1], d: [-1, 0] }[e.key.toLowerCase()];
+  if (map && !e.ctrlKey && !e.metaKey && !e.altKey) slide(map[0] * innerHeight * 0.12, map[1] * innerHeight * 0.08);
+  else if (e.key in angles) { e.preventDefault(); if (ghost) { placeArrows(); nudgeTo(angles[e.key]); } else goal.turn += { ArrowRight: 0.4, ArrowLeft: -0.4 }[e.key] || 0; }
   else if (e.key === "r" || e.key === "R") turnPiece();
   else if (e.key === "Enter" && e.target.tagName !== "BUTTON") put();
   else if (e.key === "Escape") setGhost(null);
@@ -3496,9 +3514,20 @@ function zoom(k) {
   goal.far *= k; keepGoal();
 }
 
+/* The arrows on the screen: a tap moves the map a step, and holding one goes on. */
+let push = null;
+function movePad(dt) { if (push && (push.time += dt) > 0.3) slide(push.x * dt * innerHeight * 0.7, push.y * dt * innerHeight * 0.45); }
+
 /* ---------- buttons ---------- */
 const on = (id, fn) => $(id).addEventListener("click", (e) => { fn(e); e.currentTarget.blur(); });
 on("put", put); on("turn", turnPiece); on("undo", undo); on("redo", redo); on("sweep", sweep); on("life", toggleLife);
+for (const el of document.querySelectorAll("[data-move]")) {
+  const [x, y] = el.dataset.move.split(" ").map(Number), stop = () => { push = null; };
+  const step = () => { slide(x * innerHeight * 0.15, y * innerHeight * 0.1); sound(480, 560, 0.05, 0.05); };
+  el.addEventListener("pointerdown", (e) => { el.setPointerCapture(e.pointerId); push = { x, y, time: 0 }; step(); });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(type, () => { stop(); el.blur(); });
+  el.addEventListener("click", (e) => { if (!e.detail) step(); });   // from the keyboard
+}
 on("nearer", () => zoom(0.75)); on("further", () => zoom(1.33));
 on("spin-left", () => { goal.turn += Math.PI / 4; }); on("spin-right", () => { goal.turn -= Math.PI / 4; });
 on("grow", growIsland); on("shrink", shrinkIsland);
@@ -3610,7 +3639,7 @@ function showPieces() {
   if (resizeSoon) { resizeSoon = false; resize(); draw(); }
 }
 function trayLabels() {
-  $("grow").hidden = save.step < LEARNED;
+  $("grow").hidden = save.step < LEARNED; $("pad").hidden = save.step < 2;
   $("shrink").hidden = townNow < 0 || !save.towns[townNow].grown;
   const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
   mark($("tabs"), (el) => el.dataset.page === page);
@@ -3622,7 +3651,7 @@ function trayLabels() {
 }
 function labels() {
   showCount();
-  $("grow").hidden = save.step < LEARNED;
+  $("grow").hidden = save.step < LEARNED; $("pad").hidden = save.step < 2;
   $("shrink").hidden = townNow < 0 || !save.towns[townNow].grown;
   /* A button only shows when it can do something, so the screen starts almost empty. */
   $("undo").parentNode.hidden = !past.length && !future.length;
@@ -3776,7 +3805,7 @@ function grownUps() {
     <p id="backup-note" role="status"></p>
     <p>${tr(`Each town has room for ${MOST_BLOCKS} blocks (roads, trees and rides count too), and ${MOST_RIDES} of them can be rides, pools or houses. More land makes the island bigger, not these numbers.`, `En cada ciudad caben ${MOST_BLOCKS} bloques (carreteras, árboles y atracciones también cuentan), y ${MOST_RIDES} pueden ser atracciones, piscinas o casas. Con más tierra la isla crece, pero estos números no.`)}</p>
     <p>${tr("Placing a block:", "Poner un bloque:")} <button id="taps"></button></p>
-    <p>${tr("Mouse and keys: click to choose a place, arrow keys to move, R to turn, Enter to put it there, Ctrl+Z to undo.", "Ratón y teclado: clic para elegir el sitio, flechas para mover, R para girar, Intro para ponerlo, Ctrl+Z para deshacer.")}</p>
+    <p>${tr("Mouse and keys: click to choose a place, arrow keys to move the piece, R to turn, Enter to put it there, Ctrl+Z to undo. To move the map, drag with the right button or press W, A, S, D. With two fingers it moves too.", "Ratón y teclado: clic para elegir el sitio, flechas para mover la pieza, R para girar, Intro para ponerlo, Ctrl+Z para deshacer. Para mover el mapa, arrastra con el botón derecho o pulsa W, A, S, D. También se mueve con dos dedos.")}</p>
     <p>${tr("Start again:", "Empezar de nuevo:")} ${save.towns.map((t, i) => `<button data-erase="${i}">${tr("Erase town", "Borrar ciudad")} ${i + 1}</button>`).join("")}</p>
     <p>${tr("Is it slow?", "¿Va lento?")} <button id="speed">${tr("⏱️ Speed test", "⏱️ Prueba de velocidad")}</button> ${tr("It takes about a minute and doesn't change the towns.", "Tarda un minuto más o menos y no cambia las ciudades.")}</p>
     <p id="sound-note"></p>
@@ -3919,7 +3948,7 @@ function lightShadows(on) {
 function frame(now) {
   requestAnimationFrame(frame);
   if (testing || document.hidden) return;
-  const busy = falling || cars.length || trains.length || gesture || landing.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
+  const busy = falling || cars.length || trains.length || gesture || push || landing.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
   /* When only the Bips walk around, or nobody touches anything for a minute, half the pictures are enough. That keeps the laptop cool. */
   if (!busy && !skipped) { skipped = true; return; }
   skipped = false;
@@ -3927,7 +3956,7 @@ function frame(now) {
   lastFrame = now;
   if (townNow < 0) goal.turn += dt * 0.05;
   moveSky(dt, now);
-  moveCamera(dt); aimSun(view);
+  movePad(dt); moveCamera(dt); aimSun(view);
   movePhysics(dt);
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
   moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveBits(dt);
