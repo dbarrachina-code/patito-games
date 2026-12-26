@@ -86,7 +86,7 @@
   @keyframes drop { from { transform: translateY(-160px); } } #news i { font: 34px/1 sans-serif; } #news .gift { background: #ffe9a8; width: 84px; height: 76px; } #news .gift img { width: 76px; height: 66px; object-fit: contain; }
   .sticker { position: relative; width: 84px; height: 76px; border-radius: 22px; background: #ece7da; box-shadow: none; } .sticker img { width: 62px; height: 54px; object-fit: contain; pointer-events: none; } .sticker img + img { margin-left: -26px; } .sticker img { filter: brightness(0); opacity: .2; }
   .sticker.got { background: radial-gradient(circle at 50% 40%, #fff6d2, #ffd978); box-shadow: 0 0 0 5px #fff, 0 3px 8px 5px rgba(40, 36, 80, .25); } .sticker.got img { filter: none; opacity: 1; }
-  #lesson-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 6px; } #panel #lesson-list button { flex-direction: column; gap: 6px; height: 124px; margin: 0; padding: 6px; font-size: 18px; line-height: 1.05; } #lesson-list i { height: 62px; display: grid; place-items: center; font: 50px/1 sans-serif; color: #f0761f; } #lesson-list i > * { width: 58px; height: 54px; object-fit: contain; }
+  #lesson-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 6px; } #panel #lesson-list button { flex-direction: column; gap: 6px; height: 124px; margin: 0; padding: 6px; font-size: 18px; line-height: 1.05; } #lesson-list i { height: 62px; display: grid; place-items: center; font: 50px/1 sans-serif; color: #f0761f; } #lesson-list i > * { width: 58px; height: 54px; object-fit: contain; }
   #panel.wide > div { width: min(960px, 96vw); } #panel h2 small { font-size: 22px; }
   #stickers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; padding: 6px; } #panel #stickers button { display: grid; grid-template: 74px 28px / auto auto; justify-content: center; align-items: center; width: auto; height: 112px; margin: 0; padding: 4px 8px; font-size: 17px; line-height: 1; } #stickers img { width: 78px; height: 68px; } #stickers b { grid-column: 1 / -1; text-align: center; } #stickers .on { outline: 5px solid #f0761f; }
   #hint { font-size: 22px; font-weight: bold; text-align: center; min-height: 28px; }
@@ -97,7 +97,7 @@
   #build { right: 14px; bottom: 146px; width: 184px; display: flex; flex-direction: column; gap: 10px; }
   #put { height: 86px; background: #2f9e5f; color: #fff; font-size: 22px; line-height: 1.1; text-align: left; animation: ready 1.4s ease-in-out infinite; }
   @keyframes ready { 50% { background: #39bd72; } }
-  #turn { height: 62px; font-size: 20px; }
+  #turn, #drop { height: 62px; font-size: 20px; }
   .pair { display: grid; grid-template-columns: 1fr 52px; gap: 8px; }
   #undo:not(:disabled) { background: #f0761f; color: #fff; }
   #undo { height: 74px; font-size: 23px; gap: 6px; }
@@ -115,8 +115,18 @@
   #take:disabled { color: #b9b3a5; }
   #take { height: 101px; width: 74px; flex-direction: column; font-size: 14px; gap: 2px; line-height: 1.1; }
   #tools { display: grid; gap: 7px; }
-  #pick { height: 47px; width: 84px; background: #ece7da; box-shadow: none; border-radius: 13px; font-size: 14px; flex-direction: column; gap: 0; line-height: 1; }
-  .two #take { height: 47px; width: 84px; line-height: 1; gap: 0; } .two #take svg { width: 24px; height: 24px; } .two #take br { display: none; }
+  /* Nothing in the hand: big buttons for what he can do, and what the nearest village needs. The other ways to play have their name and Stop, always in the same place. */
+  #menu { display: flex; gap: 10px; flex: none; } #menu button { width: 104px; height: 98px; flex-direction: column; gap: 3px; font-size: 17px; line-height: 1; color: #fff; }
+  #go-build { background: #2f73c9; } #pick { background: #7a5bd0; } #go-hills { background: #3c8f46; } #go-take { background: #c2410c; } #menu button:disabled { opacity: .3; }
+  #city { flex: 1; min-width: 0; height: 98px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; background: #f3efe5; border-radius: 18px; }
+  #city p { margin: 0 4px 0 0; font-size: 18px; line-height: 1.15; } #city p b { display: block; font-size: 21px; } #city i { font: 30px/1 sans-serif; }
+  #city button { position: relative; flex: 0 1 104px; min-width: 0; height: 84px; background: #fffdf7; flex-direction: column; gap: 0; font-size: 18px; line-height: 1; } #city img { width: 72px; max-width: 100%; height: 56px; object-fit: contain; pointer-events: none; }
+  #city .jump { animation: help .8s ease-in-out infinite; } #city .good { background: #cdeec2; } #city button:not(.good) { box-shadow: 0 0 0 3px #f0761f; }
+  #mode { display: grid; gap: 6px; flex: none; width: 100px; } #mode b { padding: 5px 2px; border-radius: 10px; color: #fff; font-size: 15px; line-height: 1.1; text-align: center; background: var(--mode); } #stop { height: 66px; font-size: 19px; background: #33304a; color: #fff; gap: 6px; }
+  #tray[data-mode=build] { --mode: #2f73c9; } #tray[data-mode=pick] { --mode: #7a5bd0; } #tray[data-mode=land] { --mode: #3c8f46; } #tray[data-mode=take] { --mode: #c2410c; }
+  #tray:not([data-mode=look], [data-mode=mission]) { box-shadow: 0 5px 0 rgba(40, 36, 80, .22), inset 0 0 0 5px var(--mode); }
+  #tray:not([data-mode=look]) #menu, #tray:not([data-mode=look]) #city, #tray:not([data-mode=mission]) #tools, #tray:is([data-mode=look], [data-mode=mission]) #mode { display: none; }
+  #tray[data-mode=look] :is(#tabs, #pieces, #colours, #materials), #tray:is([data-mode=take], [data-mode=pick], [data-mode=land]) #tabs, #tray[data-mode=take] :is(#colours, #materials) { display: none; }
   #pieces p { margin: auto; font-size: 24px; font-weight: bold; }
   #any-size img { height: 62px; } #any-size span { font-size: 14px; line-height: 1; } #any-size { gap: 2px; }
   #studs { display: grid; grid-template-columns: repeat(12, 1fr); width: 552px; height: 368px; margin: 4px auto 8px; touch-action: none; cursor: pointer; }
@@ -126,7 +136,7 @@
   #heights { display: flex; justify-content: center; align-items: center; gap: 8px; } #panel #heights button { min-height: 62px; margin: 0; padding: 6px 18px; font-size: 20px; gap: 9px; }
   #heights u { width: 26px; background: #8f887a; border-radius: 3px; } #panel #heights .on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
   .act { flex-direction: column; font-size: 15px; gap: 4px; line-height: 1.05; }
-  #tabs .on, #take.on, #pick.on, .piece.on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
+  #tabs .on, #take.on, .piece.on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
   #pieces { flex: 1; display: flex; gap: 9px; min-width: 0; overflow: hidden; padding: 5px; }
   .piece { flex: 1 0 66px; max-width: 104px; height: 91px; background: #f3efe5; box-shadow: none; border-radius: 15px; }
   #more { flex-direction: column; background: #ffe3cc; color: #f0761f; gap: 0; } #more i { font: 13px/1 sans-serif; letter-spacing: 2px; }
@@ -168,11 +178,11 @@
   #speed-result { font: 15px/1.45 Consolas, monospace; white-space: pre-wrap; user-select: text; -webkit-user-select: text; background: #f1ede2; border-radius: 12px; padding: 10px; margin: 8px 0; }
 
   /* Spanish words are longer. */
-  :lang(es) #shrink { font-size: 15px !important; gap: 5px; } :lang(es) #undo { font-size: 18px; } :lang(es) #put span { max-width: 80px; }
+  :lang(es) #shrink { font-size: 15px !important; gap: 5px; } :lang(es) #undo { font-size: 18px; } :lang(es) #turn { font-size: 17px; gap: 4px; } :lang(es) #put span { max-width: 80px; }
 
   @media (max-width: 1150px) { #colours { grid-template-columns: repeat(5, 36px); } #colours button { height: 46px; } #materials button { width: 66px; font-size: 13px; } .piece { flex-basis: 64px; } }
   @media (max-width: 900px) { #tabs button { width: 62px; font-size: 13px; } #colours { grid-template-columns: repeat(5, 28px); } h1 { font-size: 52px; } .world { width: 170px; } .world .pic { width: 152px; height: 96px; } #life { font-size: 17px !important; } }
-  @media (max-height: 560px) { #pad { display: none; } #put { height: 66px; } #turn { height: 50px; } #undo { height: 58px; } }
+  @media (max-height: 560px) { #pad { display: none; } #put { height: 66px; } #turn, #drop { height: 50px; } #undo { height: 58px; } }
   /* The way back: the same button, in the same corner, on every screen of every game. */
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -219,7 +229,8 @@
   <div class="hud" id="won" hidden></div>
   <div class="hud" id="build">
     <button id="put" data-es="¡Ponlo aquí!" hidden><svg width="38" height="34" stroke-width="6.5"><path d="M5 18l10 9L33 6"/></svg><span>Put it<br>here!</span></button>
-    <button id="turn" data-es="Girar"><svg width="30" height="30"><path d="M24 19a10 10 0 1 1 0-8M25 3v8h-8"/></svg>Turn it</button>
+    <div class="pair"><button id="turn" data-es="Girar"><svg width="30" height="30"><path d="M24 19a10 10 0 1 1 0-8M25 3v8h-8"/></svg>Turn it</button>
+    <button id="drop" aria-label="Don't put it" data-es="No ponerlo"><svg width="28" height="28" stroke-width="5"><path d="M6 6l16 16M22 6 6 22"/></svg></button></div>
     <div class="pair">
       <button id="undo" data-es="Deshacer"><svg width="28" height="28" stroke-width="4.5"><path d="M10 4 4 10l6 6M5 10h11a7 7 0 0 1 0 14h-5"/></svg>Undo</button>
       <button id="redo" aria-label="Redo" data-es="Rehacer"><svg width="28" height="28"><path d="M18 4l6 6-6 6M23 10H12a7 7 0 0 0 0 14h5"/></svg></button>
@@ -227,8 +238,15 @@
   </div>
   <div id="arrows" hidden></div>
   <div class="hud" id="tray">
+    <div id="menu">
+      <button id="go-build" data-es="Construir"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M6 34 21 19M14 9l6-5q8 0 13 8l3 1-5 6-4-3-5 4-6-6 2-4z"/></svg><span>Build</span></button>
+      <button id="pick" data-es="Cambiar"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M20 4v32M4 20h32M15 9l5-5 5 5M15 31l5 5 5-5M9 15l-5 5 5 5M31 15l5 5-5 5"/></svg><span>Change</span></button>
+      <button id="go-hills" data-es="Montañas"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M3 33 15 12l7 10 5-7 10 18z"/></svg><span>Hills</span></button>
+      <button id="go-take" data-es="Quitar"><svg viewBox="0 0 38 38" width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg><span>Take away</span></button>
+    </div>
+    <div id="city"></div>
+    <div id="mode"><b></b><button id="stop" data-es="Parar"><svg viewBox="0 0 34 34" width="30" height="30" stroke-width="5"><path d="M8 8l18 18M26 8 8 26"/></svg><span>Stop</span></button></div>
     <div id="tools">
-    <button id="pick" data-es="Elegir" hidden><svg width="26" height="26"><path d="M6 4l15 9-7 2-3 7z"/></svg>Choose</button>
     <button id="take" data-es="Quitar"><svg viewBox="0 0 38 38" width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg><span>Take <br>away</span></button>
     </div>
     <div id="tabs"></div>
@@ -256,6 +274,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["4.6", "2026-12-26", tr("A town opens with nothing in the hand: tap to play, and see what your village needs. A Stop button leaves building, changing, hills and taking away.", "La ciudad se abre sin nada en la mano: toca para jugar y mira lo que necesita tu pueblo. Un botón Parar sale de construir, cambiar, hacer montañas y quitar.")],
   ["4.5", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["4.4", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
   ["4.3", "2026-12-26", tr("Ten new missions about cities and land, and very short lessons.", "Diez misiones nuevas de ciudades y terreno, y lecciones muy cortas.")],
@@ -3555,7 +3574,7 @@ function showLand() {
     button("land-size", `<circle cx="20" cy="20" r="${[6, 11, 16][wideBrush]}" fill="currentColor"/>`, tr(["Small", "Medium", "Big"], ["Pequeño", "Mediano", "Grande"])[wideBrush]) + button("land-done", '<path d="M7 21l9 9 17-20"/>', tr("Done", "Listo"));
   for (const way of ["up", "down", "flat"]) on(`land-${way}`, () => { shaping = way; sound(way === "up" ? 300 : 420, way === "up" ? 480 : 280, 0.12, 0.09); trayLabels(); });
   on("land-size", () => { wideBrush = (wideBrush + 1) % 3; sound(360 + wideBrush * 90, 420 + wideBrush * 90, 0.08, 0.08); showPieces(); trayLabels(); });
-  if (mission && !mission.M.pieces.length) $("land-done").remove(); else on("land-done", () => choose(mission ? mission.M.pieces[0] : "tree"));
+  if (!mission || !mission.M.pieces.length) $("land-done").remove(); else on("land-done", () => choose(mission.M.pieces[0]));
 }
 
 /* ---------- falling ---------- */
@@ -3715,7 +3734,7 @@ function setGhost(next) {
     beam.position.y = -h / 2; beam.scale.y = Math.max(0.02, high * HALF); beam.visible = high > 0;
   }
   ghostBox.visible = !!ghost;
-  $("put").hidden = $("turn").hidden = !ghost;
+  $("put").hidden = $("turn").parentNode.hidden = !ghost;
   $("arrows").hidden = !ghost;
   dirty = true;
 }
@@ -3988,7 +4007,7 @@ function showActions() {
   box.dataset.page = "pick";
   const button = (id, icon, text) => `<button class="piece act" id="${id}"><svg width="40" height="40" stroke-width="4.5">${icon}</svg><span>${text}</span></button>`;
   const severalButton = button("act-many", '<path d="M5 13V5h8M27 5h8v8M35 27v8h-8M13 35H5v-8" stroke-dasharray="5 5"/><path d="M12 12h7v7h-7zM22 21h7v7h-7z"/>', tr("Many", "Varias") + (many && some ? ` ${chosen.length}` : ""));
-  if (carry) box.innerHTML = `<p>👆 ${tr("Tap the place!", "¡Toca el sitio!")}</p>${button("act-no", '<path d="M10 10l20 20M30 10 10 30"/>', tr("Leave it", "Déjalo"))}`;
+  if (carry) box.innerHTML = `<p>👆 ${tr("Tap the place!", "¡Toca el sitio!")}</p>`;
   else if (!some) box.innerHTML = `<p>👆 ${many ? tr("Tap things, or slide over them!", "¡Toca cosas o pasa el dedo por encima!") : tr("Tap something in your town!", "¡Toca algo de tu ciudad!")}</p>` + severalButton;
   else box.innerHTML = (chosen.length > MOST_CHOSEN ? "" : button("act-move", '<path d="M20 5v30M5 20h30M15 10l5-5 5 5M15 30l5 5 5-5M10 15l-5 5 5 5M30 15l5 5-5 5"/>', tr("Move it", "Mover")) +
     button("act-turn", '<path d="M32 26a13 13 0 1 1 0-12M33 5v10H23"/>', tr("Turn it", "Girar")) +
@@ -3997,8 +4016,7 @@ function showActions() {
     (chosen.length === 1 && plain(one.s) ? button("act-size", '<path d="M6 14h28v14H6zM11 14V9h5v5M24 14V9h5v5M2 36h36"/>', tr("Size", "Tamaño")) : "") +
     (partsOf > 1 && !many ? button("act-all", '<path d="M5 13V5h8M27 5h8v8M35 27v8h-8M13 35H5v-8M13 13h14v14H13z"/>', tr("All of it", "Todo junto")) : "") + severalButton;
   if (!carry) on("act-many", () => { many = !many; if (!many) choosePieces(chosen.length === 1 ? chosen : [], true); else { drawChosen(); showPieces(); trayLabels(); say(tr("Tap things, or slide your finger over them!", "¡Toca cosas o pasa el dedo por encima!")); } });
-  if (carry) on("act-no", () => { const was = [...carry.from]; choosePieces([], true); chosen = was; drawChosen(); showPieces(); trayLabels(); });
-  else if (some) {
+  if (some && !carry) {
     if ($("act-move")) { on("act-move", () => carryChosen(true)); on("act-turn", turnChosen); on("act-copy", () => carryChosen(false)); } on("act-away", askAway);
     if ($("act-size")) on("act-size", sizeChosen);
     if ($("act-all")) { on("act-all", () => { if (chosen.length > 1) choosePieces([one], true); else choosePieces(wholeOf(one)); }); }
@@ -5050,7 +5068,7 @@ function play(x, y, hit) {
   const train = trains.find((t) => t.rows.some((w) => near(w.p.clone().setY(w.p.y + 0.8), 1.8) && front(w.p)));
   if (train) { train.hop = 1; toot(); return true; }
   const sign = signs.find((s) => s.visible && near(s.position.clone().setY(s.userData.board.position.y), 4) && front(s.position.clone().setY(s.userData.board.position.y)));
-  if (sign && townNow >= 0 && !mission) { openCity(sign.userData.place); return true; }
+  if (sign && townNow >= 0 && !mission) { tellCity(sign.userData.place); return true; }
   const duck = ducks.find((m) => m.visible && near(m.position.clone().setY(0.4), 1.4) && front(m.position));
   if (duck) { duck.userData.dive = 1; [0, 0.14, 0.3].forEach((t, i) => sound(420 - i * 20, 300, 0.1, 0.06, "sawtooth", t)); burst(duck.position.clone().setY(0.2), 8, ["#ffffff", "#bfe9ff"], 2, 0.16); return true; }
   const animal = animals.find((m) => m.visible && near(m.position.clone().setY(m.position.y + 0.8), 1.6) && front(m.position));
@@ -5117,9 +5135,19 @@ function play(x, y, hit) {
   else { giggle(); sound(300, 760, 0.5, 0.07); }
   return true;
 }
+/* Nothing in the hand: everything answers, and nothing in the town changes. A home or a street also shows what its village needs. */
+function lookAt(x, y, hit) {
+  const told = play(x, y, hit);
+  if (!told && hit && hit.car) { hit.car.hop = 0.5; if (hit.car.kind === "police") siren(); else honk(); return; }
+  if (!hit) return;
+  if (!told) { const b = hit.block; burst(hit.at.clone().add(new V(0, 0.3, 0)), 9, b ? [SHAPES[b.s].ports ? "#ffd23f" : COLOURS[b.c][1], "#ffffff"] : ["#c9e8b4", "#ffffff", pick(PARTY)], 2.6, 0.2); sound(520, 700, 0.1, 0.08); }
+  const n = hit.block && placeOf(hit.block);
+  if (n && modeNow() === "look" && n !== cityNow()) tellCity(n);
+}
 function tap(x, y) {
   const hit = spot(x, y);
   if (mission && mission.won) { play(x, y, hit); return; }
+  if (modeNow() === "look") { lookAt(x, y, hit); return; }
   if (tool !== "take" && tool !== "pick" && play(x, y, hit)) return;
   if (hit && hit.car) { hit.car.hop = 0.5; if (hit.car.kind === "police") siren(); else honk(); return; }
   if (tool === "take") { if (hit && hit.block) takeAway(hit.block); return; }
@@ -5207,7 +5235,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key in angles) { e.preventDefault(); if (ghost) { placeArrows(); nudgeTo(angles[e.key]); } else goal.turn += { ArrowRight: 0.4, ArrowLeft: -0.4 }[e.key] || 0; }
   else if (e.key === "r" || e.key === "R") turnPiece();
   else if (e.key === "Enter" && e.target.tagName !== "BUTTON") put();
-  else if (e.key === "Escape") { if (tool === "pick") choosePieces([], true); else setGhost(null); }
+  else if (e.key === "Escape") { if (ghost) $("drop").click(); else if (!mission && save.step >= 3) lookOnly(); }
   else if (e.key === "Delete" && chosen.length && !carry) askAway();
 });
 function zoom(k) {
@@ -5254,6 +5282,20 @@ on("go-back", () => {
   if (!$("panel").hidden) { $("panel").hidden = true; return; }   // a question in a town: the same as "no"
   takePicture(); townNow = -1; home();
 });
+/* What he is doing: nothing ("look"), or building, changing, making hills or taking away. Stop always goes back to nothing in the hand. */
+const modeNow = () => (mission ? "mission" : tool === "look" || tool === "none" ? "look" : ["pick", "take", "land"].includes(tool) ? tool : "build");
+const MODE_NAMES = { build: tr("Building", "Construir"), pick: tr("Changing", "Cambiar"), land: tr("Hills", "Montañas"), take: tr("Taking away", "Quitar") };
+function lookOnly(quiet) {
+  if (carry) choosePieces([], true);
+  stopChoosing(); tool = "look"; setGhost(null); showPieces(); trayLabels();
+  if (!quiet) sound(620, 380, 0.14, 0.1, "triangle");
+}
+on("stop", () => lookOnly());
+/* The piece in the hand goes away. One that he was moving stays where it was. */
+on("drop", () => { if (carry) { const was = [...carry.from]; choosePieces([], true); chosen = was; drawChosen(); showPieces(); trayLabels(); } else setGhost(null); sound(420, 260, 0.1, 0.08, "triangle"); });
+on("go-build", () => { choose(PAGES[page][2].includes(lastPiece) || SHAPES[lastPiece].sized ? lastPiece : PAGES[page][2].find((s) => !lockedBy(s))); });
+on("go-hills", chooseLand);
+on("go-take", () => { tool = "take"; setGhost(null); showPieces(); trayLabels(); sound(500, 300, 0.1, 0.09); say(tr("Tap what you want to take away!", "¡Toca lo que quieres quitar!")); });
 on("pick", startChoosing);
 on("take", () => { stopChoosing(); tool = "take"; setGhost(null); showPieces(); trayLabels(); });
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
@@ -5284,7 +5326,7 @@ function choose(s) {
   const change = tool !== s, kind = (id) => (ready(id) ? 1 : oneLook(id) ? 2 : 0), other = kind(tool) !== kind(s);
   tool = s;
   colour = colourOf(s);
-  if (["pick", "land"].includes($("pieces").dataset.page)) showPieces();
+  if (["pick", "land", "take"].includes($("pieces").dataset.page) || $("tray").dataset.mode === "look") showPieces();
   if (other && !falling) showPiece();
   else if (ghost && change) {
     const [w, d] = size(ghost.s, ghost.r), old = ghost;
@@ -5340,13 +5382,16 @@ function pieceUrl(s) {
 }
 let resizeSoon = false;
 const shelf = {};   // which part of a long list of pieces is showing, for each group
-let turnedPage = false;
+let turnedPage = false, lastPiece = "long";   // lastPiece: what he was building with
 const HILLS_ICON = '<svg viewBox="0 0 60 46" width="68" height="52" stroke="none"><path d="M1 45 22 8l11 18 8-10 18 29z" fill="#7cc162"/><path d="m22 8 9 15-6-2-4 4-4-4-3 1z" fill="#fff"/><path d="M34 45q-3-9 8-9t12 9z" fill="#4db9ee"/></svg>';
 function showPieces() {
+  $("tray").dataset.mode = modeNow(); $("mode").firstChild.textContent = MODE_NAMES[modeNow()] || "";
+  if (modeNow() === "look") { showCity(); return; }
+  if (modeNow() === "take") { $("pieces").dataset.page = "take"; $("pieces").innerHTML = `<p>👆 ${tr("Tap what you want to take away!", "¡Toca lo que quieres quitar!")}</p>`; return; }
   if (tool === "pick") { showActions(); return; }
   if (tool === "land") { showLand(); return; }
   const list = PAGES[page][2], box = $("pieces");
-  const land = page === "nature" || !!(mission && mission.M.brush);   // the button to make hills
+  const land = !!(mission && mission.M.brush);   // the button to make hills
   if (!list.length && !land) { box.innerHTML = ""; box.dataset.page = ""; $("colours").hidden = $("materials").hidden = true;  return; }
   $("colours").hidden = noColours(); $("materials").hidden = page !== "blocks";   // more room for pieces
   /* When not all of them fit, the last button shows the next ones, so nobody has to slide the list. */
@@ -5362,7 +5407,7 @@ function showPieces() {
     if (page === "blocks" && !mission && save.step >= LEARNED) {   // any size, after the first four blocks
       const el = document.createElement("button");
       el.className = "piece act"; el.id = "any-size"; el.innerHTML = `<img alt=""><span></span>`;
-      if (from) box.prepend(el); else box.children[3].after(el);
+      if (from) box.prepend(el); else box.insertBefore(el, $("more") && many < 4 ? $("more") : box.children[4] || null);
       on("any-size", newSize);
     }
     if (land) {
@@ -5377,6 +5422,7 @@ function showPieces() {
   sharp();
 }
 function trayLabels() {
+  if (modeNow() === "build") lastPiece = tool;
   $("grow").hidden = save.step < LEARNED || !!mission; $("pad").hidden = save.step < 2 && !mission;
   $("shrink").hidden = townNow < 0 || !!mission || !save.towns[townNow].grown;
   const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
@@ -5384,10 +5430,9 @@ function trayLabels() {
   mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1 || el.id === "act-many" && many || tool === "land" && el.id === `land-${shaping}`);
   mark($("colours"), (el) => Number(el.dataset.c) === colour);
   mark($("materials"), (el) => Number(el.dataset.m) === material);
-  $("take").classList.toggle("on", tool === "take"); $("pick").classList.toggle("on", tool === "pick");
+  $("take").classList.toggle("on", tool === "take");
   if (tool === "pick") {
     const now = chosen[0];
-    for (const el of $("tabs").children) el.classList.remove("on");
     mark($("colours"), (el) => now && Number(el.dataset.c) === now.c); mark($("materials"), (el) => now && Number(el.dataset.m) === now.m);
   }
   for (const id of ["tracks", "city", "fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
@@ -5400,10 +5445,12 @@ function labels() {
   $("undo").parentNode.hidden = !past.length && !future.length;
   $("undo").disabled = !past.length; $("redo").style.visibility = future.length ? "visible" : "hidden";
   $("take").disabled = !town.blocks.length && !town.loose.length;
-  $("tools").classList.toggle("two", !($("pick").hidden = save.step < LEARNED || !!mission || !town.blocks.length && tool !== "pick"));
+  $("pick").hidden = $("go-hills").hidden = save.step < LEARNED;
+  $("pick").disabled = $("go-take").disabled = $("take").disabled;
+  $("mode").hidden = save.step < 3 && town.blocks.length < 3;
   $("life").hidden = !alive && !roadList.length && !rides.size;
   $("sweep").hidden = !town.loose.length || !!(mission && mission.won) || !!falling || townNow < 0;
-  $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 4h12v12H4z"/></svg>' + tr("Stop", "Parar") : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>' + tr("Bring it to life!", "¡Dale vida!");
+  $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>' + tr("Pause", "Pausa") : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>' + tr("Bring it to life!", "¡Dale vida!");
   $("life").classList.toggle("on", alive);
   $("album").hidden = !save.album.length; $("album").textContent = `📖 ${save.album.length}`;
   $("lessons").hidden = save.step < LEARNED || !!mission || townNow < 0;
@@ -5924,6 +5971,7 @@ function lookAround() {
   drawStreets(); nameCities(); drawSigns();
   clearTimeout(newsTimer);
   if (townNow >= 0 && !mission && !testing) newsTimer = setTimeout(lookForNews, 950);
+  if (townNow >= 0 && modeNow() === "look") showCity();
 }
 /* Something new: a neighbourhood that has grown, or a place for the album. */
 function lookForNews() {
@@ -5978,15 +6026,32 @@ function openAlbum(show) {
   $("stickers").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { say(tell(el.dataset.sticker)); el.blur(); }));
   if (show) tell(show);
 }
-/* What a neighbourhood has and what it needs for the next step. */
-function openCity(n) {
-  const step = STEPS[n.step], name = tr(...NAMES[n.city.n]);
-  setGhost(null);
-  const words = step ? tr(`To be ${STEP_NAMES[step.id][0]}, ${name} needs:`, `Para ser ${STEP_NAMES[step.id][0]}, ${name} necesita:`) : tr(`${name} has everything. Wow!`, `${name} lo tiene todo. ¡Hala!`);
-  panel(`<div class="ask"><h2>${name} ${"⭐".repeat(n.step)}</h2><p>${words}</p><div id="needs">${step ? Object.entries(step.needs).map(([k, many]) => `<button data-need="${k}" class="${n.has[k] >= many ? "good" : ""}"><img alt="" src="${pieceUrl(WISHES[k][0])}">${n.has[k] >= many ? "✓" : `${n.has[k]}/${many}`}</button>`).join("") : "🏆"}</div></div>`);
+/* What a neighbourhood has and what it needs for the next step, in the tray when nothing is in the hand. shownCity: the one he tapped. */
+let shownCity = null;
+const placeOf = (b) => places.list.find((n) => n.homes.includes(b) || n.things.includes(b) || n.roads.includes(b));
+function cityNow() {
+  const far = (n) => { const p = middle(n.homes[0]); return Math.hypot(p.x - goal.x, p.z - goal.z); };
+  return (shownCity && places.list.find((n) => n.city === shownCity)) || [...places.list].sort((a, b) => b.step - a.step || far(a) - far(b))[0] || null;
+}
+function cityWords(n) {
+  const step = STEPS[n ? n.step : 0], name = n && n.step ? tr(...NAMES[n.city.n]) : "";
+  if (!step) return tr(`${name} has everything. Wow!`, `${name} lo tiene todo. ¡Hala!`);
+  if (!name) return tr("To make a village, put 3 homes on one street!", "¡Para hacer un pueblo, pon 3 casas en una calle!");
+  return tr(`What does ${name} need? Look at the pictures!`, `¿Qué necesita ${name}? ¡Mira los dibujos!`);
+}
+function showCity() {
+  const n = cityNow(), step = STEPS[n ? n.step : 0], has = n ? n.has : {}, name = n && n.step ? tr(...NAMES[n.city.n]) : "";
+  const needs = step ? Object.entries(step.needs).map(([k, many]) => [k, WISHES[k][0], Math.min(many, has[k] || 0), many]) : [];
+  if (!name) needs.unshift(["road", "road", n ? 1 : 0, 1]);
+  $("city").innerHTML = `<p><b>${name ? `${name} ${"⭐".repeat(n.step)}` : tr("A new village", "Un pueblo nuevo")}</b>${step ? (name ? tr(`To be ${STEP_NAMES[step.id][0]}:`, `Para ser ${STEP_NAMES[step.id][0]}:`) : "") : tr("It has everything!", "¡Lo tiene todo!")}</p>` +
+    (step ? needs.map(([k, s, now, many]) => `<button data-need="${k}" class="${now >= many ? "good" : ""}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="" src="${pieceUrl(s)}">${now >= many ? "✓" : `${now}/${many}`}</button>`).join("") : "<i>🏆</i>");
   sharp();
-  say(words.replace(/:$/, "."));
-  $("panel").querySelectorAll("[data-need]").forEach((el) => el.addEventListener("click", () => { $("panel").hidden = true; suggest(WISHES[el.dataset.need][0], n); }));
+  $("city").querySelectorAll("[data-need]").forEach((el) => el.addEventListener("click", () => suggest(WISHES[el.dataset.need][0], n)));
+}
+function tellCity(n) {
+  shownCity = n.city || null;
+  if (modeNow() !== "look") lookOnly(true); else showCity();
+  say(cityWords(n));
 }
 
 /* ---------- wishes: a Bip shows in a bubble what its street needs ---------- */
@@ -6012,7 +6077,7 @@ function thankYou() {
 /* The bubble stays above the home. It hides when he is building there. */
 function placeWish(now) {
   for (const s of signs) if (s.visible) s.userData.board.rotation.y = view.turn;
-  if (townNow < 0 || mission || falling || !$("panel").hidden || ["take", "pick", "land"].includes(tool)) { bubble.hidden = true; return; }
+  if (townNow < 0 || mission || falling || !$("panel").hidden || !$("news").hidden || ["take", "pick", "land"].includes(tool)) { bubble.hidden = true; return; }
   if (wished && !town.blocks.includes(wished.home)) wished = null;
   if (!wished && now > wishTimer) {
     wishTimer = now + 1500;
@@ -6029,6 +6094,11 @@ bubble.addEventListener("click", () => {
   if (!wished) return;
   const { need, home } = wished;
   say(WISHES[need][1]); giggle();
+  const n = places.list.find((k) => k.homes.includes(home)), el = () => $("city").querySelector(`[data-need="${need}"]`);
+  if (n && modeNow() === "look") {   // nothing goes into his hand by itself: the picture to press jumps
+    shownCity = n.city || null; showCity();
+    if (el()) { el().classList.add("jump"); return; }
+  }
   suggest(WISHES[need][0], places.list.find((n) => n.homes.includes(home)), home);
 });
 /* Takes a piece and shows a good place for it: next to the street, with the door to the road. */
@@ -6089,14 +6159,15 @@ const sayLocked = (s) => { say({ village: tr("First make a village! Three homes 
 /* Later, each new thing has a very short lesson: the hand points at it once and the voice says what it does. Any tap ends it.
    at: the button, or a place in the town. when: is it useful now? more: what to say in the list when it isn't there yet. go: opens the place where it is. */
 const signSpotNow = () => { const s = signs.find((k) => k.visible); return s ? s.position.clone().setY(s.position.y + s.userData.board.position.y) : null; };
-const tab = (id) => { if (tool === "pick" || tool === "land" || page !== id) $("tabs").querySelector(`[data-page="${id}"]`).click(); shelf[id] = 0; turnedPage = true; showPieces(); trayLabels(); };
+const tab = (id) => { if (modeNow() !== "build" || page !== id) $("tabs").querySelector(`[data-page="${id}"]`).click(); shelf[id] = 0; turnedPage = true; showPieces(); trayLabels(); };
 const LESSONS = [
+  { id: "stop", icon: "✋", name: ["Stop and look", "Parar y mirar"], at: () => $("stop"), when: () => modeNow() === "build" && town.blocks.length > 5, go: () => { if (modeNow() === "look") $("go-build").click(); }, line: ["Press Stop. Then tap things to play with them!", "Pulsa Parar. ¡Luego toca las cosas para jugar!"] },
   { id: "wish", icon: "💭", name: ["Wishes", "Deseos"], at: () => bubble, when: () => true, line: ["A Bip has a wish! Tap the bubble.", "¡Un Bip tiene un deseo! Toca la burbuja."], more: ["Put homes next to a road. Then the Bips have wishes!", "Pon casas junto a una carretera. ¡Los Bips tendrán deseos!"] },
-  { id: "sign", icon: "🏘️", name: ["Village sign", "Cartel del pueblo"], at: signSpotNow, when: () => true, line: ["Tap the sign! It shows what your village needs.", "¡Toca el cartel! Dice lo que necesita tu pueblo."], more: ["Put 3 homes on one street. Then you have a village!", "Pon 3 casas en una calle. ¡Y tendrás un pueblo!"] },
+  { id: "sign", icon: "🏘️", name: ["Village sign", "Cartel del pueblo"], at: signSpotNow, when: () => true, line: ["Tap the sign. Then look here below: what is missing?", "Toca el cartel. Luego mira aquí abajo: ¿qué falta?"], more: ["Put 3 homes on one street. Then you have a village!", "Pon 3 casas en una calle. ¡Y tendrás un pueblo!"] },
   { id: "album", icon: "📖", name: ["Stickers", "Pegatinas"], at: () => $("album"), when: () => true, line: ["Your stickers are in this book!", "¡Tus pegatinas están en este libro!"], more: ["Make a village, a camp or a forest to get a sticker!", "¡Haz un pueblo, un campamento o un bosque y tendrás una pegatina!"] },
-  { id: "hills", icon: HILLS_ICON, name: ["Hills and lakes", "Montañas y lagos"], at: () => $("hills"), when: () => page === "nature", go: () => tab("nature"), line: ["Make hills and lakes with your finger!", "¡Haz montañas y lagos con el dedo!"] },
+  { id: "hills", icon: HILLS_ICON, name: ["Hills and lakes", "Montañas y lagos"], at: () => $("go-hills"), when: () => town.blocks.length > 5, go: () => lookOnly(true), line: ["Make hills and lakes with your finger!", "¡Haz montañas y lagos con el dedo!"] },
   { id: "move", icon: "🏝️", name: ["Move the map", "Mover el mapa"], at: () => $("pad"), when: () => town.blocks.length > 9, line: ["These arrows move the map.", "Estas flechas mueven el mapa."] },
-  { id: "pick", icon: $("pick").querySelector("svg").outerHTML.replace("<svg", '<svg viewBox="0 0 26 26"'), name: ["Choose", "Elegir"], at: () => $("pick"), when: () => town.blocks.length > 15, line: ["Tap here. Then you can move or copy a thing!", "Toca aquí. ¡Así puedes mover o copiar una cosa!"], more: ["First build something!", "¡Primero construye algo!"] },
+  { id: "pick", icon: $("pick").querySelector("svg").outerHTML, name: ["Change", "Cambiar"], at: () => $("pick"), when: () => town.blocks.length > 8, go: () => lookOnly(true), line: ["Tap here. Then you can move or copy a thing!", "Toca aquí. ¡Así puedes mover o copiar una cosa!"], more: ["First build something!", "¡Primero construye algo!"] },
   { id: "size", icon: "📏", name: ["Any size", "Cualquier tamaño"], at: () => $("any-size"), when: () => page === "blocks" && town.blocks.length > 22, go: () => tab("blocks"), line: ["Make a big block or a small one here!", "¡Haz aquí un bloque grande o pequeño!"] },
   { id: "sun", icon: "☀️", name: ["Day and night", "Día y noche"], at: () => $("sun"), when: () => town.blocks.length > 30, line: ["Tap the sun. Good night!", "Toca el sol. ¡Buenas noches!"] },
   { id: "grow", icon: $("grow").querySelector("svg").outerHTML.replace("<svg", '<svg viewBox="0 0 26 26"'), name: ["More land", "Más tierra"], at: () => $("grow"), when: () => town.blocks.length > 80, line: ["Do you need more room? Tap here!", "¿Necesitas más sitio? ¡Toca aquí!"] },
@@ -6166,8 +6237,10 @@ setInterval(() => {
   if (mission) { missionHand(); return; }
   if (townNow >= 0 && save.step >= LEARNED && !testing) { lessonHand(); return; }
   if (townNow < 0 || testing || !$("panel").hidden) { hand.hidden = true; return; }
-  const { step, at, line } = nextStep(), quiet = performance.now() - quietSince;
+  const next = nextStep(), { step, line } = next, quiet = performance.now() - quietSince;
   if (step > save.step) { save.step = step; store(); trayLabels(); if (step === 5) { giggle(); burst(new V(goal.x, 3, goal.z), 40, PARTY, 7, 0.3); } }
+  let at = next.at;
+  if (at && at !== "grass" && !at.getClientRects().length && !$("mode").contains(at)) at = modeNow() === "look" ? $("go-build") : modeNow() === "build" ? null : $("stop");   // it is in another way to play
   if (step >= LEARNED || !at || at.disabled) { hand.hidden = true; return; }
   hand.hidden = quiet < (step < 2 ? 700 : 2000);
   if (hand.hidden) return;
@@ -6222,7 +6295,8 @@ function enterTown(t) {
   town = { blocks: t.blocks, loose: t.loose }; hills = t.hills || null;
   past = t.past;
   future = t.future || []; falling = null; beforeFall = null; clearTimeout(fallTimer);
-  cars = []; carOwner.clear(); bips = []; alive = false; page = "blocks"; extra.clear(); rush.clear(); happyThings.clear(); for (const b of town.blocks) happyThings.add(b.s); setDark(false, true); balloon.visible = town.blocks.length >= 30; tool = "long"; turnNow = 0;
+  cars = []; carOwner.clear(); bips = []; alive = false; page = "blocks"; extra.clear(); rush.clear(); happyThings.clear(); for (const b of town.blocks) happyThings.add(b.s); setDark(false, true); balloon.visible = town.blocks.length >= 30; turnNow = 0; shownCity = null;
+  tool = townNow < TOWNS && save.step >= LEARNED && town.blocks.length ? "look" : "long";   // first he looks at his town
   if (physics) newPhysics();
   $("home").replaceChildren(); $("home").hidden = true; $("panel").hidden = true; $("hud").hidden = false;
   setGhost(null);
