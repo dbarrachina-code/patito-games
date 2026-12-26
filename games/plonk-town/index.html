@@ -176,10 +176,10 @@ const GROW = 9, MOST_GROWN = 5;
 let edge = 0;
 const MOST_BLOCKS = 1500;   // blocks in one town
 const MOST_LOOSE = 150;     // blocks that can lie around or fall at once
-const MOST_RIDES = 36;      // things with seats, such as the big wheel
+const MOST_RIDES = 60;      // things with seats, such as the big wheel
 /* w, d, h: size. empty: squares inside that size with nothing in them. bare: squares where nothing can stand on top.
    ports: where a road goes on, as [x, z, how much higher, side x, side z], seen from the middle. The last two are only needed when it isn't the middle of that side.
-   A sixth one, or kind for all of them, says what goes there: nothing for cars, "r" for trains.
+   A sixth one, or kind for all of them, says what goes there: nothing for cars, "r" for trains, "w" for boats.
    deck: for a road that goes up or down, how much higher it is, from 0 (first port) to 1 (second port).
    clear: squares where something can stand and cars don't go. twin: looks the same after half a turn. */
 const smooth = (t) => { const u = Math.max(0, Math.min(1, t)); return u + Math.sin(u * Math.PI * 2) * -0.055; };   // almost straight, with soft ends
@@ -242,6 +242,28 @@ const SHAPES = {
   tram: { name: "Tram road", w: 3, d: 3, h: 1, tram: true, twin: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0]] },
   tramcurve: { name: "Tram curve", w: 5, d: 5, h: 1, tram: true, arc: true, bare: () => true, empty: (x, y, z) => !onCurve(x, z), ports: [[0, -1, 0, -1, -2.5], [1, 0, 0, 2.5, 1]] },
   tramstop: { name: "Tram stop", w: 5, d: 6, h: 6, tram: true, bare: () => true, empty: (x, y) => x < 3 && y > 0, clear: (x) => x > 2, seats: 4, ports: [[0, -1, 0, -1, -3], [0, 1, 0, -1, 3]] },
+  /* Water. A boat floats on the "road" of kind w. noway: joins, but nothing drives into it. */
+  river: { name: "River", w: 3, d: 3, h: 1, kind: "w", twin: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0]] },
+  riverbend: { name: "River bend", w: 5, d: 5, h: 1, kind: "w", arc: true, bare: () => true, empty: (x, y, z) => !onCurve(x, z), ports: [[0, -1, 0, -1, -2.5], [1, 0, 0, 2.5, 1]] },
+  lake: { name: "Lake", w: 9, d: 9, h: 1, kind: "w", ring: true, bare: () => true, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] },
+  waterfall: { name: "Waterfall", w: 7, d: 6, h: 13, kind: "w", noway: true, bare: () => true, empty: (x, y, z) => (z > 2 && y > 0) || (y > 8 && (x < 1 || x > 5)), ports: [[0, 1, 0]] },
+  mountain: { name: "Mountain", w: 10, d: 10, h: 19, bare: () => true, first: 3, seats: 3, empty: (x, y, z) => Math.max(Math.abs(x - 4.5), Math.abs(z - 4.5)) > 5 - y * 0.24,
+    solid: [[0, 1.1, 0, 9.6, 2.2, 9.6], [0, 3.2, 0, 7.2, 2.4, 7.2], [0, 5.4, 0, 4.8, 2.2, 4.8], [0, 7.6, 0, 2.6, 2.4, 2.6]] },
+  /* Homes, shops and camping. top: more of the same can go on it. */
+  flats: { name: "Flats", w: 4, d: 4, h: 4, first: 7, tower: true, solid: [[0, 1, 0, 4, 2, 4]] },
+  shop: { name: "Supermarket", w: 8, d: 6, h: 8, bare: () => true, first: 3, seats: 3, empty: (x, y, z) => z > 4 && y > 0, solid: [[0, 1.6, -0.6, 7.6, 3.2, 4.4], [0, 0.1, 0, 8, 0.2, 6]] },
+  disco: { name: "Disco", w: 6, d: 6, h: 9, bare: () => true, first: 6, seats: 5, solid: [[0, 0.2, 0, 6, 0.4, 6], [0, 4.1, 0, 5.8, 0.3, 5.8]] },
+  spots: { name: "Disco lights", w: 2, d: 2, h: 6, bare: () => true, first: 7, solid: [[0, 0.15, 0, 1.6, 0.3, 1.6], [0, 1.4, 0, 0.4, 2.6, 0.4]] },
+  tent: { name: "Tent", w: 4, d: 4, h: 5, bare: () => true, first: 1, seats: 2, solid: [[0, 0.6, 0, 3.4, 1.2, 3.6], [0, 1.6, 0, 1.6, 0.9, 3.6]] },
+  campfire: { name: "Camp fire", w: 4, d: 4, h: 3, bare: () => true, first: 1, seats: 4, solid: [[0, 0.2, 0, 3.6, 0.4, 3.6]] },
+  caravan: { name: "Caravan", w: 5, d: 6, h: 6, bare: () => true, first: 0, seats: 2, empty: (x, y) => x > 2 && y > 0 && y < 4, solid: [[-1, 1.3, 0, 2.4, 2.2, 5]] },
+  camper: { name: "Camper van", w: 3, d: 6, h: 6, bare: () => true, first: 5, seats: 2, solid: [[0, 1.2, 0, 2.2, 2.3, 5.2]] },
+  /* More blocks, and more fun. */
+  wall: { name: "Wall", w: 4, d: 1, h: 6 },
+  window: { name: "Window", w: 4, d: 1, h: 6 },
+  fence: { name: "Fence", w: 4, d: 1, h: 2, bare: () => true },
+  trampoline: { name: "Trampoline", w: 4, d: 4, h: 2, bare: () => true, first: 5, seats: 3, solid: [[0, 0.45, 0, 3.8, 0.9, 3.8]] },
+  football: { name: "Football", w: 9, d: 6, h: 4, bare: () => true, first: 2, seats: 4, empty: (x, y) => y > 0 && x > 0 && x < 8, solid: [[0, 0.06, 0, 8.9, 0.12, 5.9], [-4.2, 0.8, 0, 0.3, 1.4, 2.6], [4.2, 0.8, 0, 0.3, 1.4, 2.6]] },
 };
 const ready = (s) => !!(SHAPES[s] && SHAPES[s].solid);   // a ready-made thing, not a block, a road or the hand that takes away
 const isRide = (s) => !!SHAPES[s].seats && !SHAPES[s].ports;   // these count for MOST_RIDES
@@ -839,6 +861,15 @@ function drawShape(s, grass) {
     m.face([[-x, -y, 0], [x, -y, 0], [x, -y, 0.97], [-x, -y, 0.97]], o);
   } else if (s === "round") {
     m.add(new L.CylinderGeometry(0.92, 0.98, 0.07, 24), "#ffffff", [0, top - 0.035 - GAP / 2, 0]).add(new L.CylinderGeometry(0.98, 0.98, h - 0.1, 24), "#ffffff", [0, -0.05, 0]);
+  } else if (s === "wall") {   // long bricks
+    m.box(0, 0, 0, w - 0.1, h - 0.06, d - 0.16);
+    for (let y = 0; y < 6; y++) for (let x = 0; x < (y % 2 ? 3 : 2); x++) { const [a, b] = y % 2 ? [[-1.99, -1.01], [-0.99, 0.99], [1.01, 1.99]][x] : [[-1.99, -0.01], [0.01, 1.99]][x]; m.box((a + b) / 2, -1.25 + y * 0.5, 0, b - a - 0.05, 0.45, d - GAP, "#ffffff", 0.05); }
+  } else if (s === "window") {
+    m.box(0, -1.1, 0, w - GAP, 0.8 - GAP, d - GAP).box(0, 1.25, 0, w - GAP, 0.5 - GAP, d - GAP).box(-1.6, 0.15, 0, 0.8 - GAP, 1.7, d - GAP).box(1.6, 0.15, 0, 0.8 - GAP, 1.7, d - GAP);
+    m.box(0, 0.15, 0, 0.1, 1.7, 0.14, "#fff8ea", 0.02).box(0, 0.15, 0, 2.4, 0.1, 0.14, "#fff8ea", 0.02).box(0, -0.66, 0.1, 2.5, 0.1, d + 0.1, "#fff8ea", 0.03);
+  } else if (s === "fence") {
+    for (const x of [-1.6, -0.55, 0.55, 1.6]) m.box(x, -0.02, 0, 0.36, h - 0.06, 0.24, "#ffffff", 0.08);
+    for (const y of [-0.22, 0.18]) m.box(0, y, 0, w - GAP, 0.16, 0.14, "#ffffff", 0.03);
   } else if (s === "column") {
     m.add(new L.CylinderGeometry(0.36, 0.36, h - 0.5, 14)).box(0, top - 0.14, 0, 0.96, 0.25, 0.96).box(0, 0.14 - top, 0, 0.96, 0.25, 0.96);
   } else if (s === "hill") {
@@ -1002,7 +1033,7 @@ function showNight() {
   air.color.lerpColors(DAY_AIR, NIGHT_AIR, night); air.intensity = 2.3 - night * 0.95;
   sun.color.lerpColors(DAY_SUN, NIGHT_SUN, night); sun.intensity = 2.5 - night * 1.75;
   PART_LOOKS.window.color.lerpColors(DAY_PANE, NIGHT_PANE, night); PART_LOOKS.glow.emissiveIntensity = 0.12 + night * 0.75;
-  PART_LOOKS.light.opacity = night * 0.8; PART_LOOKS.light.visible = night > 0.03;
+  PART_LOOKS.light.opacity = night * 0.8; PART_LOOKS.light.visible = night > 0.03; PART_LOOKS.beam.opacity = 0.2 + night * 0.06;
   LOOKS[1].emissive.set("#ffb84d"); LOOKS[1].emissiveIntensity = night * 0.42;
   for (const c of clouds) c.material.emissiveIntensity = 0.5 - night * 0.42;
   $("night").style.opacity = night;
@@ -1316,6 +1347,25 @@ const THINGS = {
     ],
   },
 };
+/* A river between two green banks. */
+function riverbed(m, s) {
+  const line = roadLine(s), flat = (y) => line.map((p) => ({ ...p, y }));
+  band(m, flat(0.1), -1.48, 1.48, 0, "#3aa7d8", 0);
+  for (const e of [-1.36, 1.36]) band(m, flat(0.48), e - 0.13, e + 0.13, 0, "#8ed872", 0, "#7bc462");
+  return m;
+}
+const water = (m, s) => band(m, roadLine(s).map((p) => ({ ...p, y: 0.36 })), -1.24, 1.24, 0, WATER);
+/* Is there something on top of these flats? */
+const covered = (b) => gridOf(town.blocks).has(key(b.x + 1, b.y + 4, b.z + 1));
+const roofGarden = (m) => m.box(0, 2.06, -1.88, 3.96, 0.32, 0.2, "#ffffff", 0.03).box(0, 2.06, 1.88, 3.96, 0.32, 0.2, "#ffffff", 0.03).box(-1.88, 2.06, 0, 0.2, 0.32, 3.6, "#ffffff", 0.03).box(1.88, 2.06, 0, 0.2, 0.32, 3.6, "#ffffff", 0.03)
+  .box(-0.9, 2.35, -0.8, 1.2, 0.7, 1.2, "#cfd6e4", 0.05).box(0.9, 2.2, 0.7, 1.2, 0.4, 0.9, "#9a6640", 0.04).box(0.9, 2.5, 0.7, 1, 0.4, 0.7, "#5fc26c", 0.14).box(0.7, 2.72, 0.7, 0.2, 0.2, 0.2, "#ff8bb0", 0.05).box(1.1, 2.7, 0.8, 0.2, 0.2, 0.2, "#ffd23f", 0.05);
+/* A beam of coloured light that points down. */
+const beam = (m) => m.add(new L.CylinderGeometry(0.06, 0.62, 3.6, 12, 1, true).translate(0, -1.8, 0));
+const SPOT = (t, i) => { at((i ? 1 : -1) * 0.55, 2.5, 0, UP, t * (i ? -0.8 : 0.8) + i * 2); return local.multiply(M4.makeRotationX(0.55 + Math.sin(t * 1.3 + i) * 0.3)); };
+const FLAMES = ["#ffd23f", "#ff9636", "#ff5f3f"].map((c) => new L.Color(c));
+/* The ball goes from player to player and sometimes into a goal. */
+const BALL = [[0, 0], [-2.4, -1], [0.8, -1.5], [2.6, 0.8], [4.1, 0], [1.4, 0.2], [-0.8, 1.6], [-2.8, 0.6], [-4.1, 0], [-1.4, -0.6]];
+const ballAt = (t) => { const k = t * 0.85, i = Math.floor(k), u = k - i, a = BALL[i % BALL.length], b = BALL[(i + 1) % BALL.length], s = u * u * (3 - 2 * u); return [a[0] + (b[0] - a[0]) * s, 0.34 + Math.sin(u * Math.PI) * (i % 3 ? 0.35 : 1.1), a[1] + (b[1] - a[1]) * s]; };
 /* The green hill of a tunnel, over a road or a track. */
 function mound(m) {
   for (const e of [-1, 1]) m.box(e * 2, 1.45, 0, 0.98, 2.9, 2.985, "#7fcf68", 0.1).box(e * 1.55, 1.3, 0, 0.16, 2.5, 2.99, STONE, 0.02);
@@ -1471,6 +1521,179 @@ Object.assign(THINGS, {
       return shelter(m, "#2fae8f", (q) => q.box(0.75, 2.42, 2.6, 0.16, 0.4, 0.42, "#ffffff", 0.05).box(0.75, 2.7, 2.6, 0.16, 0.06, 0.3, "#ffffff", 0.01).box(0.75, 2.17, 2.6, 0.16, 0.05, 0.6, "#ffffff", 0.01));
     }, parts: [],
   },
+  river: { body: (m) => riverbed(m, "river"), parts: [{ make: (m) => water(m, "river"), look: "water" }] },
+  riverbend: { body: (m) => riverbed(m, "riverbend"), parts: [{ make: (m) => water(m, "riverbend"), look: "water" }] },
+  lake: {
+    body(m) {
+      m.box(0, 0.06, 0, 8.96, 0.12, 8.96, "#3aa7d8", 0.02);
+      for (const [x, z] of POLES) for (const [a, b, w] of [[3.7, 3.7, 1.54], [2.6, 4.1, 0.8], [4.1, 2.6, 0.8], [2.1, 4.2, 0.6], [4.2, 2.1, 0.6]]) m.box(x * a, 0.25, z * b, a > b ? 8.97 - 2 * a : w * 1.02, 0.5, b > a ? 8.97 - 2 * b : w * 1.02, "#8ed872", 0.05);
+      for (const [x, z, k] of [[3.4, 3.5, 1], [-3.5, 3.3, 0.8], [-3.3, -3.6, 1.1]]) for (let i = 0; i < 4; i++) m.box(x + rnd3(i + k) * 0.7 - 0.3, 0.5 + 0.4 * k, z + rnd3(i * 3 + k) * 0.6 - 0.3, 0.07, 0.9 * k, 0.07, "#4a9a48", 0.01).box(x + rnd3(i + k) * 0.7 - 0.3, 0.5 + 0.85 * k, z + rnd3(i * 3 + k) * 0.6 - 0.3, 0.13, 0.3, 0.13, "#8a5a34", 0.04);
+      return m;
+    },
+    parts: [
+      { make: (m) => sheet(m, 8.94, 8.94, 0.36), look: "water" },
+      /* ducks */
+      { many: 3, make: (m) => m.box(0, 0.12, 0, 0.42, 0.3, 0.62, "#ffe27a", 0.12).box(0, 0.42, 0.24, 0.3, 0.3, 0.3, "#ffe27a", 0.1).box(0, 0.4, 0.44, 0.14, 0.07, 0.16, "#ff9636", 0.02).box(0.1, 0.48, 0.38, 0.06, 0.07, 0.06, "#22202e", 0.01).box(-0.1, 0.48, 0.38, 0.06, 0.07, 0.06, "#22202e", 0.01),
+        move: (t, i, n) => { const a = t * 0.22 + i * 0.42 + n, r = 1.0 + (i % 2) * 0.3; return at(Math.cos(a) * r, 0.34 + Math.sin(t * 2 + i) * 0.03, Math.sin(-a) * r, UP, a + Math.PI); } },
+    ],
+  },
+  waterfall: {
+    body(m) {
+      m.box(0, 0.06, 1.5, 6.96, 0.12, 2.96, "#3aa7d8", 0.02);
+      for (const [x, y, z, w, h, d, c] of [[-2.3, 2.2, -1.6, 2.3, 4.4, 2.7, "#a9937c"], [2.4, 2.4, -1.5, 2.1, 4.8, 2.9, "#b39c84"], [0, 2.5, -2.1, 3.4, 5, 1.7, "#9b8670"], [-1.9, 5, -1.9, 1.8, 1.7, 2.0, "#b39c84"], [2, 5.4, -1.9, 1.5, 1.6, 2.0, "#a9937c"], [-2.8, 0.7, 0.2, 1.2, 1.4, 1.1, "#b39c84"], [2.8, 0.55, 0.4, 1.2, 1.1, 1.2, "#a9937c"], [0, 5.25, -2.2, 2.6, 0.9, 1.5, "#8f7b66"]]) m.box(x, y, z, w, h, d, c, 0.22);
+      for (const [x, y, z, w, d] of [[-2.3, 4.45, -1.4, 1.9, 1.6], [2.4, 4.85, -1.1, 1.7, 1.2], [-1.9, 5.9, -1.9, 1.5, 1.7], [2, 6.25, -1.9, 1.2, 1.7], [-2.8, 1.45, 0.2, 0.9, 0.8]]) m.box(x, y, z, w, 0.22, d, "#8ed872", 0.08);
+      for (const e of [-1, 1]) m.box(e * 2.5, 0.25, 2.2, 1.98, 0.5, 1.5, "#8ed872", 0.05);
+      return m;
+    },
+    parts: [
+      { make(m) { const x = 1.15; for (const [y0, z0, y1, z1] of [[5.75, -2.9, 5.75, -1.1], [5.75, -1.1, 5.3, -0.6], [5.3, -0.6, 0.36, 0.05]]) m.face([[-x, y0, z0], [x, y0, z0], [x, y1, z1], [-x, y1, z1]], [0, -4, -9], WATER); return sheet(m, 6.9, 2.94, 0.36, 1.5); }, look: "water" },
+      { many: 14, make: (m) => m.box(0, 0, 0, 0.32, 0.32, 0.32, "#ffffff", 0.08), look: "drop", move: (t, i) => { const u = (t * 0.9 + rnd3(i)) % 1; at((rnd3(i + 9) - 0.5) * 2.6, 0.35 + Math.sin(u * Math.PI) * 0.75, 0.1 + u * 0.9, UP, i); return local.scale(LS.setScalar(1.15 - u)); } },
+    ],
+  },
+  mountain: {
+    body(m) {
+      const rock = ["#a9937c", "#b39c84", "#9b8670", "#bda78e"];
+      [[0, 1.1, 0, 9.4, 2.2, 9.4], [0.5, 3.1, -0.3, 7.3, 2.2, 7.1], [-0.3, 5.0, 0.2, 5.2, 2, 5.2], [0.1, 6.8, 0, 3.5, 1.9, 3.4]].forEach(([x, y, z, w, h, d], i) => m.box(x, y, z, w, h, d, rock[i % 4], 0.45));
+      [[-3.6, 2.5, 3.2, 2, 1.6, 2], [3.7, 2.7, -3.3, 1.9, 1.8, 2.2], [-3.2, 3.0, -3.0, 2.4, 2.6, 2.2], [3.4, 2.6, 3.4, 2, 1.4, 1.8], [2.6, 4.6, 2.2, 1.5, 1.4, 1.5], [-2.4, 4.7, -2.0, 1.6, 1.9, 1.6]].forEach(([x, y, z, w, h, d], i) => m.box(x, y, z, w, h, d, rock[(i + 1) % 4], 0.3));
+      m.box(0.1, 8.2, 0, 2.5, 1.5, 2.4, "#ffffff", 0.4).box(0.2, 9, -0.1, 1.3, 0.7, 1.3, "#ffffff", 0.25).box(-0.2, 7.55, 1.4, 1.6, 0.6, 1.1, "#ffffff", 0.2).box(1.4, 7.4, -0.3, 0.9, 0.7, 1.7, "#ffffff", 0.2);
+      return m.add(new L.CylinderGeometry(0.72, 0.72, 0.1, 16).rotateX(Math.PI / 2), "#4a3a30", [-1.2, 1, 4.7]).box(-1.2, 0.5, 4.72, 1.44, 1, 0.1, "#4a3a30", 0.02);   // a little cave
+    },
+    parts: [
+      { make: (m) => m.box(-2.6, 2.3, 3.4, 3, 0.25, 2, "#ffffff", 0.1).box(3.5, 2.3, 0.8, 2, 0.25, 3.2, "#ffffff", 0.1).box(-3.6, 2.35, -1, 1.8, 0.25, 2.2, "#ffffff", 0.1).box(1.6, 4.25, 2.6, 2.4, 0.25, 1.4, "#ffffff", 0.1).box(-1.8, 4.3, -2.6, 2.4, 0.25, 1.2, "#ffffff", 0.1), tint: true },
+      { make: (m) => { m.box(0.8, 9.9, -0.4, 0.09, 1.5, 0.09, "#ffffff", 0.01); return m; } },
+      { make: (m) => m.box(0.45, 0, 0, 0.9, 0.55, 0.06, "#ea4f5c", 0.02).box(0.4, 0, 0, 0.24, 0.24, 0.09, "#ffd23f", 0.05), move: (t, i, n) => at(0.84, 10.35, -0.4, UP, 0.5 + sway(t * 1.6, n, 0.3)) },
+      { many: 3, make: (m) => m.box(0, 0, 0, 0.12, 0.1, 0.4, "#5b5e78", 0.03).box(0.3, 0.06, 0, 0.5, 0.05, 0.2, "#5b5e78", 0.02).box(-0.3, 0.06, 0, 0.5, 0.05, 0.2, "#5b5e78", 0.02), move: (t, i, n) => { const a = t * 0.5 + i * 2.1 + n; at(Math.cos(a) * 3.4, 8.4 + i * 0.7 + Math.sin(t + i) * 0.3, Math.sin(-a) * 3.4, UP, a); return local.scale(LS.set(1, 1, 1)); } },
+    ],
+  },
+  flats: {
+    body(m) {
+      m.box(0, 0.95, 0, 3.6, 1.88, 3.6, CREAM, 0.05).box(0, 1.92, 0, 3.98, 0.15, 3.98, STONE, 0.03).box(0, 0.05, 0, 3.8, 0.1, 3.8, STONE, 0.02);
+      for (const [x, z] of [[-1.7, 1.7], [1.7, 1.7], [1.7, -1.7], [-1.7, -1.7]]) m.box(x, 0.95, z, 0.4, 1.9, 0.4, "#ffffff", 0.03);
+      return m;
+    },
+    parts: [
+      { make: (m) => { for (const x of [-0.95, 0.95]) m.box(x, 0.36, 1.92, 1.3, 0.62, 0.1, "#ffffff", 0.03); for (const e of [-1, 1]) m.box(e * 1.83, 0.38, 0, 0.12, 0.3, 2.4, "#ffffff", 0.03); return m.box(0, 0.38, -1.83, 2.4, 0.3, 0.12, "#ffffff", 0.03); }, tint: true },
+      { make(m) { for (const x of [-0.95, 0.95]) m.box(x, 1.1, 1.81, 0.95, 1.1, 0.06, "#ffffff", 0.02).box(x, 1.15, -1.81, 0.9, 0.8, 0.06, "#ffffff", 0.02); for (const e of [-1, 1]) for (const z of [-0.8, 0.8]) m.box(e * 1.81, 1.15, z, 0.06, 0.8, 0.85, "#ffffff", 0.02); return m; }, look: "window" },
+      { make: (m) => m.box(0, 0.75, 1.86, 1.1, 1.5, 0.12, "#8a5a34", 0.04).box(0.32, 0.75, 1.94, 0.1, 0.1, 0.06, GOLD, 0.02).box(0, 1.6, 2.0, 1.5, 0.1, 0.4, "#ea4f5c", 0.03), only: (b) => !b.p && !b.y },
+      /* someone looks out */
+      { make: (m) => { m.add(new L.SphereGeometry(0.3, 12, 9), "#ffb36b", [0, 0, 0]); return drawFace(0, m, 0); }, only: (b) => !b.p && b.id % 5 < 2, move: (t, i, n, b) => at(b.id % 2 ? 0.95 : -0.95, 0.82 + Math.abs(Math.sin(t * 1.1 + n)) * 0.12, 1.72, UP, Math.sin(t * 0.7 + n) * 0.6) },
+      { make: roofGarden, only: (b) => b.p || !covered(b) },
+    ],
+  },
+  shop: {
+    body(m) {
+      m.box(0, 0.08, 0, 7.96, 0.16, 5.96, STONE, 0.03).box(0, 1.6, -0.7, 7.5, 3, 4.2, CREAM, 0.08).box(0, 3.2, -0.7, 7.8, 0.3, 4.5, "#ffffff", 0.06);
+      m.box(0, 1.0, 1.44, 1.7, 1.7, 0.1, "#3f4258", 0.03);
+      /* carrot and apple on the sign */
+      m.box(0, 3.85, 1.2, 3.6, 1.1, 0.3, "#ffffff", 0.1).add(new L.SphereGeometry(0.34, 12, 10), "#ea4f5c", [0.85, 3.84, 1.4]).box(0.9, 4.2, 1.4, 0.07, 0.2, 0.07, "#7a4a2c", 0.01).box(1.02, 4.22, 1.4, 0.2, 0.08, 0.12, "#57bf66", 0.02);
+      m.add(new L.CylinderGeometry(0.22, 0.02, 0.95, 10).rotateZ(-1.2), "#ff9636", [-0.7, 3.85, 1.42]).box(-0.2, 4.04, 1.42, 0.4, 0.1, 0.12, "#57bf66", 0.03).box(-0.22, 3.92, 1.42, 0.36, 0.1, 0.12, "#57bf66", 0.03);
+      /* boxes of fruit */
+      [[-3.2, "#ff9636"], [-2.3, "#a4e38f"], [2.3, "#ea4f5c"], [3.2, "#ffd23f"]].forEach(([x, c]) => { m.box(x, 0.4, 1.95, 0.8, 0.45, 0.7, WOOD, 0.03); for (let i = 0; i < 6; i++) m.add(new L.SphereGeometry(0.15, 8, 6), c, [x - 0.24 + (i % 3) * 0.24, 0.68, 1.8 + (i > 2 ? 0.28 : 0)]); });
+      return m;
+    },
+    parts: [
+      { make: (m) => { for (let i = 0; i < 5; i++) m.box(-3.1 + i * 1.55, 2.55, 1.85, 0.775, 0.12, 1.1, "#ffffff", 0.03); return m.box(0, 3.42, -0.7, 5, 0.16, 2.6, "#ffffff", 0.04); }, tint: true },
+      { make: (m) => { for (let i = 0; i < 4; i++) m.box(-2.325 + i * 1.55, 2.55, 1.85, 0.775, 0.12, 1.1, "#ffffff", 0.03); return m; } },
+      { make: (m) => m.box(-2.4, 1.5, 1.42, 2.3, 1.2, 0.06, "#ffffff", 0.02).box(2.4, 1.5, 1.42, 2.3, 1.2, 0.06, "#ffffff", 0.02), look: "window" },
+      { many: 2, make: (m) => m.box(0, 1.0, 1.52, 0.84, 1.64, 0.06, "#ffffff", 0.02), look: "window", move: (t, i, n) => at((i ? 1 : -1) * (0.43 + 0.62 * Math.max(0, Math.min(1, Math.sin(t * 0.9 + n) * 3 - 1))), 0, 0) },
+      { many: 2, make: (m) => m.box(0, 0.62, 0, 0.5, 0.4, 0.75, "#cfd6e4", 0.05).box(0, 0.86, -0.42, 0.5, 0.06, 0.06, "#ea4f5c", 0.01).box(0, 0.3, 0, 0.4, 0.06, 0.6, "#8b8fa3", 0.01), move: (t, i) => at(-1.35 + i * 2.7, 0.05, 2.45, UP, i ? -0.5 : 0.4) },
+    ],
+  },
+  disco: {
+    body(m) {
+      m.box(0, 0.16, 0, 5.96, 0.32, 5.96, "#3f3a63", 0.05);
+      for (const [x, z] of POLES) m.box(x * 2.8, 2.2, z * 2.8, 0.24, 4, 0.24, "#cfd6e4", 0.03);
+      for (const e of [-1, 1]) m.box(0, 4.2, e * 2.8, 5.8, 0.24, 0.24, "#cfd6e4", 0.03).box(e * 2.8, 4.2, 0, 0.24, 0.24, 5.8, "#cfd6e4", 0.03);
+      m.box(0, 4.2, 0, 5.6, 0.12, 0.16, "#cfd6e4", 0.02).box(0, 3.95, 0, 0.05, 0.5, 0.05, "#cfd6e4", 0.01);
+      return m.box(0, 0.85, -2.35, 1.8, 1, 0.7, "#5b4fa0", 0.06).add(new L.CylinderGeometry(0.3, 0.3, 0.06, 16), "#22202e", [-0.45, 1.38, -2.35]).add(new L.CylinderGeometry(0.3, 0.3, 0.06, 16), "#22202e", [0.45, 1.38, -2.35]);
+    },
+    parts: [
+      ...["#ff5f8f", "#ffd23f", "#4fd1ff", "#8c69d6"].map((c, k) => ({ many: 16, look: "lit", make: (m) => m.box(0, 0.35, 0, 1.12, 0.08, 1.12, c, 0.03), move: (t, i) => { at(-1.8 + (i % 4) * 1.2, 0, -1.65 + (i >> 2) * 1.2); return (Math.floor(t * 2.2) + i * 3 + (i >> 2)) % 4 === k ? local : local.scale(LS.setScalar(0)); } })),
+      { make: (m) => { const g = new L.SphereGeometry(0.5, 12, 9), f = g.toNonIndexed(); f.computeVertexNormals(); const p = f.attributes.position; for (let i = 0; i < p.count; i += 3) { const c = new L.Color((i / 3) % 3 ? "#e9f0ff" : "#9fb4e8"); for (let j = i; j < i + 3; j++) { m.p.push(p.getX(j), p.getY(j), p.getZ(j)); m.n.push(f.attributes.normal.getX(j), f.attributes.normal.getY(j), f.attributes.normal.getZ(j)); m.c.push(c.r, c.g, c.b); m.u.push(0, 0); } } return m; }, look: "glow", move: (t) => at(0, 3.35, 0, UP, t * 1.6) },
+      { many: 2, make: (m) => m.box(0, 0.85, 0, 0.9, 1.6, 0.7, "#2f2b4d", 0.06).add(new L.CylinderGeometry(0.3, 0.3, 0.1, 16).rotateX(Math.PI / 2), "#8b8fa3", [0, 0.55, 0.34]).add(new L.CylinderGeometry(0.19, 0.19, 0.1, 14).rotateX(Math.PI / 2), "#8b8fa3", [0, 1.2, 0.34]), move: (t, i) => { at((i ? 1 : -1) * 2.0, 0.25, -2.35); return local.scale(LS.set(1 + Math.abs(Math.sin(t * 6.9)) * 0.05, 1 - Math.abs(Math.sin(t * 6.9)) * 0.06, 1)); } },
+      { many: 6, make: beam, tint: (b, i) => CABINS[i], look: "beam", move: (t, i) => { at(0, 3.35, 0, UP, t * 0.9 + i * 1.047); return local.multiply(M4.makeRotationX(-0.55 - Math.sin(t * 1.4 + i) * 0.25)); } },
+      { make: (m) => m.box(0, 4.42, 2.82, 3.4, 0.24, 0.3, "#ffffff", 0.06).box(0, 0.55, -1.98, 1.4, 0.2, 0.08, "#ffffff", 0.02), tint: true, look: "glow" },
+    ],
+    seat: (t, i) => { const a = i * 1.257 + 0.3, hop = Math.abs(Math.sin(t * 3.45 + i * 0.5)); return [Math.cos(a) * 1.5, 0.42 + hop * 0.42, 0.2 + Math.sin(a) * 1.3, i % 2 ? t * 2.4 : Math.sin(t * 1.7) * 1.2]; },
+  },
+  spots: {
+    body: (m) => m.box(0, 0.12, 0, 1.6, 0.24, 1.6, "#3f3a63", 0.04).box(0, 1.35, 0, 0.18, 2.3, 0.18, "#cfd6e4", 0.02).box(0, 2.5, 0, 1.5, 0.16, 0.16, "#cfd6e4", 0.02),
+    parts: [
+      { many: 2, make: (m) => m.box(0, 0, 0, 0.42, 0.42, 0.62, "#2f2b4d", 0.08).box(0, 0, 0.3, 0.34, 0.34, 0.08, "#fff3b8", 0.04), move: (t, i) => SPOT(t, i) },
+      { many: 2, make: beam, tint: true, look: "beam", move: (t, i) => { SPOT(t, i); return local.multiply(M4.makeRotationX(-Math.PI / 2)); } },
+    ],
+  },
+  tent: {
+    body(m) {
+      m.box(0, 0.05, 0, 3.8, 0.1, 3.9, "#7c9a5a", 0.03);
+      for (const e of [-1, 1]) for (const z of [-1.85, 1.85]) m.box(e * 1.85, 0.12, z, 0.14, 0.24, 0.14, WOOD, 0.02);
+      return m.face([[-1.55, 0.1, 1.55], [1.55, 0.1, 1.55], [0, 2.2, 1.55]], [0, 0.5, 0], "#fff3d6").face([[-1.55, 0.1, -1.72], [1.55, 0.1, -1.72], [0, 2.2, -1.72]], [0, 0.5, 0], "#fff3d6").face([[-0.6, 0.11, 1.57], [0.6, 0.11, 1.57], [0, 1.55, 1.57]], [0, 0.5, 0], "#4a3a55");
+    },
+    parts: [{ make(m) { for (const e of [-1, 1]) { const a = [e * 1.75, 0.08], b = [0, 2.42]; m.face([[a[0], a[1], -1.85], [a[0], a[1], 1.85], [b[0], b[1], 1.85], [b[0], b[1], -1.85]], [0, 0, 0]); m.face([[a[0], a[1], -1.85], [a[0], a[1], 1.85], [b[0], b[1], 1.85], [b[0], b[1], -1.85]], [e * 9, 9, 0]); } return m.box(0, 2.42, 0, 0.18, 0.14, 3.7, "#ffffff", 0.03); }, tint: true }],
+  },
+  campfire: {
+    body(m) {
+      m.box(0, 0.04, 0, 3.8, 0.08, 3.8, "#c9a878", 0.03);
+      for (let i = 0; i < 8; i++) { const a = i * 0.785; m.box(Math.cos(a) * 0.72, 0.16, Math.sin(a) * 0.72, 0.36, 0.28, 0.36, i % 2 ? "#a7a1a0" : "#8f8a8c", 0.08); }
+      m.add(new L.CylinderGeometry(0.1, 0.1, 1, 8).rotateZ(1.2), "#7a4a2c", [0, 0.24, 0]).add(new L.CylinderGeometry(0.1, 0.1, 1, 8).rotateX(1.2), "#8a5a34", [0, 0.26, 0]);
+      for (const [x, z, turn] of [[-1.5, 0, 0], [1.5, 0, 0], [0, -1.5, 1], [0, 1.5, 1]]) m.box(x, 0.24, z, turn ? 1.5 : 0.36, 0.34, turn ? 0.36 : 1.5, WOOD, 0.1);
+      return m;
+    },
+    parts: [
+      { many: 6, make: (m) => m.box(0, 0.24, 0, 0.42, 0.7, 0.42, "#ffffff", 0.14), look: "lit", tint: (b, i) => FLAMES[i % 3], move: (t, i) => { const a = i * 1.05, k = i ? 0.2 : 0, high = 0.75 + Math.sin(t * 9 + i * 2.1) * 0.22 + (i ? 0 : 0.55); at(Math.cos(a) * k, 0.24, Math.sin(a) * k, UP, a + t * 0.6); return local.scale(LS.set(0.8, high, 0.8)); } },
+      { many: 5, make: (m) => m.box(0, 0, 0, 0.09, 0.09, 0.09, "#ffc93c", 0.01), look: "lit", move: (t, i) => { const u = (t * 0.5 + rnd3(i)) % 1; return at(Math.sin(t * 2 + i * 2) * 0.3 * u, 0.7 + u * 1.9, Math.cos(t * 1.6 + i) * 0.3 * u, UP, t).scale(LS.setScalar(1 - u)); } },
+      { make: () => ({ done: () => new L.PlaneGeometry(7, 7).rotateX(-Math.PI / 2).translate(0, 0.12, 0) }), look: "light" },
+    ],
+    seat: (t, i) => { const [x, z] = [[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]][i]; return [x, 0.4 + Math.abs(Math.sin(t * 1.6 + i)) * 0.06, z, Math.atan2(-x, -z)]; },
+  },
+  caravan: {
+    body(m) {
+      const x = -1;
+      m.box(x, 1.5, 0, 2.3, 1.7, 4.3, "#fff8ea", 0.35).box(x, 0.55, 0, 0.3, 0.12, 5.6, "#6a6d85", 0.03);
+      for (const e of [-1, 1]) m.add(new L.CylinderGeometry(0.42, 0.42, 0.3, 16).rotateZ(Math.PI / 2), "#33354a", [x + e * 1.05, 0.42, -0.2]).add(new L.CylinderGeometry(0.2, 0.2, 0.32, 12).rotateZ(Math.PI / 2), "#e9e4f2", [x + e * 1.06, 0.42, -0.2]);
+      m.box(0.18, 1.35, 1.0, 0.08, 1.4, 0.8, WOOD, 0.03).box(0.4, 0.3, 1.0, 0.5, 0.2, 0.7, STONE, 0.03);
+      for (const z of [-1.9, 1.9]) m.box(2.2, 1.2, z, 0.08, 2.2, 0.08, "#cfd6e4", 0.01);
+      return m.box(1.4, 0.62, -0.9, 0.9, 0.08, 0.9, WOOD, 0.02).box(1.4, 0.32, -0.9, 0.12, 0.6, 0.12, WOOD, 0.02).box(1.4, 0.34, 0.1, 0.44, 0.1, 0.44, "#ff8b94", 0.02).box(1.4, 0.2, 0.1, 0.36, 0.2, 0.36, "#cfd6e4", 0.02);
+    },
+    parts: [
+      { make: (m) => { m.box(-1, 0.95, 0, 2.36, 0.36, 4.36, "#ffffff", 0.1).box(-1, 2.38, 0, 1.9, 0.16, 3.6, "#ffffff", 0.05); for (let i = 0; i < 3; i++) m.box(1.18, 2.32, -1.6 + i * 1.6, 2.1, 0.07, 0.8, "#ffffff", 0.02); return m; }, tint: true },
+      { make: (m) => { for (let i = 0; i < 2; i++) m.box(1.18, 2.32, -0.8 + i * 1.6, 2.1, 0.07, 0.8, "#ffffff", 0.02); return m; } },
+      { make: (m) => m.box(0.17, 1.65, -0.8, 0.06, 0.66, 1.3, "#ffffff", 0.02).box(-2.17, 1.65, 0, 0.06, 0.66, 2.4, "#ffffff", 0.02).box(-1, 1.7, 2.16, 1.3, 0.6, 0.06, "#ffffff", 0.02), look: "window" },
+    ],
+  },
+  camper: {
+    body(m) {
+      m.box(0, 1.72, -0.4, 2.3, 1.2, 4.3, "#fff8ea", 0.2).box(0, 2.42, -0.7, 1.4, 0.2, 2.2, "#e3dccb", 0.05).box(0, 0.42, 0, 1.8, 0.2, 4.6, "#4b4e66", 0.04);
+      for (const e of [-1, 1]) { for (const z of [-1.6, 1.6]) m.add(new L.CylinderGeometry(0.45, 0.45, 0.3, 16).rotateZ(Math.PI / 2), "#33354a", [e * 0.98, 0.46, z]).add(new L.CylinderGeometry(0.2, 0.2, 0.32, 12).rotateZ(Math.PI / 2), "#e9e4f2", [e * 0.99, 0.46, z]); m.add(new L.SphereGeometry(0.17, 10, 8), "#fff3a6", [e * 0.75, 0.95, 2.42]); }
+      return m.box(1.17, 1.3, -0.9, 0.06, 1.5, 0.85, WOOD, 0.03).box(1.3, 0.35, -0.9, 0.4, 0.14, 0.7, STONE, 0.02).box(0, 2.62, -0.7, 0.4, 0.3, 1.7, "#ff8b94", 0.05);
+    },
+    parts: [
+      { make: (m) => m.box(0, 0.92, 0, 2.36, 0.62, 4.9, "#ffffff", 0.16), tint: true },
+      { make: (m) => { for (const e of [-1, 1]) m.box(e * 1.16, 1.75, 0.65, 0.06, 0.6, 1.2, "#ffffff", 0.02); return m.box(0, 1.72, 1.76, 1.9, 0.75, 0.08, "#ffffff", 0.02).box(-1.16, 1.75, -1.2, 0.06, 0.6, 1.3, "#ffffff", 0.02); }, look: "window" },
+    ],
+  },
+  trampoline: {
+    body(m) { for (const [x, z] of [...POLES, [0, 1.25], [0, -1.25], [1.25, 0], [-1.25, 0]]) m.box(x * 1.36, 0.36, z * 1.36, 0.12, 0.72, 0.12, "#cfd6e4", 0.02); return m; },
+    parts: [
+      { make: (m) => { for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; m.add(new L.BoxGeometry(1.0, 0.16, 0.42).rotateY(-a + Math.PI / 2), i % 2 ? "#ffffff" : "#e9e4f2", [Math.cos(a) * 1.68, 0.78, Math.sin(a) * 1.68]); } return m; }, tint: true },
+      { make: (m) => m.add(new L.CylinderGeometry(1.52, 1.52, 0.05, 24), "#3f4258", [0, 0.74, 0]), move: (t) => { at(0, -0.08 * Math.abs(Math.cos(t * 2.6)), 0); return local; } },
+    ],
+    seat: (t, i) => { const a = i * 2.09 + 0.5, up = Math.abs(Math.sin(t * 2.6 + i * 1.05)); return [Math.cos(a) * 0.75, 0.74 + up * 2.1, Math.sin(a) * 0.75, t * 1.5 + i]; },
+  },
+  football: {
+    body(m) {
+      m.box(0, 0.06, 0, 8.96, 0.12, 5.96, "#5fbf5a", 0.02);
+      for (let i = 0; i < 4; i++) stripe(m, -4.4 + i * 2.2, -2.9, -3.3 + i * 2.2, 2.9, 0.125, "#6ccb66");
+      stripe(m, -0.05, -2.8, 0.05, 2.8, 0.135, "#ffffff"); for (const e of [-1, 1]) stripe(m, -4.3, e * 2.8 - 0.05, 4.3, e * 2.8 + 0.05, 0.135, "#ffffff"), stripe(m, e * 4.3 - 0.05, -2.8, e * 4.3 + 0.05, 2.8, 0.135, "#ffffff");
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; m.add(new L.BoxGeometry(0.08, 0.01, 0.42).rotateY(-a), "#ffffff", [Math.cos(a) * 1, 0.138, Math.sin(a) * 1]); }
+      return m;
+    },
+    parts: [
+      { make: (m) => { for (const e of [-1, 1]) { for (const z of [-1.2, 1.2]) m.box(e * 4.2, 0.8, z, 0.14, 1.5, 0.14, "#ffffff", 0.02); m.box(e * 4.2, 1.5, 0, 0.14, 0.14, 2.54, "#ffffff", 0.02); } return m; }, tint: true },
+      { make: (m) => m.add(new L.SphereGeometry(0.22, 12, 9), "#ffffff").box(0, 0.19, 0, 0.14, 0.08, 0.14, "#33304a", 0.02).box(0.19, 0, 0, 0.08, 0.14, 0.14, "#33304a", 0.02).box(-0.19, 0, 0, 0.08, 0.14, 0.14, "#33304a", 0.02).box(0, 0, 0.19, 0.14, 0.14, 0.08, "#33304a", 0.02).box(0, 0, -0.19, 0.14, 0.14, 0.08, "#33304a", 0.02), move: (t) => { const [x, y, z] = ballAt(t); at(x, y, z, UP, t); return local.multiply(M4.makeRotationX(t * 7)); } },
+    ],
+    seat: (t, i) => { const [bx, , bz] = ballAt(t + 0.25), home = [[-2.6, -0.9], [2.6, 0.9], [-0.9, 1.4], [1, -1.4]][i], k = i < 2 ? 0.35 : 0.55, x = home[0] + (bx - home[0]) * k, z = home[1] + (bz - home[1]) * k; return [x, 0.12 + Math.abs(Math.sin(t * 7 + i)) * 0.2, z, Math.atan2(bx - x, bz - z)]; },
+  },
   fast: { body: (m) => fastway(m, "fast", 0), parts: [] },
   fastcurve: { body: (m) => fastway(m, "fastcurve", 0), parts: [] },
   fastclimb: { body: (m) => fastway(m, "fastclimb", 0), parts: [] },
@@ -1497,6 +1720,8 @@ const PART_LOOKS = {
   window: new L.MeshBasicMaterial({ vertexColors: true, color: "#9fdcf5" }),
   glow: new L.MeshLambertMaterial({ vertexColors: true, emissive: "#ffffff", emissiveIntensity: 0.15 }),
   drop: new L.MeshBasicMaterial({ vertexColors: true, color: "#ffffff" }),
+  lit: new L.MeshBasicMaterial({ vertexColors: true }),   // bright by day and by night
+  beam: new L.MeshBasicMaterial({ transparent: true, opacity: 0.2, blending: 2, depthWrite: false, side: L.DoubleSide }),
   /* A round spot of light on the ground, only at night. 2 is additive blending. */
   light: new L.MeshBasicMaterial({ map: paint(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, "#ffd98a"); r.addColorStop(0.5, "#7a5a2c"); r.addColorStop(1, "#000000"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), transparent: true, opacity: 0, blending: 2, depthWrite: false }),
 };
@@ -1515,7 +1740,7 @@ function wholeThing(s, c) {
     }
   };
   at(0, 0, 0); put(THINGS[s].body(new Maker()).done(), WHITE);
-  for (const part of THINGS[s].parts) for (let i = 0; i < (part.many || 1) && part.look !== "light"; i++) {
+  for (const part of THINGS[s].parts) for (let i = 0; i < (part.many || 1) && part.look !== "light" && part.look !== "beam"; i++) {
     const one = { id: 0, s, c, r: 0, y: 0 };
     if (part.only && !part.only(one)) continue;
     if (part.move) part.move(0.6, i, 0, one); else at(0, 0, 0);
@@ -1823,7 +2048,7 @@ function afterPut(b) {
     setGhost(null);
     return;
   }
-  if (ready(b.s)) { setGhost(null); return; }   // one ride at a time, so that he can look at it
+  if (ready(b.s) && !SHAPES[b.s].tower) { setGhost(null); return; }   // one ride at a time, so that he can look at it
   const y = restAt(gridOf(town.blocks), b.s, b.r, b.x, b.z, b.y + SHAPES[b.s].h);
   setGhost(y === null || !cells(b.s, b.r).some((c) => c.top) ? null : { ...b, y });
 }
@@ -2173,7 +2398,7 @@ function nudgeTo(angle) {
 let alive = false, cars = [];
 let roadEnds = new Map(), roadList = [], blocked = new Set();
 const carOwner = new Map();
-const LANE = 0.68, MOST_CARS = 36, MOST_BIPS = 24;
+const LANE = 0.68, MOST_CARS = 36, MOST_BIPS = 34;
 /* The Bips are egg-shaped, with a leaf on top. Their body takes a colour, the face doesn't. */
 function drawBip() {
   const egg = new L.SphereGeometry(0.42, 16, 12).scale(1, 1.18, 0.96), body = new Maker().add(egg, "#ffffff", [0, 0.56, 0]);
@@ -2248,16 +2473,22 @@ const VEHICLES = {
   } },
   tram: { long: 4.6, base: 1.6, pull: "tramcar", tail: [0.95, 2.45], draw: () => drawTram(true) },
   tramcar: { long: 2.4, base: 1.5, part: true, draw: () => drawTram(false) },
+  boat: { long: 2.2, base: 1.2, net: "w", draw() {
+    const body = new Maker().box(0, 0.12, -0.15, 0.96, 0.34, 1.7, "#ffffff", 0.12).box(0, 0.12, 0.82, 0.62, 0.32, 0.5, "#ffffff", 0.12), rest = new Maker().box(0, 0.3, -0.15, 0.8, 0.06, 1.5, WOOD, 0.02).box(0, 1.0, 0.1, 0.07, 1.4, 0.07, WOOD, 0.01).box(0, 1.66, -0.12, 0.05, 0.2, 0.36, "#ea4f5c", 0.01);
+    rest.face([[0.02, 0.56, 0.06], [0.02, 0.56, -0.75], [0.02, 1.5, 0.06]], [-1, 1, 0], "#fff8ea").face([[-0.02, 0.56, 0.06], [-0.02, 0.56, -0.75], [-0.02, 1.5, 0.06]], [1, 1, 0], "#fff8ea").face([[0.02, 0.56, 0.16], [0.02, 0.56, 0.75], [0.02, 1.35, 0.16]], [-1, 1, 0], "#ffd9a8").face([[-0.02, 0.56, 0.16], [-0.02, 0.56, 0.75], [-0.02, 1.35, 0.16]], [1, 1, 0], "#ffd9a8");
+    rest.add(new L.SphereGeometry(0.27, 12, 9), "#a4e38f", [0, 0.56, -0.62]);
+    return [body.done(), drawFace(0.56, rest, -0.66).done()];
+  } },
   caravan: { long: 2.3, base: 1.2, part: true, draw() {
     const body = new Maker().box(0, 0.5, 0, 1.1, 0.34, 2.1, "#ffffff", 0.1).box(0, 1.44, 0, 0.9, 0.1, 1.7, "#ffffff", 0.04), rest = new Maker().box(0, 0.98, 0, 1.1, 0.78, 2.1, "#fff8ea", 0.18).box(0, 0.36, 1.3, 0.08, 0.08, 0.7, "#6a6d85", 0.02);
     for (const e of [-1, 1]) rest.box(e * 0.55, 1.04, 0.42, 0.05, 0.36, 0.56, PANE, 0.02).box(e * 0.55, 1.04, -0.4, 0.05, 0.36, 0.56, PANE, 0.02).box(e * 0.57, 1.04, 0.42, 0.04, 0.36, 0.05, "#ff8b94", 0.01);
     return [body.done(), wheelsOn(rest, 0.52, [0]).done()];
   } },
 };
-for (const k of Object.values(VEHICLES)) k.crowds = k.draw().map((g) => crowdOf(g, MOST_CARS + 4));
+for (const k of Object.values(VEHICLES)) k.crowds = k.draw().map((g) => crowdOf(g, MOST_CARS + 10));
 const bipCrowds = drawBip().map((g) => crowdOf(g, MOST_BIPS + 1));
 /* The light in front of a car, at night. */
-const carLights = crowdOf(new L.PlaneGeometry(2.6, 3.6).rotateX(-Math.PI / 2).translate(0, 0.1, 2.3), MOST_CARS + 4);
+const carLights = crowdOf(new L.PlaneGeometry(2.6, 3.6).rotateX(-Math.PI / 2).translate(0, 0.1, 2.3), MOST_CARS + 10);
 carLights.material = PART_LOOKS.light;
 const CAR_COLOURS = ["#ea4f5c", "#ffd23f", "#3b86dd", "#57bf66", "#f78dba", "#fbf6ea", "#8c69d6", "#ff9636", "#27b3a5"].map((c) => new L.Color(c));
 
@@ -2289,7 +2520,7 @@ function airOf(s, r) {
   }
   return (airCache[s + r] = list);
 }
-const joined = (p) => { const ends = roadEnds.get(portKey(p)); return ends && ends.find((e) => e.p.dx === -p.dx && e.p.dz === -p.dz && !blocked.has(e.b)); };
+const joined = (p) => { const ends = roadEnds.get(portKey(p)); return ends && ends.find((e) => e.p.dx === -p.dx && e.p.dz === -p.dz && !blocked.has(e.b) && !SHAPES[e.b.s].noway); };
 /* The middle of the circle that a curve is a part of. */
 const turnMiddle = (from, to) => { const r = Math.abs((to.x - from.x) * to.dx + (to.z - from.z) * to.dz); return [from.x + to.dx * r, from.z + to.dz * r]; };
 /* Height of the road surface under a point. */
@@ -2320,8 +2551,8 @@ function lane(b, from, to, o0 = LANE, o1 = LANE) {
   const list = [], add = (x, z) => list.push(new V(x - WIDE / 2, roadHeight(b, x, z), z - DEEP / 2));
   const tx = -from.dx, tz = -from.dz, sx = from.x - tz * o0, sz = from.z + tx * o0;   // cars keep to the right
   const ex = to.x - to.dz * o1, ez = to.z + to.dx * o1;
-  if (b.s === "circle") {   // always the same way round
-    const cx = b.x + 4.5, cz = b.z + 4.5, R = 3.1, a0 = Math.atan2(from.dz, from.dx) - 0.62, a1 = Math.atan2(to.dz, to.dx) + 0.62;
+  if (b.s === "circle" || SHAPES[b.s].ring) {   // always the same way round
+    const cx = b.x + 4.5, cz = b.z + 4.5, R = b.s === "circle" ? 3.1 : 2.4, a0 = Math.atan2(from.dz, from.dx) - 0.62, a1 = Math.atan2(to.dz, to.dx) + 0.62;
     let sweep = (a0 - a1) % (Math.PI * 2);
     if (sweep < 0) sweep += Math.PI * 2;
     const n = Math.max(2, Math.ceil(sweep / 0.25));
@@ -2358,7 +2589,7 @@ function park(car, b, port) {
 }
 /* On a fast road some cars take the outer lane, if the road stays wide. */
 const sideAt = (car, b, p) => { const next = joined(p); return SHAPES[b.s].wide && car.outer && (!next || SHAPES[next.b.s].wide) ? 1.72 : LANE; };
-const roadPorts = (b) => ports(b).filter((p) => !p.k);
+const roadPorts = (b, net = "") => ports(b).filter((p) => p.k === net);
 /* A tram needs rails in the road, but it can go straight over a crossing to more rails. */
 function tramWay(p) {
   const next = joined(p);
@@ -2368,14 +2599,15 @@ function tramWay(p) {
   return !!then && !!SHAPES[then.b.s].tram;
 }
 function drive(car, b, from) {
-  const own = ports(b).find((p) => portKey(p) === portKey(from)), rails = car.kind === "tram";
-  const ways = roadPorts(b).filter((p) => portKey(p) !== portKey(from) && (rails ? tramWay(p) && (SHAPES[b.s].tram || (p.dx === -own.dx && p.dz === -own.dz)) : joined(p)));
+  const own = ports(b).find((p) => portKey(p) === portKey(from)), rails = car.kind === "tram", { net } = VEHICLES[car.kind];
+  const ways = roadPorts(b, net).filter((p) => portKey(p) !== portKey(from) && (rails ? tramWay(p) && (SHAPES[b.s].tram || (p.dx === -own.dx && p.dz === -own.dz)) : joined(p)));
   car.before = car.path; car.beforeB = car.b;
   car.b = b; car.from = own; car.bay = undefined; car.stopped = false; car.plan = null; car.back = false; car.at = 0; car.stay = 0;
   car.to = ways.length ? pick(ways) : own;
   if (b.s === "parking") { car.to = own; car.plan = park(car, b, own); if (car.plan) { car.path = car.plan.shift().path; return; } }
   /* The way out is on the right side only, so nobody crosses the wall in the middle. */
   if (b.s === "exit" && ways.length > 1) { const side = ports(b)[2], right = own.dx * side.dz - own.dz * side.dx; if (own !== side && right > 0) car.to = ways.find((p) => p !== side && portKey(p) !== portKey(side)) || car.to; }
+  if (net) { car.path = lane(b, own, car.to, 0.5, 0.5); return; }
   car.path = lane(b, own, car.to, car.o1 && !SHAPES[b.s].wide ? LANE : car.o1 || sideAt(car, b, own), car.o1 = sideAt(car, b, car.to));
 }
 function newCar(kind) {
@@ -2385,16 +2617,17 @@ function newCar(kind) {
 const KINDS = ["car", "car", "van", "car", "truck", "tow", "car", "ice"];
 let nextKind = 0;
 function fillCars() {
-  const free = roadList.filter((b) => !blocked.has(b) && roadPorts(b).length), ok = new Set(free);
+  const open = roadList.filter((b) => !blocked.has(b) && !SHAPES[b.s].noway), free = open.filter((b) => roadPorts(b).length), wet = open.filter((b) => roadPorts(b, "w").length), ok = new Set([...free, ...wet]);
   for (const c of [...cars]) if (!ok.has(c.b)) dropCar(c);
   const most = verySlow ? 16 : slow ? 26 : MOST_CARS, long = free.reduce((n, b) => n + Math.max(SHAPES[b.s].w, SHAPES[b.s].d) * (SHAPES[b.s].wide ? 1.6 : 1), 0), want = Math.min(most, Math.ceil(long / 8.5)), stops = free.filter((b) => b.s === "busstop").length;
-  const tracks = free.filter((b) => SHAPES[b.s].tram), trams = Math.min(4, tracks.length > 2 ? Math.ceil(tracks.length / 12) : 0);
-  for (let tries = 0; cars.length < want + trams && tries < 40; tries++) {
-    const tram = cars.filter((c) => c.kind === "tram").length < trams, b = pick(tram ? tracks : free), at = middle(b);
-    if (!tram && cars.length >= want) break;
+  const tracks = free.filter((b) => SHAPES[b.s].tram), trams = Math.min(4, tracks.length > 2 ? Math.ceil(tracks.length / 12) : 0), boats = Math.min(6, wet.length > 1 ? Math.ceil(wet.reduce((n, b) => n + SHAPES[b.s].d, 0) / 16) : 0), count = (kind) => cars.filter((c) => c.kind === kind).length;
+  for (let tries = 0; cars.length < want + trams + boats && tries < 40; tries++) {
+    const tram = count("tram") < trams, boat = !tram && count("boat") < boats, b = pick(tram ? tracks : boat ? wet : free);
+    if (!b || (!tram && !boat && cars.length - count("tram") - count("boat") >= want)) break;
+    const at = middle(b);
     if (b.s === "parking" || cars.some((c) => c.p.distanceTo(at) < 3.6)) continue;
-    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(tram ? "tram" : buses < Math.min(4, stops) ? "bus" : KINDS[nextKind++ % KINDS.length]);
-    drive(car, b, pick(roadPorts(b)));
+    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(tram ? "tram" : boat ? "boat" : buses < Math.min(4, stops) ? "bus" : KINDS[nextKind++ % KINDS.length]);
+    drive(car, b, pick(roadPorts(b, VEHICLES[car.kind].net)));
     car.at = car.path.long * 0.5;
     poseCar(car);
     if (physics) {
@@ -2464,7 +2697,7 @@ function moveCars(dt) {
   for (const c of [...cars]) {
     /* slow down behind another car, and wait before a busy crossing */
     const half = VEHICLES[c.kind].long / 2, wide = SHAPES[c.b.s].wide;
-    let want = c.plan ? 2.6 : wide ? 8 : 4.4;
+    let want = c.kind === "boat" ? 1.9 : c.plan ? 2.6 : wide ? 8 : 4.4;
     for (const [o, at, long] of spots) {
       if (o === c || o.bay !== undefined && o.stay > 0.5) continue;
       const dx = at.x - c.p.x, dz = at.z - c.p.z, far = Math.hypot(dx, dz), need = half + long + 0.3;
@@ -2477,7 +2710,7 @@ function moveCars(dt) {
     if (STOPS[c.kind] === c.b.s && !c.stopped && c.from !== ports(c.b)[0] && portKey(c.from) === portKey(ports(c.b)[1]) && c.at > 3.9) { c.stopped = true; c.stay = 4; sound(700, 900, 0.12, 0.08); }
     if (c.stay > 0) { c.stay -= dt; want = 0; c.wait = 0; if (c.speed < 0.1) c.speed = 0; }
     c.wait = want ? 0 : c.stay > 0 ? 0 : c.wait + dt;
-    if (c.wait > 4.5 && !(next && (next.b.s === "zebra" && bipWalks(next.b) || next.b.s === "railcross" && gateOf(next.b) > 0))) { want = 3; if (c.wait > 6) c.wait = 0; if (Math.random() < 0.02) honk(); }   // nobody waits for ever
+    if (c.wait > 4.5 && !(next && (next.b.s === "zebra" && bipWalks(next.b) || next.b.s === "railcross" && gateOf(next.b) > 0))) { want = 3; if (c.wait > 6) c.wait = 0; if (Math.random() < 0.02 && c.kind !== "boat") honk(); }   // nobody waits for ever
     c.speed += (want - c.speed) * Math.min(1, dt * (want < c.speed ? 9 : 3));
     c.at += c.speed * dt;
     if (c.at >= c.path.long) {
@@ -2503,7 +2736,7 @@ function moveCars(dt) {
   };
   cars.forEach((c, i) => {
     const up = Math.sin((c.hop / 0.5) * Math.PI) * 0.9, bounce = 1 + Math.sin(performance.now() / 70 + i) * 0.015 * Math.min(1, c.speed);
-    show(c.kind, c.p, c.q, c.c, up, bounce); carLights.setMatrixAt(i, M);
+    show(c.kind, c.p, c.q, c.c, c.kind === "boat" ? up - 0.12 + Math.sin(rideTime * 2.2 + i) * 0.03 : up, bounce); carLights.setMatrixAt(i, M);
     if (c.tail) show(VEHICLES[c.kind].pull, c.tail.p, c.tail.q, c.c, up, 1);
   });
   carLights.count = cars.length; carLights.instanceMatrix.needsUpdate = true;
@@ -2689,6 +2922,7 @@ function bipsArrive(quiet) {
 }
 function bipsCheer(near) { for (const b of bips) { b.joy = 1.6 + Math.random(); if (near) b.flee = near; } if (bips.length) giggle(); }
 /* Where they can go: into the big wheel, down the slide, into a house. Each plan is a list of places, measured from the middle of the thing. */
+const goIn = (door, room, size, turn = Math.PI) => [{ to: [...door, turn], jump: 1.6, long: 0.6 }, { to: [...room, turn], long: 0.6, hop: 2, size }, { to: [...room, turn + Math.PI], long: dark ? 11 : 4 + Math.random() * 5, home: true, size }, { to: [...door, turn + Math.PI], long: 0.7, hop: 2, size }];
 const PLANS = {
   slide: () => [{ to: [0, 0, -4.4, 0], jump: 2, long: 0.7 }, { to: [0, 3.2, -3.5, 0], long: 1.8, hop: 6 }, { to: [0, 3.28, -2, 0], long: 0.6, hop: 2 }, { slide: true, long: 1.9 }, { seat: (t) => [Math.sin(t) * 0.3, 0.1, 2.7, t * 2], long: 1.6 }],
   house: () => [{ to: [0, 0.1, 2.6, Math.PI], jump: 1.6, long: 0.6 }, { to: [0, 0.1, 1, Math.PI], long: 0.6, hop: 2, size: 0.8 }, { to: [0, 0.1, 0.6, 0], long: dark ? 12 : 4 + Math.random() * 5, home: true, size: 0.8 }, { to: [0, 0.1, 2.6, 0], long: 0.7, hop: 2, size: 0.8 }],
@@ -2702,9 +2936,16 @@ const PLANS = {
   busstop: (thing, i) => { const spot = [1.35, 0.6, -1.2 + i * 0.75, -Math.PI / 2]; return [{ to: spot, jump: 1.6, long: 0.7 }, { to: spot, long: 0.1, hold: () => !busAt(thing), most: 30 }, { board: true }]; },
   tramstop: (thing, i) => PLANS.busstop(thing, i),
   station: (thing, i) => { const spot = [0.4, 0.7, -2 + i * 0.85, -Math.PI / 2]; return [{ to: spot, jump: 2, long: 0.8 }, { to: spot, long: 0.1, hold: () => !busAt(thing), most: 45 }, { board: true }]; },
+  shop: () => goIn([0, 0.1, 2.6], [0, 0.1, 1], 1),
+  tent: () => goIn([0, 0.1, 2.4], [0, 0.1, 0.8], 0.75),
+  caravan: () => goIn([1.1, 0.1, 1], [0, 0.35, 1], 0.8, -Math.PI / 2),
+  camper: () => goIn([2.1, 0.1, -0.9], [0.8, 0.4, -0.9], 0.8, -Math.PI / 2),
+  /* Up the mountain, a dance at the flag, and down again. */
+  mountain: () => [{ to: [-2.4, 0, 5.4, Math.PI], jump: 2, long: 0.8 }, { to: [-2.6, 2.4, 3.6, Math.PI], jump: 1.4, long: 0.9 }, { to: [1.4, 2.4, 3.9, Math.PI / 2], long: 1.8, hop: 5 }, { to: [1.6, 4.38, 2.6, Math.PI], jump: 1.2, long: 0.8 }, { to: [1.2, 6, 1.9, Math.PI], jump: 1, long: 0.8 }, { to: [0.4, 7.85, 1.4, Math.PI], jump: 1, long: 0.8 }, { to: [0.1, 9.3, 0, 0], jump: 1, long: 0.8 },
+    { seat: (t) => [0.1, 9.32 + Math.abs(Math.sin(t * 5)) * 0.6, 0.1, t * 3], long: 5, stay: true }, { to: [3.4, 2.4, 1.2, 1.2], long: 1, jump: 0.4 }, { to: [5.6, 0, 1.6, 1.2], long: 0.6, jump: 0.6 }],
   any: (thing, i) => { const seat = (t) => THINGS[thing.s].seat(t, i); return [{ seat, jump: 2.4, long: 0.8 }, { seat, long: 14 + Math.random() * 12, stay: true }]; },
 };
-const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85 };
+const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85 };
 function getOn(b, thing) {
   const used = new Set(bips.filter((o) => o !== b && o.ride && o.ride.id === thing.id).map((o) => o.ride.i));
   let i = 0;
@@ -2740,7 +2981,7 @@ function rideOn(b, dt) {
   if (step.jump && u < 0.7) b.turn = Math.atan2(to.x - r.from.x, to.z - r.from.z); else b.turn = facing;
   b.size = step.size || (step.jump || step.stay ? SEAT_SIZE[thing.s] || 1 : 1);
   b.home = !!step.home;
-  if (step.home && Math.floor(before * 5) !== Math.floor(u * 5)) burst(new V(1, 4.6, -0.7).applyMatrix4(base), 3, ["#ffffff", "#e9e4f2"], 0.7, 0.42, -2);   // smoke from the chimney
+  if (step.home && thing.s === "house" && Math.floor(before * 5) !== Math.floor(u * 5)) burst(new V(1, 4.6, -0.7).applyMatrix4(base), 3, ["#ffffff", "#e9e4f2"], 0.7, 0.42, -2);   // smoke from the chimney
   if (step.slide && Math.floor(before * 8) !== Math.floor(u * 8)) burst(b.p, 2, SPLASH, 1.4, 0.16);
   if (r.t >= 1) {
     if (step.slide) { burst(b.p, 18, SPLASH, 4, 0.24); sound(900, 250, 0.22, 0.06); }
@@ -2906,6 +3147,16 @@ function play(x, y, hit) {
   else if (b.s === "flowers") { burst(at(0.8), 10, [colour, "#ffffff"], 2, 0.18, 3); [0, 1, 2].forEach((i) => sound(noteAt(12 + i * 2), noteAt(12 + i * 2), 0.25, 0.07, "sine", i * 0.07)); }
   else if (b.s === "fountain" || b.s === "pool" || b.s === "slide") { burst(at(b.s === "slide" ? 3.6 : 1), 24, SPLASH, 5, 0.26); sound(700, 200, 0.3, 0.09); }
   else if (b.s === "house") { burst(new V(1, 4.6, -0.7).applyMatrix4(base), 10, ["#ffffff", "#e9e4f2"], 1.2, 0.5, -2); sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); }   // ding dong
+  else if (b.s === "disco" || b.s === "spots") {   // everybody dances
+    bipsCheer(null); burst(at(3), 30, PARTY, 5, 0.28);
+    for (let i = 0; i < 16; i++) { sound(i % 2 ? 180 : 95, i % 2 ? 160 : 45, 0.1, 0.12, "triangle", i * 0.2); if (i % 4 !== 3) sound(noteAt([0, 4, 7, 4, 9, 7, 4, 2][i % 8] + 12), noteAt([0, 4, 7, 4, 9, 7, 4, 2][i % 8] + 12), 0.14, 0.05, "square", i * 0.2); }
+  }
+  else if (b.s === "campfire") { burst(at(1), 26, ["#ffd23f", "#ff9636", "#ff5f3f"], 3, 0.2, 1.5); [0, 1, 2, 3].forEach((i) => sound(noteAt([0, 4, 7, 12][i]), noteAt([0, 4, 7, 12][i]), 0.4, 0.09, "triangle", i * 0.22)); }
+  else if (b.s === "mountain") { burst(at(9), 40, ["#ffffff", "#e6f3ff"], 5, 0.4, 5); sound(170, 60, 0.7, 0.16, "triangle"); [0, 1, 2].forEach((i) => sound(620, 540, 0.3, 0.06 / (i + 1), "sine", i * 0.42)); }   // yodel, and the echo
+  else if (b.s === "shop") { burst(at(3.6), 16, ["#ea4f5c", "#ff9636", "#a4e38f"], 4, 0.3); [0, 1].forEach((i) => sound(1250, 1250, 0.09, 0.07, "square", i * 0.16)); }
+  else if (b.s === "football") { burst(at(1), 20, PARTY, 4, 0.24); sound(2300, 2300, 0.4, 0.05); giggle(); }
+  else if (b.s === "tent" || b.s === "caravan" || b.s === "camper") { giggle(); burst(at(2.4), 10, [colour, "#ffffff"], 2.4, 0.22, 3); }
+  else if (b.s === "flats") { sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); burst(at(1), 8, [colour, "#ffffff"], 3, 0.22); }
   else if (b.s === "lamp") { burst(at(2.8), 8, ["#fff3b8", colour], 2.4, 0.2, 2); sound(880, 1320, 0.12, 0.08); }
   else { giggle(); sound(300, 760, 0.5, 0.07); }
   return true;
@@ -2995,11 +3246,13 @@ on("grow", growIsland); on("shrink", shrinkIsland);
 on("whole", () => { const turn = goal.turn; Object.assign(goal, HOME_VIEW, { turn, far: farMost() }); });
 on("towns", () => { takePicture(); townNow = -1; home(); });
 on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
-/* The groups in the tray: name, picture, pieces. The last two come when the first steps are done. */
+/* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
-  blocks: ["Blocks", "short", SHAPE_IDS.filter((s) => !oneLook(s))], roads: ["Roads", "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
+  blocks: ["Blocks", "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]], roads: ["Roads", "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
   tracks: ["Trains", "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop"]],
-  fun: ["Fun", "wheel", ["wheel", "slide", "banana", "carousel", "pool", "fountain"]], nature: ["Homes and trees", "tree", ["tree", "house", "windmill", "flowers", "lamp", "sign"]],
+  city: ["Town", "house", ["house", "flats", "shop", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
+  fun: ["Fun", "wheel", ["wheel", "slide", "banana", "carousel", "disco", "spots", "trampoline", "football", "pool", "fountain"]],
+  nature: ["Water and trees", "mountain", ["tree", "flowers", "river", "riverbend", "lake", "waterfall", "mountain"]],
 };
 const noColours = () => page === "roads" || page === "tracks";
 const ownColour = {};   // each ready-made thing keeps the colour he chose for it
@@ -3098,7 +3351,7 @@ function trayLabels() {
   mark($("colours"), (el) => Number(el.dataset.c) === colour);
   mark($("materials"), (el) => Number(el.dataset.m) === material);
   $("take").classList.toggle("on", tool === "take");
-  for (const id of ["tracks", "fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
+  for (const id of ["tracks", "city", "fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
 }
 function labels() {
   showCount();
