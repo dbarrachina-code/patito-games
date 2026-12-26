@@ -158,10 +158,12 @@ const $ = (id) => document.getElementById(id);
 
 /* ---------- pieces and rules (no drawing here, town.test.js runs this part alone) ---------- */
 /* The island is WIDE x DEEP squares. Heights are counted in half blocks: a normal block is 2 high, a flat one is 1. */
-const WIDE = 36, DEEP = 27, HIGHEST = 48, HALF = 0.5;
-const MOST_BLOCKS = 1000;   // blocks in one town
+const WIDE = 72, DEEP = 57, HIGHEST = 48, HALF = 0.5;
+/* The first towns were 36 x 27. They now stand in the middle, this many squares further in. The two sizes must differ by an even number. */
+const OLD = { wide: 36, deep: 27 }, INX = (WIDE - OLD.wide) / 2, INZ = (DEEP - OLD.deep) / 2;
+const MOST_BLOCKS = 1500;   // blocks in one town
 const MOST_LOOSE = 150;     // blocks that can lie around or fall at once
-const MOST_RIDES = 24;      // things with seats, such as the big wheel
+const MOST_RIDES = 36;      // things with seats, such as the big wheel
 /* w, d, h: size. empty: squares inside that size with nothing in them. bare: squares where nothing can stand on top.
    ports: where a road goes on, as [x, z, how much higher], seen from the middle. */
 /* Saves use the place in these lists, so new shapes, colours and materials go at the end. */
@@ -200,7 +202,7 @@ const COLOURS = [
 ];
 const MATERIALS = ["plain", "glass", "grass"];
 
-const key = (x, y, z) => x + z * 64 + y * 4096;
+const key = (x, y, z) => x + z * 128 + y * 16384;
 const size = (s, r) => (r % 2 ? [SHAPES[s].d, SHAPES[s].w] : [SHAPES[s].w, SHAPES[s].d]);
 /* The squares a piece fills, for each shape and turn. low: nothing of the same piece below it. top: something can stand on it. */
 const cellCache = {};
@@ -359,20 +361,22 @@ function findFalling(blocks, near, added) {
 
 /* ---------- saved towns (they stay on this computer) ---------- */
 const KEY = "plonk-town-v1", TOWNS = 3;
-/* A town is { blocks, loose, before, pic }. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
+/* wide and deep: the size of the floor when it was saved. The first saves don't have them.
+   A town is { blocks, loose, before, pic }. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
 const LEARNED = 6;   // after this many first steps, the pointing hand stays away
 const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "" });
-const fresh = () => ({ musicOff: false, oneTap: false, step: 0, towns: Array.from({ length: TOWNS }, emptyTown) });
+const fresh = () => ({ musicOff: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown) });
 /* Blocks are kept as short lists of numbers. */
 const packBlock = (b) => [SHAPE_IDS.indexOf(b.s), b.x, b.y, b.z, b.r, b.c, b.m];
 const packLoose = (b) => [SHAPE_IDS.indexOf(b.s), b.c, b.m, ...b.p.map((n) => Math.round(n * 100) / 100), ...b.q.map((n) => Math.round(n * 1000) / 1000)];
 let lastId = 0;
 const whole = (n, most) => Number.isInteger(n) && n >= 0 && n < most;
-function openBlocks(list) {
+/* inX, inZ: how far to move the blocks, when the floor was smaller. */
+function openBlocks(list, inX = 0, inZ = 0) {
   const out = [], grid = new Map();
   for (const n of Array.isArray(list) ? list : []) {
     if (!Array.isArray(n) || !whole(n[0], SHAPE_IDS.length) || !whole(n[4], 4) || !whole(n[5], COLOURS.length) || !whole(n[6], MATERIALS.length)) continue;
-    const b = { id: ++lastId, s: SHAPE_IDS[n[0]], x: n[1], y: n[2], z: n[3], r: n[4], c: n[5], m: n[6] };
+    const b = { id: ++lastId, s: SHAPE_IDS[n[0]], x: n[1] + inX, y: n[2], z: n[3] + inZ, r: n[4], c: n[5], m: n[6] };
     if (![b.x, b.y, b.z].every(Number.isInteger) || !fits(grid, b.s, b.r, b.x, b.y, b.z) || out.length >= MOST_BLOCKS) continue;
     for (const c of cells(b.s, b.r)) grid.set(key(b.x + c.x, b.y + c.y, b.z + c.z), b);
     out.push(b);
@@ -388,12 +392,16 @@ function openLoose(list) {
 function clean(data) {
   const s = Object.assign(fresh(), data);
   s.musicOff = s.musicOff === true; s.oneTap = s.oneTap === true; s.step = whole(s.step, LEARNED + 1) ? s.step : 0;
+  /* The middle of the floor stays the middle, so an old town looks the same with more grass around it. Fallen blocks are measured from the middle. */
+  const was = (n, old, now) => (Number.isInteger(n) && n > 0 && n <= now ? n : old), old = data || {};
+  const inX = Math.floor((WIDE - was(old.wide, OLD.wide, WIDE)) / 2), inZ = Math.floor((DEEP - was(old.deep, OLD.deep, DEEP)) / 2);
+  s.wide = WIDE; s.deep = DEEP;
   const list = Array.isArray(s.towns) ? s.towns : [];
   s.towns = Array.from({ length: TOWNS }, (_, i) => {
     const t = Object.assign(emptyTown(), list[i]);
     return {
-      blocks: openBlocks(t.blocks).map(packBlock), loose: openLoose(t.loose).map(packLoose),
-      before: Array.isArray(t.before) ? openBlocks(t.before).map(packBlock) : null,
+      blocks: openBlocks(t.blocks, inX, inZ).map(packBlock), loose: openLoose(t.loose).map(packLoose),
+      before: Array.isArray(t.before) ? openBlocks(t.before, inX, inZ).map(packBlock) : null,
       pic: typeof t.pic === "string" && /^data:image\/jpeg;base64,[\w+/=]+$/.test(t.pic) ? t.pic : "",
     };
   });
@@ -412,6 +420,7 @@ if (!stored && location.protocol === "file:" && retry < RETRIES && !speedTestOnl
 } else if (retry) location.replace("#");
 try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
 const store = () => { if (!speedTestOnly) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { if (stored && !JSON.parse(stored).wide) store(); } catch (e) { /* damaged: keep it until something is built */ }   // from now on it is a save with the big floor
 
 /* If the game is open in two tabs, take the other tab's towns instead of saving over them. */
 function sync() {
@@ -715,16 +724,27 @@ const renderer = new L.WebGLRenderer({ canvas, antialias: true, alpha: true, pow
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = L.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
-const scene = new L.Scene(), camera = new L.PerspectiveCamera(33, 1, 1, 260);
+const scene = new L.Scene(), camera = new L.PerspectiveCamera(33, 1, 1, 420);
 const air = new L.HemisphereLight("#ffffff", "#b9ae93", 2.3);
 scene.add(air);
 const sun = new L.DirectionalLight("#fff0d4", 2.5);
-sun.position.set(-20, 34, 20);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -22, near: 1, far: 90 });
-sun.shadow.bias = -0.0007; sun.shadow.normalBias = 0.05; sun.shadow.intensity = 0.62;
-scene.add(sun);
+sun.shadow.bias = -0.0005; sun.shadow.intensity = 0.62;
+scene.add(sun, sun.target);
+/* The shadow picture covers only the part of the island that is looked at, so shadows are sharp close by. It moves in big steps, because each step draws it again. */
+let sunny = "";
+function aimSun({ x, z, far }) {
+  const half = far > 56 ? 46 : far > 34 ? 36 : 26, [a, b] = half === 46 ? [0, 0] : [Math.round(x / 6) * 6, Math.round(z / 6) * 6], now = `${half},${a},${b}`;
+  if (now === sunny) return;
+  sunny = now;
+  sun.target.position.set(a, 0, b); sun.position.set(a - 32, 54, b + 32);
+  Object.assign(sun.shadow.camera, { left: -half, right: half, top: half + 4, bottom: -half + 4, near: 1, far: 140 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = half * 0.002;
+  sun.target.updateMatrixWorld();
+  renderer.shadowMap.needsUpdate = true;
+}
 
 function paint(wide, high, draw) {
   const c = document.createElement("canvas");
@@ -752,10 +772,10 @@ const tintOf = (b) => (oneLook(b.s) ? WHITE : TINTS[b.c]);
 
 /* The island in the sky. */
 {
-  const island = new Maker();
+  const island = new Maker(), bx = WIDE / 36, bz = DEEP / 27;
   island.box(0, -0.5, 0, WIDE + 1.6, 1, DEEP + 1.6, "#8ed070", 0.3);
   island.box(0, -1.7, 0, WIDE - 0.2, 1.6, DEEP - 0.2, "#c98f5a", 0.4);
-  for (const [x, z, w, d, h, c] of [[-8, -4, 17, 16, 4, "#b57a49"], [8, 3, 18, 15, 5, "#b57a49"], [0, 0, 24, 18, 6.5, "#a56b3e"], [-3, 2, 13, 10, 10, "#935d35"], [7, -3, 7, 7, 8.4, "#935d35"], [-2, 1, 6, 5, 13, "#80502d"]]) island.box(x, -2 - h / 2, z, w, h, d, c, 0.6);
+  for (const [x, z, w, d, h, c] of [[-8, -4, 17, 16, 4, "#b57a49"], [8, 3, 18, 15, 5, "#b57a49"], [0, 0, 24, 18, 6.5, "#a56b3e"], [-3, 2, 13, 10, 10, "#935d35"], [7, -3, 7, 7, 8.4, "#935d35"], [-2, 1, 6, 5, 13, "#80502d"]]) island.box(x * bx, -2 - h * 0.75, z * bz, w * bx, h * 1.5, d * bz, c, 0.6);
   const land = new L.Mesh(island.done(), LOOKS[0]);
   land.receiveShadow = true;
   scene.add(land);
@@ -769,7 +789,7 @@ const tintOf = (b) => (oneLook(b.s) ? WHITE : TINTS[b.c]);
   lawn.position.y = 0.012; lawn.receiveShadow = true;
   scene.add(lawn);
   /* small islands far away, with trees */
-  for (const [x, y, z, k] of [[-42, -7, -26, 1], [40, -3, -34, 0.8], [2, -5, -58, 0.7], [-34, -5, 40, 0.8], [46, -10, 24, 1], [10, -6, 52, 0.8]]) {
+  for (const [x, y, z, k] of [[-60, -10, -42, 1.5], [58, -8, -56, 1.3], [-34, -12, -84, 1.2], [-56, -8, 56, 1.3], [66, -16, 34, 1.5], [16, -10, 74, 1.3]]) {
     const m = new Maker();
     m.box(0, 0, 0, 9, 1, 7, "#8ed070", 0.25).box(0.3, -1.6, 0, 7, 2.4, 5, "#c98f5a", 0.4).box(0, -3.7, 0.3, 4, 2.4, 3, "#a56b3e", 0.4);
     for (const [a, b, c] of [[-2, 0.6, "#4fae5d"], [1.6, -1.2, "#5fc26c"], [2.6, 1.4, "#f78dba"]]) m.box(a, 1.1, b, 0.6, 1.4, 0.6, "#9a6640").box(a, 2.6, b, 2, 1.8, 2, c, 0.25).box(a, 3.9, b, 1.1, 0.9, 1.1, c, 0.2);
@@ -780,7 +800,7 @@ const tintOf = (b) => (oneLook(b.s) ? WHITE : TINTS[b.c]);
 }
 /* Clouds made of soft blocks. They drift slowly while something else is moving. */
 const clouds = [];
-for (const [x, y, z, k] of [[-34, -13, 6, 1.5], [30, -16, 14, 1.8], [-14, -19, 28, 2], [16, -18, -24, 1.7], [-30, 9, -44, 1.3], [26, 13, -52, 1.6], [54, 4, -8, 1.2], [-56, 3, -10, 1.4], [0, -24, 4, 2.4]]) {
+for (const [x, y, z, k] of [[-60, -16, 12, 2.4], [56, -20, 26, 2.8], [-26, -24, 52, 3], [30, -22, -46, 2.7], [-54, 4, -78, 2], [44, 6, -90, 2.4], [92, 0, -16, 2], [-94, 0, -20, 2.2], [0, -34, 8, 3.6]]) {
   const m = new Maker();
   for (const [a, b, c, w, h, d] of [[0, 0, 0, 5, 1.6, 3], [-1.6, 0.8, 0.2, 2.4, 1.8, 2.2], [1.2, 1.1, -0.2, 2.8, 2.4, 2.4], [3, 0.1, 0.4, 2.2, 1.2, 2]]) m.box(a, b, c, w, h, d, "#ffffff", 0.45);
   const cloud = new L.Mesh(m.done(), new L.MeshLambertMaterial({ color: "#ffffff", emissive: "#a9c6dc", emissiveIntensity: 0.5 }));
@@ -809,7 +829,7 @@ function showNight() {
   renderer.shadowMap.needsUpdate = true; dirty = true;
 }
 function moveSky(dt, now) {
-  for (const c of clouds) { c.position.x += dt * 0.4; if (c.position.x > 62) c.position.x = -62; }
+  for (const c of clouds) { c.position.x += dt * 0.4; if (c.position.x > 105) c.position.x = -105; }
   const to = dark ? 1 : 0;
   if (night !== to) { night = Math.max(0, Math.min(1, night + Math.sign(to - night) * dt / 1.4)); showNight(); }
   if (dark && now > nextRocket && !falling && (rockets > 0 || alive)) { firework(); rockets--; nextRocket = now + (rockets > 0 ? 900 : 9000 + Math.random() * 8000); }
@@ -819,7 +839,7 @@ function moveSky(dt, now) {
   fly.t += dt; fly.x += dt * 0.016 + (view.turn - fly.turn) * 1.6; fly.turn = view.turn;
   if (fly.x > 1.3) fly.x = -1.3; else if (fly.x < -1.3) fly.x = 1.3;
   balloon.position.copy(skyPoint(fly.x, (townNow < 0 ? 0.3 : 0.55) + Math.sin(fly.t * 0.3) * 0.05, view.far + 26));
-  balloon.position.y += Math.sin(k * 9) * k * 0.6;
+  balloon.position.y = Math.max(4, balloon.position.y) + Math.sin(k * 9) * k * 0.6;   // not into the grass
   balloon.rotation.set(0, view.turn + Math.sin(fly.t * 0.2) * 0.5 + k * 5, Math.sin(fly.t * 0.5) * 0.05);
 }
 /* A place far away behind a point of the screen, where -1 to 1 is left to right and bottom to top. */
@@ -838,11 +858,20 @@ const balloon = (() => {
 
 /* ---------- the camera ---------- */
 /* look: the middle of the picture. turn, lift, far: where the camera is, seen from there. goal: where it is going. */
-const HOME_VIEW = { x: 0, y: 1, z: 1, turn: 0.32, lift: 0.56, far: 62 };
+const HOME_VIEW = { x: 0, y: 1, z: 1, turn: 0.32, lift: 0.56, far: 116 };
 const view = { ...HOME_VIEW, turn: 0 }, goal = { ...HOME_VIEW };
 let slow = false;   // true when the computer is too busy to draw everything, then the shadows move less often
 let ratio = 1, dirty = true, tray = 130;
-const farMost = () => 62 * Math.max(1, 1.75 / camera.aspect);
+const wider = () => Math.max(1, 1.75 / camera.aspect);   // on a narrow screen everything has to be further away
+const farMost = () => HOME_VIEW.far * wider();
+/* A view with everything that is built, but never very close. */
+function townView() {
+  const all = [...town.blocks.map(middle), ...town.loose.map((b) => new V(...b.p))];
+  if (!all.length) return { ...HOME_VIEW, lift: 0.46, far: 50 * wider() };
+  const xs = all.map((p) => p.x), zs = all.map((p) => p.z), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs);
+  const far = Math.max(46, Math.min(HOME_VIEW.far, Math.max((b - a + 5) * 1.7, (d - c + 5) * 2.25)));
+  return { ...HOME_VIEW, x: (a + b) / 2, z: (c + d) / 2 + 1, lift: far < 60 ? 0.48 : 0.56, far: far * wider() };
+}
 function keepGoal() {
   goal.far = Math.max(15, Math.min(farMost(), goal.far));
   goal.lift = Math.max(0.2, Math.min(1.35, goal.lift));
@@ -1417,7 +1446,7 @@ function aim(x, z, from, magnet = true, ground = false) {
   }
   const px = Math.max(0, Math.min(WIDE - w, Math.round(x - w / 2))), pz = Math.max(0, Math.min(DEEP - d, Math.round(z - d / 2)));
   /* The nearest place where it can stand: not on a tree or on the slope of a ramp. */
-  for (let reach = 0; reach < (ground ? 20 : 12); reach++) for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) {
+  for (let reach = 0; reach < (ground ? 30 : 12); reach++) for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) {
     if (Math.max(Math.abs(a), Math.abs(b)) !== reach || px + a < 0 || pz + b < 0 || px + a + w > WIDE || pz + b + d > DEEP) continue;
     const y = restAt(grid, s, turnNow, px + a, pz + b, from);
     if (y !== null && !(ground && y) && stands(grid, s, turnNow, px + a, y, pz + b)) { setGhost({ s, x: px + a, y, z: pz + b, r: turnNow, c: colour, m: oneLook(s) ? 0 : material }); return; }
@@ -1647,7 +1676,7 @@ function nudgeTo(angle) {
 let alive = false, cars = [];
 let roadEnds = new Map(), roadList = [], blocked = new Set();
 const carOwner = new Map();
-const LANE = 0.68, MOST_CARS = 9, MOST_BIPS = 16;
+const LANE = 0.68, MOST_CARS = 14, MOST_BIPS = 24;
 /* The Bips are egg-shaped, with a leaf on top. Their body takes a colour, the face doesn't. */
 function drawBip() {
   const egg = new L.SphereGeometry(0.42, 16, 12).scale(1, 1.18, 0.96), body = new Maker().add(egg, "#ffffff", [0, 0.56, 0]);
@@ -1741,7 +1770,7 @@ function fillCars() {
   for (let tries = 0; cars.length < want && tries < 30; tries++) {
     const b = pick(free), at = middle(b);
     if (cars.some((c) => c.p.distanceTo(at) < 3.2)) continue;
-    const car = { p: new V(), q: new L.Quaternion(), speed: 0, wait: 0, hop: 0, c: CAR_COLOURS.find((c) => !cars.some((o) => o.c === c)), hold: 0 };
+    const car = { p: new V(), q: new L.Quaternion(), speed: 0, wait: 0, hop: 0, c: CAR_COLOURS.find((c) => !cars.some((o) => o.c === c)) || pick(CAR_COLOURS), hold: 0 };
     drive(car, b, pick(ports(b)));
     car.at = car.path.long * 0.4;
     poseCar(car);
@@ -1843,7 +1872,7 @@ function bipsArrive(quiet) {
   const want = bipsWanted();
   while (bips.length > want) bips.pop();
   while (bips.length < want) {
-    const last = town.blocks[town.blocks.length - 1], spot = quiet ? freeSquare(WIDE / 2, DEEP / 2, 30) : freeSquare(last.x, last.z, 9);
+    const last = town.blocks[town.blocks.length - 1], near = quiet ? pick(town.blocks) : last, spot = freeSquare(near.x, near.z, quiet ? 16 : 9);
     if (!spot) return;
     const first = !bips.length;
     bips.push({ x: spot[0], z: spot[1], p: new V(), from: null, t: 0, wait: Math.random() * 2, turn: Math.random() * 6, joy: 0, sky: quiet ? 0 : 1, c: BIP_COLOURS[bips.length % BIP_COLOURS.length], seed: Math.random() * 9 });
@@ -2048,7 +2077,11 @@ function tap(x, y) {
   if (hit && hit.car) { hit.car.hop = 0.5; honk(); return; }
   if (tool === "take") { if (hit && hit.block) takeAway(hit.block); return; }
   if (!aimAt(x, y)) return;
-  goal.x += (ghostBox.position.x - goal.x) * 0.25; goal.z += (ghostBox.position.z - goal.z) * 0.25; keepGoal();
+  /* From far away, a tap goes to that place, close enough to build there. That way he can get anywhere without a gesture. */
+  const there = ghostBox.position, far = goal.far > 66 * wider(), much = far ? 1 : 0.35;
+  goal.x += (there.x - goal.x) * much; goal.z += (there.z - goal.z) * much;
+  if (far) goal.far = 46 * wider();
+  keepGoal();
   sound(440, 560, 0.07, 0.09);
   if (save.oneTap) put();
 }
@@ -2265,7 +2298,9 @@ function takePicture() {
   if (townNow < 0) return;
   const c = document.createElement("canvas"), g = c.getContext("2d"), keep = { ...view }, shown = ghostBox.visible, flying = balloon.visible, count = bipCrowds[0].count;
   c.width = 348; c.height = 183;
-  Object.assign(view, HOME_VIEW, { far: 50, turn: 0.4 });
+  const all = townView();
+  Object.assign(view, all, { far: all.far / wider() * 0.85, turn: 0.4 });
+  aimSun(view);
   ghostBox.visible = balloon.visible = false;   // seen from here, the balloon could hide the town
   for (const crowd of bipCrowds) crowd.count = Math.min(count, bips.length);
   camera.clearViewOffset(); camera.aspect = 348 / 183; camera.updateProjectionMatrix();
@@ -2296,7 +2331,8 @@ function openTown(i) {
   slow = false;
   ratio = town.blocks.length > 600 ? 1 : Math.min(devicePixelRatio, 1.25);
   resize();
-  Object.assign(view, HOME_VIEW, { far: 60 }); Object.assign(goal, HOME_VIEW, { far: Math.min(44, farMost()) });
+  const start = townView();
+  Object.assign(goal, start); Object.assign(view, start, { far: start.far * 1.35 });
   showPieces(); trayLabels(); refresh(); bipsArrive(true);
   if (roadList.length || rides.size) setAlive(true, true);
   subtitles.replaceChildren();
@@ -2306,7 +2342,7 @@ const TITLE = [..."Plonk Town"].map((c) => (c === " " ? "&nbsp;" : `<span>${c}</
 function home() {
   townNow = -1; falling = null; clearTimeout(fallTimer); clearTimeout(pictureTimer);
   town = { blocks: exampleTown(), loose: [] };
-  past = []; future = []; cars = []; carOwner.clear(); bips = []; extra.clear(); rush.clear(); setDark(false, true); balloon.visible = true;
+  past = []; future = []; cars = []; carOwner.clear(); bips = []; extra.clear(); rush.clear(); setDark(false, true); balloon.visible = false;   // it would fly behind the title
   if (physics) newPhysics();
   setGhost(null);
   subtitles.replaceChildren(); voiceUntil = 0;
@@ -2324,7 +2360,7 @@ function home() {
 }
 /* A small town behind the first screen. */
 function exampleTown() {
-  const list = [], b = (s, x, y, z, r = 0, c = 0, m = 0) => list.push({ id: ++lastId, s, x, y, z, r, c, m });
+  const list = [], b = (s, x, y, z, r = 0, c = 0, m = 0) => list.push({ id: ++lastId, s, x: x + INX, y, z: z + INZ, r, c, m });
   /* a road all the way round, with a bridge at the front */
   const r = (s, x, z, turn, y = 0) => b(s, x, y, z, turn);
   r("curve", 6, 3, 1); for (const x of [9, 12, 15, 18, 21, 24]) r("road", x, 3, 1); r("curve", 27, 3, 2);
@@ -2357,7 +2393,7 @@ function grownUps() {
     <p>Placing a block: <button id="taps"></button></p>
     <p>Mouse and keys: click to choose a place, arrow keys to move, R to turn, Enter to put it there, Ctrl+Z to undo.</p>
     <p>Start again: ${save.towns.map((t, i) => `<button data-erase="${i}">Erase town ${i + 1}</button>`).join("")}</p>
-    <p>Is it slow? <button id="speed">⏱️ Speed test</button> It takes about 40 seconds and doesn't change the towns.</p>
+    <p>Is it slow? <button id="speed">⏱️ Speed test</button> It takes about a minute and doesn't change the towns.</p>
     <p id="sound-note"></p>
     <button class="main" id="close">🏠 Back</button>`);
   const label = () => { $("taps").textContent = save.oneTap ? "One tap puts it there" : "Tap, look, then press the green button"; };
@@ -2404,9 +2440,10 @@ async function loadBackup(file) {
 /* Shows how fast this computer draws and moves blocks. The numbers also go to window.speedResult. "Work" is the time to
    calculate and draw one picture, waiting for the graphics chip. 60 pictures a second leaves 16.7 ms for each. */
 let testing = false;
-function manyBlocks(count) {
-  const list = [];
-  for (let y = 0; list.length < count && y < HIGHEST - 1; y += 2) for (let z = 0; z < DEEP - 2 && list.length < count; z += 3) for (let x = 0; x < WIDE && list.length < count; x += 4) {
+/* In the middle, or low and over the whole floor. */
+function manyBlocks(count, everywhere) {
+  const list = [], [x0, z0, x1, z1] = everywhere ? [0, 0, WIDE, DEEP] : [INX, INZ, WIDE - INX, DEEP - INZ];
+  for (let y = 0; list.length < count && y < HIGHEST - 1; y += 2) for (let z = z0; z < z1 - 2 && list.length < count; z += 3) for (let x = x0; x < x1 && list.length < count; x += 4) {
     const i = list.length, c = (x + y + z) % 10, m = i % 9 === 0 ? 1 : i % 7 === 0 ? 2 : 0;
     if (i % 3) list.push({ id: ++lastId, s: "long", x, y, z, r: 0, c, m });
     else list.push({ id: ++lastId, s: "short", x, y, z, r: 0, c, m }, { id: ++lastId, s: i % 2 ? "round" : "short", x: x + 2, y, z, r: 0, c: 9 - c, m });
@@ -2426,7 +2463,7 @@ async function speedTest() {
       if (!begin) begin = now; else gaps.push(now - last);
       last = now;
       const start = performance.now();
-      goal.turn = view.turn = view.turn + 0.01; moveCamera(0);
+      goal.turn = view.turn = view.turn + 0.01; moveCamera(0); aimSun(view);
       if (step) { step(); moving.push(performance.now() - start); }
       renderer.render(scene, camera);
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
@@ -2448,12 +2485,14 @@ async function speedTest() {
   stand(1000, 1); await run("1000 standing", 4);
   if (sharp !== 1) { stand(1000, sharp); await run("1000 standing, sharper picture", 3); }
   stand(2000, 1); await run("2000 standing", 3);
+  stand(0, 1); town = { blocks: manyBlocks(MOST_BLOCKS, true), loose: [] }; Object.assign(view, HOME_VIEW); refresh(); await run(`full floor, ${MOST_BLOCKS} standing`, 4);
+  stand(2000, 1);
   const time = (fn) => { const from = performance.now(); fn(); return Math.round((performance.now() - from) * 10) / 10; };
   const checkAll = time(() => findFalling(town.blocks));
   /* A full town with everything that moves: rides, houses, trees, cars and Bips. */
   stand(900, 1);
   const kinds = ["wheel", "carousel", "banana", "slide", "house", "pool"], more = ["tree", "windmill", "fountain", "flowers", "lamp"];
-  town = { blocks: [...exampleTown().filter((b) => SHAPES[b.s].ports), ...manyBlocks(850), ...Array.from({ length: 64 }, (_, i) => { const s = i < 24 ? kinds[i % 6] : more[i % 5]; return { id: ++lastId, s, x: (i % 8) * 3, y: 16, z: Math.floor(i / 8) * 2.5, r: 0, c: i % 10, m: 0 }; })], loose: [] };
+  town = { blocks: [...exampleTown().filter((b) => SHAPES[b.s].ports), ...manyBlocks(850), ...Array.from({ length: 64 }, (_, i) => { const s = i < 24 ? kinds[i % 6] : more[i % 5]; return { id: ++lastId, s, x: INX + (i % 8) * 3, y: 16, z: INZ + Math.floor(i / 8) * 3, r: 0, c: i % 10, m: 0 }; })], loose: [] };
   refresh(); newPhysics(); setAlive(true, true); bipsArrive(true); setDark(true, true); balloon.visible = true;
   await run(`lively town, ${town.blocks.length} blocks`, 6, () => { rush.clear(); moveSky(1 / 60, 0); moveThings(1 / 60); balloon.updateMatrix(); moveCars(1 / 60); moveBips(1 / 60); moveBits(1 / 60); });
   setDark(false, true);
@@ -2493,7 +2532,7 @@ function frame(now) {
   lastFrame = now;
   if (townNow < 0) goal.turn += dt * 0.05;
   moveSky(dt, now);
-  moveCamera(dt);
+  moveCamera(dt); aimSun(view);
   movePhysics(dt);
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
   moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveBips(dt); moveBits(dt);
