@@ -101,15 +101,28 @@
     .hop1, .glow, #robot.hop > g, #robot.shake > g, #robot.spin > g { animation: none; }
     .glow { outline: 6px solid #ffc93c; }
   }
+  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
+  #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
 </style>
 </head>
 <body>
+<button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <main id="app"></main>
 <div id="subtitles"></div>
 <div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
 <button class="blue small" id="again">🔊 Say again</button>
 <script>
 "use strict";
+
+/* ---------- language: chosen on the main page, one setting for all the games ---------- */
+/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
+let spanish = new URLSearchParams(location.search).get("lang") === "es";
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+const tr = (en, es) => (spanish ? es : en);
+document.documentElement.lang = tr("en", "es");
+document.title = tr("Go, Waffle, Go!", "¡Corre, Gofre!");
 
 /* ---------- levels ----------
    U start, G home, # something in the way, ~ water, S a thing to pick up, . a free square.
@@ -120,11 +133,11 @@ const LEVELS = [
   { ch: 0, max: 8, map: ["U.#..", "#.#G.", "#...#"] },
   { ch: 0, max: 11, map: ["~U.#.", "~#..#", "G.~.#", "#...#"] },
   { ch: 0, max: 12, map: ["U..~..", "##.~.G", "#..#.#", "#....#"] },
-  { ch: 1, max: 7, plan: "RRURRD", say: "One step is wrong. Can you fix it?", map: ["U..#.", "##...", "..#.G"] },
-  { ch: 1, max: 7, plan: "LULLDL", say: "One step is wrong. Can you fix it?", map: ["G.#..", "#...#", "#...U"] },
-  { ch: 1, max: 8, plan: "RDRURU", say: "One step is gone! Click a step. Then press +.", map: ["~..#G.", "U.#...", "#....#", "~.~..~"] },
-  { ch: 1, max: 8, plan: "DRRDRRU", say: "Two steps are wrong. Can you fix them?", map: ["U#...G", "...#.#", ".#...~", "...#.~"] },
-  { ch: 2, max: 4, say: "Press an arrow. Then press its number.", map: ["U....#", "####.#", "G....#"] },
+  { ch: 1, max: 7, plan: "RRURRD", say: tr("One step is wrong. Can you fix it?", "Un paso está mal. ¿Puedes arreglarlo?"), map: ["U..#.", "##...", "..#.G"] },
+  { ch: 1, max: 7, plan: "LULLDL", say: tr("One step is wrong. Can you fix it?", "Un paso está mal. ¿Puedes arreglarlo?"), map: ["G.#..", "#...#", "#...U"] },
+  { ch: 1, max: 8, plan: "RDRURU", say: tr("One step is gone! Click a step. Then press +.", "¡Falta un paso! Toca un paso. Luego pulsa +."), map: ["~..#G.", "U.#...", "#....#", "~.~..~"] },
+  { ch: 1, max: 8, plan: "DRRDRRU", say: tr("Two steps are wrong. Can you fix them?", "Dos pasos están mal. ¿Puedes arreglarlos?"), map: ["U#...G", "...#.#", ".#...~", "...#.~"] },
+  { ch: 2, max: 4, say: tr("Press an arrow. Then press its number.", "Pulsa una flecha. Luego pulsa su número."), map: ["U....#", "####.#", "G....#"] },
   { ch: 2, max: 5, map: ["#S...U#", "#.~~~##", "#.~##G#", "#S....#"] },
   { ch: 2, max: 6, map: ["U...S#", "~~.~~#", "S....G", "#~~~~#"] },
   { ch: 2, max: 9, map: ["S..#..G", "..~#.~~", ".~~...S", "....~.~", "U.~...#"] },
@@ -245,19 +258,19 @@ function hint(l, plan) {
    Waffle is a robot made of a waffle, with butter on top. Drawn on a 100 x 100 square. */
 const INK = "#3a2a1e";
 const COLORS = {
-  golden: ["Golden", "#f4b942", "#c07a17"],
-  berry: ["Berry", "#f58ab4", "#b83f74"],
-  mint: ["Mint", "#7fd6a4", "#2f8a5b"],
-  blue: ["Blue", "#7db7f2", "#2f66b4"],
+  golden: [tr("Golden", "Dorado"), "#f4b942", "#c07a17"],
+  berry: [tr("Berry", "Fresa"), "#f58ab4", "#b83f74"],
+  mint: [tr("Mint", "Menta"), "#7fd6a4", "#2f8a5b"],
+  blue: [tr("Blue", "Azul"), "#7db7f2", "#2f66b4"],
 };
 /* The first is free, the others are prizes. */
 const WEAR = {
-  none: ["Butter", `<path d="M35 27 L41 14 H63 L68 27Z" fill="#fff2a0"/><path d="M35 27 H68 V32 H35Z" fill="#ffdf5a"/>`],
-  flower: ["Flower", `<path d="M50 28 V14" stroke="#3f8f45" stroke-width="4"/><g fill="#ff7fa8"><circle cx="50" cy="1" r="6"/><circle cx="58" cy="8" r="6"/><circle cx="55" cy="16" r="6"/><circle cx="45" cy="16" r="6"/><circle cx="42" cy="8" r="6"/></g><circle cx="50" cy="9" r="5" fill="#ffd23f"/>`],
-  crown: ["Paper crown", `<path d="M30 30 L27 6 L40 17 L50 2 L60 17 L73 6 L70 30Z" fill="#ff8a3c"/><g fill="#fff" stroke="none"><circle cx="38" cy="24" r="3"/><circle cx="50" cy="24" r="3"/><circle cx="62" cy="24" r="3"/></g>`],
-  sunhat: ["Sun hat", `<ellipse cx="50" cy="28" rx="36" ry="7" fill="#f7e08c"/><path d="M32 27 Q32 6 50 6 Q68 6 68 27Z" fill="#f7e08c"/><path d="M32 20 Q50 26 68 20 V27 Q50 32 32 27Z" fill="#e2473f"/>`],
-  party: ["Party hat", `<path d="M34 30 L51 -4 L67 30Z" fill="#5b6ee1"/><g fill="#ffd23f" stroke="none"><circle cx="50" cy="12" r="3"/><circle cx="44" cy="23" r="3"/><circle cx="58" cy="22" r="3"/></g><circle cx="51" cy="-3" r="5" fill="#ff7fa8"/>`],
-  woolly: ["Woolly hat", `<path d="M29 28 Q29 4 50 4 Q71 4 71 28Z" fill="#d6336c"/><path d="M31 17 L38 12 L45 17 L52 12 L59 17 L66 12 L70 18" fill="none" stroke="#fff" stroke-width="3"/><rect x="26" y="23" width="48" height="10" rx="5" fill="#fff"/><circle cx="50" cy="1" r="7" fill="#fff"/>`],
+  none: [tr("Butter", "Mantequilla"), `<path d="M35 27 L41 14 H63 L68 27Z" fill="#fff2a0"/><path d="M35 27 H68 V32 H35Z" fill="#ffdf5a"/>`],
+  flower: [tr("Flower", "Flor"), `<path d="M50 28 V14" stroke="#3f8f45" stroke-width="4"/><g fill="#ff7fa8"><circle cx="50" cy="1" r="6"/><circle cx="58" cy="8" r="6"/><circle cx="55" cy="16" r="6"/><circle cx="45" cy="16" r="6"/><circle cx="42" cy="8" r="6"/></g><circle cx="50" cy="9" r="5" fill="#ffd23f"/>`],
+  crown: [tr("Paper crown", "Corona de papel"), `<path d="M30 30 L27 6 L40 17 L50 2 L60 17 L73 6 L70 30Z" fill="#ff8a3c"/><g fill="#fff" stroke="none"><circle cx="38" cy="24" r="3"/><circle cx="50" cy="24" r="3"/><circle cx="62" cy="24" r="3"/></g>`],
+  sunhat: [tr("Sun hat", "Sombrero de sol"), `<ellipse cx="50" cy="28" rx="36" ry="7" fill="#f7e08c"/><path d="M32 27 Q32 6 50 6 Q68 6 68 27Z" fill="#f7e08c"/><path d="M32 20 Q50 26 68 20 V27 Q50 32 32 27Z" fill="#e2473f"/>`],
+  party: [tr("Party hat", "Gorro de fiesta"), `<path d="M34 30 L51 -4 L67 30Z" fill="#5b6ee1"/><g fill="#ffd23f" stroke="none"><circle cx="50" cy="12" r="3"/><circle cx="44" cy="23" r="3"/><circle cx="58" cy="22" r="3"/></g><circle cx="51" cy="-3" r="5" fill="#ff7fa8"/>`],
+  woolly: [tr("Woolly hat", "Gorro de lana"), `<path d="M29 28 Q29 4 50 4 Q71 4 71 28Z" fill="#d6336c"/><path d="M31 17 L38 12 L45 17 L52 12 L59 17 L66 12 L70 18" fill="none" stroke="#fff" stroke-width="3"/><rect x="26" y="23" width="48" height="10" rx="5" fill="#fff"/><circle cx="50" cy="1" r="7" fill="#fff"/>`],
 };
 const eye = (x, y, r, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * .5}" fill="${INK}" stroke="none"/>`;
 const cross = (x, y) => `<path d="M${x - 5} ${y - 5} l10 10 m0 -10 l-10 10" fill="none" stroke-width="3.5"/>`;
@@ -298,45 +311,45 @@ const FISH = outline(`<path d="M72 50 L94 30 V70Z" fill="#ff8a3c"/><path d="M8 5
 const _ = null;
 const CHAPTERS = [
   {
-    name: "Green Garden", body: "", prize: "flower", floor: ["#d9f2ae", "#c9e898"], block: BUSH, pool: water("#58b8ea", "#d8f2ff"), things: "",
-    story: "This is Waffle. Waffle wants to go home. Make a plan with arrows. One arrow is one step.",
-    line: "Make a plan. Then press Go!", bonk: "Bonk! Hello, bush!", splash: "Splash! Hello, duck!",
+    name: tr("Green Garden", "El jardín verde"), body: "", prize: "flower", floor: ["#d9f2ae", "#c9e898"], block: BUSH, pool: water("#58b8ea", "#d8f2ff"), things: "",
+    story: tr("This is Waffle. Waffle wants to go home. Make a plan with arrows. One arrow is one step.", "Este es Gofre. Gofre quiere ir a casa. Haz un plan con flechas. Una flecha es un paso."),
+    line: tr("Make a plan. Then press Go!", "Haz un plan. ¡Luego pulsa Vamos!"), bonk: tr("Bonk! Hello, bush!", "¡Bonk! ¡Hola, arbusto!"), splash: tr("Splash! Hello, duck!", "¡Chof! ¡Hola, pato!"),
     tune: { beat: 0.2, bar: 8, volume: 0.22, voice: "pluck", minor: [9], low: [0, 4], chord: [2, 6],
       notes: [0, _, 4, 7, _, 4, 0, _, 5, _, 9, 12, _, 9, 5, _, 7, _, 11, 14, _, 11, 7, _, 12, _, 7, 4, _, _, _, _,
         9, 12, 16, _, 12, _, 9, _, 5, 9, 12, _, 9, _, 5, _, 14, _, 11, _, 7, _, 11, _, 12, _, _, 7, 0, _, _, _],
       bass: [0, 5, 7, 0, 9, 5, 7, 0] },
   },
   {
-    name: "Toy Room", body: "toys", prize: "crown", floor: ["#f7dcb4", "#efcd9c"], block: BLOCKS, pool: water("#9a6fe0", "#e2d2ff"), things: "",
-    story: "Oh no! The cat sat on the plan. Now some steps are wrong. Look at the plan and fix it.",
-    line: "Fix the plan.", bonk: "Bonk! The toys fall down!", splash: "Splat! Purple paint!",
+    name: tr("Toy Room", "Los juguetes"), body: "toys", prize: "crown", floor: ["#f7dcb4", "#efcd9c"], block: BLOCKS, pool: water("#9a6fe0", "#e2d2ff"), things: "",
+    story: tr("Oh no! The cat sat on the plan. Now some steps are wrong. Look at the plan and fix it.", "¡Oh, no! El gato se ha sentado en el plan. Ahora hay pasos que están mal. Mira el plan y arréglalo."),
+    line: tr("Fix the plan.", "Arregla el plan."), bonk: tr("Bonk! The toys fall down!", "¡Bonk! ¡Se caen los juguetes!"), splash: tr("Splat! Purple paint!", "¡Plaf! ¡Pintura morada!"),
     tune: { beat: 0.19, bar: 6, volume: 0.24, voice: "box", minor: [9], low: [0], chord: [2, 4],
       notes: [7, _, 4, 0, _, 4, 11, _, 7, 2, _, 7, 12, _, 9, 4, _, 9, 9, _, 5, 0, _, 5,
         7, 9, 7, 4, _, 0, 5, 7, 9, 12, _, 9, 11, _, 14, 7, _, 11, 12, _, _, _, _, _],
       bass: [0, 7, 9, 5, 0, 5, 7, 0] },
   },
   {
-    name: "Shell Beach", body: "beach", prize: "sunhat", floor: ["#ffedb5", "#f8e09a"], block: CRAB, pool: water("#36a9dc", "#d8f2ff"), item: SHELL, things: "shells",
-    story: "The beach is big! Now one arrow can be many steps. Press the number under the arrow.",
-    line: "Get the shells. Then go home.", bonk: "Bonk! Sorry, crab!", splash: "Splash! A duck sits on Waffle!",
+    name: tr("Shell Beach", "La playa"), body: "beach", prize: "sunhat", floor: ["#ffedb5", "#f8e09a"], block: CRAB, pool: water("#36a9dc", "#d8f2ff"), item: SHELL, things: tr("shells", "conchas"),
+    story: tr("The beach is big! Now one arrow can be many steps. Press the number under the arrow.", "¡La playa es grande! Ahora una flecha puede ser muchos pasos. Pulsa el número debajo de la flecha."),
+    line: tr("Get the shells. Then go home.", "Coge las conchas. Luego ve a casa."), bonk: tr("Bonk! Sorry, crab!", "¡Bonk! ¡Perdón, cangrejo!"), splash: tr("Splash! A duck sits on Waffle!", "¡Chof! ¡Un pato se sienta en Gofre!"),
     tune: { beat: 0.17, bar: 8, volume: 0.3, voice: "wood", minor: [], low: [0, 3, 6], chord: [2, 5],
       notes: [4, _, _, 7, _, _, 4, _, 9, _, _, 12, _, _, 9, _, 11, _, 14, _, 11, _, 7, _, 7, _, 4, _, 0, _, _, _,
         12, _, _, 9, _, 12, _, 9, 7, _, _, 4, _, 7, _, 4, 2, _, 5, _, 11, _, 7, _, 0, _, 4, _, 0, _, _, _],
       bass: [0, 5, 7, 0, 5, 0, 7, 0] },
   },
   {
-    name: "Night Fair", body: "fair", prize: "party", floor: ["#6a5aa8", "#5d4e99"], block: POPCORN, pool: water("#36a9dc", "#d8f2ff"), item: BALLOON, things: "balloons",
-    story: "The fair goes round and round! Your plan goes round too. It plays again and again. Make a small plan.",
-    line: "The plan plays again and again.", bonk: "Bonk! Popcorn on Waffle!", splash: "Splash! Hello, duck!",
+    name: tr("Night Fair", "La feria"), body: "fair", prize: "party", floor: ["#6a5aa8", "#5d4e99"], block: POPCORN, pool: water("#36a9dc", "#d8f2ff"), item: BALLOON, things: tr("balloons", "globos"),
+    story: tr("The fair goes round and round! Your plan goes round too. It plays again and again. Make a small plan.", "¡La feria da vueltas y vueltas! Tu plan también da vueltas. Se repite una y otra vez. Haz un plan pequeño."),
+    line: tr("The plan plays again and again.", "El plan se repite una y otra vez."), bonk: tr("Bonk! Popcorn on Waffle!", "¡Bonk! ¡Palomitas en Gofre!"), splash: tr("Splash! Hello, duck!", "¡Chof! ¡Hola, pato!"),
     tune: { beat: 0.16, bar: 6, volume: 0.2, voice: "horn", minor: [9, 2], low: [0, 3], chord: [1, 2, 4, 5],
       notes: [9, _, 12, 16, _, 12, 14, _, 17, 14, _, 9, 11, _, 14, 19, _, 14, 16, _, 12, 7, _, 12,
         17, 16, 17, 12, _, 9, 16, 14, 16, 12, _, 7, 14, 12, 11, 7, 9, 11, 12, _, 16, 12, _, _],
       bass: [9, 2, 7, 0, 5, 0, 7, 0] },
   },
   {
-    name: "Slippy Ice", body: "ice", prize: "woolly", floor: ["#e2f6ff", "#d0edfb"], block: ICE, pool: water("#1d5f9e", "#8fd0f5"), item: FISH, things: "fish",
-    story: "Whee! The ice is slippy. Waffle can not stop. Waffle stops at a wall, at the ice blocks and at home.",
-    line: "One arrow is one long slide.", bonk: "Bonk! Cold nose!", splash: "Splash! Brrr! It is cold!",
+    name: tr("Slippy Ice", "El hielo"), body: "ice", prize: "woolly", floor: ["#e2f6ff", "#d0edfb"], block: ICE, pool: water("#1d5f9e", "#8fd0f5"), item: FISH, things: tr("fish", "peces"),
+    story: tr("Whee! The ice is slippy. Waffle can not stop. Waffle stops at a wall, at the ice blocks and at home.", "¡Yupi! El hielo resbala. Gofre no puede parar. Gofre para en una pared, en los bloques de hielo y en casa."),
+    line: tr("One arrow is one long slide.", "Una flecha es un resbalón largo."), bonk: tr("Bonk! Cold nose!", "¡Bonk! ¡Qué nariz tan fría!"), splash: tr("Splash! Brrr! It is cold!", "¡Chof! ¡Brrr! ¡Qué fría!"),
     tune: { beat: 0.26, bar: 8, volume: 0.24, voice: "bell", minor: [9, 2], low: [0], chord: [2, 5],
       notes: [9, _, _, _, 16, _, 12, _, 9, _, _, _, 12, _, 5, _, 7, _, _, _, 16, _, 12, _, 11, _, _, _, 14, _, 7, _,
         14, _, 12, _, 9, _, 5, _, 12, _, _, 9, 4, _, _, _, 11, _, 14, _, 19, _, 14, _, 16, _, _, 12, 9, _, _, _],
@@ -415,7 +428,7 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+  subtitlesButton.innerHTML = `💬 <span>${tr("Subtitles", "Subtítulos")} </span>${on ? tr("on", "sí") : tr("off", "no")}`;
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -445,8 +458,9 @@ function say(text) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = speechSynthesis.getVoices();
-  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB";
+  const lang = tr("en-GB", "es-ES");
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
+  u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
   /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
@@ -460,6 +474,7 @@ function say(text) {
   voiceUntil = performance.now() + 1500 + text.length * 120;
   speechSynthesis.speak(u);
 }
+$("again").textContent = tr("🔊 Say again", "🔊 Repetir");
 $("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
 
 let audio;
@@ -539,7 +554,7 @@ function wakeMusic() {
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
-const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+const labelMusic = () => { $("music").textContent = !save.musicOff ? tr("🎵 Music on", "🎵 Música: sí") : tr("🔇 Music off", "🔇 Música: no"); };
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
@@ -558,14 +573,22 @@ function show(name, html) {
   voiceUntil = 0;
   window.scrollTo(0, 0);
 }
+
+/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
+document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
+document.getElementById("go-back").addEventListener("click", () => {
+  if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
+  else if (["story", "play", "done"].includes(screenNow)) map();
+  else home();
+});
 const on = (id, fn) => $(id).addEventListener("click", fn);
 
 function home() {
   const mine = won(save);
   const choice = (kind, id, name, art, open) => `<button class="pick" data-${kind}="${id}" aria-pressed="${save[kind] === id}" ${open ? "" : "disabled"}>${art}${open ? name : "🔒"}</button>`;
-  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><button class="grey small" id="grown">Grown-ups</button></div>
-    <h1>Go, Waffle, Go!</h1>
-    <div class="table"><div>${picture(robot(), 210)}<br><button id="go">▶ Play</button></div><div><h2>Pick a color and a hat.</h2>
+  show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
+    <h1>${tr("Go, Waffle, Go!", "¡Corre, Gofre!")}</h1>
+    <div class="table"><div>${picture(robot(), 210)}<br><button id="go">${tr("▶ Play", "▶ Jugar")}</button></div><div><h2>${tr("Pick a color and a hat.", "Elige un color y un gorro.")}</h2>
     <div class="row">${Object.entries(COLORS).map(([id, [name]]) => choice("color", id, name, picture(robot("happy", id, "none")), true)).join("")}</div>
     <div class="row" style="margin-top:8px">${Object.entries(WEAR).map(([id, [name]]) => choice("wear", id, name, picture(robot("happy", save.color, id)), mine.includes(id))).join("")}</div></div></div></div>`);
   for (const kind of ["color", "wear"]) for (const b of app.querySelectorAll(`[data-${kind}]`)) {
@@ -573,22 +596,20 @@ function home() {
     b.addEventListener("click", () => {
       save[kind] = b.dataset[kind]; store(); home();
       app.querySelector(`[data-${kind}="${save[kind]}"]`).focus();
-      say(`${(kind === "color" ? COLORS : WEAR)[save[kind]][0]}!`);
+      say(`${tr("", "¡")}${(kind === "color" ? COLORS : WEAR)[save[kind]][0]}!`);
     });
   }
-  on("games", () => { location.href = "../../"; });
   on("grown", grownUps);
   on("go", map);
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><h1>Pick a game</h1><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
+  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${picture(c.block)}${ch + 1}. ${c.name}</h2><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
       `<button class="level" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<br><small>${save.short.includes(levelId(i)) ? "🏆" : save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div>
-      <p>${chapterDone(save, ch) ? "You have a new hat!" : "Finish all 4 to win a hat."}</p></div>`).join("")}</div></div>`);
-  on("home", home);
+      <p>${chapterDone(save, ch) ? tr("You have a new hat!", "¡Tienes un sombrero nuevo!") : tr("Finish all 4 to win a hat.", "Termina los 4 para ganar un sombrero.")}</p></div>`).join("")}</div></div>`);
   for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
-  say("Pick a game.");
+  say(tr("Pick a game.", "Elige un juego."));
 }
 
 /* The first level of a chapter starts with its story. */
@@ -598,7 +619,7 @@ function begin(i) {
   playMusic();
   if (i % LEVEL_COUNT) return play(i);
   show("story", `<div class="panel"><h1>${c.name}</h1><div class="row">${picture(c.block, 130)}${picture(robot(), 210)}${picture(HOUSE, 150)}</div>
-    <p>${c.story}</p><button id="go">▶ Start</button></div>`);
+    <p>${c.story}</p><button id="go">${tr("▶ Start", "▶ Empezar")}</button></div>`);
   on("go", () => play(i));
   $("go").focus();
   say(c.story);
@@ -612,11 +633,11 @@ function done(i, steps) {
   const prize = !before && chapterDone(save, l.ch), next = i + 1 < LEVELS.length;
   if (prize) save.wear = c.prize;
   store();
-  const text = `Waffle is home!${short ? " What a good, short plan!" : ""}${prize ? " You win a hat!" : ""}${next ? "" : " You are a robot star!"}`;
-  show("done", `<div class="panel"><h1>Waffle is home!</h1><span class="hop1">${picture(robot(), 210)}</span>
-    <h2>${steps} ${steps === 1 ? "step" : "steps"}${short ? ". A short plan! 🏆" : ""}</h2>
-    ${prize ? `<h2>You win: ${WEAR[c.prize][0]}!</h2>` : ""}
-    ${next ? '<button id="next">Next game ▶</button>' : ""}<button class="blue" id="replay">🔁 Play again</button><button class="blue" id="map">🗺️ Map</button></div>`);
+  const text = tr(`Waffle is home!${short ? " What a good, short plan!" : ""}${prize ? " You win a hat!" : ""}${next ? "" : " You are a robot star!"}`, `¡Gofre está en casa!${short ? " ¡Qué plan tan bueno y tan corto!" : ""}${prize ? " ¡Ganas un gorro!" : ""}${next ? "" : " ¡Eres una estrella de los robots!"}`);
+  show("done", `<div class="panel"><h1>${tr("Waffle is home!", "¡Gofre está en casa!")}</h1><span class="hop1">${picture(robot(), 210)}</span>
+    <h2>${steps} ${steps === 1 ? tr("step", "paso") : tr("steps", "pasos")}${short ? tr(". A short plan! 🏆", ". ¡Un plan corto! 🏆") : ""}</h2>
+    ${prize ? `<h2>${tr(`You win: ${WEAR[c.prize][0]}!`, `Ganas: ${WEAR[c.prize][0]}`)}</h2>` : ""}
+    ${next ? `<button id="next">${tr("Next game ▶", "Siguiente juego ▶")}</button>` : ""}<button class="blue" id="replay">${tr("🔁 Play again", "🔁 Jugar otra vez")}</button><button class="blue" id="map">${tr("🗺️ Map", "🗺️ Mapa")}</button></div>`);
   if (next) { on("next", () => begin(i + 1)); $("next").focus(); }
   on("replay", () => play(i));
   on("map", map);
@@ -625,7 +646,7 @@ function done(i, steps) {
 }
 
 /* ---------- playing ---------- */
-const WORDS = { U: "up", D: "down", L: "left", R: "right" };
+const WORDS = tr({ U: "up", D: "down", L: "left", R: "right" }, { U: "arriba", D: "abajo", L: "a la izquierda", R: "a la derecha" });
 const TURN = { U: 0, R: 90, D: 180, L: 270 };
 const arrow = (d, size = 38) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><path transform="rotate(${TURN[d]} 20 20)" d="M20 4 L35 20 H26 V35 H14 V20 H5Z" fill="#fff"/></svg>`;
 const given = (l) => [...(l.plan || "")].map((d) => ({ d, n: 1 }));
@@ -636,16 +657,15 @@ const STEP_TIME = 420;   // for one square, in ms
 function play(i) {
   const l = read(LEVELS[i]), c = CHAPTERS[l.ch], rule = RULES[l.ch];
   chapterNow = l.ch;
-  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🗺️ Map</button><span>${c.name} ${i % LEVEL_COUNT + 1}</span><span id="count"></span><button class="grey small" id="clear">🔁 Start again</button></div>
+  show("play", `<div class="play"><div class="bar"><span class="back-room"></span><span>${c.name} ${i % LEVEL_COUNT + 1}</span><span id="count"></span><button class="grey small" id="clear">${tr("🔁 Start again", "🔁 Empezar otra vez")}</button></div>
     <div class="table"><div class="board" id="board"></div>
     <div class="side">${rule === "loop" ? '<div class="loop" id="loop"></div>' : ""}<div class="plan" id="plan"></div><p id="tip"></p>
-      <div class="pad">${["back", "U", "put", "L", "D", "R"].map((b) => (WAYS[b] ? `<button data-way="${b}" aria-label="${WORDS[b]}">${arrow(b)}</button>` : b === "back" ? '<button class="edit" id="back" aria-label="Take a step out">🗑️</button>' : '<button class="edit" id="put" aria-label="Put in a step">+</button>')).join("")}</div>
-      <div class="go"><button id="run"></button><button class="blue" id="help">💡 Help</button></div></div></div></div>`);
+      <div class="pad">${["back", "U", "put", "L", "D", "R"].map((b) => (WAYS[b] ? `<button data-way="${b}" aria-label="${WORDS[b]}">${arrow(b)}</button>` : b === "back" ? `<button class="edit" id="back" aria-label="${tr("Take a step out", "Quitar un paso")}">🗑️</button>` : `<button class="edit" id="put" aria-label="${tr("Put in a step", "Meter un paso")}">+</button>`)).join("")}</div>
+      <div class="go"><button id="run"></button><button class="blue" id="help">${tr("💡 Help", "💡 Ayuda")}</button></div></div></div></div>`);
   game = { i, l, c, rule, plan: given(l), sel: -1, bad: -1, now: -1, state: "plan", at: l.start, face: "happy", trail: [], fails: 0, round: 0, tip: "" };
   board();
   paint();
-  on("map", map);
-  on("clear", () => { stop(); game.plan = given(l); game.sel = game.bad = -1; game.trail = []; game.tip = ""; drawTrail(); paint(); tell(l.plan ? "Here is the first plan." : "A new plan!"); });
+  on("clear", () => { stop(); game.plan = given(l); game.sel = game.bad = -1; game.trail = []; game.tip = ""; drawTrail(); paint(); tell(l.plan ? tr("Here is the first plan.", "Aquí está el primer plan.") : tr("A new plan!", "¡Un plan nuevo!")); });
   on("run", () => (game.state === "go" ? stop() : go()));
   on("help", help);
   on("back", takeOut);
@@ -667,7 +687,7 @@ function board() {
     if (k === "G") things += at(x, y, HOUSE);
     if (k === "S") things += at(x, y, `<g transform="translate(15 15) scale(.7)">${c.item}</g>`, `data-spot="${l.spots.indexOf(`${x},${y}`)}"`);
   }));
-  $("board").innerHTML = `<svg viewBox="0 0 ${l.w * 100} ${l.h * 100}" role="img" aria-label="Waffle, the way and the house">${floor}${things}<g id="trail"></g><g id="robot"><g></g></g></svg>`;
+  $("board").innerHTML = `<svg viewBox="0 0 ${l.w * 100} ${l.h * 100}" role="img" aria-label="${tr("Waffle, the way and the house", "Gofre, el camino y la casa")}">${floor}${things}<g id="trail"></g><g id="robot"><g></g></g></svg>`;
   place(l.start, 0);
 }
 /* The biggest board that fits. */
@@ -701,7 +721,7 @@ function drawTrail() {
 }
 function count() {
   const all = game.l.spots.length, got = game.l.spots.filter((s, k) => game.at.got & 2 ** k).length;
-  $("count").innerHTML = all ? `${game.c.things}: ${got} of ${all}` : "";
+  $("count").innerHTML = all ? tr(`${game.c.things}: ${got} of ${all}`, `${game.c.things}: ${got} de ${all}`) : "";
 }
 
 /* Draws the plan and the text above the arrows. */
@@ -713,18 +733,18 @@ function paint() {
     const s = g.plan[k];
     if (s === undefined) return `<div class="slot">${k + 1}</div>`;
     const mark = k === g.now ? "now" : k === g.sel ? "on" : k === g.bad ? "bad" : "";
-    return `<div><button class="step ${mark}" data-step="${k}" ${moving ? 'aria-disabled="true"' : ""} aria-label="Step ${k + 1}: ${s ? WORDS[s.d] : "empty"}"><i>${k + 1}</i>${s ? arrow(s.d) : "?"}</button>${g.rule === "times" && s ? `<button class="times" data-times="${k}" aria-label="Step ${k + 1}: ${s.n} times">×${s.n}</button>` : ""}</div>`;
+    return `<div><button class="step ${mark}" data-step="${k}" ${moving ? 'aria-disabled="true"' : ""} aria-label="${tr(`Step ${k + 1}: ${s ? WORDS[s.d] : "empty"}`, `Paso ${k + 1}: ${s ? WORDS[s.d] : "vacío"}`)}"><i>${k + 1}</i>${s ? arrow(s.d) : "?"}</button>${g.rule === "times" && s ? `<button class="times" data-times="${k}" aria-label="${tr(`Step ${k + 1}: ${s.n} times`, `Paso ${k + 1}: ${s.n} ${s.n === 1 ? "vez" : "veces"}`)}">×${s.n}</button>` : ""}</div>`;
   }).join("");
   for (const b of $("plan").querySelectorAll("[data-step]")) b.addEventListener("click", () => choose(Number(b.dataset.step)));
   for (const b of $("plan").querySelectorAll("[data-times]")) b.addEventListener("click", () => more(Number(b.dataset.times)));
   if (old) $("plan").querySelector(old)?.focus();
-  $("tip").textContent = moving ? "Look at Waffle!" : g.tip ? g.tip : g.sel >= 0 ? `Step ${g.sel + 1}: pick a new arrow.` : g.plan.length ? "Click a step to change it." : "Pick an arrow.";
-  $("run").textContent = moving ? "⏹ Stop" : "▶ Go!";
+  $("tip").textContent = moving ? tr("Look at Waffle!", "¡Mira a Gofre!") : g.tip ? g.tip : g.sel >= 0 ? tr(`Step ${g.sel + 1}: pick a new arrow.`, `Paso ${g.sel + 1}: elige otra flecha.`) : g.plan.length ? tr("Click a step to change it.", "Toca un paso para cambiarlo.") : tr("Pick an arrow.", "Elige una flecha.");
+  $("run").textContent = moving ? tr("⏹ Stop", "⏹ Parar") : tr("▶ Go!", "▶ ¡Vamos!");
   $("run").classList.toggle("stop", moving);
   $("put").disabled = moving || g.sel < 0 || g.plan.length >= l.max;
   $("back").disabled = moving || !g.plan.length;
   $("help").disabled = moving;
-  if ($("loop")) $("loop").textContent = moving ? `🔁 Round ${g.round}` : "🔁 This plan plays again and again.";
+  if ($("loop")) $("loop").textContent = moving ? tr(`🔁 Round ${g.round}`, `🔁 Vuelta ${g.round}`) : tr("🔁 This plan plays again and again.", "🔁 Este plan se repite una y otra vez.");
 }
 
 /* Says a line and also writes it above the arrows, for when the subtitles are off. */
@@ -761,7 +781,7 @@ function press(d) {
   if (g.sel >= 0) {
     g.plan[g.sel] = { d, n: g.plan[g.sel]?.n || 1 };
     g.sel = -1;
-  } else if (g.plan.length >= g.l.max) { paint(); return tell("The plan is full. Click a step to change it."); }
+  } else if (g.plan.length >= g.l.max) { paint(); return tell(tr("The plan is full. Click a step to change it.", "El plan está lleno. Toca un paso para cambiarlo.")); }
   else g.plan.push({ d, n: 1 });
   chime([{ U: 659, R: 587, L: 523, D: 440 }[d]], 0.08);
   paint();
@@ -791,32 +811,32 @@ function putIn() {
   if (!editing() || game.sel < 0 || game.plan.length >= game.l.max) return;
   game.plan.splice(game.sel, 0, null);
   paint();
-  tell(`Pick an arrow for step ${game.sel + 1}.`);
+  tell(tr(`Pick an arrow for step ${game.sel + 1}.`, `Elige una flecha para el paso ${game.sel + 1}.`));
 }
 
 function help() {
   if (!editing()) return;
   const g = game;
-  if (!g.plan.includes(null) && g.plan.length && run(g.l, g.plan).end === "home") { paint(); $("run").classList.add("glow"); return tell("Your plan is good! Press Go!"); }
+  if (!g.plan.includes(null) && g.plan.length && run(g.l, g.plan).end === "home") { paint(); $("run").classList.add("glow"); return tell(tr("Your plan is good! Press Go!", "¡Tu plan está bien! ¡Pulsa Vamos!")); }
   const { at, step, out } = hint(g.l, g.plan);
   g.sel = at < g.plan.length ? at : -1;
   paint();
-  if (out) { $("back").classList.add("glow"); return tell(`Take out step ${at + 1}.`); }
+  if (out) { $("back").classList.add("glow"); return tell(tr(`Take out step ${at + 1}.`, `Quita el paso ${at + 1}.`)); }
   const same = g.plan[at]?.d === step.d;
   (same ? $("plan").querySelector(`[data-times="${at}"]`) : app.querySelector(`[data-way="${step.d}"]`)).classList.add("glow");
-  tell(`Step ${at + 1}: go ${WORDS[step.d]}${g.rule === "times" ? `, ${step.n} ${step.n === 1 ? "time" : "times"}` : ""}.`);
+  tell(tr(`Step ${at + 1}: go ${WORDS[step.d]}${g.rule === "times" ? `, ${step.n} ${step.n === 1 ? "time" : "times"}` : ""}.`, `Paso ${at + 1}: ve ${WORDS[step.d]}${g.rule === "times" ? `, ${step.n} ${step.n === 1 ? "vez" : "veces"}` : ""}.`));
 }
 
 /* ---------- the robot follows the plan ---------- */
 function go() {
   if (!editing()) return;
   const g = game, empty = g.plan.indexOf(null);
-  if (!g.plan.length) { paint(); return tell("Pick an arrow first."); }
-  if (empty >= 0) { g.sel = empty; paint(); return tell(`Pick an arrow for step ${empty + 1}.`); }
+  if (!g.plan.length) { paint(); return tell(tr("Pick an arrow first.", "Primero elige una flecha.")); }
+  if (empty >= 0) { g.sel = empty; paint(); return tell(tr(`Pick an arrow for step ${empty + 1}.`, `Elige una flecha para el paso ${empty + 1}.`)); }
   const result = run(g.l, g.plan);
   g.state = "go"; g.sel = -1; g.trail = [];
   drawTrail();
-  say("Go, Waffle, go!");
+  say(tr("Go, Waffle, go!", "¡Corre, Gofre, corre!"));
   /* Every move becomes a list of small things to do, one after the other. */
   const todo = [];
   const slide = g.rule === "slide", quick = g.rule === "loop" || g.rule === "times" ? 0.75 : 1;
@@ -857,12 +877,12 @@ function finish(result) {
   chime({ bonk: [196, 165], splash: [660, 440, 294, 220], dizzy: [440, 494, 440, 494, 440] }[end] || [440, 392], 0.12);
   paint();
   if (g.fails % 3 === 0) $("help").classList.add("glow");
-  const where = g.bad >= 0 ? ` Look at step ${g.bad + 1}.` : "";
+  const where = g.bad >= 0 ? tr(` Look at step ${g.bad + 1}.`, ` Mira el paso ${g.bad + 1}.`) : "";
   tell({
     bonk: g.c.bonk + where, splash: g.c.splash + where,
-    dizzy: "Round and round! Waffle is dizzy!",
-    missing: `Get all the ${g.c.things} first!`,
-    short: g.plan.length < g.l.max ? "Waffle stops here. More steps, please!" : "Waffle is not home. Change a step.",
+    dizzy: tr("Round and round! Waffle is dizzy!", "¡Vueltas y vueltas! ¡Gofre está mareado!"),
+    missing: tr(`Get all the ${g.c.things} first!`, `¡Primero coge ${g.c.things === "conchas" ? "todas las" : "todos los"} ${g.c.things}!`),
+    short: g.plan.length < g.l.max ? tr("Waffle stops here. More steps, please!", "Gofre se para aquí. ¡Hacen falta más pasos!") : tr("Waffle is not home. Change a step.", "Gofre no está en casa. Cambia un paso."),
   }[end]);
   later(stop, 3200);
 }
@@ -883,14 +903,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- grown-ups ---------- */
-const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`;
+const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`, `${s.done.length} ${s.done.length === 1 ? "juego terminado" : "juegos terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
   link.download = `robot-commands-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
   link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  $("backup-note").textContent = `Backup file made: ${link.download}`;
+  $("backup-note").textContent = tr(`Backup file made: ${link.download}`, `Copia guardada: ${link.download}`);
 }
 async function loadBackup(file) {
   if (!file) return;
@@ -900,23 +920,23 @@ async function loadBackup(file) {
     const data = JSON.parse(await file.text());
     if (data.game !== KEY || !data.save) throw new Error("not a backup");
     loaded = clean(data.save);
-  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
-  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  } catch (e) { note.textContent = tr("This file is not a backup of this game.", "Este archivo no es una copia de este juego."); return; }
+  note.textContent = tr(`The backup has ${summary(loaded)}. The game now has ${summary(save)}. `, `La copia tiene ${summary(loaded)}. El juego tiene ahora ${summary(save)}. `);
   const use = document.createElement("button");
   use.className = "small";
-  use.textContent = "Use the backup";
+  use.textContent = tr("Use the backup", "Usar la copia");
   use.addEventListener("click", () => {
     save = loaded; store(); labelMusic(); grownUps();
-    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+    $("backup-note").textContent = tr(`Backup loaded: ${summary(save)}.`, `Copia cargada: ${summary(save)}.`);
   });
   note.append(use);
 }
 function grownUps() {
-  show("grown", `<div class="panel"><h1>Grown-ups</h1>
-    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
-    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+  show("grown", `<div class="panel"><h1>${tr("Grown-ups", "Para mayores")}</h1>
+    <p>${tr(`Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.`, `Progreso: ${summary(save)} de ${LEVELS.length}. Se queda en este navegador. Guarda una copia en un archivo para no perderlo.`)}</p>
+    <p><button class="small" id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button><button class="small" id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button><input type="file" id="file" accept=".json" hidden></p>
     <p id="backup-note" role="status"></p><p id="sound-note"></p>
-    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all games</button><button class="grey small" id="reset">Erase progress</button></div>`);
+    <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button><button class="blue" id="open">${tr("🔓 Open all games", "🔓 Abrir todos los juegos")}</button><button class="grey small" id="reset">${tr("Erase progress", "Borrar el progreso")}</button></div>`);
   on("home", home);
   on("open", () => { save.open = true; store(); map(); });
   on("backup", saveBackup);
@@ -924,12 +944,12 @@ function grownUps() {
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   /* Says why the music can or can't be heard. */
   later(() => {
-    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
-    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
+    $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
   }, 1500);
   let sure = false;
   on("reset", (e) => {
-    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    if (!sure) { sure = true; e.target.textContent = tr("Click again to erase", "Haz clic otra vez para borrar"); return; }
     save = fresh(); store(); labelMusic(); home();
   });
 }

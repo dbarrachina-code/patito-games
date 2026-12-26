@@ -112,15 +112,28 @@
     .bob, .bob2, .swim, .swim2, .walk, .sway, .rise, .hop, .got .ring, #help.glow { animation: none; }
     #help.glow { outline: 6px solid #ffc93c; }
   }
+  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
+  #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
 </style>
 </head>
 <body>
+<button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <main id="app"></main>
 <div id="subtitles"></div>
 <div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
 <button class="blue small" id="again">🔊 Say again</button>
 <script>
 "use strict";
+
+/* ---------- language: chosen on the main page, one setting for all the games ---------- */
+/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
+let spanish = new URLSearchParams(location.search).get("lang") === "es";
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+const tr = (en, es) => (spanish ? es : en);
+document.documentElement.lang = tr("en", "es");
+document.title = tr("Find the Differences", "Busca las diferencias");
 
 /* ---------- drawings (original) ----------
    Each function returns SVG. Things that stand have 0,0 at the middle of their feet; things that float have it in the middle. */
@@ -321,182 +334,182 @@ const SKYDOTS = [[40, 60], [95, 130], [150, 40], [215, 95], [280, 30], [335, 120
 
 const LEVELS = [
   /* 1: farm */
-  { ch: 0, name: "The farm", find: 3, bg: sky("#a9defa", "#9bd67c") + P("M0 400 Q200 360 640 410 V480 H0Z", "#83c765", 0), nodes: [
-    N(sun(), 80, 80, 1, { to: sun("sleep"), say: "The sun is sleeping!" }),
-    N(cloud(), 235, 75, 1, { gone: 1, say: "One cloud is gone!" }),
-    N(tree("#e23b3b"), 575, 335, 1.25, { to: tree("#ffab2e"), say: "Red apples. Orange apples!" }),
-    N(barn("#d8493f", "#8a2f35"), 395, 330, 1.2, { to: barn("#4a86d8", "#8a2f35"), say: "Red barn. Blue barn!" }),
+  { ch: 0, name: tr("The farm", "La granja"), find: 3, bg: sky("#a9defa", "#9bd67c") + P("M0 400 Q200 360 640 410 V480 H0Z", "#83c765", 0), nodes: [
+    N(sun(), 80, 80, 1, { to: sun("sleep"), say: tr("The sun is sleeping!", "¡El sol está dormido!") }),
+    N(cloud(), 235, 75, 1, { gone: 1, say: tr("One cloud is gone!", "¡Falta una nube!") }),
+    N(tree("#e23b3b"), 575, 335, 1.25, { to: tree("#ffab2e"), say: tr("Red apples. Orange apples!", "Manzanas rojas. ¡Manzanas naranjas!") }),
+    N(barn("#d8493f", "#8a2f35"), 395, 330, 1.2, { to: barn("#4a86d8", "#8a2f35"), say: tr("Red barn. Blue barn!", "Granero rojo. ¡Granero azul!") }),
     N(fence(), 20, 345, 1.1),
     N(animal("cow", "#fff", { spots: "#4a3b52" }), 225, 385, 1.15),
-    N(animal("pig", "#ffb9c8"), 95, 440, 1.05, { to: animal("pig", "#ffb9c8", { eyes: "wink", mouth: "tongue" }), say: "The pig is funny!" }),
-    N(hat("top", "#3b3550"), 225, 263, 1.1, { add: 1, say: "The cow has a hat!" }),
-    N(hen("#fff"), 370, 450, 1.05, { to: hen("#c9793f"), say: "White hen. Brown hen!" }),
-    N(hay(), 545, 435, 1.25, { gone: 1, say: "The hay is gone!" }),
+    N(animal("pig", "#ffb9c8"), 95, 440, 1.05, { to: animal("pig", "#ffb9c8", { eyes: "wink", mouth: "tongue" }), say: tr("The pig is funny!", "¡Qué cerdo tan gracioso!") }),
+    N(hat("top", "#3b3550"), 225, 263, 1.1, { add: 1, say: tr("The cow has a hat!", "¡La vaca lleva sombrero!") }),
+    N(hen("#fff"), 370, 450, 1.05, { to: hen("#c9793f"), say: tr("White hen. Brown hen!", "Gallina blanca. ¡Gallina marrón!") }),
+    N(hay(), 545, 435, 1.25, { gone: 1, say: tr("The hay is gone!", "¡No está la paja!") }),
   ] },
-  { ch: 0, name: "The picnic", find: 4, bg: sky("#c4ebff", "#a7dd83", 230) + P("M70 400 L190 300 H500 L600 400 L560 455 H110Z", "#ff8f8f") + L("M150 455 L230 300 M260 455 L300 300 M380 455 L380 300 M490 455 L450 300 M90 372 H575 M125 340 H545", "#fff", 7), nodes: [
-    N(tree("", "#4faa50"), 75, 290, 1.2, { at: [75, 290, 0.75], say: "Big tree. Small tree!" }),
-    N(kite("#ff6f61", "#ffd23f"), 320, 70, 0.95, { to: kite("#8a55c8", "#8fe0c0"), say: "Red kite. Purple kite!" }),
+  { ch: 0, name: tr("The picnic", "El pícnic"), find: 4, bg: sky("#c4ebff", "#a7dd83", 230) + P("M70 400 L190 300 H500 L600 400 L560 455 H110Z", "#ff8f8f") + L("M150 455 L230 300 M260 455 L300 300 M380 455 L380 300 M490 455 L450 300 M90 372 H575 M125 340 H545", "#fff", 7), nodes: [
+    N(tree("", "#4faa50"), 75, 290, 1.2, { at: [75, 290, 0.75], say: tr("Big tree. Small tree!", "Árbol grande. ¡Árbol pequeño!") }),
+    N(kite("#ff6f61", "#ffd23f"), 320, 70, 0.95, { to: kite("#8a55c8", "#8fe0c0"), say: tr("Red kite. Purple kite!", "Cometa roja. ¡Cometa morada!") }),
     N(cloud(), 480, 60, 0.9),
-    N(animal("bear", "#b9773f"), 205, 330, 1.1, { to: animal("bear", "#b9773f", { mouth: "open", eyes: "happy" }), say: "The bear is laughing!" }),
+    N(animal("bear", "#b9773f"), 205, 330, 1.1, { to: animal("bear", "#b9773f", { mouth: "open", eyes: "happy" }), say: tr("The bear is laughing!", "¡El oso se ríe!") }),
     N(animal("bunny", "#e9e2f2"), 455, 325, 1.1),
-    N(bow("#ff5c8d"), 455, 270, 1.4, { gone: 1, say: "No bow!" }),
-    N(basket("#6bb8f5"), 325, 345, 1.05, { to: basket("#ffd23f"), say: "Blue cloth. Yellow cloth!" }),
-    N(cake("#ffb3d1"), 260, 435, 1.15, { to: cake("#ffb3d1", "candle"), say: "A cherry. A candle!" }),
-    N(melon(), 400, 420, 1.2, { gone: 1, say: "Who ate the melon?" }),
+    N(bow("#ff5c8d"), 455, 270, 1.4, { gone: 1, say: tr("No bow!", "¡No hay lazo!") }),
+    N(basket("#6bb8f5"), 325, 345, 1.05, { to: basket("#ffd23f"), say: tr("Blue cloth. Yellow cloth!", "Mantel azul. ¡Mantel amarillo!") }),
+    N(cake("#ffb3d1"), 260, 435, 1.15, { to: cake("#ffb3d1", "candle"), say: tr("A cherry. A candle!", "Una cereza. ¡Una vela!") }),
+    N(melon(), 400, 420, 1.2, { gone: 1, say: tr("Who ate the melon?", "¿Quién se ha comido la sandía?") }),
     N(cup("#5bc0a8"), 500, 420, 0.95),
     N(flower("#fff"), 600, 340, 1.1),
-    N(butterfly("#ffab2e"), 560, 175, 1.1, { add: 1, say: "Look, a butterfly!" }),
+    N(butterfly("#ffab2e"), 560, 175, 1.1, { add: 1, say: tr("Look, a butterfly!", "¡Mira, una mariposa!") }),
   ] },
-  { ch: 0, name: "The garden", find: 5, bg: sky("#bfe8ff", "#a4d97e", 260) + P("M40 400 Q320 350 610 395 L630 470 H10Z", "#a9734a"), nodes: [
-    N(shed("#f0b45c", "#bfeaff"), 90, 330, 1.35, { to: shed("#f0b45c", "#ffd23f"), say: "Look, a yellow window!" }),
-    N(cloud(), 200, 60, 0.9, { at: [300, 60, 0.9], say: "The cloud moved!" }),
-    N(scarecrow("#5b8fe0"), 330, 360, 1.15, { to: scarecrow("#58b368"), say: "Blue shirt. Green shirt!" }),
-    N(hat("straw", "#f3c64f"), 330, 200, 1.05, { to: hat("party", "#ff5c8d"), say: "It is a party hat!" }),
-    N(bird("#5a5f86"), 383, 238, 0.75, { gone: 1, say: "The bird is gone!" }),
-    N(sunflower("open", 90), 520, 355, 1.15, { to: sunflower("open", 45), say: "Tall flower. Short flower!" }),
+  { ch: 0, name: tr("The garden", "El jardín"), find: 5, bg: sky("#bfe8ff", "#a4d97e", 260) + P("M40 400 Q320 350 610 395 L630 470 H10Z", "#a9734a"), nodes: [
+    N(shed("#f0b45c", "#bfeaff"), 90, 330, 1.35, { to: shed("#f0b45c", "#ffd23f"), say: tr("Look, a yellow window!", "¡Mira, una ventana amarilla!") }),
+    N(cloud(), 200, 60, 0.9, { at: [300, 60, 0.9], say: tr("The cloud moved!", "¡La nube se ha movido!") }),
+    N(scarecrow("#5b8fe0"), 330, 360, 1.15, { to: scarecrow("#58b368"), say: tr("Blue shirt. Green shirt!", "Camisa azul. ¡Camisa verde!") }),
+    N(hat("straw", "#f3c64f"), 330, 200, 1.05, { to: hat("party", "#ff5c8d"), say: tr("It is a party hat!", "¡Es un gorro de fiesta!") }),
+    N(bird("#5a5f86"), 383, 238, 0.75, { gone: 1, say: tr("The bird is gone!", "¡No está el pájaro!") }),
+    N(sunflower("open", 90), 520, 355, 1.15, { to: sunflower("open", 45), say: tr("Tall flower. Short flower!", "Flor alta. ¡Flor baja!") }),
     N(sunflower("open", 60), 595, 370, 1.05),
-    N(carrot(), 110, 420, 1.15), N(carrot(), 160, 412, 1.15, { gone: 1, say: "One carrot is gone!" }), N(carrot(), 210, 408, 1.15),
-    N(pumpkin(), 430, 445, 1.15, { to: pumpkin("#ff9430", 1), say: "The pumpkin has a face!" }),
-    N(snail("#c58be8"), 540, 455, 0.95, { at: [540, 455, -0.95], say: "The snail looks the other way!" }),
-    N(wateringCan("#6bb8f5"), 280, 460, 0.95, { to: wateringCan("#ff6f61"), say: "Blue can. Red can!" }),
+    N(carrot(), 110, 420, 1.15), N(carrot(), 160, 412, 1.15, { gone: 1, say: tr("One carrot is gone!", "¡Falta una zanahoria!") }), N(carrot(), 210, 408, 1.15),
+    N(pumpkin(), 430, 445, 1.15, { to: pumpkin("#ff9430", 1), say: tr("The pumpkin has a face!", "¡La calabaza tiene cara!") }),
+    N(snail("#c58be8"), 540, 455, 0.95, { at: [540, 455, -0.95], say: tr("The snail looks the other way!", "¡El caracol mira al otro lado!") }),
+    N(wateringCan("#6bb8f5"), 280, 460, 0.95, { to: wateringCan("#ff6f61"), say: tr("Blue can. Red can!", "Regadera azul. ¡Regadera roja!") }),
   ] },
   /* 2: sea, everything moves */
-  { ch: 1, name: "The reef", find: 4, bg: seaBg("#7fd4f0", "#5bbde4", "#f6e0a4"), nodes: [
+  { ch: 1, name: tr("The reef", "El arrecife"), find: 4, bg: seaBg("#7fd4f0", "#5bbde4", "#f6e0a4"), nodes: [
     N(seaweed("#3f9a4c", 130), 50, 440, 1.2, { move: "sway" }), N(seaweed("#5fb85a", 90), 95, 445, 1.2, { move: "sway" }),
-    N(coral("#ff7d95"), 560, 420, 1.5, { to: coral("#ffab2e"), say: "Pink coral. Orange coral!" }),
-    N(fish("#ff9430", "#fff", "stripes"), 190, 110, 1.25, { to: fish("#ff9430", "#fff", "dots"), move: "swim", say: "Lines. Dots!" }),
-    N(fish("#ffd23f", "#ff9430"), 440, 80, 1.05, { to: fish("#c58be8", "#ff9430"), move: "swim2", say: "Yellow fish. Purple fish!" }),
-    N(fish("#5bd0a0"), 350, 215, 0.95, { at: [350, 215, -0.95], move: "swim", say: "The fish looks the other way!" }),
-    N(turtle("#3f9a6c"), 520, 220, 1.2, { gone: 1, move: "bob", say: "The turtle is gone!" }),
-    N(crab("#ff5c4d"), 200, 430, 1.15, { to: crab("#a07be8"), move: "walk", say: "Red crab. Purple crab!" }),
-    N(starfish("#ffb35c"), 370, 425, 1.05), N(shell("#ffc2dd"), 460, 455, 0.9, { add: 1, say: "Look, a shell!" }),
+    N(coral("#ff7d95"), 560, 420, 1.5, { to: coral("#ffab2e"), say: tr("Pink coral. Orange coral!", "Coral rosa. ¡Coral naranja!") }),
+    N(fish("#ff9430", "#fff", "stripes"), 190, 110, 1.25, { to: fish("#ff9430", "#fff", "dots"), move: "swim", say: tr("Lines. Dots!", "Rayas. ¡Lunares!") }),
+    N(fish("#ffd23f", "#ff9430"), 440, 80, 1.05, { to: fish("#c58be8", "#ff9430"), move: "swim2", say: tr("Yellow fish. Purple fish!", "Pez amarillo. ¡Pez morado!") }),
+    N(fish("#5bd0a0"), 350, 215, 0.95, { at: [350, 215, -0.95], move: "swim", say: tr("The fish looks the other way!", "¡El pez mira al otro lado!") }),
+    N(turtle("#3f9a6c"), 520, 220, 1.2, { gone: 1, move: "bob", say: tr("The turtle is gone!", "¡No está la tortuga!") }),
+    N(crab("#ff5c4d"), 200, 430, 1.15, { to: crab("#a07be8"), move: "walk", say: tr("Red crab. Purple crab!", "Cangrejo rojo. ¡Cangrejo morado!") }),
+    N(starfish("#ffb35c"), 370, 425, 1.05), N(shell("#ffc2dd"), 460, 455, 0.9, { add: 1, say: tr("Look, a shell!", "¡Mira, una concha!") }),
     N(bubbles(), 290, 330, 1.1, { move: "rise" }), N(bubbles(), 110, 270, 1, { move: "rise" }),
   ] },
-  { ch: 1, name: "The old ship", find: 5, bg: seaBg("#4fb3c9", "#3d9cba", "#e9d59a"), nodes: [
-    N(wreck(), 400, 400, 1.35), N(sail("#fff3dc"), 416, 262, 1.15, { to: sail("#ff8f8f"), move: "sway", say: "White sail. Red sail!" }),
-    N(porthole("#bfeaff"), 315, 335, 1.15, { gone: 1, say: "No window!" }), N(porthole("#bfeaff"), 385, 345, 1.15),
-    N(chest("#a8713d"), 130, 440, 1.2, { to: chest("#a8713d", false), say: "Open box. Closed box!" }),
-    N(octopus("#b583e0", "open"), 560, 440, 1.05, { to: octopus("#b583e0", "sleep", "o"), move: "bob", say: "The octopus is sleeping!" }),
-    N(jelly("#ff9fd0"), 90, 95, 1.1, { to: jelly("#9fe0ff"), move: "bob", say: "Pink one. Blue one!" }),
-    N(jelly("#ffe27a"), 210, 160, 0.85, { gone: 1, move: "bob2", say: "The yellow one is gone!" }),
-    N(fish("#ff6f61", "#ffd23f"), 560, 120, 1.1, { at: [560, 120, 0.6], move: "swim", say: "Big fish. Small fish!" }),
-    N(seahorse("#ffab2e"), 170, 300, 1.05, { move: "bob" }), N(anchor("#9aa4b8"), 270, 455, 0.95, { to: anchor("#ffd23f"), say: "Look, it is gold!" }),
+  { ch: 1, name: tr("The old ship", "El barco viejo"), find: 5, bg: seaBg("#4fb3c9", "#3d9cba", "#e9d59a"), nodes: [
+    N(wreck(), 400, 400, 1.35), N(sail("#fff3dc"), 416, 262, 1.15, { to: sail("#ff8f8f"), move: "sway", say: tr("White sail. Red sail!", "Vela blanca. ¡Vela roja!") }),
+    N(porthole("#bfeaff"), 315, 335, 1.15, { gone: 1, say: tr("No window!", "¡No hay ventana!") }), N(porthole("#bfeaff"), 385, 345, 1.15),
+    N(chest("#a8713d"), 130, 440, 1.2, { to: chest("#a8713d", false), say: tr("Open box. Closed box!", "Cofre abierto. ¡Cofre cerrado!") }),
+    N(octopus("#b583e0", "open"), 560, 440, 1.05, { to: octopus("#b583e0", "sleep", "o"), move: "bob", say: tr("The octopus is sleeping!", "¡El pulpo está dormido!") }),
+    N(jelly("#ff9fd0"), 90, 95, 1.1, { to: jelly("#9fe0ff"), move: "bob", say: tr("Pink one. Blue one!", "Rosa. ¡Azul!") }),
+    N(jelly("#ffe27a"), 210, 160, 0.85, { gone: 1, move: "bob2", say: tr("The yellow one is gone!", "¡No está la amarilla!") }),
+    N(fish("#ff6f61", "#ffd23f"), 560, 120, 1.1, { at: [560, 120, 0.6], move: "swim", say: tr("Big fish. Small fish!", "Pez grande. ¡Pez pequeño!") }),
+    N(seahorse("#ffab2e"), 170, 300, 1.05, { move: "bob" }), N(anchor("#9aa4b8"), 270, 455, 0.95, { to: anchor("#ffd23f"), say: tr("Look, it is gold!", "¡Mira, es de oro!") }),
     N(seaweed("#3f9a4c", 110), 30, 445, 1.1, { move: "sway" }), N(bubbles(), 300, 120, 1.1, { move: "rise" }),
   ] },
-  { ch: 1, name: "The sea party", find: 6, bg: seaBg("#8edbf2", "#69c4e8", "#f8dfa8"), nodes: [
-    N(whale("#5b8fe0"), 210, 170, 1.25, { to: whale("#5b8fe0", "sleep"), move: "bob", say: "The whale is sleeping!" }),
-    N(hat("party", "#ff5c8d"), 175, 87, 1.1, { to: hat("top", "#3b3550"), move: "bob", say: "It is a black hat!" }),
-    N(submarine("#ffd23f"), 510, 110, 1.05, { to: submarine("#ff6f61"), move: "swim", say: "Yellow boat. Red boat!" }),
-    N(octopus("#ff9f5c", "open"), 330, 430, 1.1, { to: octopus("#ff9f5c", "happy", "open"), move: "bob2", say: "It is laughing!" }),
-    N(balloon("#ff5c6e"), 440, 260, 0.95, { to: balloon("#58c06a"), move: "sway", say: "Red balloon. Green balloon!" }),
-    N(balloon("#ffd23f"), 495, 285, 0.95, { gone: 1, move: "sway", say: "One balloon is gone!" }),
-    N(cake("#c9f0e0", "candles"), 500, 435, 1.3, { to: cake("#c9f0e0", "candle"), say: "Three candles. One candle!" }),
-    N(crab("#ff5c4d"), 110, 435, 1.05, { move: "walk" }), N(hat("cap", "#4a86d8"), 110, 385, 0.7, { add: 1, move: "walk", say: "The crab has a hat!" }),
+  { ch: 1, name: tr("The sea party", "La fiesta del mar"), find: 6, bg: seaBg("#8edbf2", "#69c4e8", "#f8dfa8"), nodes: [
+    N(whale("#5b8fe0"), 210, 170, 1.25, { to: whale("#5b8fe0", "sleep"), move: "bob", say: tr("The whale is sleeping!", "¡La ballena está dormida!") }),
+    N(hat("party", "#ff5c8d"), 175, 87, 1.1, { to: hat("top", "#3b3550"), move: "bob", say: tr("It is a black hat!", "¡Es un sombrero negro!") }),
+    N(submarine("#ffd23f"), 510, 110, 1.05, { to: submarine("#ff6f61"), move: "swim", say: tr("Yellow boat. Red boat!", "Barco amarillo. ¡Barco rojo!") }),
+    N(octopus("#ff9f5c", "open"), 330, 430, 1.1, { to: octopus("#ff9f5c", "happy", "open"), move: "bob2", say: tr("It is laughing!", "¡Se ríe!") }),
+    N(balloon("#ff5c6e"), 440, 260, 0.95, { to: balloon("#58c06a"), move: "sway", say: tr("Red balloon. Green balloon!", "Globo rojo. ¡Globo verde!") }),
+    N(balloon("#ffd23f"), 495, 285, 0.95, { gone: 1, move: "sway", say: tr("One balloon is gone!", "¡Falta un globo!") }),
+    N(cake("#c9f0e0", "candles"), 500, 435, 1.3, { to: cake("#c9f0e0", "candle"), say: tr("Three candles. One candle!", "Tres velas. ¡Una vela!") }),
+    N(crab("#ff5c4d"), 110, 435, 1.05, { move: "walk" }), N(hat("cap", "#4a86d8"), 110, 385, 0.7, { add: 1, move: "walk", say: tr("The crab has a hat!", "¡El cangrejo lleva sombrero!") }),
     N(fish("#c58be8", "#ffd23f", "dots"), 90, 300, 0.95, { move: "swim2" }),
-    N(starfish("#ff9fb5"), 220, 445, 0.8, { to: starfish("#ffd23f"), say: "Pink star. Yellow star!" }),
+    N(starfish("#ff9fb5"), 220, 445, 0.8, { to: starfish("#ffd23f"), say: tr("Pink star. Yellow star!", "Estrella rosa. ¡Estrella amarilla!") }),
     N(seaweed("#3f9a4c", 100), 600, 440, 1.2, { move: "sway" }), N(bubbles(), 590, 260, 1.1, { move: "rise" }),
   ] },
   /* 3: night, with a light */
-  { ch: 2, name: "The camp", find: 5, bg: sky("#3b4d8c", "#4f8a63") + dots(SKYDOTS, "#fff"), nodes: [
-    N(moon("half"), 555, 75, 1.1, { to: moon("full"), say: "Look, a big round moon!" }),
-    N(pine(), 60, 320, 1.3), N(pine("#3a8f68"), 590, 325, 1.35, { gone: 1, say: "One tree is gone!" }),
-    N(tent("#ff9430", "#ffd23f"), 200, 345, 1.35, { to: tent("#58b368", "#ffd23f"), say: "Orange tent. Green tent!" }),
-    N(fire(), 345, 425, 1.25, { to: fire(0.5), say: "Big fire. Small fire!" }),
-    N(animal("bear", "#a8683a"), 475, 400, 1.1, { to: animal("bear", "#a8683a", { eyes: "sleep", mouth: "o" }), say: "The bear is sleeping!" }),
-    N(scarf("#ff5c6e"), 475, 342, 1.1, { to: scarf("#5b9df0"), say: "Red scarf. Blue scarf!" }),
-    N(log(), 215, 455, 1.15), N(backpack("#4a86d8", "#ffd23f"), 80, 440, 1.05, { to: backpack("#4a86d8", "#ff7d95"), say: "Look, a pink pocket!" }),
-    N(lantern("#d8493f"), 590, 455, 1.15, { gone: 1, say: "The lamp is gone!" }),
-    N(star(), 330, 90, 1.2, { add: 1, say: "Look, a big star!" }),
+  { ch: 2, name: tr("The camp", "El campamento"), find: 5, bg: sky("#3b4d8c", "#4f8a63") + dots(SKYDOTS, "#fff"), nodes: [
+    N(moon("half"), 555, 75, 1.1, { to: moon("full"), say: tr("Look, a big round moon!", "¡Mira, una luna grande y redonda!") }),
+    N(pine(), 60, 320, 1.3), N(pine("#3a8f68"), 590, 325, 1.35, { gone: 1, say: tr("One tree is gone!", "¡Falta un árbol!") }),
+    N(tent("#ff9430", "#ffd23f"), 200, 345, 1.35, { to: tent("#58b368", "#ffd23f"), say: tr("Orange tent. Green tent!", "Tienda naranja. ¡Tienda verde!") }),
+    N(fire(), 345, 425, 1.25, { to: fire(0.5), say: tr("Big fire. Small fire!", "Fuego grande. ¡Fuego pequeño!") }),
+    N(animal("bear", "#a8683a"), 475, 400, 1.1, { to: animal("bear", "#a8683a", { eyes: "sleep", mouth: "o" }), say: tr("The bear is sleeping!", "¡El oso está dormido!") }),
+    N(scarf("#ff5c6e"), 475, 342, 1.1, { to: scarf("#5b9df0"), say: tr("Red scarf. Blue scarf!", "Bufanda roja. ¡Bufanda azul!") }),
+    N(log(), 215, 455, 1.15), N(backpack("#4a86d8", "#ffd23f"), 80, 440, 1.05, { to: backpack("#4a86d8", "#ff7d95"), say: tr("Look, a pink pocket!", "¡Mira, un bolsillo rosa!") }),
+    N(lantern("#d8493f"), 590, 455, 1.15, { gone: 1, say: tr("The lamp is gone!", "¡No está el farol!") }),
+    N(star(), 330, 90, 1.2, { add: 1, say: tr("Look, a big star!", "¡Mira, una estrella grande!") }),
   ] },
-  { ch: 2, name: "The night wood", find: 6, bg: sky("#34467f", "#467a5d", 320) + dots(SKYDOTS, "#dfe6ff") + P("M-10 0 H40 Q50 200 60 330 H-10Z", "#4a3b4a", 0) + P("M650 0 H590 Q600 200 580 320 H650Z", "#4a3b4a", 0), nodes: [
-    N(bigTree(), 320, 370, 1.25), N(treeDoor("#d8493f"), 320, 370, 1.25, { to: treeDoor("#5b9df0"), say: "Red door. Blue door!" }),
-    N(owl("#b9773f"), 420, 148, 0.85, { to: owl("#b9773f", "sleep"), say: "The owl is sleeping!" }),
-    N(bat("#7a62a8"), 140, 90, 1.15, { gone: 1, say: "The bat is gone!" }), N(bat("#7a62a8"), 530, 90, 0.9),
-    N(web("#ff6f61"), 95, 220, 1.05, { to: web(""), say: "Where is the spider?" }),
-    N(mushroom("#e23b3b"), 175, 420, 1.15, { to: mushroom("#e23b3b", 0), say: "Dots. No dots!" }),
-    N(mushroom("#ffab2e"), 235, 440, 0.8, { to: mushroom("#5bc0e8"), say: "Orange one. Blue one!" }),
+  { ch: 2, name: tr("The night wood", "El bosque de noche"), find: 6, bg: sky("#34467f", "#467a5d", 320) + dots(SKYDOTS, "#dfe6ff") + P("M-10 0 H40 Q50 200 60 330 H-10Z", "#4a3b4a", 0) + P("M650 0 H590 Q600 200 580 320 H650Z", "#4a3b4a", 0), nodes: [
+    N(bigTree(), 320, 370, 1.25), N(treeDoor("#d8493f"), 320, 370, 1.25, { to: treeDoor("#5b9df0"), say: tr("Red door. Blue door!", "Puerta roja. ¡Puerta azul!") }),
+    N(owl("#b9773f"), 420, 148, 0.85, { to: owl("#b9773f", "sleep"), say: tr("The owl is sleeping!", "¡El búho está dormido!") }),
+    N(bat("#7a62a8"), 140, 90, 1.15, { gone: 1, say: tr("The bat is gone!", "¡No está el murciélago!") }), N(bat("#7a62a8"), 530, 90, 0.9),
+    N(web("#ff6f61"), 95, 220, 1.05, { to: web(""), say: tr("Where is the spider?", "¿Dónde está la araña?") }),
+    N(mushroom("#e23b3b"), 175, 420, 1.15, { to: mushroom("#e23b3b", 0), say: tr("Dots. No dots!", "Lunares. ¡Sin lunares!") }),
+    N(mushroom("#ffab2e"), 235, 440, 0.8, { to: mushroom("#5bc0e8"), say: tr("Orange one. Blue one!", "Naranja. ¡Azul!") }),
     N(animal("hedgehog", "#f2c894"), 85, 445, 0.95),
-    N(animal("frog", "#6cc46a"), 540, 440, 1, { to: animal("frog", "#6cc46a", { mouth: "open", eyes: "happy" }), say: "The frog is laughing!" }),
-    N(animal("bunny", "#cbbfe0"), 440, 425, 0.9, { at: [440, 425, 0.6], say: "Big bunny. Small bunny!" }),
-    N(firefly(), 545, 260, 1.2, { gone: 1, say: "One light is gone!" }), N(firefly(), 200, 280, 1.2), N(firefly(), 490, 240, 1.2),
+    N(animal("frog", "#6cc46a"), 540, 440, 1, { to: animal("frog", "#6cc46a", { mouth: "open", eyes: "happy" }), say: tr("The frog is laughing!", "¡La rana se ríe!") }),
+    N(animal("bunny", "#cbbfe0"), 440, 425, 0.9, { at: [440, 425, 0.6], say: tr("Big bunny. Small bunny!", "Conejo grande. ¡Conejo pequeño!") }),
+    N(firefly(), 545, 260, 1.2, { gone: 1, say: tr("One light is gone!", "¡Falta una luz!") }), N(firefly(), 200, 280, 1.2), N(firefly(), 490, 240, 1.2),
   ] },
-  { ch: 2, name: "The old house", find: 7, bg: room("#6b5a8e", "#8a6248", 335) + many([60, 180, 300, 420, 540], (x) => R(x, 0, 14, 325, "#7768a0", 0, 0)), nodes: [
-    N(windowPane("#26356e", E(18, -24, 11, 11, "#fff1b8", 0)), 320, 120, 1.25, { to: windowPane("#26356e", at(18, -24, 0.8, star())), say: "A moon. A star!" }),
-    N(clock(3, "#ffab2e"), 200, 90, 1.45, { to: clock(9, "#ffab2e"), say: "Three o'clock. Nine o'clock!" }),
-    N(portrait(at(0, 24, 0.42, animal("cat", "#ffab5c")), "#ffd23f"), 480, 100, 1.2, { to: portrait(at(0, 24, 0.42, animal("mouse", "#b9bccb")), "#ffd23f"), say: "A cat. A mouse!" }),
-    N(web("#58c06a"), 60, 70, 1.1, { gone: 1, say: "The spider is gone!" }),
-    N(lamp("#ff8f8f"), 590, 345, 1.4, { to: lamp("#ff8f8f", false), say: "On. Off!" }),
-    N(chair("#c98a4a"), 480, 385, 1.2), N(animal("cat", "#5a5570", { c2: "#fff" }), 330, 400, 1.05, { to: animal("cat", "#5a5570", { c2: "#fff", eyes: "happy", mouth: "open" }), say: "The cat is laughing!" }),
-    N(bow("#ff5c6e"), 330, 345, 1.2, { to: bow("#ffd23f"), say: "Red bow. Yellow bow!" }),
-    N(boxes("#d8a566", "#fff3dc"), 90, 380, 1.3), N(boxes("#c9935a", "#ff8f8f"), 90, 323, 0.95, { gone: 1, say: "One box is gone!" }),
-    N(horseToy("#e08a4a"), 210, 455, 1.1, { to: horseToy("#7fa8e8"), say: "Brown horse. Blue horse!" }),
-    N(ball("#58b368"), 400, 460, 1, { at: [570, 455, 1], say: "The ball moved!" }),
+  { ch: 2, name: tr("The old house", "La casa vieja"), find: 7, bg: room("#6b5a8e", "#8a6248", 335) + many([60, 180, 300, 420, 540], (x) => R(x, 0, 14, 325, "#7768a0", 0, 0)), nodes: [
+    N(windowPane("#26356e", E(18, -24, 11, 11, "#fff1b8", 0)), 320, 120, 1.25, { to: windowPane("#26356e", at(18, -24, 0.8, star())), say: tr("A moon. A star!", "Una luna. ¡Una estrella!") }),
+    N(clock(3, "#ffab2e"), 200, 90, 1.45, { to: clock(9, "#ffab2e"), say: tr("Three o'clock. Nine o'clock!", "Las tres en punto. ¡Las nueve en punto!") }),
+    N(portrait(at(0, 24, 0.42, animal("cat", "#ffab5c")), "#ffd23f"), 480, 100, 1.2, { to: portrait(at(0, 24, 0.42, animal("mouse", "#b9bccb")), "#ffd23f"), say: tr("A cat. A mouse!", "Un gato. ¡Un ratón!") }),
+    N(web("#58c06a"), 60, 70, 1.1, { gone: 1, say: tr("The spider is gone!", "¡No está la araña!") }),
+    N(lamp("#ff8f8f"), 590, 345, 1.4, { to: lamp("#ff8f8f", false), say: tr("On. Off!", "Encendida. ¡Apagada!") }),
+    N(chair("#c98a4a"), 480, 385, 1.2), N(animal("cat", "#5a5570", { c2: "#fff" }), 330, 400, 1.05, { to: animal("cat", "#5a5570", { c2: "#fff", eyes: "happy", mouth: "open" }), say: tr("The cat is laughing!", "¡El gato se ríe!") }),
+    N(bow("#ff5c6e"), 330, 345, 1.2, { to: bow("#ffd23f"), say: tr("Red bow. Yellow bow!", "Lazo rojo. ¡Lazo amarillo!") }),
+    N(boxes("#d8a566", "#fff3dc"), 90, 380, 1.3), N(boxes("#c9935a", "#ff8f8f"), 90, 323, 0.95, { gone: 1, say: tr("One box is gone!", "¡Falta una caja!") }),
+    N(horseToy("#e08a4a"), 210, 455, 1.1, { to: horseToy("#7fa8e8"), say: tr("Brown horse. Blue horse!", "Caballo marrón. ¡Caballo azul!") }),
+    N(ball("#58b368"), 400, 460, 1, { at: [570, 455, 1], say: tr("The ball moved!", "¡La pelota se ha movido!") }),
   ] },
   /* 4: space, one picture at a time */
-  { ch: 3, name: "The moon", find: 6, bg: R(0, 0, 640, 480, "#2b2a63", 0, 0) + dots(SKYDOTS, "#fff") + P("M0 350 Q180 290 360 335 T640 320 V480 H0Z", "#b3b8d8"), nodes: [
-    N(planet("#ff9f5c", "#ffd23f", "#ffe9a8"), 110, 90, 1.3, { to: planet("#ff9f5c", "#ffd23f"), say: "Where is the ring?" }),
-    N(planet("#5b9df0", "#7fd86a"), 560, 80, 0.95, { to: planet("#d86fb0", "#ffc2dd"), say: "Blue planet. Pink planet!" }),
-    N(comet("#ff7a5c"), 340, 60, 0.9, { gone: 1, say: "It flew away!" }),
-    N(rocket("#e23b4d"), 200, 360, 1.3, { to: rocket("#e23b4d", "#bfeaff", false), say: "Fire. No fire!" }),
+  { ch: 3, name: tr("The moon", "La luna"), find: 6, bg: R(0, 0, 640, 480, "#2b2a63", 0, 0) + dots(SKYDOTS, "#fff") + P("M0 350 Q180 290 360 335 T640 320 V480 H0Z", "#b3b8d8"), nodes: [
+    N(planet("#ff9f5c", "#ffd23f", "#ffe9a8"), 110, 90, 1.3, { to: planet("#ff9f5c", "#ffd23f"), say: tr("Where is the ring?", "¿Dónde está el anillo?") }),
+    N(planet("#5b9df0", "#7fd86a"), 560, 80, 0.95, { to: planet("#d86fb0", "#ffc2dd"), say: tr("Blue planet. Pink planet!", "Planeta azul. ¡Planeta rosa!") }),
+    N(comet("#ff7a5c"), 340, 60, 0.9, { gone: 1, say: tr("It flew away!", "¡Se ha ido volando!") }),
+    N(rocket("#e23b4d"), 200, 360, 1.3, { to: rocket("#e23b4d", "#bfeaff", false), say: tr("Fire. No fire!", "Fuego. ¡Sin fuego!") }),
     N(crater(), 80, 430, 1.4), N(crater(), 440, 455, 0.9),
-    N(astronaut("#5b9df0"), 340, 440, 1.2, { to: astronaut("#5b9df0", "#ffab2e"), say: "Black glass. Orange glass!" }),
-    N(flag("#ff5c6e", at(24, -61, 0.7, star("#fff", 13))), 450, 385, 1.4, { to: flag("#ff5c6e", E(24, -62, 9, 9, "#fff", 2.5)), say: "A star. A ball!" }),
-    N(alien("#7fd86a", 1), 560, 450, 1.1, { to: alien("#7fd86a", 2), say: "One eye. Two eyes!" }),
-    N(ufo("#c9cfdc"), 420, 170, 1.1, { add: 1, say: "Look, a new ship!" }),
+    N(astronaut("#5b9df0"), 340, 440, 1.2, { to: astronaut("#5b9df0", "#ffab2e"), say: tr("Black glass. Orange glass!", "Cristal negro. ¡Cristal naranja!") }),
+    N(flag("#ff5c6e", at(24, -61, 0.7, star("#fff", 13))), 450, 385, 1.4, { to: flag("#ff5c6e", E(24, -62, 9, 9, "#fff", 2.5)), say: tr("A star. A ball!", "Una estrella. ¡Una bola!") }),
+    N(alien("#7fd86a", 1), 560, 450, 1.1, { to: alien("#7fd86a", 2), say: tr("One eye. Two eyes!", "Un ojo. ¡Dos ojos!") }),
+    N(ufo("#c9cfdc"), 420, 170, 1.1, { add: 1, say: tr("Look, a new ship!", "¡Mira, una nave nueva!") }),
   ] },
-  { ch: 3, name: "The space town", find: 7, bg: R(0, 0, 640, 480, "#4b2f77", 0, 0) + dots(SKYDOTS, "#ffe9ff") + P("M0 310 Q180 270 340 310 T640 300 V480 H0Z", "#e8896a") + P("M0 400 Q220 370 640 410 V480 H0Z", "#d8755c", 0), nodes: [
-    N(planet("#7fd0c8", "#fff", "#ffd23f"), 540, 80, 1.3, { at: [540, 80, 0.75], say: "Big planet. Small planet!" }),
-    N(ufo("#8fd07a"), 130, 100, 1.2, { to: ufo("#ff8fc0"), say: "Green ship. Pink ship!" }),
-    N(star(), 300, 60, 1.3, { gone: 1, say: "One star is gone!" }),
-    N(dome("#9fc4ff", "#33405c"), 110, 330, 1.35, { to: dome("#9fc4ff", "#ffd23f"), say: "Look, a yellow door!" }), N(dome("#ffc2dd", "#33405c"), 330, 325, 1.2), N(rocket("#ffab2e", "#bfeaff", false), 520, 350, 1.05, { to: rocket("#58b368", "#bfeaff", false), say: "Orange rocket. Green rocket!" }),
-    N(alien("#6bb8f5", 3), 90, 455, 1.05, { to: alien("#6bb8f5", 3, { mouth: "open" }), say: "It is laughing!" }),
-    N(alien("#ffd23f", 2, { tip: "#ff5c6e" }), 250, 455, 1, { to: alien("#ffd23f", 2, { tip: "#ff5c6e", dots: "#e07a1f" }), say: "Dots! It has dots!" }),
-    N(alien("#ff8fc0", 1), 405, 455, 1.1, { to: alien("#ff8fc0", 1, { ant: 0 }), say: "Look at its head!" }),
-    N(hat("crown", "#ffd23f"), 250, 372, 1, { add: 1, say: "Look, a crown!" }), N(mushroom("#58c0b0"), 575, 455, 1.15, { gone: 1, say: "The mushroom is gone!" }),
+  { ch: 3, name: tr("The space town", "La ciudad del espacio"), find: 7, bg: R(0, 0, 640, 480, "#4b2f77", 0, 0) + dots(SKYDOTS, "#ffe9ff") + P("M0 310 Q180 270 340 310 T640 300 V480 H0Z", "#e8896a") + P("M0 400 Q220 370 640 410 V480 H0Z", "#d8755c", 0), nodes: [
+    N(planet("#7fd0c8", "#fff", "#ffd23f"), 540, 80, 1.3, { at: [540, 80, 0.75], say: tr("Big planet. Small planet!", "Planeta grande. ¡Planeta pequeño!") }),
+    N(ufo("#8fd07a"), 130, 100, 1.2, { to: ufo("#ff8fc0"), say: tr("Green ship. Pink ship!", "Nave verde. ¡Nave rosa!") }),
+    N(star(), 300, 60, 1.3, { gone: 1, say: tr("One star is gone!", "¡Falta una estrella!") }),
+    N(dome("#9fc4ff", "#33405c"), 110, 330, 1.35, { to: dome("#9fc4ff", "#ffd23f"), say: tr("Look, a yellow door!", "¡Mira, una puerta amarilla!") }), N(dome("#ffc2dd", "#33405c"), 330, 325, 1.2), N(rocket("#ffab2e", "#bfeaff", false), 520, 350, 1.05, { to: rocket("#58b368", "#bfeaff", false), say: tr("Orange rocket. Green rocket!", "Cohete naranja. ¡Cohete verde!") }),
+    N(alien("#6bb8f5", 3), 90, 455, 1.05, { to: alien("#6bb8f5", 3, { mouth: "open" }), say: tr("It is laughing!", "¡Se ríe!") }),
+    N(alien("#ffd23f", 2, { tip: "#ff5c6e" }), 250, 455, 1, { to: alien("#ffd23f", 2, { tip: "#ff5c6e", dots: "#e07a1f" }), say: tr("Dots! It has dots!", "¡Lunares! ¡Tiene lunares!") }),
+    N(alien("#ff8fc0", 1), 405, 455, 1.1, { to: alien("#ff8fc0", 1, { ant: 0 }), say: tr("Look at its head!", "¡Mira su cabeza!") }),
+    N(hat("crown", "#ffd23f"), 250, 372, 1, { add: 1, say: tr("Look, a crown!", "¡Mira, una corona!") }), N(mushroom("#58c0b0"), 575, 455, 1.15, { gone: 1, say: tr("The mushroom is gone!", "¡No está la seta!") }),
   ] },
-  { ch: 3, name: "The robot room", find: 8, bg: room("#cfd8ea", "#97a4c4", 340) + R(0, 40, 640, 8, "#aeb9d4", 0, 0), nodes: [
-    N(windowPane("#2b2a63", at(16, -22, 0.45, planet("#ff9f5c", "#ffd23f", "#ffe9a8"))), 320, 130, 1.4, { to: windowPane("#2b2a63", at(18, -18, 0.18, rocket("#e23b4d"))), say: "A planet. A rocket!" }),
-    N(screen(L("M-28 8 L-14 -10 L0 10 L14 -14 L28 2", "#5be08a", 5)), 110, 115, 1.3, { to: screen(eyes(0, -6, 14, "happy").replaceAll(INK, "#5be08a") + mouth(0, 6, "smile", 14).replaceAll(INK, "#5be08a")), say: "The screen is happy!" }),
-    N(screen(many([-22, 0, 22], (x) => E(x, 0, 8, 8, "#ff5c6e", 0)), "#1f3a4c"), 530, 115, 1.3, { to: screen(many([-11, 11], (x) => E(x, 0, 8, 8, "#ff5c6e", 0)), "#1f3a4c"), say: "Three dots. Two dots!" }),
-    N(robot("#ffab2e"), 150, 430, 1.35, { to: robot("#ffab2e", "#ff5c6e"), say: "Blue eyes. Red eyes!" }),
-    N(robot("#7fd0c8", "#ffd23f", { heart: 1 }), 320, 425, 1.2, { to: robot("#7fd0c8", "#ffd23f", { eyes: 1, heart: 1 }), say: "Two eyes. One eye!" }),
+  { ch: 3, name: tr("The robot room", "La sala de los robots"), find: 8, bg: room("#cfd8ea", "#97a4c4", 340) + R(0, 40, 640, 8, "#aeb9d4", 0, 0), nodes: [
+    N(windowPane("#2b2a63", at(16, -22, 0.45, planet("#ff9f5c", "#ffd23f", "#ffe9a8"))), 320, 130, 1.4, { to: windowPane("#2b2a63", at(18, -18, 0.18, rocket("#e23b4d"))), say: tr("A planet. A rocket!", "Un planeta. ¡Un cohete!") }),
+    N(screen(L("M-28 8 L-14 -10 L0 10 L14 -14 L28 2", "#5be08a", 5)), 110, 115, 1.3, { to: screen(eyes(0, -6, 14, "happy").replaceAll(INK, "#5be08a") + mouth(0, 6, "smile", 14).replaceAll(INK, "#5be08a")), say: tr("The screen is happy!", "¡La pantalla está contenta!") }),
+    N(screen(many([-22, 0, 22], (x) => E(x, 0, 8, 8, "#ff5c6e", 0)), "#1f3a4c"), 530, 115, 1.3, { to: screen(many([-11, 11], (x) => E(x, 0, 8, 8, "#ff5c6e", 0)), "#1f3a4c"), say: tr("Three dots. Two dots!", "Tres puntos. ¡Dos puntos!") }),
+    N(robot("#ffab2e"), 150, 430, 1.35, { to: robot("#ffab2e", "#ff5c6e"), say: tr("Blue eyes. Red eyes!", "Ojos azules. ¡Ojos rojos!") }),
+    N(robot("#7fd0c8", "#ffd23f", { heart: 1 }), 320, 425, 1.2, { to: robot("#7fd0c8", "#ffd23f", { eyes: 1, heart: 1 }), say: tr("Two eyes. One eye!", "Dos ojos. ¡Un ojo!") }),
     N(R(-70, -58, 140, 12, "#f4f6fb", 4) + L("M-56 -46 V0 M56 -46 V0", INK, 7), 510, 420, 1.3),
-    N(plant("#ff7d5c"), 465, 345, 0.95, { to: plant("#5b8fe0"), say: "Red pot. Blue pot!" }), N(mug("#58b368"), 530, 345, 1.1, { gone: 1, say: "The cup is gone!" }), N(apple("#e23b3b"), 580, 345, 0.95, { to: apple("#8fd04a"), say: "Red apple. Green apple!" }),
-    N(ball("#ff8fc0"), 510, 460, 1.1, { add: 1, say: "Look, a ball!" }), N(bow("#e23b4d"), 320, 357, 1.1, { gone: 1, say: "No bow!" }),
+    N(plant("#ff7d5c"), 465, 345, 0.95, { to: plant("#5b8fe0"), say: tr("Red pot. Blue pot!", "Maceta roja. ¡Maceta azul!") }), N(mug("#58b368"), 530, 345, 1.1, { gone: 1, say: tr("The cup is gone!", "¡No está la taza!") }), N(apple("#e23b3b"), 580, 345, 0.95, { to: apple("#8fd04a"), say: tr("Red apple. Green apple!", "Manzana roja. ¡Manzana verde!") }),
+    N(ball("#ff8fc0"), 510, 460, 1.1, { add: 1, say: tr("Look, a ball!", "¡Mira, una pelota!") }), N(bow("#e23b4d"), 320, 357, 1.1, { gone: 1, say: tr("No bow!", "¡No hay lazo!") }),
   ] },
   /* 5: castle, in a mirror */
-  { ch: 4, name: "The castle", find: 7, bg: sky("#ffd9b0", "#94cf7c", 280) + P("M0 385 Q300 350 640 390 V450 Q300 420 0 455Z", "#6bbde8"), nodes: [
-    N(sun("smile", "#ffb84d"), 70, 70, 0.9, { to: sun("open", "#ffb84d"), say: "The sun is laughing!" }),
-    N(castle("#96643c", "#d8493f"), 350, 330, 1.05, { to: castle("#96643c", "#7a55c0"), say: "Red roofs. Purple roofs!" }),
-    N(pennant("#ffd23f"), 241, 99, 1.1, { gone: 1, say: "One flag is gone!" }), N(pennant("#ffd23f"), 459, 99, 1.1),
-    N(cloud("#fff"), 555, 60, 0.9), N(cloud("#fff"), 345, 60, 0.75, { gone: 1, say: "One cloud is gone!" }),
-    N(tree("", "#5fb85a"), 575, 335, 1.05, { to: tree("#ff8f8f", "#5fb85a"), say: "No fruit. A lot of fruit!" }), N(bush("#4faa50"), 180, 335, 0.95),
-    N(dragon("#5fc08a"), 100, 370, 1.15, { to: dragon("#5fc08a", "#ffe9a8", "sleep"), say: "The dragon is sleeping!" }),
-    N(swan("#fff"), 260, 425, 0.95, { to: swan("#4a4560"), say: "White bird. Black bird!" }), N(swan("#fff"), 410, 415, 0.75, { gone: 1, say: "The little bird is gone!" }),
-    N(knight("#e23b4d"), 545, 445, 1.1, { to: knight("#4a86d8"), say: "Red feather. Blue feather!" }),
-    N(flower("#ff8fc0"), 40, 470, 0.9), N(flower("#fff"), 160, 472, 0.9, { to: flower("#8a6be0"), say: "White flower. Purple flower!" }),
+  { ch: 4, name: tr("The castle", "El castillo"), find: 7, bg: sky("#ffd9b0", "#94cf7c", 280) + P("M0 385 Q300 350 640 390 V450 Q300 420 0 455Z", "#6bbde8"), nodes: [
+    N(sun("smile", "#ffb84d"), 70, 70, 0.9, { to: sun("open", "#ffb84d"), say: tr("The sun is laughing!", "¡El sol se ríe!") }),
+    N(castle("#96643c", "#d8493f"), 350, 330, 1.05, { to: castle("#96643c", "#7a55c0"), say: tr("Red roofs. Purple roofs!", "Tejados rojos. ¡Tejados morados!") }),
+    N(pennant("#ffd23f"), 241, 99, 1.1, { gone: 1, say: tr("One flag is gone!", "¡Falta una bandera!") }), N(pennant("#ffd23f"), 459, 99, 1.1),
+    N(cloud("#fff"), 555, 60, 0.9), N(cloud("#fff"), 345, 60, 0.75, { gone: 1, say: tr("One cloud is gone!", "¡Falta una nube!") }),
+    N(tree("", "#5fb85a"), 575, 335, 1.05, { to: tree("#ff8f8f", "#5fb85a"), say: tr("No fruit. A lot of fruit!", "Sin fruta. ¡Mucha fruta!") }), N(bush("#4faa50"), 180, 335, 0.95),
+    N(dragon("#5fc08a"), 100, 370, 1.15, { to: dragon("#5fc08a", "#ffe9a8", "sleep"), say: tr("The dragon is sleeping!", "¡El dragón está dormido!") }),
+    N(swan("#fff"), 260, 425, 0.95, { to: swan("#4a4560"), say: tr("White bird. Black bird!", "Pájaro blanco. ¡Pájaro negro!") }), N(swan("#fff"), 410, 415, 0.75, { gone: 1, say: tr("The little bird is gone!", "¡No está el pajarito!") }),
+    N(knight("#e23b4d"), 545, 445, 1.1, { to: knight("#4a86d8"), say: tr("Red feather. Blue feather!", "Pluma roja. ¡Pluma azul!") }),
+    N(flower("#ff8fc0"), 40, 470, 0.9), N(flower("#fff"), 160, 472, 0.9, { to: flower("#8a6be0"), say: tr("White flower. Purple flower!", "Flor blanca. ¡Flor morada!") }),
   ] },
-  { ch: 4, name: "The big dinner", find: 8, bg: room("#a9668a", "#c99a6a", 350) + many([0, 128, 256, 384, 512], (x) => P(`M${x} 0 h128 q-64 46 -128 0Z`, "#c07fa0", 0)), nodes: [
-    N(banner("#4a86d8", star("#ffd23f", 13)), 70, 60, 1.3, { to: banner("#4a86d8", moon("half").replace("<path", '<path transform="scale(.45)"')), say: "A star. A moon!" }),
-    N(windowPane("#bfeaff", at(-14, -20, 0.35, cloud())), 215, 125, 1.1), N(shield("#e23b4d", "#ffab2e"), 330, 115, 1.15, { to: shield("#58b368", "#ffab2e"), say: "Red. Now it is green!" }),
-    N(windowPane("#bfeaff"), 445, 125, 1.1, { to: windowPane("#bfeaff", at(14, 18, 0.55, bird("#ff6f61"))), say: "Look, a bird!" }), N(banner("#4a86d8", star("#ffd23f", 13)), 575, 60, 1.3),
-    N(animal("bear", "#b9773f"), 190, 355, 1.2), N(hat("crown", "#ffd23f"), 190, 229, 1.1, { gone: 1, say: "No crown!" }),
-    N(animal("fox", "#f0843c"), 330, 355, 1.2, { to: animal("fox", "#f0843c", { eyes: "happy", mouth: "open" }), say: "The fox is laughing!" }),
-    N(animal("sheep", "#5a5066", { c2: "#5a5066" }), 470, 355, 1.2), N(glasses("#e23b4d"), 470, 255, 1.15, { to: glasses("#ffd23f"), say: "Red glasses. Yellow glasses!" }),
+  { ch: 4, name: tr("The big dinner", "La gran cena"), find: 8, bg: room("#a9668a", "#c99a6a", 350) + many([0, 128, 256, 384, 512], (x) => P(`M${x} 0 h128 q-64 46 -128 0Z`, "#c07fa0", 0)), nodes: [
+    N(banner("#4a86d8", star("#ffd23f", 13)), 70, 60, 1.3, { to: banner("#4a86d8", moon("half").replace("<path", '<path transform="scale(.45)"')), say: tr("A star. A moon!", "Una estrella. ¡Una luna!") }),
+    N(windowPane("#bfeaff", at(-14, -20, 0.35, cloud())), 215, 125, 1.1), N(shield("#e23b4d", "#ffab2e"), 330, 115, 1.15, { to: shield("#58b368", "#ffab2e"), say: tr("Red. Now it is green!", "Rojo. ¡Ahora es verde!") }),
+    N(windowPane("#bfeaff"), 445, 125, 1.1, { to: windowPane("#bfeaff", at(14, 18, 0.55, bird("#ff6f61"))), say: tr("Look, a bird!", "¡Mira, un pájaro!") }), N(banner("#4a86d8", star("#ffd23f", 13)), 575, 60, 1.3),
+    N(animal("bear", "#b9773f"), 190, 355, 1.2), N(hat("crown", "#ffd23f"), 190, 229, 1.1, { gone: 1, say: tr("No crown!", "¡No hay corona!") }),
+    N(animal("fox", "#f0843c"), 330, 355, 1.2, { to: animal("fox", "#f0843c", { eyes: "happy", mouth: "open" }), say: tr("The fox is laughing!", "¡El zorro se ríe!") }),
+    N(animal("sheep", "#5a5066", { c2: "#5a5066" }), 470, 355, 1.2), N(glasses("#e23b4d"), 470, 255, 1.15, { to: glasses("#ffd23f"), say: tr("Red glasses. Yellow glasses!", "Gafas rojas. ¡Gafas amarillas!") }),
     N(P("M-270 -60 H270 L250 -6 H-250Z", "#fff6e4") + L("M-262 -40 H262", "#e23b4d", 6) + R(-230, -8, 18, 50, "#96643c") + R(212, -8, 18, 50, "#96643c"), 330, 420),
-    N(cake("#ffb3d1", "candles"), 330, 372, 1.15, { to: cake("#b98a5a", "candles"), say: "Pink cake. Brown cake!" }), N(apple("#e23b3b"), 240, 372, 0.95, { gone: 1, say: "The apple is gone!" }), N(cup("#ffd23f", ""), 415, 372, 0.8, { to: cup("#5b9df0", ""), say: "Yellow cup. Blue cup!" }),
-    N(candle("#fff"), 115, 374, 0.95, { to: candle("#fff", false), say: "On. Off!" }), N(candle("#fff"), 545, 374, 0.95),
-    N(animal("mouse", "#b9bccb"), 330, 472, 0.55, { add: 1, say: "Look, a mouse!" }),
+    N(cake("#ffb3d1", "candles"), 330, 372, 1.15, { to: cake("#b98a5a", "candles"), say: tr("Pink cake. Brown cake!", "Tarta rosa. ¡Tarta marrón!") }), N(apple("#e23b3b"), 240, 372, 0.95, { gone: 1, say: tr("The apple is gone!", "¡No está la manzana!") }), N(cup("#ffd23f", ""), 415, 372, 0.8, { to: cup("#5b9df0", ""), say: tr("Yellow cup. Blue cup!", "Taza amarilla. ¡Taza azul!") }),
+    N(candle("#fff"), 115, 374, 0.95, { to: candle("#fff", false), say: tr("On. Off!", "Encendida. ¡Apagada!") }), N(candle("#fff"), 545, 374, 0.95),
+    N(animal("mouse", "#b9bccb"), 330, 472, 0.55, { add: 1, say: tr("Look, a mouse!", "¡Mira, un ratón!") }),
   ] },
-  { ch: 4, name: "The magic room", find: 10, bg: room("#54588f", "#7d5c6e", 350) + R(330, 92, 290, 12, "#a8713d") + R(330, 196, 290, 12, "#a8713d"), nodes: [
-    N(book("#e23b4d"), 345, 92, 1.1), N(book("#58b368", 54), 363, 92, 1.1, { to: book("#ffab2e", 54), say: "Green book. Orange book!" }), N(book("#5b9df0", 40), 381, 92, 1.1), N(book("#8a55c8", 50), 399, 92, 1.1, { gone: 1, say: "One book is gone!" }),
-    N(potion("#ff8fc0"), 480, 91, 1.1, { to: potion("#7fd86a"), say: "Pink water. Green water!" }), N(potion("#6bb8f5", "cone"), 540, 91, 1.1), N(clock(12, "#d88a4a"), 595, 58, 0.85, { to: clock(12, "#6bd0f5"), say: "Brown clock. Blue clock!" }),
-    N(owl("#c9a27a"), 370, 191, 0.9, { to: owl("#8fb0e8"), say: "Brown owl. Blue owl!" }), N(potion("#ffd23f", "cone"), 440, 195, 1.1, { to: potion("#ffd23f"), say: "Look, a round one!" }), N(crystal("#c9b8ff", at(0, -30, 0.7, star())), 520, 195, 1.05, { to: crystal("#c9b8ff", at(-2, -30, 0.45, moon("half"))), say: "A star. A moon!" }), N(candle("#ff8f8f"), 590, 194, 1),
-    N(windowPane("#26356e", at(-12, -18, 0.45, moon("half"))), 80, 110, 1.25), N(star(), 200, 60, 1, { add: 1, say: "Look, a star!" }), N(star("#fff", 9), 240, 120),
-    N(cauldron("#7fe07a"), 240, 435, 1.35, { to: cauldron("#d88ae8"), say: "Green soup. Purple soup!" }),
-    N(animal("cat", "#4a4560", { c2: "#8d86a8" }), 90, 440, 1.2), N(hat("wizard", "#6a4fc0"), 90, 314, 1.05, { to: hat("wizard", "#e0559a"), say: "Purple hat. Pink hat!" }),
-    N(broom("#ffd23f"), 610, 400, 1.35, { gone: 1, say: "Where is the broom?" }), N(animal("frog", "#6cc46a"), 480, 440, 1.05, { to: animal("frog", "#6cc46a", { mouth: "open" }), say: "The frog is singing!" }),
-    N(hat("top", "#3b3550"), 480, 319, 0.8, { gone: 1, say: "No hat!" }), N(mushroom("#e23b3b"), 365, 455, 0.85, { at: [365, 455, 1.3], say: "Small one. Big one!" }),
+  { ch: 4, name: tr("The magic room", "El cuarto mágico"), find: 10, bg: room("#54588f", "#7d5c6e", 350) + R(330, 92, 290, 12, "#a8713d") + R(330, 196, 290, 12, "#a8713d"), nodes: [
+    N(book("#e23b4d"), 345, 92, 1.1), N(book("#58b368", 54), 363, 92, 1.1, { to: book("#ffab2e", 54), say: tr("Green book. Orange book!", "Libro verde. ¡Libro naranja!") }), N(book("#5b9df0", 40), 381, 92, 1.1), N(book("#8a55c8", 50), 399, 92, 1.1, { gone: 1, say: tr("One book is gone!", "¡Falta un libro!") }),
+    N(potion("#ff8fc0"), 480, 91, 1.1, { to: potion("#7fd86a"), say: tr("Pink water. Green water!", "Agua rosa. ¡Agua verde!") }), N(potion("#6bb8f5", "cone"), 540, 91, 1.1), N(clock(12, "#d88a4a"), 595, 58, 0.85, { to: clock(12, "#6bd0f5"), say: tr("Brown clock. Blue clock!", "Reloj marrón. ¡Reloj azul!") }),
+    N(owl("#c9a27a"), 370, 191, 0.9, { to: owl("#8fb0e8"), say: tr("Brown owl. Blue owl!", "Búho marrón. ¡Búho azul!") }), N(potion("#ffd23f", "cone"), 440, 195, 1.1, { to: potion("#ffd23f"), say: tr("Look, a round one!", "¡Mira, uno redondo!") }), N(crystal("#c9b8ff", at(0, -30, 0.7, star())), 520, 195, 1.05, { to: crystal("#c9b8ff", at(-2, -30, 0.45, moon("half"))), say: tr("A star. A moon!", "Una estrella. ¡Una luna!") }), N(candle("#ff8f8f"), 590, 194, 1),
+    N(windowPane("#26356e", at(-12, -18, 0.45, moon("half"))), 80, 110, 1.25), N(star(), 200, 60, 1, { add: 1, say: tr("Look, a star!", "¡Mira, una estrella!") }), N(star("#fff", 9), 240, 120),
+    N(cauldron("#7fe07a"), 240, 435, 1.35, { to: cauldron("#d88ae8"), say: tr("Green soup. Purple soup!", "Sopa verde. ¡Sopa morada!") }),
+    N(animal("cat", "#4a4560", { c2: "#8d86a8" }), 90, 440, 1.2), N(hat("wizard", "#6a4fc0"), 90, 314, 1.05, { to: hat("wizard", "#e0559a"), say: tr("Purple hat. Pink hat!", "Sombrero morado. ¡Sombrero rosa!") }),
+    N(broom("#ffd23f"), 610, 400, 1.35, { gone: 1, say: tr("Where is the broom?", "¿Dónde está la escoba?") }), N(animal("frog", "#6cc46a"), 480, 440, 1.05, { to: animal("frog", "#6cc46a", { mouth: "open" }), say: tr("The frog is singing!", "¡La rana canta!") }),
+    N(hat("top", "#3b3550"), 480, 319, 0.8, { gone: 1, say: tr("No hat!", "¡Sin sombrero!") }), N(mushroom("#e23b3b"), 365, 455, 0.85, { at: [365, 455, 1.3], say: tr("Small one. Big one!", "Pequeña. ¡Grande!") }),
   ] },
 ];
 /* end of pictures */
@@ -507,7 +520,7 @@ const LEVELS = [
 const _ = null;
 const CHAPTERS = [
   {
-    name: "Sunny day", mode: "", story: "Fern paints a picture. Blot paints it too. But Blot makes mistakes! Can you find them?",
+    name: tr("Sunny day", "Día de sol"), mode: "", story: tr("Fern paints a picture. Blot paints it too. But Blot makes mistakes! Can you find them?", "Púas pinta un cuadro. Borrón también lo pinta. ¡Pero Borrón se equivoca! ¿Encuentras los fallos?"),
     tune: { beat: 0.17, bar: 8, volume: 0.22, voice: "pluck", minor: [9, 2, 4],
       notes: [
         7, _, 4, 7, 12, _, 7, _, 9, _, 5, 9, 12, _, _, _, 11, _, 7, 11, 14, _, 11, _, 12, 14, 12, 7, 4, _, _, _,
@@ -516,7 +529,7 @@ const CHAPTERS = [
       bass: [0, 5, 7, 0, 0, 5, 7, 0, 9, 4, 5, 7] },
   },
   {
-    name: "Under the sea", mode: "", story: "Now we are under the sea. Look! Everything moves. Find Blot's mistakes.",
+    name: tr("Under the sea", "Bajo el mar"), mode: "", story: tr("Now we are under the sea. Look! Everything moves. Find Blot's mistakes.", "Ahora estamos bajo el mar. ¡Mira! Todo se mueve. Busca los fallos de Borrón."),
     tune: { beat: 0.25, bar: 6, volume: 0.3, voice: "bubble", minor: [2, 7],
       notes: [
         9, _, 12, 17, _, 16, 14, _, 10, 14, _, _, 12, _, 16, 19, _, 16, 17, _, 12, 9, _, _,
@@ -525,7 +538,7 @@ const CHAPTERS = [
       bass: [5, 10, 0, 5, 2, 7, 0, 5, 2, 7, 0, 5] },
   },
   {
-    name: "Dark night", mode: "dark", story: "It is night. It is very dark! Move your light and look.",
+    name: tr("Dark night", "Noche oscura"), mode: "dark", story: tr("It is night. It is very dark! Move your light and look.", "Es de noche. ¡Está muy oscuro! Mueve tu luz y mira."),
     tune: { beat: 0.21, bar: 8, volume: 0.3, voice: "sneaky", minor: [9, 2],
       notes: [
         9, _, _, 12, _, _, 16, _, 14, _, 12, _, 9, _, _, _, 2, _, _, 5, _, _, 9, _, 8, _, 11, _, 4, _, _, _,
@@ -534,7 +547,7 @@ const CHAPTERS = [
       bass: [9, 9, 2, -8, 9, 5, -8, 9, 5, 0, 2, -8] },
   },
   {
-    name: "In space", mode: "one", story: "Here is one picture. Press the button. Now you see the other picture! What is different?",
+    name: tr("In space", "En el espacio"), mode: "one", story: tr("Here is one picture. Press the button. Now you see the other picture! What is different?", "Aquí hay un cuadro. Pulsa el botón. ¡Ahora ves el otro cuadro! ¿Qué es diferente?"),
     tune: { beat: 0.23, bar: 8, volume: 0.2, voice: "bell", minor: [4, 11],
       notes: [
         2, _, 9, _, 14, _, 18, _, 16, _, _, 11, _, _, 7, _, 11, _, 14, _, 19, _, 14, _, 13, _, _, 9, _, _, 4, _,
@@ -543,7 +556,7 @@ const CHAPTERS = [
       bass: [2, 4, 7, 9, 11, 7, 4, 9, 2, 4, 7, 2] },
   },
   {
-    name: "Magic mirror", mode: "mirror", story: "Blot looks in a mirror. Left is right! Right is left! Look very well.",
+    name: tr("Magic mirror", "Espejo mágico"), mode: "mirror", story: tr("Blot looks in a mirror. Left is right! Right is left! Look very well.", "Borrón se mira en un espejo. ¡La izquierda es la derecha! ¡La derecha es la izquierda! Mira muy bien."),
     tune: { beat: 0.2, bar: 6, volume: 0.21, voice: "harp", minor: [2, 9, 4],
       notes: [
         2, _, 5, 9, _, 14, 12, _, 9, 7, _, 4, 5, _, 9, 12, _, 9, 11, 9, 7, 2, _, _,
@@ -617,7 +630,7 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+  subtitlesButton.innerHTML = `💬 <span>${tr("Subtitles", "Subtítulos")} </span>${on ? tr("on", "sí") : tr("off", "no")}`;
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -647,8 +660,9 @@ function say(text) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = speechSynthesis.getVoices();
-  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB";
+  const lang = tr("en-GB", "es-ES");
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
+  u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
   /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
@@ -662,6 +676,7 @@ function say(text) {
   voiceUntil = performance.now() + 1500 + text.length * 120;
   speechSynthesis.speak(u);
 }
+$("again").textContent = tr("🔊 Say again", "🔊 Repetir");
 $("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
 
 let audio;
@@ -741,7 +756,7 @@ function wakeMusic() {
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
-const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+const labelMusic = () => { $("music").textContent = !save.musicOff ? tr("🎵 Music on", "🎵 Música: sí") : tr("🔇 Music off", "🔇 Música: no"); };
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
@@ -760,28 +775,34 @@ function show(name, html) {
   voiceUntil = 0;
   window.scrollTo(0, 0);
 }
+
+/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
+document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
+document.getElementById("go-back").addEventListener("click", () => {
+  if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
+  else if (["story", "play", "done"].includes(screenNow)) map();
+  else home();
+});
 const on = (id, fn) => $(id).addEventListener("click", fn);
 const person = (art, name) => `<svg class="picture" viewBox="-75 -145 150 160" role="img" aria-label="${name}">${art}</svg>`;
 
 function home() {
-  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><button class="grey small" id="grown">Grown-ups</button></div>
-    <h1>Find the Differences</h1>
-    <div class="row hello"><div>${person(fern(), "Fern the hedgehog")}<b>Fern</b></div><div>${person(blot(), "Blot the paint drop")}<b>Blot</b></div></div>
-    <p>Two pictures. What is different?</p>
-    <button id="go">▶ Play</button></div>`);
-  on("games", () => { location.href = "../../"; });
+  show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
+    <h1>${tr("Find the Differences", "Busca las diferencias")}</h1>
+    <div class="row hello"><div>${person(fern(), tr("Fern the hedgehog", "Púas, un erizo"))}<b>${tr("Fern", "Púas")}</b></div><div>${person(blot(), tr("Blot the paint drop", "Borrón, una gota de pintura"))}<b>${tr("Blot", "Borrón")}</b></div></div>
+    <p>${tr("Two pictures. What is different?", "Dos cuadros. ¿Qué es diferente?")}</p>
+    <button id="go">${tr("▶ Play", "▶ Jugar")}</button></div>`);
   on("grown", grownUps);
   on("go", map);
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
-    <h1>Pick a picture</h1>
+  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
+    <h1>${tr("Pick a picture", "Elige un cuadro")}</h1>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter"><h2>${ch + 1}. ${c.name}</h2>${LEVELS.map((l, i) => l.ch !== ch ? "" :
       `<button class="thumb" data-level="${i}" aria-label="${l.name}" ${isOpen(i) ? "" : "disabled"}>${isOpen(i) ? picture(l, [], 0, false) : "🔒"}<i>${save.done.includes(levelId(i)) ? "⭐" : ""}</i></button>`).join("")}</div>`).join("")}</div></div>`);
-  on("home", home);
   for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
-  say("Pick a picture.");
+  say(tr("Pick a picture.", "Elige un cuadro."));
 }
 
 /* The first picture of a chapter starts with its story. */
@@ -791,7 +812,7 @@ function begin(i) {
   if (i % PER_CHAPTER) return play(i);
   const c = CHAPTERS[chapterNow];
   show("story", `<div class="panel"><h1>${c.name}</h1>
-    <div class="row hello">${person(fern(), "Fern the hedgehog")}${person(blot({ mouth: "o" }), "Blot the paint drop")}</div><p>${c.story}</p><button id="go">▶ Go!</button></div>`);
+    <div class="row hello">${person(fern(), tr("Fern the hedgehog", "Púas, un erizo"))}${person(blot({ mouth: "o" }), tr("Blot the paint drop", "Borrón, una gota de pintura"))}</div><p>${c.story}</p><button id="go">${tr("▶ Go!", "▶ ¡Vamos!")}</button></div>`);
   on("go", () => play(i));
   say(c.story);
 }
@@ -799,10 +820,10 @@ function begin(i) {
 function done(i) {
   const l = LEVELS[i], last = i === LEVELS.length - 1, all = LEVELS.every((_l, n) => save.done.includes(levelId(n)));
   const next = !last && isOpen(i + 1);
-  const text = last && all ? "You found them all! Now Blot paints very well. Thank you!" : "You did it! You found them all!";
-  show("done", `<div class="panel"><h1>You did it! ⭐</h1>
-    <div class="side">${person(fern({ eyes: "happy", mouth: "open" }), "Fern is happy")}<div class="won">${picture(l, [], 0, false)}</div><span class="hop">${person(blot({ eyes: "happy", mouth: "open" }), "Blot is happy").replace("<svg", '<svg width="130" height="150"')}</span></div>
-    <h2>${l.name}</h2>${next ? '<button id="next">Next picture ▶</button>' : ""}<button class="blue" id="replay">🔁 Play again</button><button class="blue" id="map">🖼️ Pictures</button></div>`);
+  const text = last && all ? tr("You found them all! Now Blot paints very well. Thank you!", "¡Están todas! Ahora Borrón pinta muy bien. ¡Gracias!") : tr("You did it! You found them all!", "¡Lo has conseguido! ¡Están todas!");
+  show("done", `<div class="panel"><h1>${tr("You did it! ⭐", "¡Lo has conseguido! ⭐")}</h1>
+    <div class="side">${person(fern({ eyes: "happy", mouth: "open" }), tr("Fern is happy", "Púas está feliz"))}<div class="won">${picture(l, [], 0, false)}</div><span class="hop">${person(blot({ eyes: "happy", mouth: "open" }), tr("Blot is happy", "Borrón está feliz")).replace("<svg", '<svg width="130" height="150"')}</span></div>
+    <h2>${l.name}</h2>${next ? `<button id="next">${tr("Next picture ▶", "Siguiente cuadro ▶")}</button>` : ""}<button class="blue" id="replay">${tr("🔁 Play again", "🔁 Jugar otra vez")}</button><button class="blue" id="map">${tr("🖼️ Pictures", "🖼️ Cuadros")}</button></div>`);
   if (next) { on("next", () => begin(i + 1)); $("next").focus(); }
   on("replay", () => play(i));
   on("map", map);
@@ -834,7 +855,7 @@ function picture(level, differences, side, playing = true) {
 const lightSize = (level) => [150, 130, 112][LEVELS.indexOf(level) % PER_CHAPTER];
 
 /* ---------- playing ---------- */
-const YES = ["Yes!", "Good!", "Well done!", "Great!"];
+const YES = [tr("Yes!", "¡Sí!"), tr("Good!", "¡Bien!"), tr("Well done!", "¡Muy bien!"), tr("Great!", "¡Genial!")];
 const CLOSE = 26, SMALLEST = 42;   // in screen pixels: a click this near counts, and nothing is smaller than this from its middle
 
 function shuffled(list) {
@@ -846,13 +867,12 @@ function play(i) {
   const level = LEVELS[i], mode = CHAPTERS[level.ch].mode;
   chapterNow = level.ch;
   const differences = shuffled(level.nodes.map((n, k) => (n.say ? k : -1)).filter((k) => k >= 0)).slice(0, level.find);
-  const names = mode === "one" ? ["Picture 1", "Picture 2"] : ["Fern", mode === "mirror" ? "Blot's mirror" : "Blot"];
-  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🖼️ Pictures</button>
-    <span class="task">Find ${level.find} differences.</span><span class="found" id="found" role="status"></span><button class="small" id="help">✨ Help</button></div>
+  const names = mode === "one" ? [tr("Picture 1", "Cuadro 1"), tr("Picture 2", "Cuadro 2")] : [tr("Fern", "Púas"), mode === "mirror" ? tr("Blot's mirror", "El espejo de Borrón") : tr("Blot", "Borrón")];
+  show("play", `<div class="play"><div class="bar"><span class="back-room"></span>
+    <span class="task">${tr(`Find ${level.find} differences.`, `Busca ${level.find} diferencias.`)}</span><span class="found" id="found" role="status"></span><button class="small" id="help">${tr("✨ Help", "✨ Ayuda")}</button></div>
     <div class="pair ${mode}">${[0, 1].map((side) => `<figure data-side="${side}"${mode === "one" && side ? ' class="away"' : ""}><figcaption>${names[side]}</figcaption><div class="frame" role="img" aria-label="${level.name}, ${names[side]}">${picture(level, differences, side)}<div class="blink"></div></div></figure>`).join("")}</div>
-    ${mode === "one" ? '<button id="flip">🔄 See the other picture</button>' : ""}</div>`);
+    ${mode === "one" ? `<button id="flip">${tr("🔄 See the other picture", "🔄 Ver el otro cuadro")}</button>` : ""}</div>`);
   game = { i, level, mode, left: new Set(differences), side: 0, misses: 0, flipping: false };
-  on("map", map);
   on("help", help);
   for (const figure of app.querySelectorAll("figure")) {
     const side = Number(figure.dataset.side), frame = figure.querySelector(".frame");
@@ -864,12 +884,12 @@ function play(i) {
   if (mode === "one") { on("flip", flip); $("flip").focus({ preventScroll: true }); }
   count();
   nudge();
-  say(`Find ${level.find} differences.${mode === "one" ? " Press the button to see the other picture." : ""}`);
+  say(tr(`Find ${level.find} differences.${mode === "one" ? " Press the button to see the other picture." : ""}`, `Busca ${level.find} diferencias.${mode === "one" ? " Pulsa el botón para ver el otro cuadro." : ""}`));
 }
 function count() {
   const total = game.level.find, got = total - game.left.size;
   $("found").textContent = "⭐".repeat(got) + "⚪".repeat(total - got);
-  $("found").setAttribute("aria-label", `${got} of ${total}`);
+  $("found").setAttribute("aria-label", tr(`${got} of ${total}`, `${got} de ${total}`));
 }
 /* After some time with nothing found, the Help button glows. */
 let nudgeTimer = 0;
@@ -914,7 +934,7 @@ function clicked(frame, e) {
   store();
   clearTimeout(nudgeTimer);
   for (const d of app.querySelectorAll("[data-dark]")) d.remove();
-  say(`Yes! ${line}`);
+  say(tr(`Yes! ${line}`, `¡Sí! ${line}`));
   later(() => done(i), 3200);
 }
 /* A wrong place is not a problem: a small "?" and, after three, some words. */
@@ -927,7 +947,7 @@ function miss(frame, e) {
   frame.append(mark);
   setTimeout(() => mark.remove(), 900);
   chime([330], 0.06);
-  if (++game.misses % 3 === 0) { say("Not here. Look again!"); $("help").classList.add("glow"); }
+  if (++game.misses % 3 === 0) { say(tr("Not here. Look again!", "Aquí no. ¡Mira otra vez!")); $("help").classList.add("glow"); }
 }
 function help() {
   if (!game || !game.left.size) return;
@@ -941,7 +961,7 @@ function help() {
     h.getBoundingClientRect();   // starts the blinking again
     h.classList.add("on");
   }
-  say("Look here!");
+  say(tr("Look here!", "¡Mira aquí!"));
 }
 
 /* Dark chapter: the light is at the same place in both pictures. */
@@ -973,14 +993,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- grown-ups ---------- */
-const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "picture" : "pictures"}`;
+const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "picture" : "pictures"}`, `${s.done.length} ${s.done.length === 1 ? "cuadro terminado" : "cuadros terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
   link.download = `find-differences-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
   link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  $("backup-note").textContent = `Backup file made: ${link.download}`;
+  $("backup-note").textContent = tr(`Backup file made: ${link.download}`, `Copia guardada: ${link.download}`);
 }
 async function loadBackup(file) {
   if (!file) return;
@@ -990,23 +1010,23 @@ async function loadBackup(file) {
     const data = JSON.parse(await file.text());
     if (data.game !== KEY || !data.save) throw new Error("not a backup");
     loaded = clean(data.save);
-  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
-  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  } catch (e) { note.textContent = tr("This file is not a backup of this game.", "Este archivo no es una copia de este juego."); return; }
+  note.textContent = tr(`The backup has ${summary(loaded)}. The game now has ${summary(save)}. `, `La copia tiene ${summary(loaded)}. El juego tiene ahora ${summary(save)}. `);
   const use = document.createElement("button");
   use.className = "small";
-  use.textContent = "Use the backup";
+  use.textContent = tr("Use the backup", "Usar la copia");
   use.addEventListener("click", () => {
     save = loaded; store(); labelMusic(); grownUps();
-    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+    $("backup-note").textContent = tr(`Backup loaded: ${summary(save)}.`, `Copia cargada: ${summary(save)}.`);
   });
   note.append(use);
 }
 function grownUps() {
-  show("grown", `<div class="panel"><h1>Grown-ups</h1>
-    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
-    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+  show("grown", `<div class="panel"><h1>${tr("Grown-ups", "Para mayores")}</h1>
+    <p>${tr(`Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.`, `Progreso: ${summary(save)} de ${LEVELS.length}. Se queda en este navegador. Guarda una copia en un archivo para no perderlo.`)}</p>
+    <p><button class="small" id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button><button class="small" id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button><input type="file" id="file" accept=".json" hidden></p>
     <p id="backup-note" role="status"></p><p id="sound-note"></p>
-    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all pictures</button><button class="grey small" id="reset">Erase progress</button></div>`);
+    <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button><button class="blue" id="open">${tr("🔓 Open all pictures", "🔓 Abrir todos los cuadros")}</button><button class="grey small" id="reset">${tr("Erase progress", "Borrar el progreso")}</button></div>`);
   on("home", home);
   on("open", () => { save.open = true; store(); map(); });
   on("backup", saveBackup);
@@ -1014,12 +1034,12 @@ function grownUps() {
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   /* Says why the music can or can't be heard. */
   later(() => {
-    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
-    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
+    $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
   }, 1500);
   let sure = false;
   on("reset", (e) => {
-    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    if (!sure) { sure = true; e.target.textContent = tr("Click again to erase", "Haz clic otra vez para borrar"); return; }
     save = fresh(); store(); labelMusic(); home();
   });
 }

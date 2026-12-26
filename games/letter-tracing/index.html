@@ -47,7 +47,7 @@
   .strip button { margin: 0; }
   .pip { width: 46px; height: 46px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .7); box-shadow: none; }
   .pip svg { width: 100%; height: 100%; }
-  .many .pip { width: 38px; height: 40px; }
+  .many .pip { width: 36px; height: 40px; }
   .pip.now { outline: 5px solid #ffb400; background: #fff; }
   .pip.done { background: #fff; }
 
@@ -114,15 +114,28 @@
     .strip { flex-wrap: wrap; } .many .pip { width: 30px; height: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .peep, .bit, .no { animation: none; } .bit { opacity: 0; } }
+  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
+  #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
 </style>
 </head>
 <body>
+<button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <main id="app"></main>
 <div id="subtitles"></div>
 <div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
 <button class="blue small" id="again" aria-label="Say again">🔊</button>
 <script>
 "use strict";
+
+/* ---------- language: chosen on the main page, one setting for all the games ---------- */
+/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
+let spanish = new URLSearchParams(location.search).get("lang") === "es";
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+const tr = (en, es) => (spanish ? es : en);
+document.documentElement.lang = tr("en", "es");
+document.title = tr("Letter Animals", "Letras animales");
 
 /* ---------- letters ----------
    Each letter is a list of strokes, in the order and direction of writing.
@@ -168,7 +181,7 @@ const LITTLE = {
   v: ["M55 75L100 165L145 75"], w: ["M32 75L66 165L100 90L134 165L168 75"], x: ["M58 75L142 165", "M142 75L58 165"],
   y: ["M55 75L102 160", "M148 75L78 225"], z: ["M60 75H140L60 165H140"],
 };
-const isBig = (id) => id < "a";
+const isBig = (id) => id === id.toUpperCase();
 const strokesOf = (id) => (isBig(id) ? BIG : LITTLE)[id];
 
 /* ---------- drawings (all original) ----------
@@ -198,7 +211,7 @@ const ANIMALS = {
   D: { word: "dog", color: "#d99a4e", joke: "Woof! Look at my tongue!",
     back: ball(96, 104, 48, "#fbe7c4", 56) + tube("M150 122Q182 116 184 80", "#d99a4e", 13),
     front: ball(66, 48, 36, "#e6ab60") + ball(32, 56, 13, "#8a5a30", 28, 10) + ball(101, 56, 13, "#8a5a30", 28, -10) + eye(54, 40, 9, 1, 1) + eye(80, 40, 9, -1, 1) + ball(67, 55, 9, INK, 6) + shape("M58 66H76V80Q67 94 58 80Z", "#ff7f9c") + ball(58, 184, 17, "#e6ab60", 11) + ball(98, 184, 17, "#e6ab60", 11) },
-  E: { word: "elephant", color: "#7fa6cf", joke: "Splash! My nose is long!",
+  E: { word: tr("elephant", "elefante"), color: "#7fa6cf", joke: tr("Splash! My nose is long!", "¡Chof! ¡Mi nariz es muy larga!"),
     back: tube("M50 140Q22 138 20 160", "#7fa6cf", 6) + ball(34, 58, 32, "#7fa6cf", 40) + ball(34, 60, 19, "#ffb9cb", 27),
     front: ball(74, 48, 34, "#93b8de") + tube("M100 40Q150 46 160 8", "#93b8de", 20) + eye(70, 40, 10, 2, 1) + eye(94, 36, 10, 1, 1) + smile(80, 62, 10, 6) + `<g fill="#5bc4f5" stroke-width="2.5">${ball(176, -8, 6, "#5bc4f5", 8, 30)}${ball(190, 12, 6, "#5bc4f5", 8, 60)}${ball(158, -16, 5, "#5bc4f5", 7)}</g>` + `<path d="M138 160v18M148 160v16" stroke="#fff" stroke-width="6"/>` + `<path d="M124 92v16M133 93v14" stroke="#fff" stroke-width="6"/>` },
   F: { word: "frog", color: "#5cb84e", joke: "Yum! I eat a fly!",
@@ -210,22 +223,22 @@ const ANIMALS = {
   H: { word: "horse", color: "#b9713a", joke: "Clip, clop! I run fast!",
     back: tube("M148 24Q188 18 184 74", "#5a3218", 15),
     front: tube("M76 6Q88 30 78 66", "#5a3218", 11) + shape("M50 8L58 -16L70 10Z", "#b9713a") + ball(48, 26, 27, "#c98248", 24) + ball(24, 40, 21, "#e8b98a", 16, -14) + eye(48, 18, 9, -2, 1) + `<circle cx="14" cy="38" r="2.5" fill="${INK}"/>` + smile(24, 46, 9, 4) + shape("M36 162H74V188H36Z", "#5a3218") + shape("M126 162H164V188H126Z", "#5a3218") },
-  I: { word: "insect", color: "#3fb6a0", joke: "Buzz! I have six legs!",
+  I: { word: tr("insect", "insecto"), color: "#3fb6a0", joke: tr("Buzz! I have six legs!", "¡Bzzz! ¡Tengo seis patas!"),
     back: ball(52, 78, 34, "#d6f1ff", 20, 24) + ball(148, 78, 34, "#d6f1ff", 20, -24) + tube("M90 118H54L44 134", INK, 1) + tube("M110 118H146L156 134", INK, 1) + tube("M88 0Q80 -16 64 -14", INK, 1) + tube("M112 0Q120 -16 136 -14", INK, 1),
     front: ball(100, 26, 34, "#5accb7", 30) + eye(84, 20, 14, 3, 1) + eye(116, 20, 14, -3, 1) + smile(100, 38, 12, 6) + `<path d="M84 84H116M84 104H116M84 124H116" stroke-width="6"/>` + boot(64, 180, "#f2588a") + boot(132, 180, "#f2588a") + ball(56, 32, 8, "#fff") + ball(144, 32, 8, "#fff") },
   J: { word: "jellyfish", color: "#f27bb5", joke: "Wobble, wobble!",
     back: tube("M104 50Q92 74 106 92T100 128", "#ffb3d6", 7) + tube("M168 50Q182 74 168 96T176 136", "#ffb3d6", 7),
     front: shape("M82 56Q80 -12 136 -12Q192 -12 190 56Q180 68 168 56Q156 68 146 56Q136 68 125 56Q115 68 104 56Q92 68 82 56Z", "#ff9ccb") + eye(120, 22, 12, 2, 1) + eye(152, 22, 12, -2, 1) + laugh(136, 36, 9, 11) + blush(104, 36, 168) + ball(104, 6, 7, "#ffd0e6", 4, -30) },
-  K: { word: "koala", color: "#9aa5b8", joke: "I love my tree!",
+  K: { word: "koala", color: "#9aa5b8", joke: tr("I love my tree!", "¡Me encanta mi árbol!"),
     back: "",
     front: tube("M54 26V182", "#a8713d", 26) + `<path d="M50 60v18M58 104v20M50 146v14" stroke="#7a4e27" stroke-width="4"/>` + ball(38, 16, 22, "#6cc05a", 11, 30) + ball(72, 14, 22, "#6cc05a", 11, -30) + ball(54, 0, 11, "#6cc05a", 18) + ball(76, 74, 18, "#9aa5b8") + ball(138, 72, 18, "#9aa5b8") + ball(76, 74, 9, "#ffc2d0") + ball(138, 72, 9, "#ffc2d0") + ball(107, 96, 34, "#aeb8ca", 30) + eye(94, 90, 8, 1, 1) + eye(120, 90, 8, -1, 1) + ball(107, 100, 8, INK, 11) + smile(107, 113, 7, 4) + ball(154, 176, 18, "#c6cedb", 11, 20) + ball(48, 112, 13, "#9aa5b8", 9) + ball(162, 22, 15, "#6cc05a", 7, -40) },
-  L: { word: "lion", color: "#f4b73a", joke: "Roar! I like my hair!",
+  L: { word: tr("lion", "león"), color: "#f4b73a", joke: tr("Roar! I like my hair!", "¡Grrr! ¡Me gusta mi pelo!"),
     back: tube("M140 168Q184 168 176 122", "#f4b73a", 9) + ball(175, 112, 13, "#d9661f", 17) + ring(62, 44, 36, 11, 15, "#d9661f"),
     front: ring(62, 44, 34, 11, 14, "#e8792b") + ball(62, 44, 31, "#ffcf5c") + eye(51, 38, 9, 1, 1) + eye(74, 38, 9, -1, 1) + shape("M56 48H69L62 56Z", INK) + laugh(62, 58, 9, 9) + ball(66, 184, 17, "#ffcf5c", 11) + ball(126, 184, 17, "#ffcf5c", 11) },
-  M: { word: "monkey", color: "#96603a", joke: "Ooh, ooh! A banana!",
+  M: { word: tr("monkey", "mono"), color: "#96603a", joke: tr("Ooh, ooh! A banana!", "¡Uh, uh! ¡Un plátano!"),
     back: ball(64, 66, 15, "#96603a") + ball(136, 66, 15, "#96603a"),
     front: ball(64, 66, 8, "#f0c79b") + ball(136, 66, 8, "#f0c79b") + ball(100, 68, 36, "#96603a", 34) + ball(88, 60, 15, "#f0c79b", 16) + ball(112, 60, 15, "#f0c79b", 16) + ball(100, 82, 25, "#f0c79b", 15) + `<g stroke="none">${ball(100, 66, 18, "#f0c79b", 9)}</g>` + eye(89, 58, 8, 1, 1) + eye(111, 58, 8, -1, 1) + laugh(100, 80, 13, 11) + ball(40, 180, 17, "#f0c79b", 12) + shape("M150 168Q180 168 190 134L200 138Q200 190 154 188Z", "#ffe14d") + ball(160, 178, 15, "#f0c79b", 12) },
-  N: { word: "narwhal", color: "#4f8fd6", joke: "I have one long tooth!",
+  N: { word: tr("narwhal", "narval"), color: "#4f8fd6", joke: tr("I have one long tooth!", "¡Tengo un diente muy largo!"),
     back: shape("M56 40Q20 38 14 4Q42 0 55 20Q68 0 96 4Q90 38 56 40Z", "#4f8fd6"),
     front: shape("M158 12L206 -18L170 28Z", "#ffe9b0") + `<path d="M172 4l8 10M184 -4l6 8" stroke-width="3"/>` + ball(148, 44, 35, "#69a7ea", 32) + eye(136, 36, 10, 1, 1) + eye(162, 36, 10, 0, 1) + laugh(148, 52, 11, 11) + blush(126, 52, 172) + ball(120, 112, 9, "#69a7ea", 19, 50) + `<path d="M46 150q9 8 18 0M46 134q9 8 18 0" fill="none" stroke="#cfe6ff"/>` },
   O: { word: "owl", color: "#a9764f", joke: "Hoo, hoo! I see you!",
@@ -240,13 +253,13 @@ const ANIMALS = {
   R: { word: "rabbit", color: "#d9cdea", joke: "Hop, hop! Big feet!",
     back: ball(74, 9, 13, "#d9cdea", 32, -10) + ball(118, 9, 13, "#d9cdea", 32, 12) + ball(74, 6, 6, "#ffb3c8", 20, -10) + ball(118, 6, 6, "#ffb3c8", 20, 12) + ball(38, 142, 14, "#fff"),
     front: ball(96, 62, 39, "#e9e0f5", 35) + eye(82, 54, 10, 1, 1) + eye(110, 54, 10, -1, 1) + ball(96, 66, 6, "#ff7f9c", 4) + shape("M89 75H103V88H89Z", "#fff") + `<path d="M96 75V88" stroke-width="2.5"/>` + blush(70, 70, 122) + ball(62, 182, 24, "#e9e0f5", 12) + ball(156, 178, 28, "#e9e0f5", 13, 14) },
-  S: { word: "snake", color: "#69c24e", stripes: ["#2f8a3c", 11, 23], joke: "Hiss! Tickle, tickle!",
+  S: { word: tr("snake", "serpiente"), color: "#69c24e", stripes: ["#2f8a3c", 11, 23], joke: tr("Hiss! Tickle, tickle!", "¡Sss! ¡Cosquillas, cosquillas!"),
     back: tube("M172 60Q188 62 194 54M184 60Q192 66 198 70", "#ff5f7e", 1) + tube("M54 146Q44 118 22 124", "#69c24e", 12),
     front: ball(148, 50, 33, "#7fd662", 26) + eye(137, 40, 12, 3, 1) + eye(163, 40, 12, 1, 1) + `<path d="M130 60Q150 74 174 58" fill="none"/>` + blush(126, 54, 176) },
-  T: { word: "tiger", color: "#ff9a3c", stripes: [INK, 8, 18], joke: "Grr! I can stretch!",
+  T: { word: tr("tiger", "tigre"), color: "#ff9a3c", stripes: [INK, 8, 18], joke: tr("Grr! I can stretch!", "¡Grrr! ¡Mira cómo me estiro!"),
     back: tube("M104 150Q160 164 158 112", "#ff9a3c", 12) + ball(72, 8, 14, "#ff9a3c") + ball(128, 8, 14, "#ff9a3c"),
     front: ball(38, 30, 18, "#ffc385") + ball(162, 30, 18, "#ffc385") + ball(100, 36, 40, "#ffab57", 36) + `<path d="M100 2V16M88 5L91 16M112 5L109 16M62 34H74M138 34H126M64 46H74M136 46H126" stroke-width="5"/>` + ball(100, 52, 20, "#fff", 14) + eye(85, 32, 10, 1, 1) + eye(115, 32, 10, -1, 1) + shape("M94 44H106L100 51Z", "#ff6f91") + smile(100, 54, 9, 4) + ball(82, 182, 17, "#ffc385", 11) + ball(118, 182, 17, "#ffc385", 11) },
-  U: { word: "unicorn", color: "#f7edff", joke: "My hair is a rainbow!",
+  U: { word: tr("unicorn", "unicornio"), color: "#f7edff", joke: tr("My hair is a rainbow!", "¡Mi pelo es un arcoíris!"),
     back: tube("M152 24Q196 14 190 70", "#ff7fb0", 9) + tube("M152 34Q182 32 176 84", "#ffd23f", 9) + tube("M150 44Q168 50 162 92", "#6cc6f5", 9),
     front: tube("M70 8Q90 30 76 56", "#ff7fb0", 9) + tube("M68 40Q88 60 74 84", "#6cc6f5", 9) + shape("M44 6L48 -24L62 4Z", "#ffc93c") + ball(48, 30, 28, "#fff", 26) + ball(26, 44, 20, "#ffd9e8", 15, -14) + eye(48, 24, 10, -2, 1) + `<circle cx="16" cy="42" r="2.5" fill="${INK}"/>` + smile(26, 50, 8, 3) + shape("M68 166H92V188H68ZM110 166H134V188H110Z", "#c79af0") },
   V: { word: "vulture", color: "#6f5a8c", joke: "Flap, flap! No hair!",
@@ -258,7 +271,7 @@ const ANIMALS = {
   X: { word: "fox", at: 2, color: "#f07a2e", joke: "X is at the end of fox!",
     back: shape("M54 160Q18 176 6 136Q0 108 18 98Q24 128 60 148Z", "#f07a2e") + shape("M18 98Q0 108 5 130Q18 134 25 122Q18 108 18 98Z", "#fff"),
     front: ball(50, 30, 16, "#6b3418") + ball(150, 30, 16, "#6b3418") + boot(50, 178, "#6b3418") + boot(150, 178, "#6b3418") + shape("M60 78L56 32L86 54Z", "#f07a2e") + shape("M140 78L144 32L114 54Z", "#f07a2e") + shape("M100 48Q146 48 144 84Q132 104 100 128Q68 104 56 84Q54 48 100 48Z", "#ff9145") + shape("M57 86Q80 82 100 102Q120 82 143 86Q132 104 100 128Q68 104 57 86Z", "#fff") + eye(82, 74, 9, 1, 1) + eye(118, 74, 9, -1, 1) + ball(100, 104, 8, INK, 6) + smile(100, 112, 7, 3) },
-  Y: { word: "yak", color: "#7d5234", joke: "I can not see! Too much hair!",
+  Y: { word: "yak", color: "#7d5234", joke: tr("I can not see! Too much hair!", "¡No veo nada! ¡Tengo mucho pelo!"),
     back: "",
     front: tube("M50 30Q34 12 44 -8", "#f3e3c0", 15) + tube("M150 30Q166 12 156 -8", "#f3e3c0", 15) + ball(58, 88, 17, "#7d5234", 9, 18) + ball(142, 88, 17, "#7d5234", 9, -18) + ball(100, 96, 36, "#94653f", 38) + ball(100, 116, 23, "#e3bd95", 16) + ball(92, 113, 3, INK, 4) + ball(108, 113, 3, INK, 4) + smile(100, 121, 9, 4) + shape("M64 92Q62 48 100 50Q138 48 136 92L126 82L120 100L110 84L100 104L90 84L80 100L74 82Z", "#5d3a22") + shape("M76 158L70 184L84 178L92 190L100 178L110 190L118 178L130 184L124 158Z", "#5d3a22") },
   Z: { word: "zebra", color: "#fff", stripes: [INK, 11, 17], joke: "I wear my pyjamas!",
@@ -266,10 +279,69 @@ const ANIMALS = {
     front: tube("M66 0Q92 8 94 34", INK, 8) + shape("M44 6L50 -18L64 6Z", "#fff") + ball(50, 28, 29, "#fff", 26) + ball(25, 42, 20, "#8d8798", 15, -14) + eye(50, 22, 10, -2, 1) + `<circle cx="15" cy="40" r="2.5" fill="${INK}"/>` + smile(25, 48, 8, 3) + shape("M42 176H74V196H42ZM128 176H160V196H128Z", "#5c5470") },
 };
 
+/* Spanish has one more letter, and most animals start with another letter there. */
+if (spanish) {
+  BIG["Ñ"] = ["M55 170V82L145 170V82", "M66 24C78 6 92 10 102 18S124 28 137 10"];
+  LITTLE["ñ"] = ["M58 75V165", "M58 115A40 40 0 0 1 138 115V165", "M62 28C74 10 88 14 98 21S122 32 135 14"];
+  Object.assign(ANIMALS, {
+    A: { word: "araña", color: "#7b5cc4", joke: "¡Tengo ocho patas!",
+      back: [[70, -34, -20], [84, -44, 8], [100, -48, 34], [116, -42, 60]].map(([y, x, up]) => tube(`M78 ${y}Q${40 + x / 2} ${y - 46 + up / 2} ${54 + x} ${y + up}`, INK, 1) + tube(`M122 ${y}Q${160 - x / 2} ${y - 46 + up / 2} ${146 - x} ${y + up}`, INK, 1)).join(""),
+      front: ball(100, 34, 36, "#9478d8", 33) + eye(85, 32, 12, 2, 1) + eye(115, 32, 12, -2, 1) + eye(92, 12, 6, 1, 1) + eye(108, 12, 6, -1, 1) + laugh(100, 46, 10, 11) + blush(72, 46, 128) + ball(45, 178, 16, "#9478d8", 11) + ball(155, 178, 16, "#9478d8", 11) },
+    B: { word: "ballena", color: "#4b8fd8", joke: "¡Chof! ¡Echo agua!",
+      back: ball(96, 134, 30, "#dcefff") + tube("M96 26V2Q96 -14 78 -14M96 2Q96 -14 114 -14", "#8fd8ff", 5) + shape("M136 168Q168 170 172 144Q152 142 156 122Q180 116 186 136Q200 122 210 142Q204 160 186 154Q184 190 140 186Z", "#4b8fd8"),
+      front: ball(94, 60, 42, "#6aa8ea", 36) + ball(94, 78, 30, "#dcefff", 16) + eye(74, 50, 9, 1, 1) + eye(114, 50, 9, -1, 1) + smile(94, 74, 14, 6) + blush(62, 66, 126) + ball(66, -10, 6, "#8fd8ff", 8, 30) + ball(126, -10, 6, "#8fd8ff", 8, -30) + ball(40, 122, 12, "#6aa8ea", 22, 40) },
+    C: { word: "conejo", color: "#d9cdea", joke: "¡Salta, salta! ¡Qué orejas!",
+      back: ball(136, 4, 12, "#d9cdea", 30, -12) + ball(170, 6, 12, "#d9cdea", 30, 14) + ball(136, 2, 5, "#ffb3c8", 19, -12) + ball(170, 4, 5, "#ffb3c8", 19, 14) + ball(28, 128, 15, "#fff"),
+      front: ball(152, 54, 35, "#e9e0f5", 31) + eye(139, 47, 9, 1, 1) + eye(165, 47, 9, -1, 1) + ball(152, 58, 6, "#ff7f9c", 4) + shape("M145 67H159V80H145Z", "#fff") + `<path d="M152 67V80" stroke-width="2.5"/>` + blush(128, 62, 176) + ball(76, 178, 22, "#e9e0f5", 12) + ball(126, 180, 22, "#e9e0f5", 12) },
+    D: { word: "dinosaurio", color: "#58b368", joke: "¡Grrr! ¡Uy! ¡Perdón!",
+      back: ball(96, 104, 48, "#e8f7c9", 56) + [[104, 14, 10], [140, 34, 38], [166, 68, 66], [174, 106, 94], [160, 144, 124]].map(([x, y, turn]) => `<path d="M-15 8L0 -20L15 8Z" transform="translate(${x} ${y}) rotate(${turn})" fill="#ffb03c"/>`).join("") + shape("M62 150Q20 156 4 128Q0 176 62 188Z", "#58b368"),
+      front: ball(60, 44, 40, "#74c982", 32) + ball(40, 56, 27, "#8ad896", 19) + eye(62, 30, 11, -2, 1) + ball(28, 50, 2.5, INK) + ball(38, 48, 2.5, INK) + `<path d="M18 62Q40 76 66 62" fill="none"/>` + shape("M28 67L33 76L38 69ZM46 69L51 77L56 66Z", "#fff") + ball(62, 184, 18, "#74c982", 11) + ball(104, 184, 18, "#74c982", 11) },
+    F: { word: "foca", color: "#8094b4", joke: "¡Au, au! ¡Mira mi pelota!",
+      back: shape("M64 166Q24 158 10 186Q34 196 62 186Q90 198 112 186Q98 160 64 166Z", "#6a7ea0"),
+      front: ball(66, 44, 38, "#9bafd0", 34) + eye(52, 38, 10, 1, 1) + eye(82, 38, 10, -1, 1) + ball(67, 54, 17, "#dbe5f5", 11) + ball(67, 48, 7, INK, 5) + smile(67, 56, 7, 4) + `<path d="M50 54L28 50M50 59L30 62M84 54L106 50M84 59L104 62" stroke-width="3"/>` + ball(138, 6, 22, "#ff5f7e") + `<path d="M119 -4Q138 12 158 -2M138 -16Q130 6 140 28" fill="none" stroke="#fff" stroke-width="5"/>` + ball(132, 104, 20, "#9bafd0", 11, 24) },
+    G: { word: "gato", color: "#f2a34a", joke: "¡Miau! ¡Hazme cosquillas!",
+      back: tube("M44 80Q14 76 20 44", "#f2a34a", 13),
+      front: shape("M124 42L122 6L146 22Z", "#f2a34a") + shape("M178 42L182 6L158 22Z", "#f2a34a") + ball(151, 50, 34, "#ffc07a", 30) + `<path d="M151 21V34M141 23L143 34M161 23L159 34" stroke="#b86a1c" stroke-width="4"/>` + eye(139, 46, 9, 1, 1) + eye(163, 46, 9, -1, 1) + shape("M146 57H156L151 63Z", "#ff6f91") + smile(145, 64, 6, 4) + smile(157, 64, 6, 4) + `<path d="M126 57L104 53M126 64L106 69M176 57L198 53M176 64L196 69" stroke-width="3"/>` + ball(84, 178, 16, "#ffc07a", 11) + ball(122, 178, 16, "#ffc07a", 11) },
+    H: { word: "hipopótamo", color: "#9d8ad0", joke: "¡Ñam! ¡Qué boca tan grande!",
+      back: ball(64, 30, 13, "#9d8ad0") + ball(136, 30, 13, "#9d8ad0") + tube("M150 130Q178 132 176 112", "#9d8ad0", 5),
+      front: ball(64, 30, 6, "#ffb3c8") + ball(136, 30, 6, "#ffb3c8") + ball(100, 62, 42, "#b3a2e0", 38) + eye(84, 44, 11, 2, 1) + eye(116, 44, 11, -2, 1) + ball(100, 92, 50, "#c6b8ec", 30) + ball(82, 78, 5, INK, 4) + ball(118, 78, 5, INK, 4) + shape("M68 94Q100 104 132 94Q126 120 100 120Q74 120 68 94Z", "#8c2f45") + shape("M78 97V108H90V100ZM122 97V108H110V100Z", "#fff") + shape("M36 164H74V188H36Z", "#7d69b5") + shape("M126 164H164V188H126Z", "#7d69b5") },
+    J: { word: "jirafa", color: "#ffcb45", joke: "¡Veo todo desde aquí arriba!",
+      back: tube("M54 116Q34 110 34 92", "#ffcb45", 5) + ball(33, 84, 9, "#a8642c", 13),
+      front: `<g fill="#c47a34" stroke="none">${ball(128, 72, 8, "#c47a34", 10)}${ball(142, 96, 8, "#c47a34", 10)}${ball(126, 122, 9, "#c47a34", 9)}${ball(114, 152, 9, "#c47a34", 8)}${ball(88, 158, 9, "#c47a34", 8)}${ball(62, 142, 8, "#c47a34", 8)}</g>` + tube("M126 2V-14M146 2V-14", "#a8642c", 3) + ball(126, -18, 6, "#a8642c") + ball(146, -18, 6, "#a8642c") + ball(104, 14, 16, "#ffcb45", 8, 18) + ball(138, 24, 31, "#ffda75", 27) + ball(160, 38, 23, "#fff0c4", 16, 10) + eye(128, 16, 10, 2, 1) + eye(152, 14, 10, 2, 1) + `<circle cx="164" cy="33" r="2.5" fill="${INK}"/><circle cx="174" cy="35" r="2.5" fill="${INK}"/>` + smile(162, 42, 10, 4) },
+    "Ñ": { word: "ñu", color: "#8a7566", joke: "¡Muu! ¡Mira mis cuernos!",
+      back: tube("M136 82Q112 82 114 62", "#f3e3c0", 8) + tube("M166 82Q192 82 190 58", "#f3e3c0", 8) + tube("M52 150Q18 150 16 122", "#8a7566", 5) + ball(15, 114, 8, INK, 12),
+      front: `<g transform="translate(0 8)">` + ball(122, 90, 14, "#8a7566", 8, 16) + ball(180, 90, 14, "#8a7566", 8, -16) + shape("M136 122L142 158L151 146L160 158L166 122Z", "#4d3d33") + ball(151, 100, 25, "#a08a79", 34) + shape("M130 76Q151 54 172 76L162 84L151 74L140 84Z", "#4d3d33") + eye(141, 92, 8, 1, 1) + eye(161, 92, 8, -1, 1) + ball(151, 121, 17, "#d8c4b2", 12) + ball(145, 118, 2.5, INK, 3.5) + ball(157, 118, 2.5, INK, 3.5) + smile(151, 124, 6, 3) + `</g>` + shape("M38 166H72V188H38Z", "#4d3d33") + shape("M128 168H162V190H128Z", "#4d3d33") },
+    O: { word: "oso", color: "#a8703f", joke: "¡Tengo una barriga muy grande!",
+      back: ball(100, 104, 48, "#f3d9ac", 54) + ball(64, 14, 16, "#a8703f") + ball(136, 14, 16, "#a8703f"),
+      front: ball(64, 14, 8, "#f0a9a0") + ball(136, 14, 8, "#f0a9a0") + ball(100, 50, 43, "#b97f4c", 38) + ball(100, 64, 21, "#f3d9ac", 15) + eye(84, 40, 9, 1, 1) + eye(116, 40, 9, -1, 1) + ball(100, 57, 8, INK, 5) + smile(100, 66, 8, 4) + `<circle cx="100" cy="130" r="3" fill="${INK}"/>` + ball(66, 182, 19, "#8a5830", 12) + ball(134, 182, 19, "#8a5830", 12) },
+    P: { word: "perro", color: "#d99a4e", joke: "¡Guau! ¡Mira mi lengua!",
+      back: tube("M46 140Q14 138 18 104", "#d99a4e", 11),
+      front: ball(102, 62, 41, "#e6ab60", 38) + ball(64, 66, 14, "#8a5a30", 30, 10) + ball(141, 66, 14, "#8a5a30", 30, -10) + eye(88, 52, 10, 1, 1) + eye(116, 52, 10, -1, 1) + ball(102, 68, 10, INK, 7) + shape("M92 80H112V96Q102 112 92 96Z", "#ff7f9c") + ball(64, 180, 22, "#e6ab60", 12) },
+    Q: { word: "quetzal", color: "#2fae74", joke: "¡Mira mi cola tan larga!",
+      back: ball(100, 116, 46, "#f0524f", 42) + tube("M150 164Q196 176 202 116", "#2fae74", 7) + tube("M146 172Q188 196 208 150", "#4bc4e0", 7) + tube("M84 10Q80 -8 66 -10M100 4Q100 -14 96 -22M116 10Q122 -6 136 -8", "#2fae74", 5),
+      front: ball(100, 58, 41, "#48c78d", 38) + eye(83, 52, 12, 2, 1) + eye(117, 52, 12, -2, 1) + shape("M88 64H112Q110 80 100 86Q90 80 88 64Z", "#ffc93c") + blush(68, 70, 132) + ball(38, 110, 14, "#1f8f5c", 34, 12) + ball(162, 104, 14, "#1f8f5c", 34, -12) + `<path d="M84 122q8 8 16 0M100 122q8 8 16 0M92 136q8 8 16 0" fill="none" stroke="#fff"/>` },
+    R: { word: "rana", color: "#5cb84e", joke: "¡Ñam! ¡Me como una mosca!",
+      back: tube("M136 52Q180 40 188 78", "#ff6f91", 9) + ball(192, 90, 9, INK) + ball(184, 78, 9, "#dff4ff", 6, 40) + ball(201, 78, 9, "#dff4ff", 6, -40),
+      front: ball(100, 62, 44, "#6dc85d", 33) + ball(72, 22, 20, "#6dc85d") + ball(126, 22, 20, "#6dc85d") + eye(72, 20, 14, 3, 2) + eye(126, 20, 14, 3, 2) + `<path d="M66 60Q100 88 138 58" fill="none" stroke-width="5"/>` + blush(68, 54, 132) + shape("M60 166L22 190H96Z", "#7ed06c") + shape("M150 164L114 190H190Z", "#7ed06c") },
+    V: { word: "vaca", color: "#fff", stripes: ["#5a4a66", 15, 41], joke: "¡Muu! ¿Me das hierba?",
+      back: tube("M70 30Q58 18 62 0", "#f3e3c0", 7) + tube("M130 30Q142 18 138 0", "#f3e3c0", 7) + tube("M118 150Q150 160 158 130", "#fff", 5) + ball(159, 122, 8, "#5a4a66", 12),
+      front: ball(54, 48, 19, "#5a4a66", 10, 14) + ball(146, 48, 19, "#fff", 10, -14) + ball(100, 58, 39, "#fff", 40) + shape("M62 50Q64 20 94 20Q100 54 80 68Q64 66 62 50Z", "#5a4a66") + eye(83, 46, 10, 1, 1) + eye(117, 46, 10, -1, 1) + ball(100, 82, 32, "#ffb3c4", 20) + ball(90, 77, 3, INK, 5) + ball(110, 77, 3, INK, 5) + smile(100, 88, 11, 4) + tube("M84 108Q100 118 116 108", "#e8416f", 3) + shape("M90 116H110L116 136H84Z", "#ffd23f") + ball(100, 139, 5, "#d99a1e") },
+    W: { word: "wombat", color: "#a08468", joke: "¡Me gusta dormir!",
+      back: ball(68, 26, 14, "#a08468") + ball(132, 26, 14, "#a08468"),
+      front: ball(68, 26, 6, "#ffb9cb") + ball(132, 26, 6, "#ffb9cb") + ball(100, 60, 44, "#b89a7c", 38) + `<path d="M76 52q8 8 16 0M108 52q8 8 16 0" fill="none" stroke-width="5"/>` + ball(100, 68, 15, "#4a3a30", 11) + smile(100, 82, 9, 4) + blush(70, 72, 130) + ball(66, 176, 20, "#b89a7c", 12) + ball(134, 176, 20, "#b89a7c", 12) + `<path d="M150 4h16l-16 16h16M174 -20h12l-12 12h12" fill="none"/>` },
+    X: { word: "bóxer", at: 2, color: "#cf9152", joke: "¡La X está en medio de bóxer!",
+      back: shape("M62 74L50 46L88 52Z", "#6b3f1d") + shape("M138 74L150 46L112 52Z", "#6b3f1d"),
+      front: ball(46, 26, 24, "#e8353f", 22) + ball(154, 26, 24, "#e8353f", 22) + ball(62, 40, 8, "#e8353f", 11, 40) + ball(138, 40, 8, "#e8353f", 11, -40) + `<path d="M30 40L42 50M170 40L158 50" stroke="#fff" stroke-width="6"/>` + boot(50, 178, "#3c8be0") + boot(150, 178, "#3c8be0") + ball(100, 86, 42, "#dda669", 38) + eye(84, 76, 10, 1, 1) + eye(116, 76, 10, -1, 1) + shape("M100 88Q128 86 130 106Q124 126 100 114Q76 126 70 106Q72 86 100 88Z", "#5a3a24") + ball(100, 92, 9, INK, 6) + shape("M92 112H108V122Q100 132 92 122Z", "#ff7f9c") },
+    Z: { word: "zorro", color: "#f07a2e", joke: "¡Mira mi cola suave!",
+      back: tube("M140 166Q190 170 186 128", "#f07a2e", 20) + ball(185, 116, 13, "#fff", 17),
+      front: `<g transform="translate(-28 -42) scale(.84)">` + shape("M60 78L56 32L86 54Z", "#f07a2e") + shape("M140 78L144 32L114 54Z", "#f07a2e") + shape("M100 48Q146 48 144 84Q132 104 100 128Q68 104 56 84Q54 48 100 48Z", "#ff9145") + shape("M57 86Q80 82 100 102Q120 82 143 86Q132 104 100 128Q68 104 57 86Z", "#fff") + eye(82, 74, 9, 1, 1) + eye(118, 74, 9, -1, 1) + ball(100, 104, 8, INK, 6) + smile(100, 112, 7, 3) + `</g>` + shape("M42 176H74V196H42ZM128 176H160V196H128Z", "#6b3418") },
+  });
+}
+
 /* The baby has the colour of its mother. These are the places for its face. */
 const FACE = {
   a: [100, 78], b: [104, 80], c: [92, 78], d: [98, 80], e: [98, 78], f: [104, 26], g: [100, 78], h: [100, 82], i: [100, 94], j: [115, 94], k: [62, 40], l: [100, 40], m: [100, 86],
-  n: [100, 82], o: [100, 78], p: [104, 80], q: [98, 80], r: [80, 92], s: [98, 78], t: [95, 50], u: [58, 86], v: [100, 140], w: [100, 100], x: [100, 118], y: [98, 146], z: [100, 78],
+  n: [100, 82], ...tr({}, { "ñ": [100, 92] }), o: [100, 78], p: [104, 80], q: [98, 80], r: [80, 92], s: [98, 78], t: [95, 50], u: [58, 86], v: [100, 140], w: [100, 100], x: [100, 118], y: [98, 146], z: [100, 78],
 };
 const line = (id, color, w, extra = "") => `<path d="${strokesOf(id).join("")}" fill="none" stroke="${color}" stroke-width="${w}" ${extra}/>`;
 const pen = 'stroke-linejoin="round" stroke-linecap="round"';
@@ -289,7 +361,7 @@ function animal(id) {
   return `<g ${pen} stroke="${INK}" stroke-width="4">${back}${line(id, INK, w + 8)}${line(id, a.color, w)}${dash}${front}</g>`;
 }
 const animalPicture = (id) => frame(animal(id), isBig(id) ? SMALL_BOX : BABY_BOX);
-const letterPicture = (id, color = INK) => frame(`<g ${pen}>${line(id, color, 30)}</g>`, isBig(id) ? "0 0 200 200" : "0 -10 200 260");
+const letterPicture = (id, color = INK) => frame(`<g ${pen}>${line(id, color, 30)}</g>`, id === "Ñ" ? "-10 -20 220 212" : isBig(id) ? "0 0 200 200" : "0 -10 200 260");
 
 /* Blot, the snail with a pot of paint for a shell. */
 const blot = (paint = "#ff7f9c") => `<g ${pen} stroke="${INK}" stroke-width="3">
@@ -310,28 +382,28 @@ const bush = `<svg viewBox="0 0 420 220" aria-hidden="true"><g stroke="${INK}" s
    near: how far from the road the mouse can be. wide: how wide the road looks. */
 const _ = null;
 const CHAPTERS = [
-  { name: "Muddy letters", body: "mud", way: "rub", near: 27, wide: 40, letters: [..."LTIHEF"],
-    story: "Oh no! The letters are muddy! Rub, rub, rub!", line: (l) => `This is ${l}. Rub off the mud!`, end: "Hooray! All the animals are clean!",
+  { name: tr("Muddy letters", "Letras con barro"), body: "mud", way: "rub", near: 27, wide: 40, letters: [..."LTIHEF"],
+    story: tr("Oh no! The letters are muddy! Rub, rub, rub!", "¡Oh, no! ¡Las letras tienen barro! ¡Frota, frota, frota!"), line: (l) => tr(`This is ${l}. Rub off the mud!`, `Esta es la ${l}. ¡Quita el barro!`), end: tr("Hooray! All the animals are clean!", "¡Bien! ¡Todos los animales están limpios!"),
     tune: { beat: 0.2, bar: 8, volume: 0.32, voice: "wood", minor: [], low: [0, 4], chord: [2, 6], bass: [0, 5, 7, 0, 5, 0, 7, 0],
       notes: [0, _, 4, _, 7, _, 4, _, 9, _, 5, _, 9, _, 12, _, 11, _, 7, _, 2, _, 7, _, 4, _, _, _, 0, _, _, _,
         5, 5, _, 9, 12, _, 9, _, 7, 7, _, 4, 7, _, _, _, 11, _, 14, _, 11, 9, 7, _, 12, _, 7, _, 12, _, _, _] } },
-  { name: "Strawberry road", body: "road", way: "follow", near: 46, wide: 56, food: berry, letters: [..."COUJSDP"],
-    story: "This is Blot the snail. Blot wants strawberries!", line: (l) => `This is ${l}. Help Blot eat!`, end: "Hooray! Blot is full!",
+  { name: tr("Strawberry road", "El camino de fresas"), body: "road", way: "follow", near: 46, wide: 56, food: berry, letters: [..."COUJSDP"],
+    story: tr("This is Blot the snail. Blot wants strawberries!", "¡Este es Pinto, el caracol! ¡Pinto quiere fresas!"), line: (l) => tr(`This is ${l}. Help Blot eat!`, `Esta es la ${l}. ¡Ayuda a Pinto a comer!`), end: tr("Hooray! Blot is full!", "¡Bien! ¡Pinto está lleno!"),
     tune: { beat: 0.19, bar: 6, volume: 0.24, voice: "pluck", minor: [], low: [0, 3], chord: [2, 5], bass: [7, 2, 0, 7, 0, 7, 2, 7],
       notes: [14, _, 11, 7, _, 11, 9, _, 14, 18, _, _, 16, _, 12, 7, _, 12, 14, _, _, 11, _, _,
         12, _, 16, 19, _, 16, 14, _, 11, 14, _, _, 18, _, 14, 9, _, 14, 7, _, 11, 7, _, _] } },
-  { name: "Night stars", body: "night", way: "stars", near: 30, wide: 40, letters: [..."VXZNMW"],
-    story: "It is night. The animals are in the stars!", line: (l) => `This is ${l}. Touch the big star!`, end: "Hooray! The sky is full of animals!",
+  { name: tr("Night stars", "Estrellas de noche"), body: "night", way: "stars", near: 30, wide: 40, letters: [..."VXZNMW"],
+    story: tr("It is night. The animals are in the stars!", "Es de noche. ¡Los animales están en las estrellas!"), line: (l) => tr(`This is ${l}. Touch the big star!`, `Esta es la ${l}. ¡Toca la estrella grande!`), end: tr("Hooray! The sky is full of animals!", "¡Bien! ¡El cielo está lleno de animales!"),
     tune: { beat: 0.29, bar: 8, volume: 0.3, voice: "bell", minor: [2, 9], low: [0], chord: [3, 6], bass: [5, 2, 10, 0, 5, 9, 0, 5],
       notes: [9, _, _, 12, _, _, 17, _, 14, _, _, _, 9, _, _, _, 14, _, _, 17, _, _, 14, _, 12, _, _, _, 7, _, _, _,
         17, _, _, 16, _, _, 12, _, 9, _, _, _, 12, _, _, _, 16, _, 14, _, 12, _, 7, _, 5, _, _, _, _, _, _, _] } },
-  { name: "Who is in the bush?", body: "bush", way: "find", near: 40, wide: 46, food: acorn, letters: [..."AYKBRGQ"],
-    story: "The animals hide! Who is in the bush?", line: (l) => `Find the letter ${l}!`, end: "Hooray! You found all the animals!",
+  { name: tr("Who is in the bush?", "¿Quién hay en el arbusto?"), body: "bush", way: "find", near: 40, wide: 46, food: acorn, letters: [...tr("AYKBRGQ", "AYKBRÑGQ")],
+    story: tr("The animals hide! Who is in the bush?", "¡Los animales se esconden! ¿Quién hay en el arbusto?"), line: (l) => tr(`Find the letter ${l}!`, `¡Busca la letra ${l}!`), end: tr("Hooray! You found all the animals!", "¡Bien! ¡Has encontrado todos los animales!"),
     tune: { beat: 0.2, bar: 8, volume: 0.26, voice: "pluck", minor: [9, 2], low: [0, 4], chord: [6], bass: [9, 9, 2, 4, 9, 5, 4, 9],
       notes: [9, _, _, 12, _, _, 11, 9, 16, _, _, _, _, _, _, _, 14, _, _, 17, _, _, 16, 14, 11, _, _, _, 8, _, _, _,
         9, _, 12, _, 16, _, 12, _, 17, _, _, 16, _, _, 12, _, 11, _, 14, _, 11, _, 8, _, 9, _, _, _, 9, _, _, _] } },
-  { name: "Baby letters", body: "baby", way: "watch", near: 36, wide: 38, letters: [..."coilvutxszwakemnrpbdhqgyfj"],
-    story: "The big letters have babies!", line: (l) => `This is little ${l.toUpperCase()}. Watch Blot!`, end: "Hooray! You know all the letters!",
+  { name: tr("Baby letters", "Letras bebé"), body: "baby", way: "watch", near: 36, wide: 38, letters: [...tr("coilvutxszwakemnrpbdhqgyfj", "coilvutxszwakemnñrpbdhqgyfj")],
+    story: tr("The big letters have babies!", "¡Las letras grandes tienen bebés!"), line: (l) => tr(`This is little ${l.toUpperCase()}. Watch Blot!`, `Esta es la ${l.toUpperCase()} pequeña. ¡Mira a Pinto!`), end: tr("Hooray! You know all the letters!", "¡Bien! ¡Ya sabes todas las letras!"),
     tune: { beat: 0.22, bar: 6, volume: 0.26, voice: "box", minor: [], low: [0], chord: [2, 4], bass: [2, 9, 7, 2, 7, 2, 9, 2],
       notes: [14, _, 18, _, 21, _, 16, _, _, _, 13, _, 14, _, 19, _, 14, _, 18, _, _, _, _, _,
         19, _, 16, _, 14, _, 18, _, 14, _, 9, _, 16, _, 13, _, 16, _, 14, _, _, _, _, _] } },
@@ -344,7 +416,7 @@ let save = fresh();
 /* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[A-Za-z]$/.test(d)))] : [];
+  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[A-Za-zÑñ]$/.test(d)))] : [];
   s.musicOff = s.musicOff === true;
   return s;
 }
@@ -399,7 +471,7 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+  subtitlesButton.innerHTML = `💬 <span>${tr("Subtitles", "Subtítulos")} </span>${on ? tr("on", "sí") : tr("off", "no")}`;
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -429,8 +501,9 @@ function say(text) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = speechSynthesis.getVoices();
-  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB";
+  const lang = tr("en-GB", "es-ES");
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
+  u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.8;
   /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
@@ -444,6 +517,7 @@ function say(text) {
   voiceUntil = performance.now() + 1500 + text.length * 120;
   speechSynthesis.speak(u);
 }
+$("again").setAttribute("aria-label", tr("Say again", "Repetir"));
 $("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
 
 let audio;
@@ -525,7 +599,7 @@ function wakeMusic() {
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
-const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+const labelMusic = () => { $("music").textContent = !save.musicOff ? tr("🎵 Music on", "🎵 Música: sí") : tr("🔇 Music off", "🔇 Música: no"); };
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
@@ -544,6 +618,13 @@ function show(name, html) {
   voiceUntil = 0;
   window.scrollTo(0, 0);
 }
+
+/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
+document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
+document.getElementById("go-back").addEventListener("click", () => {
+  if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
+  else home();
+});
 const on = (id, fn) => $(id).addEventListener("click", fn);
 
 /* The little pictures on the first screen show what to do in each chapter. */
@@ -557,29 +638,27 @@ function doorPicture(c) {
 }
 
 function home() {
-  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><button class="grey small" id="grown">Grown-ups</button></div>
-    <div class="top"><svg viewBox="-42 -46 96 72" width="130" height="98" aria-hidden="true">${blot()}</svg><h1>Letter Animals</h1>
-      <button id="zoo">${animalPicture("L")}My zoo: ${save.done.filter(isBig).length}</button></div>
+  show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
+    <div class="top"><svg viewBox="-42 -46 96 72" width="130" height="98" aria-hidden="true">${blot()}</svg><h1>${tr("Letter Animals", "Letras animales")}</h1>
+      <button id="zoo">${tr(`${animalPicture("L")}My zoo: ${save.done.filter((l) => BIG[l]).length}`, `${animalPicture("L")}Mi zoo: ${save.done.filter((l) => BIG[l]).length}`)}</button></div>
     <div class="doors">${CHAPTERS.map((c, ch) => {
       const n = c.letters.filter(has).length;
-      return `<button class="door ${c.body}" data-ch="${ch}">${doorPicture(c)}${c.name}<br><small>${n === c.letters.length ? "⭐" : `${n} of ${c.letters.length}`}</small></button>`;
+      return `<button class="door ${c.body}" data-ch="${ch}">${doorPicture(c)}${c.name}<br><small>${n === c.letters.length ? "⭐" : tr(`${n} of ${c.letters.length}`, `${n} de ${c.letters.length}`)}</small></button>`;
     }).join("")}</div></div>`);
   for (const b of app.querySelectorAll("[data-ch]")) b.addEventListener("click", () => {
     const c = CHAPTERS[Number(b.dataset.ch)];
     play(c.letters.find((l) => !has(l)) || c.letters[0], true);
   });
-  on("games", () => { location.href = "../../"; });
   on("grown", grownUps);
   on("zoo", zoo);
-  say("Hello! I am Blot. Pick a picture!");
+  say(tr("Hello! I am Blot. Pick a picture!", "¡Hola! Soy Pinto. ¡Elige un dibujo!"));
 }
 
 /* All the animals. A grey letter is an animal to find. */
 function zoo() {
-  const all = Object.keys(ANIMALS);
-  show("zoo", `<div class="panel"><div class="bar"><button class="blue" id="home" aria-label="Home">🏠</button><h1>My zoo</h1><b>${all.filter(has).length} of ${all.length}</b></div>
+  const all = Object.keys(ANIMALS).sort((a, b) => a.localeCompare(b, "es"));   // Ñ goes after N
+  show("zoo", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("My zoo", "Mi zoo")}</h1><b>${tr(`${all.filter(has).length} of ${all.length}`, `${all.filter(has).length} de ${all.length}`)}</b></div>
     <div class="cages">${all.map((l) => `<button class="cage ${has(l) ? "" : "empty"}" data-letter="${l}" aria-label="${has(l) ? ANIMALS[l].word : l}">${has(l) ? animalPicture(l) + ANIMALS[l].word : letterPicture(l, "#a9a3b5")}</button>`).join("")}</div></div>`);
-  on("home", home);
   for (const b of app.querySelectorAll("[data-letter]")) b.addEventListener("click", () => {
     const l = b.dataset.letter;
     if (!has(l)) return play(l);
@@ -587,14 +666,14 @@ function zoo() {
     chime([523, 659]);
     say(hello(l));
   });
-  say("This is your zoo! Click an animal.");
+  say(tr("This is your zoo! Click an animal.", "¡Este es tu zoo! Toca un animal."));
 }
 
 /* ---------- playing ---------- */
 function hello(id) {
   const { word, joke } = ANIMALS[id.toUpperCase()], name = word[0].toUpperCase() + word.slice(1);
-  if (!isBig(id)) return `Little ${id.toUpperCase()}! Hello, baby ${word}!`;
-  return id === "X" ? `${name}! ${joke}` : `${id} is for ${word}! ${joke}`;
+  if (!isBig(id)) return tr(`Little ${id.toUpperCase()}! Hello, baby ${word}!`, `¡La ${id.toUpperCase()} pequeña! ¡Hola, ${word} bebé!`);
+  return id === "X" ? `${name}! ${joke}` : tr(`${id} is for ${word}! ${joke}`, `¡${id} de ${word}! ${joke}`);
 }
 
 /* Points on the strokes of a letter, 2 apart. */
@@ -626,7 +705,7 @@ function starsOf(d) {
   }
   return list;
 }
-const LOOKS_LIKE = { G: "CQO", Q: "OGC", R: "PBK", B: "PRD", K: "XR", Y: "VX", A: "HV" };
+const LOOKS_LIKE = { G: "CQO", Q: "OGC", R: "PBK", B: "PRD", K: "XR", Y: "VX", A: "HV", N: "Ñ", "Ñ": "NM" };
 function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -637,10 +716,9 @@ function play(id, first) {
   const ch = chapterOf(id), c = CHAPTERS[ch];
   chapterNow = ch;
   playMusic();
-  show("play", `<div class="strip ${c.letters.length > 10 ? "many" : ""}"><button class="blue small" id="home" aria-label="Home">🏠</button><div class="list">${c.letters.map((l) =>
+  show("play", `<div class="strip ${c.letters.length > 10 ? "many" : ""}"><span class="back-room"></span><div class="list">${c.letters.map((l) =>
       `<button class="pip ${has(l) ? "done" : ""} ${l === id ? "now" : ""}" data-letter="${l}" aria-label="${l}">${has(l) ? animalPicture(l) : letterPicture(l, "#8b84a0")}</button>`).join("")}</div></div>
-    <div class="stage ${c.way}" id="stage"><svg id="board" viewBox="${isBig(id) ? "-90 -28 380 226" : "-90 -14 380 258"}" aria-label="The letter ${id}"></svg></div>`);
-  on("home", home);
+    <div class="stage ${c.way}" id="stage"><svg id="board" viewBox="${isBig(id) ? "-90 -28 380 226" : "-90 -14 380 258"}" aria-label="${tr(`The letter ${id}`, `La letra ${id}`)}"></svg></div>`);
   for (const b of app.querySelectorAll("[data-letter]")) b.addEventListener("click", () => play(b.dataset.letter));
   game = { id, c, color: ANIMALS[id.toUpperCase()].color, strokes: strokesOf(id).map(pointsOf), s: 0, p: 0, seen: 0, phase: "", last: null, moved: 0, progress: performance.now(), asked: 0, eaten: 0, loose: 1 };
   if (game.color === "#fff" || id === "U") game.color = "#c79af0";
@@ -677,7 +755,7 @@ function startRub() {
   let count = 0;
   const wipe = (d) => { d.on = false; d.el.classList.add("bye"); };
   g.hint = () => { for (const d of dirty) if (d.on) d.el.firstChild.classList.add("pulse"); };
-  g.ask = "Rub, rub, rub!";
+  g.ask = tr("Rub, rub, rub!", "¡Frota, frota, frota!");
   g.touch = (x, y) => {
     place($("sponge"), { x, y });
     $("sponge").firstChild.removeAttribute("class");
@@ -698,7 +776,7 @@ function startRoad() {
     <path id="ghost" d="${starShape}" fill="#ffb400" stroke="${INK}" stroke-width="2" visibility="hidden"/><g id="snail">${blot(g.color)}</g>`;
   g.food = food;
   g.hint = () => { g.ghost = true; };
-  g.ask = "Come to Blot!";
+  g.ask = tr("Come to Blot!", "¡Ven con Pinto!");
   g.touch = follow;
   stroke(0);
 }
@@ -748,7 +826,7 @@ function startStars() {
   place($("snail"), { x: -50, y: 150 });
   wake();
   g.hint = () => {};
-  g.ask = "Touch the big star!";
+  g.ask = tr("Touch the big star!", "¡Toca la estrella grande!");
   g.touch = (x, y) => {
     if (far(stars[k], x, y) > g.c.near * g.loose) return;
     const p = stars[k];
@@ -766,7 +844,7 @@ function startFind() {
   const g = game, others = shuffle(Object.keys(BIG).filter((l) => l !== g.id && !(LOOKS_LIKE[g.id] || "").includes(l))).slice(0, 2);
   $("stage").insertAdjacentHTML("beforeend", `<div class="seek" id="find">${bush}<div class="cards">${shuffle([g.id, ...others]).map((l) => `<button data-card="${l}" aria-label="${l}">${letterPicture(l)}</button>`).join("")}</div></div>`);
   let missed = 0;
-  g.ask = `Find the letter ${g.id}!`;
+  g.ask = tr(`Find the letter ${g.id}!`, `¡Busca la letra ${g.id}!`);
   g.hint = () => app.querySelector(`[data-card="${g.id}"]`).classList.add("glow");
   for (const b of app.querySelectorAll("[data-card]")) b.addEventListener("click", () => {
     did();
@@ -774,12 +852,12 @@ function startFind() {
       $("find").remove();
       chime([523, 659, 784]);
       startRoad();
-      return say(`Yes! ${g.id}! Help Blot write it!`);
+      return say(tr(`Yes! ${g.id}! Help Blot write it!`, `¡Sí! ¡La ${g.id}! ¡Ayuda a Pinto a escribirla!`));
     }
     b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
     chime([330, 294], 0.08);
     if (++missed > 1) g.hint();
-    say(`That is ${b.dataset.card}. Find the letter ${g.id}!`);
+    say(tr(`That is ${b.dataset.card}. Find the letter ${g.id}!`, `Esa es la ${b.dataset.card}. ¡Busca la letra ${g.id}!`));
   });
 }
 
@@ -809,7 +887,7 @@ function frameLoop(now) {
       startRoad();
       g.phase = ""; g.last = null;
       did();
-      say("Now you! Help Blot write it!");
+      say(tr("Now you! Help Blot write it!", "¡Ahora tú! ¡Ayuda a Pinto a escribirla!"));
     }, 700);
   }
   if (g.phase === "pause") return;
@@ -820,7 +898,7 @@ function frameLoop(now) {
       for (const it of g.items) if (!it.gone && it.i <= g.seen + 6) { it.gone = true; it.el.setAttribute("visibility", "hidden"); if (it.isFood) ding(g.eaten++); }
       drawSnail();
     } else if (g.p === pts.length - 1) {
-      if (g.s + 1 < g.strokes.length) { stroke(g.s + 1); chime([659, 784], 0.1); did(); say("Good! Now here!"); }
+      if (g.s + 1 < g.strokes.length) { stroke(g.s + 1); chime([659, 784], 0.1); did(); say(tr("Good! Now here!", "¡Bien! ¡Ahora aquí!")); }
       else { g.touch = null; later(finish, 300); }
       return;
     }
@@ -847,7 +925,7 @@ function finish() {
   $("stage").style.touchAction = "auto";
   $("board").innerHTML = `${Array.from({ length: 30 }, (_, i) => `<rect class="bit" x="100" y="90" width="9" height="6" fill="${COLORS[i % 5]}" style="--x:${Math.round(Math.cos(i * 0.21 * 3) * (90 + i * 3))}px;--y:${Math.round(Math.sin(i * 0.21 * 3) * (70 + i * 2))}px"/>`).join("")}<g class="hop">${animal(id)}</g>`;
   const at = a.at || 0, word = `${a.word.slice(0, at)}<b>${a.word[at]}</b>${a.word.slice(at + 1)}`;
-  $("stage").insertAdjacentHTML("beforeend", `<div class="side"><div class="word">${word}</div><button class="next" id="next" aria-label="Next">➜</button><button class="blue round" id="replay" aria-label="Again">🔁</button></div>`);
+  $("stage").insertAdjacentHTML("beforeend", `<div class="side"><div class="word">${word}</div><button class="next" id="next" aria-label="${tr("Next", "Siguiente")}">➜</button><button class="blue round" id="replay" aria-label="${tr("Again", "Otra vez")}">🔁</button></div>`);
   const pip = app.querySelector(`.pip[data-letter="${id}"]`);
   pip.classList.add("done");
   pip.innerHTML = animalPicture(id);
@@ -864,7 +942,7 @@ function finish() {
 function party() {
   const c = CHAPTERS[chapterNow], more = CHAPTERS[chapterNow + 1];
   show("party", `<div class="panel"><h1>🎉 ⭐ 🎉</h1><div class="party ${c.letters.length > 10 ? "many" : ""}">${c.letters.map((l, i) => `<div class="hop" style="animation-delay:${(i % 7) * 90}ms;animation-iteration-count:14">${animalPicture(l)}</div>`).join("")}</div>
-    <div class="row">${more ? '<button class="next" id="next" aria-label="Next">➜</button>' : ""}<button class="blue round" id="home" aria-label="Home">🏠</button><button class="round" id="zoo" aria-label="My zoo">${animalPicture("L")}</button></div></div>`);
+    <div class="row">${more ? `<button class="next" id="next" aria-label="${tr("Next", "Siguiente")}">➜</button>` : ""}<button class="blue round" id="home" aria-label="${tr("Home", "Inicio")}">🏠</button><button class="round" id="zoo" aria-label="${tr("My zoo", "Mi zoo")}">${animalPicture("L")}</button></div></div>`);
   on("home", home);
   on("zoo", zoo);
   if (more) on("next", () => play(more.letters.find((l) => !has(l)) || more.letters[0], true));
@@ -873,14 +951,14 @@ function party() {
 }
 
 /* ---------- grown-ups ---------- */
-const summary = (s) => `${s.done.filter(isBig).length} of 26 big letters and ${s.done.filter((l) => !isBig(l)).length} of 26 little letters`;
+const summary = (s) => tr(`${s.done.filter((l) => BIG[l]).length} of ${Object.keys(BIG).length} big letters and ${s.done.filter((l) => LITTLE[l]).length} of ${Object.keys(LITTLE).length} little letters`, `${s.done.filter((l) => BIG[l]).length} de ${Object.keys(BIG).length} letras grandes y ${s.done.filter((l) => LITTLE[l]).length} de ${Object.keys(LITTLE).length} letras pequeñas`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
   link.download = `letter-animals-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
   link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  $("backup-note").textContent = `Backup file made: ${link.download}`;
+  $("backup-note").textContent = tr(`Backup file made: ${link.download}`, `Copia guardada: ${link.download}`);
 }
 async function loadBackup(file) {
   const note = $("backup-note");
@@ -890,37 +968,37 @@ async function loadBackup(file) {
     const data = JSON.parse(await file.text());
     if (data.game !== KEY || !data.save) throw new Error("not a backup");
     loaded = clean(data.save);
-  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
-  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  } catch (e) { note.textContent = tr("This file is not a backup of this game.", "Este archivo no es una copia de este juego."); return; }
+  note.textContent = tr(`The backup has ${summary(loaded)}. The game now has ${summary(save)}. `, `La copia tiene ${summary(loaded)}. El juego tiene ahora ${summary(save)}. `);
   const use = document.createElement("button");
   use.className = "small";
-  use.textContent = "Use the backup";
+  use.textContent = tr("Use the backup", "Usar la copia");
   use.addEventListener("click", () => {
     save = loaded; store(); labelMusic(); grownUps();
-    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+    $("backup-note").textContent = tr(`Backup loaded: ${summary(save)}.`, `Copia cargada: ${summary(save)}.`);
   });
   note.append(use);
 }
 function grownUps() {
-  show("grown", `<div class="panel"><h1>Grown-ups</h1>
-    <p>Move the mouse along the letter. You don't need to hold the button. On a touch screen, use a finger.</p>
-    <p>There is no way to lose. The pictures get harder from left to right, and all of them are open.</p>
-    <p>Progress: ${summary(save)}. It stays in this browser. Save a backup file to keep a copy.</p>
-    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+  show("grown", `<div class="panel"><h1>${tr("Grown-ups", "Para mayores")}</h1>
+    <p>${tr("Move the mouse along the letter. You don't need to hold the button. On a touch screen, use a finger.", "Mueve el ratón por la letra. No hace falta mantener pulsado el botón. En una pantalla táctil, usa un dedo.")}</p>
+    <p>${tr("There is no way to lose. The pictures get harder from left to right, and all of them are open.", "No se puede perder. Los dibujos son más difíciles de izquierda a derecha, y todos están abiertos.")}</p>
+    <p>${tr(`Progress: ${summary(save)}. It stays in this browser. Save a backup file to keep a copy.`, `Progreso: ${summary(save)}. Se queda en este navegador. Guarda una copia en un archivo para no perderlo.`)}</p>
+    <p><button class="small" id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button><button class="small" id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button><input type="file" id="file" accept=".json" hidden></p>
     <p id="backup-note" role="status"></p><p id="sound-note"></p>
-    <button class="blue" id="home">🏠 Home</button><button class="grey small" id="reset">Erase progress</button></div>`);
+    <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button><button class="grey small" id="reset">${tr("Erase progress", "Borrar el progreso")}</button></div>`);
   on("home", home);
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   /* Says why the music can or can't be heard. */
   later(() => {
-    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
-    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
+    $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
   }, 1500);
   let sure = false;
   on("reset", (e) => {
-    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    if (!sure) { sure = true; e.target.textContent = tr("Click again to erase", "Haz clic otra vez para borrar"); return; }
     save = fresh(); store(); labelMusic(); home();
   });
 }

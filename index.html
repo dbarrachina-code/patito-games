@@ -50,17 +50,28 @@
   /* How hard a game is: one to three stars. The empty ones are inside <u>. */
   .stars { margin-left: .3em; font-size: 1.4em; vertical-align: -.05em; font-style: normal; white-space: nowrap; }
   .stars u { text-decoration: none; filter: grayscale(1); opacity: .45; }
-  @media (max-width: 640px) { body { font-size: 17px; } .game + .game { margin: .6em 0 0; } }
+  #languages { position: absolute; left: .7em; top: .45em; display: flex; gap: .5em; }
+  #languages button { display: flex; align-items: center; gap: .4em; padding: .3em .7em; border: .2em solid #fff; border-radius: .8em; background: #fff; color: #1d2b4f; font: bold 1.35em/1.3 "Trebuchet MS", Verdana, sans-serif; cursor: pointer; opacity: .8; }
+  #languages button[aria-pressed=true] { border-color: #2e8b57; background: #e3f7e8; opacity: 1; }
+  #languages button:focus-visible { outline: 5px solid #ffb400; outline-offset: 2px; }
+  #languages svg { width: 1.9em; border-radius: .2em; }
+  @media (max-width: 640px) { #languages { position: static; justify-content: center; margin-bottom: .6em; } body { font-size: 17px; } .game + .game { margin: .6em 0 0; } }
   @media (prefers-reduced-motion: reduce) { a.game { transition: none; } }
 </style>
 </head>
 <body>
-<h1>Pick a game!</h1>
+<h1 data-es="¡Elige un juego!">Pick a game!</h1>
+<!-- The language of all the games. Flags are drawings, because Windows has no flag emoji. -->
+<div id="languages" role="group" aria-label="Language / Idioma">
+  <button data-lang="en" lang="en" aria-pressed="true"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#1f3f8f"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#cf2b3c" stroke-width="3"/><path d="M30 0 V40 M0 20 H60" stroke="#fff" stroke-width="13"/><path d="M30 0 V40 M0 20 H60" stroke="#cf2b3c" stroke-width="7"/></svg>English</button>
+  <button data-lang="es" lang="es" aria-pressed="false"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#c8202f"/><rect y="10" width="60" height="20" fill="#ffc72c"/></svg>Español</button>
+</div>
 <!-- One section for each kind of game. To add a game, copy an <a class="game"> and change its link, picture, name and stars.
-     One star is easy (for a child who can't read yet), two is medium, three is hard. Easy games come first. -->
+     One star is easy (for a child who can't read yet), two is medium, three is hard. Easy games come first.
+     data-es is the same text in Spanish. -->
 <main>
   <section class="numbers">
-    <h2>🔢 Numbers</h2>
+    <h2 data-es="🔢 Números">🔢 Numbers</h2>
     <a class="game" href="games/baby-math/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#ffdf94"/>
@@ -69,12 +80,12 @@
         <g transform="translate(8 104) scale(0.54)" stroke="#33254d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="42" fill="#dfa25c"/><g fill="#6b3f22" stroke="none"><circle cx="24" cy="46" r="6"/><circle cx="50" cy="18" r="6"/><circle cx="78" cy="42" r="6"/><circle cx="32" cy="74" r="6"/><circle cx="70" cy="76" r="6"/></g><circle cx="38" cy="42" r="8" fill="#fff"/><circle cx="38" cy="42" r="4" fill="#33254d" stroke="none"/><circle cx="62" cy="42" r="8" fill="#fff"/><circle cx="62" cy="42" r="4" fill="#33254d" stroke="none"/><path d="M41 58 Q50 72 59 58" fill="none"/></g><g transform="translate(64 104) scale(0.54)" stroke="#33254d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="42" fill="#dfa25c"/><g fill="#6b3f22" stroke="none"><circle cx="24" cy="46" r="6"/><circle cx="50" cy="18" r="6"/><circle cx="78" cy="42" r="6"/><circle cx="32" cy="74" r="6"/><circle cx="70" cy="76" r="6"/></g><circle cx="38" cy="42" r="8" fill="#fff"/><circle cx="38" cy="42" r="4" fill="#33254d" stroke="none"/><circle cx="62" cy="42" r="8" fill="#fff"/><circle cx="62" cy="42" r="4" fill="#33254d" stroke="none"/><path d="M41 58 Q50 72 59 58" fill="none"/></g><g transform="translate(268 102) scale(0.58)" stroke="#33254d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M28 22 H60 V56 L84 68 Q96 78 86 90 H44 Q26 86 28 66Z" fill="#46b8a6"/><path d="M28 34 H60 M28 47 H60" stroke="#fff" stroke-width="7"/><path d="M34 14 q-7 -5 0 -11 M50 14 q-7 -5 0 -11" fill="none" stroke="#7fa832" stroke-width="4"/><circle cx="42" cy="64" r="7" fill="#fff"/><circle cx="42" cy="64" r="3.5" fill="#33254d" stroke="none"/><circle cx="60" cy="68" r="7" fill="#fff"/><circle cx="60" cy="68" r="3.5" fill="#33254d" stroke="none"/><path d="M43 79 Q50 87 57 79" fill="none"/></g>
         <g transform="translate(94 2) scale(.86)"><g stroke="#33254d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 14)"><ellipse cx="70" cy="192" rx="24" ry="9" fill="#8d6bcb"/><ellipse cx="130" cy="192" rx="24" ry="9" fill="#8d6bcb"/><ellipse cx="100" cy="144" rx="62" ry="50" fill="#b497ea"/><ellipse cx="100" cy="156" rx="53" ry="34" fill="#fff1d6"/><path d="M97 160 l6 6 M103 160 l-6 6" stroke-width="2.500"/><ellipse cx="38" cy="138" rx="11" ry="22" fill="#a583e0" transform="rotate(25 38 138)"/><ellipse cx="162" cy="138" rx="11" ry="22" fill="#a583e0" transform="rotate(-25 162 138)"/><circle cx="62" cy="30" r="12" fill="#a583e0"/><circle cx="138" cy="30" r="12" fill="#a583e0"/><ellipse cx="100" cy="54" rx="45" ry="37" fill="#b497ea"/><circle cx="82" cy="44" r="11" fill="#fff"/><circle cx="83" cy="47" r="5.5" fill="#33254d" stroke="none"/><circle cx="118" cy="44" r="11" fill="#fff"/><circle cx="117" cy="47" r="5.5" fill="#33254d" stroke="none"/><ellipse cx="100" cy="76" rx="55" ry="19" fill="#cbb4f6"/><ellipse cx="80" cy="70" rx="6" ry="4" fill="#6a4aa8" stroke="none"/><ellipse cx="120" cy="70" rx="6" ry="4" fill="#6a4aa8" stroke="none"/><path d="M52 92 Q100 82 148 92 Q150 134 100 136 Q50 134 52 92Z" fill="#8c2f45"/><ellipse cx="100" cy="124" rx="26" ry="9" fill="#ff8fa3" stroke="none"/><path d="M74 90 h13 v11 h-13z M113 90 h13 v11 h-13z" fill="#fff"/><g transform="translate(100 21) scale(.8)"><path d="M-20 4 L0 -44 L20 4Z" fill="#ff5c9a"/><path d="M-14 -10 L9 -22 M-18 1 L15 -8" stroke="#ffe14d" stroke-width="5"/><circle cx="0" cy="-45" r="7" fill="#ffe14d"/></g></g></g></g>
       </svg>
-      <b>Baby Math</b>
+      <b data-es="Mates para peques">Baby Math</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Easy" title="Easy">⭐<u>⭐⭐</u></i>
     </a>
   </section>
   <section class="reading">
-    <h2>🦆 First Words</h2>
+    <h2 data-es="🦆 Primeras palabras">🦆 First Words</h2>
     <a class="game" href="games/word-match/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#d3f2d8"/>
@@ -82,12 +93,12 @@
         <rect x="146" y="62" width="94" height="66" rx="16" fill="#fff" stroke="#33294a" stroke-width="5"/><text x="193" y="110" font-family="Comic Sans MS, Trebuchet MS, Arial, sans-serif" font-size="46" font-weight="bold" text-anchor="middle" fill="#33294a">cat</text>
         <g transform="translate(248 44) scale(1.04)"><g stroke="#33294a" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"><path d="M72 82 Q98 80 90 56" fill="none" stroke="#33294a" stroke-width="10"/><path d="M72 82 Q98 80 90 56" fill="none" stroke="#8ea4c8" stroke-width="6"/><ellipse cx="50" cy="76" rx="25" ry="20" fill="#8ea4c8"/><ellipse cx="50" cy="79" rx="15" ry="14" fill="#e6edf8" stroke="none"/><ellipse cx="35" cy="93" rx="10" ry="5" fill="#8ea4c8"/><ellipse cx="65" cy="93" rx="10" ry="5" fill="#8ea4c8"/><path d="M27 74 H73 Q75 86 68 92 H58 L50 85 L42 92 H32 Q25 86 27 74Z" fill="#fff"/><g fill="#ff5c7a" stroke="none"><circle cx="36" cy="81" r="3"/><circle cx="50" cy="79" r="3"/><circle cx="64" cy="81" r="3"/></g><path d="M25 26 L23 4 L43 14Z M75 26 L77 4 L57 14Z" fill="#8ea4c8"/><ellipse cx="50" cy="36" rx="29" ry="24" fill="#8ea4c8"/><path d="M50 13 V21 M41 14 V20 M59 14 V20" stroke="#5f77a0" stroke-width="4"/><circle cx="39" cy="33" r="7" fill="#fff"/><circle cx="40" cy="33" r="3.5" fill="#33294a" stroke="none"/><circle cx="61" cy="33" r="7" fill="#fff"/><circle cx="62" cy="33" r="3.5" fill="#33294a" stroke="none"/><path d="M46 42 H54 L50 46Z" fill="#ff7f96"/><path d="M50 46 Q46 53 41 49 M50 46 Q54 53 59 49 M23 40 L6 36 M23 45 L7 48 M77 40 L94 36 M77 45 L93 48" fill="none" stroke-width="2"/></g></g>
       </svg>
-      <b>Bo's Silly Words</b>
+      <b data-es="Las palabras locas de Bo">Bo's Silly Words</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Easy" title="Easy">⭐<u>⭐⭐</u></i>
     </a>
   </section>
   <section class="shapes">
-    <h2>🔺 Shapes</h2>
+    <h2 data-es="🔺 Formas">🔺 Shapes</h2>
     <a class="game" href="games/shape-builder/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#ffe3b8"/><path d="M0 150 H360 V190 H0Z" fill="#c98f55"/>
@@ -95,23 +106,23 @@
         <path d="M234 168 V78 H276 V168Z" fill="#3b82f0"/><path d="M234 120 L206 168 H234Z M276 120 L304 168 H276Z" fill="#fffdf6" stroke-dasharray="7 6"/><path d="M255 22 L284 78 H226Z" fill="#ee3f46"/><circle cx="246" cy="104" r="7" fill="#fff"/><circle cx="247" cy="105" r="3.5" fill="#2b2f4a" stroke="none"/><circle cx="264" cy="104" r="7" fill="#fff"/><circle cx="263" cy="105" r="3.5" fill="#2b2f4a" stroke="none"/><path d="M247 118 Q255 128 263 118" fill="none"/>
         <path d="M322 104 L348 150 H300Z" fill="#ff8f1f" transform="rotate(-16 324 127)"/><circle cx="326" cy="48" r="19" fill="#ffd52e"/><rect x="180" y="30" width="32" height="32" rx="3" fill="#9657d6" transform="rotate(14 196 46)"/></g>
       </svg>
-      <b>Wobbly Shapes</b>
+      <b data-es="Formas traviesas">Wobbly Shapes</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Easy" title="Easy">⭐<u>⭐⭐</u></i>
     </a>
   </section>
   <section class="letters">
-    <h2>✏️ Letters</h2>
+    <h2 data-es="✏️ Letras">✏️ Letters</h2>
     <a class="game" href="games/letter-tracing/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#d6f0fb"/>
         <g transform="translate(2 34) scale(.66)"><g stroke-linejoin="round" stroke-linecap="round" stroke="#33254a" stroke-width="4"><path d="M148 142Q190 150 186 108" fill="none" stroke-width="20"/><path d="M148 142Q190 150 186 108" fill="none" stroke="#8f7be0" stroke-width="13"/><path d="M150 60A62 70 0 1 0 150 140" fill="none" stroke="#33254a" stroke-width="46" /><path d="M150 60A62 70 0 1 0 150 140" fill="none" stroke="#8f7be0" stroke-width="38" /><path d="M124 44L122 8L146 24Z" fill="#8f7be0"/><path d="M178 44L182 8L158 24Z" fill="#8f7be0"/><ellipse cx="151" cy="52" rx="34" ry="30" fill="#a493ee"/><ellipse cx="139" cy="46" rx="9" ry="9" fill="#fff"/><circle cx="140" cy="46" r="4.68" fill="#33254a" stroke="none"/><circle cx="138.56" cy="44.2" r="1.53" fill="#fff" stroke="none"/><ellipse cx="163" cy="46" rx="9" ry="9" fill="#fff"/><circle cx="162" cy="46" r="4.68" fill="#33254a" stroke="none"/><circle cx="160.56" cy="44.2" r="1.53" fill="#fff" stroke="none"/><path d="M146 58H156L151 64Z" fill="#ff8fab"/><path d="M139 65Q145 73 151 65" fill="none"/><path d="M151 65Q157 73 163 65" fill="none"/><path d="M126 58L104 54M126 65L106 70M176 58L198 54M176 65L196 70" stroke-width="3"/><ellipse cx="82" cy="180" rx="14" ry="10" fill="#c9bef8"/><ellipse cx="116" cy="182" rx="14" ry="10" fill="#c9bef8"/></g></g><g transform="translate(130 38) scale(.62)"><g stroke-linejoin="round" stroke-linecap="round" stroke="#33254a" stroke-width="4"><path d="M172 60Q188 62 194 54M184 60Q192 66 198 70" fill="none" stroke-width="8"/><path d="M172 60Q188 62 194 54M184 60Q192 66 198 70" fill="none" stroke="#ff5f7e" stroke-width="1"/><path d="M54 146Q44 118 22 124" fill="none" stroke-width="19"/><path d="M54 146Q44 118 22 124" fill="none" stroke="#69c24e" stroke-width="12"/><path d="M145 58C135 20 60 20 58 65C56 105 146 92 146 135C146 182 62 182 52 142" fill="none" stroke="#33254a" stroke-width="46" /><path d="M145 58C135 20 60 20 58 65C56 105 146 92 146 135C146 182 62 182 52 142" fill="none" stroke="#69c24e" stroke-width="38" /><path d="M145 58C135 20 60 20 58 65C56 105 146 92 146 135C146 182 62 182 52 142" fill="none" stroke="#2f8a3c" stroke-width="38" stroke-dasharray="11 23" stroke-dashoffset="-14" stroke-linecap="butt"/><ellipse cx="148" cy="50" rx="33" ry="26" fill="#7fd662"/><ellipse cx="137" cy="40" rx="12" ry="12" fill="#fff"/><circle cx="140" cy="41" r="6.24" fill="#33254a" stroke="none"/><circle cx="138.08" cy="38.6" r="2.04" fill="#fff" stroke="none"/><ellipse cx="163" cy="40" rx="12" ry="12" fill="#fff"/><circle cx="164" cy="41" r="6.24" fill="#33254a" stroke="none"/><circle cx="162.08" cy="38.6" r="2.04" fill="#fff" stroke="none"/><path d="M130 60Q150 74 174 58" fill="none"/><g fill="#ff7f9c" stroke="none" opacity=".7"><circle cx="126" cy="54" r="5"/><circle cx="176" cy="54" r="5"/></g></g></g><g transform="translate(236 34) scale(.62)"><path d="M60 30V170H145" fill="none" stroke="#33254a" stroke-width="48"  stroke-linejoin="round" stroke-linecap="round"/><path d="M60 30V170H145" fill="none" stroke="#fff6d8" stroke-width="42"  stroke-linejoin="round" stroke-linecap="round"/><path d="M60 30V120" stroke="#f4b73a" stroke-width="32" stroke-linecap="round" fill="none"/><g transform="translate(60 118) scale(1.15)"><g stroke-linejoin="round" stroke-linecap="round" stroke="#33254a" stroke-width="3"><path d="M-30 20Q-34 10 -20 10H12Q18 10 18 -4Q18 -20 30 -20Q42 -19 41 -4Q40 20 22 20Z" fill="#ffe08a"/><circle cx="-6" cy="-5" r="21" fill="#f4b73a"/><path d="M-6 -5q5 -4 6 2t-9 6t-9 -11t15 -8t11 18" fill="none" stroke="#fff" stroke-width="4"/><path d="M27 -20L23 -33M35 -19L40 -32" fill="none" stroke-width="4"/><ellipse cx="23" cy="-35" rx="7" ry="7" fill="#fff"/><circle cx="24" cy="-34" r="3.64" fill="#33254a" stroke="none"/><circle cx="22.88" cy="-35.4" r="1.1900000000000002" fill="#fff" stroke="none"/><ellipse cx="41" cy="-34" rx="7" ry="7" fill="#fff"/><circle cx="42" cy="-33" r="3.64" fill="#33254a" stroke="none"/><circle cx="40.88" cy="-34.4" r="1.1900000000000002" fill="#fff" stroke="none"/><path d="M27 0Q33 7 39 -1" fill="none"/></g></g></g>
       </svg>
-      <b>Letter Animals</b>
+      <b data-es="Letras animales">Letter Animals</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Easy" title="Easy">⭐<u>⭐⭐</u></i>
     </a>
   </section>
   <section class="memory">
-    <h2>🃏 Memory</h2>
+    <h2 data-es="🃏 Memoria">🃏 Memory</h2>
     <a class="game" href="games/memory-cards/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#bfe8c8"/>
@@ -121,12 +132,12 @@
         <g transform="translate(82 100) rotate(4) scale(0.78)"><rect x="-8" y="-8" width="116" height="116" rx="16" fill="#e4572e" stroke="#fff" stroke-width="5"/><g stroke="#3b2a4a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 18 L59 39 L82 41 L65 56 L70 79 L50 67 L30 79 L35 56 L18 41 L41 39Z" fill="#ffd23f"/></g></g>
         <g transform="translate(192 102) rotate(-4) scale(0.78)"><rect x="-8" y="-8" width="116" height="116" rx="16" fill="#fffdf6" stroke="#cbbfd6" stroke-width="5"/><g stroke="#3b2a4a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M10 24 Q50 2 90 24 L52 96Z" fill="#ffd35c"/><path d="M8 27 Q4 14 16 14 Q50 -4 84 14 Q96 14 92 27 Q50 6 8 27Z" fill="#d98f45"/><g fill="#e2473f"><circle cx="30" cy="27" r="6"/><circle cx="70" cy="28" r="6"/><circle cx="52" cy="78" r="6"/></g><circle cx="40" cy="38" r="8" fill="#fff"/><circle cx="42" cy="38" r="4" fill="#3b2a4a" stroke="none"/><circle cx="61" cy="38" r="8" fill="#fff"/><circle cx="59" cy="38" r="4" fill="#3b2a4a" stroke="none"/><path d="M50 55 Q44 48 37 54 Q33 58 30 52 Q31 64 41 62 Q48 61 50 57 Q52 61 59 62 Q69 64 70 52 Q67 58 63 54 Q56 48 50 55Z" fill="#5a3a22"/><path d="M44 65 Q50 70 56 65" fill="none"/></g></g>
       </svg>
-      <b>Funny Pairs</b>
+      <b data-es="Parejas divertidas">Funny Pairs</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Medium" title="Medium">⭐⭐<u>⭐</u></i>
     </a>
   </section>
   <section class="look">
-    <h2>🔍 Look</h2>
+    <h2 data-es="🔍 Mirar">🔍 Look</h2>
     <a class="game" href="games/find-differences/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
         <rect width="360" height="190" fill="#ffe0b8"/>
@@ -140,12 +151,12 @@
     <ellipse cx="-28" cy="-40" rx="7" ry="13" fill="#b9773f" stroke="#3a2b45" stroke-width="3"/><ellipse cx="28" cy="-40" rx="7" ry="13" fill="#b9773f" stroke="#3a2b45" stroke-width="3"/></g><g transform="translate(62 54) scale(0.8)"><path d="M-16 2 L0 -36 L16 2Z" fill="#ff5c8d" stroke="#3a2b45" stroke-width="3"/><path d="M-10 -10 L8 -16 M-13 -2 L12 -6" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-38" rx="6" ry="6" fill="#ffd23f" stroke="#3a2b45" stroke-width="3"/></g><g transform="translate(108 142) scale(0.7)"><path d="M0 0 V-34" fill="none" stroke="#3f8f45" stroke-width="5"/><path d="M0 -8 Q16 -12 18 -24 Q2 -24 0 -8Z" fill="#5fb85a" stroke="#3a2b45" stroke-width="2"/><g transform="translate(0 -34) rotate(0)"><ellipse cx="0" cy="-10" rx="7" ry="9" fill="#fff" stroke="#3a2b45" stroke-width="2.5"/></g><g transform="translate(0 -34) rotate(72)"><ellipse cx="0" cy="-10" rx="7" ry="9" fill="#fff" stroke="#3a2b45" stroke-width="2.5"/></g><g transform="translate(0 -34) rotate(144)"><ellipse cx="0" cy="-10" rx="7" ry="9" fill="#fff" stroke="#3a2b45" stroke-width="2.5"/></g><g transform="translate(0 -34) rotate(216)"><ellipse cx="0" cy="-10" rx="7" ry="9" fill="#fff" stroke="#3a2b45" stroke-width="2.5"/></g><g transform="translate(0 -34) rotate(288)"><ellipse cx="0" cy="-10" rx="7" ry="9" fill="#fff" stroke="#3a2b45" stroke-width="2.5"/></g><ellipse cx="0" cy="-34" rx="6" ry="6" fill="#ffd23f" stroke="#3a2b45" stroke-width="2.5"/></g><ellipse cx="62" cy="38" rx="24" ry="25" fill="none" stroke="#fff" stroke-width="9"/><ellipse cx="62" cy="38" rx="24" ry="25" fill="none" stroke="#ff1f3d" stroke-width="5"/></svg>
         <path d="M14 20h160v150h-160zM186 20h160v150h-160z" fill="none" stroke="#b9772a" stroke-width="6"/>
       </svg>
-      <b>Find the Differences</b>
+      <b data-es="Busca las diferencias">Find the Differences</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Medium" title="Medium">⭐⭐<u>⭐</u></i>
     </a>
   </section>
   <section class="maze">
-    <h2>🌀 Mazes</h2>
+    <h2 data-es="🌀 Laberintos">🌀 Mazes</h2>
     <a class="game" href="games/unicorn-maze/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#c9efb4"/>
@@ -163,12 +174,12 @@
           <circle cx="60" cy="80" r="8" fill="#ffc6dd"/>
         </g>
       </svg>
-      <b>Unicorn maze</b>
+      <b data-es="Laberinto del unicornio">Unicorn maze</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Medium" title="Medium">⭐⭐<u>⭐</u></i>
     </a>
   </section>
   <section class="cafe">
-    <h2>🍪 Café</h2>
+    <h2 data-es="🍪 Café">🍪 Café</h2>
     <a class="game" href="games/monster-cafe/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#fff3d2"/><path d="M0 0 H360 V16 H0Z" fill="#fff"/><path d="M0 0 h30 v16 h-30Z M60 0 h30 v16 h-30Z M120 0 h30 v16 h-30Z M180 0 h30 v16 h-30Z M240 0 h30 v16 h-30Z M300 0 h30 v16 h-30Z" fill="#b5432c"/>
@@ -180,12 +191,12 @@
           <g transform="translate(22 134) scale(0.5)"><path d="M50 30 Q49 16 57 7" fill="none" stroke="#7a5233" stroke-width="5"/><path d="M56 20 Q70 5 84 14 Q74 29 56 20Z" fill="#4c9e3c"/><path d="M50 31 Q70 18 84 34 Q95 60 75 85 Q63 97 50 90 Q37 97 25 85 Q5 60 16 34 Q30 18 50 31Z" fill="#e8433f"/><path d="M25 44 Q22 54 26 64" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/></g><g transform="translate(100 126) scale(0.58)"><path d="M22 52 L30 92 H70 L78 52Z" fill="#f3c98b"/><path d="M36 56 L40 92 M50 56 V92 M64 56 L60 92" stroke-width="2.5"/><path d="M16 54 Q12 40 27 38 Q27 24 42 25 Q50 12 60 25 Q75 24 74 38 Q88 41 84 54 Q74 62 66 55 Q58 63 50 55 Q42 63 34 55 Q24 62 16 54Z" fill="#ff8fc4"/><circle cx="51" cy="14" r="7" fill="#fffdf6"/></g><g transform="translate(206 132) scale(0.52)"><path d="M34 24 L70 24 L70 58 Q70 66 62 72 L38 91 Q20 97 14 82 Q12 72 22 66 L34 56Z" fill="#e8433f"/><path d="M31 8 H73 V26 H31Z" fill="#fff"/><path d="M34 38 H70 M34 49 H70" stroke="#fff" stroke-width="5"/><path d="M14 82 Q12 72 22 66 Q34 74 32 93 Q18 95 14 82Z" fill="#fff"/><path d="M82 34 q7 -6 0 -12 M90 46 q7 -6 0 -12" fill="none" stroke="#7c9c3a"/></g><g transform="translate(284 126) scale(0.58)"><path d="M22 52 L30 92 H70 L78 52Z" fill="#f3c98b"/><path d="M36 56 L40 92 M50 56 V92 M64 56 L60 92" stroke-width="2.5"/><path d="M16 54 Q12 40 27 38 Q27 24 42 25 Q50 12 60 25 Q75 24 74 38 Q88 41 84 54 Q74 62 66 55 Q58 63 50 55 Q42 63 34 55 Q24 62 16 54Z" fill="#5dbb46"/><circle cx="51" cy="14" r="7" fill="#fffdf6"/></g>
         </g>
       </svg>
-      <b>Monster Café</b>
+      <b data-es="Café de monstruos">Monster Café</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Medium" title="Medium">⭐⭐<u>⭐</u></i>
     </a>
   </section>
   <section class="music">
-    <h2>🎵 Music</h2>
+    <h2 data-es="🎵 Música">🎵 Music</h2>
     <a class="game" href="games/music-maker/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#bfeaf4"/><path d="M0 116 Q90 84 190 112 T360 104 V190 H0Z" fill="#8fd077"/><ellipse cx="180" cy="176" rx="176" ry="24" fill="#5fb7dc"/>
@@ -196,12 +207,12 @@
           <g transform="translate(250 84) scale(0.6)"><path d="M100 136 Q138 146 130 108" fill="none" stroke-width="5"/><ellipse cx="70" cy="132" rx="32" ry="25" fill="#ffd23f"/><ellipse cx="70" cy="138" rx="19" ry="17" fill="#fff6d0" stroke="none"/><ellipse cx="50" cy="154" rx="13" ry="5" fill="#ffb0b8"/><ellipse cx="90" cy="154" rx="13" ry="5" fill="#ffb0b8"/><circle cx="32" cy="40" r="27" fill="#ffd23f"/><circle cx="32" cy="41" r="16" fill="#ffb0b8"/><circle cx="108" cy="40" r="27" fill="#ffd23f"/><circle cx="108" cy="41" r="16" fill="#ffb0b8"/><path d="M70 36 Q108 36 106 74 Q100 108 70 110 Q40 108 34 74 Q32 36 70 36Z" fill="#ffd23f"/><circle cx="55" cy="66" r="9" fill="#fff"/><circle cx="57" cy="67" r="4.5" fill="#1f2a44" stroke="none"/><circle cx="85" cy="66" r="9" fill="#fff"/><circle cx="83" cy="67" r="4.5" fill="#1f2a44" stroke="none"/><ellipse cx="70" cy="80" rx="6" ry="5" fill="#e2483d"/><path d="M50 82 L28 78 M50 88 L30 94 M90 82 L112 78 M90 88 L110 94" stroke-width="2"/><ellipse cx="70" cy="97" rx="10" ry="9" fill="#6d1f3a"/><ellipse cx="70" cy="101.5" rx="5.5" ry="3.15" fill="#ff8fa3" stroke="none"/><path d="M42 104 Q70 122 98 104 L102 114 Q70 132 38 114Z" fill="#2fa7a0"/><path d="M86 116 l12 20 l-15 -2Z" fill="#2fa7a0"/></g>
         </g>
       </svg>
-      <b>The Puddle Band</b>
+      <b data-es="La banda del charco">The Puddle Band</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Medium" title="Medium">⭐⭐<u>⭐</u></i>
     </a>
   </section>
   <section class="math">
-    <h2>➕ Math ➖</h2>
+    <h2 data-es="➕ Mates ➖">➕ Math ➖</h2>
     <a class="game" href="games/save-christmas/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#24397d"/>
@@ -210,12 +221,12 @@
         <g transform="translate(122 30) scale(1.05)"><path d="M24 50 Q58 -10 102 40 L96 54Z" fill="#c8323c"/><circle cx="103" cy="42" r="9" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><circle cx="60" cy="68" r="34" fill="#f6c9a0"/><rect x="22" y="40" width="76" height="14" rx="7" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><path d="M26 76 Q22 126 60 128 Q98 126 94 76 Q78 92 60 82 Q42 92 26 76Z" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><circle cx="46" cy="66" r="6" fill="#222"/><circle cx="74" cy="66" r="6" fill="#222"/><circle cx="48" cy="64" r="2" fill="#fff"/><circle cx="76" cy="64" r="2" fill="#fff"/><circle cx="46" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><circle cx="74" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><path d="M57 66h6" stroke="#8a6d1d" stroke-width="2"/><circle cx="60" cy="78" r="6" fill="#ee9a86"/><path d="M50 98 q10 9 20 0" fill="none" stroke="#a33" stroke-width="3" stroke-linecap="round"/></g>
         <g transform="translate(240 66) scale(0.88)"><path d="M28 44 L10 20 Q34 12 46 30Z" fill="#222"/><path d="M92 44 L110 20 Q86 12 74 30Z" fill="#222"/><ellipse cx="60" cy="64" rx="40" ry="42" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="78" cy="50" r="14" fill="#333"/><circle cx="32" cy="80" r="6" fill="#333"/><circle cx="56" cy="30" r="5" fill="#333"/><circle cx="74" cy="55" r="9" fill="#fff"/><circle cx="46" cy="55" r="6" fill="#222"/><circle cx="74" cy="55" r="6" fill="#222"/><circle cx="48" cy="53" r="2" fill="#fff"/><circle cx="76" cy="53" r="2" fill="#fff"/><ellipse cx="60" cy="70" rx="7" ry="5" fill="#222"/><path d="M48 80 q12 14 24 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M28 98 q32 20 64 0 l-4 14 q-28 14 -56 0Z" fill="#7b4bb7"/><path d="M80 106 l14 20 l-18 -6Z" fill="#7b4bb7"/></g>
       </svg>
-      <b>Save Christmas!</b>
+      <b data-es="¡Salva la Navidad!">Save Christmas!</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Hard" title="Hard">⭐⭐⭐</i>
     </a>
   </section>
   <section class="words">
-    <h2>🔤 Words</h2>
+    <h2 data-es="🔤 Palabras">🔤 Words</h2>
     <a class="game" href="games/word-search/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#9adcf7"/>
@@ -223,12 +234,12 @@
         <g transform="translate(34 100) scale(0.8)"><path d="M50 28 Q48 14 56 5" fill="none" stroke="#7a5233" stroke-width="5" stroke-linecap="round"/><path d="M54 18 Q68 4 84 12 Q74 28 54 18Z" fill="#4c9e3c"/><path d="M50 28 Q72 14 86 32 Q96 58 76 84 Q64 98 50 90 Q36 98 24 84 Q4 58 14 32 Q28 14 50 28Z" fill="#e0303c" stroke="#a81a26" stroke-width="2.5"/><path d="M26 38 Q19 48 23 62" fill="none" stroke="#ff9d9d" stroke-width="7" stroke-linecap="round"/></g>
         <g font-family="Trebuchet MS, Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" fill="#17405a"><rect x="150" y="23" width="46" height="46" rx="6" fill="#a9e5b2"/><text x="173" y="57">C</text><rect x="198" y="23" width="46" height="46" rx="6" fill="#a9e5b2"/><text x="221" y="57">A</text><rect x="246" y="23" width="46" height="46" rx="6" fill="#a9e5b2"/><text x="269" y="57">T</text><rect x="294" y="23" width="46" height="46" rx="6" fill="#fff"/><text x="317" y="57">M</text><rect x="150" y="71" width="46" height="46" rx="6" fill="#fff"/><text x="173" y="105">O</text><rect x="198" y="71" width="46" height="46" rx="6" fill="#fff"/><text x="221" y="105">U</text><rect x="246" y="71" width="46" height="46" rx="6" fill="#fff"/><text x="269" y="105">S</text><rect x="294" y="71" width="46" height="46" rx="6" fill="#fff"/><text x="317" y="105">K</text><rect x="150" y="119" width="46" height="46" rx="6" fill="#fff"/><text x="173" y="153">A</text><rect x="198" y="119" width="46" height="46" rx="6" fill="#fff"/><text x="221" y="153">P</text><rect x="246" y="119" width="46" height="46" rx="6" fill="#fff"/><text x="269" y="153">R</text><rect x="294" y="119" width="46" height="46" rx="6" fill="#fff"/><text x="317" y="153">B</text></g>
       </svg>
-      <b>Find the Words!</b>
+      <b data-es="¡Busca las palabras!">Find the Words!</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Hard" title="Hard">⭐⭐⭐</i>
     </a>
   </section>
   <section class="robots">
-    <h2>🤖 Robots</h2>
+    <h2 data-es="🤖 Robots">🤖 Robots</h2>
     <a class="game" href="games/robot-commands/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#d9f2ae"/>
@@ -237,12 +248,12 @@
         <g transform="translate(150 6) scale(.72)"><g stroke="#3a2a1e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M10 86 Q0 66 16 58 Q14 36 34 36 Q46 14 64 30 Q86 28 86 52 Q102 66 90 86Z" fill="#4fa850"/><path d="M28 60 q6 -8 12 0 M58 50 q6 -8 12 0 M48 74 q6 -8 12 0" fill="none" stroke="#2f7d3b"/><g fill="#ff7fa8" stroke-width="1.5"><circle cx="30" cy="74" r="5"/><circle cx="74" cy="68" r="5"/><circle cx="50" cy="42" r="5"/></g></g></g><g transform="translate(252 14)"><g stroke="#3a2a1e" stroke-width="2.5" stroke-linejoin="round"><path d="M66 26 V8 H78 V36" fill="#c2714a"/><rect x="18" y="42" width="64" height="50" rx="6" fill="#fff4d6"/><path d="M8 46 Q28 34 50 8 Q72 34 92 46 Q86 56 78 48 Q70 58 62 49 Q54 60 46 49 Q38 57 30 48 Q20 56 8 46Z" fill="#c8641e"/><path d="M38 92 V72 Q38 60 50 60 Q62 60 62 72 V92Z" fill="#3f8fd0"/><circle cx="57" cy="78" r="2.5" fill="#ffd23f"/></g></g>
         <g transform="translate(126 130)"><rect width="46" height="46" rx="11" fill="#7a4fc0"/><path transform="translate(3 3) rotate(90 20 20)" d="M20 4 L35 20 H26 V35 H14 V20 H5Z" fill="#fff"/></g><g transform="translate(180 130)"><rect width="46" height="46" rx="11" fill="#7a4fc0"/><path transform="translate(3 3) rotate(90 20 20)" d="M20 4 L35 20 H26 V35 H14 V20 H5Z" fill="#fff"/></g><g transform="translate(234 130)"><rect width="46" height="46" rx="11" fill="#7a4fc0"/><path transform="translate(3 3) rotate(180 20 20)" d="M20 4 L35 20 H26 V35 H14 V20 H5Z" fill="#fff"/></g><g transform="translate(288 130)"><rect width="46" height="46" rx="11" fill="#7a4fc0"/><path transform="translate(3 3) rotate(90 20 20)" d="M20 4 L35 20 H26 V35 H14 V20 H5Z" fill="#fff"/></g>
       </svg>
-      <b>Go, Waffle, Go!</b>
+      <b data-es="¡Corre, Gofre!">Go, Waffle, Go!</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Hard" title="Hard">⭐⭐⭐</i>
     </a>
   </section>
   <section class="shop">
-    <h2>🛒 Shop</h2>
+    <h2 data-es="🛒 Tienda">🛒 Shop</h2>
     <a class="game" href="games/little-shop/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#d5f1e8"/><rect y="156" width="360" height="34" fill="#a8713d"/>
@@ -250,32 +261,65 @@
         <g transform="translate(224 10) scale(.92)"><g stroke="#2c2540" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 60 Q24 22 58 22 Q84 24 84 60Z" fill="#4db3e6"/><path d="M26 44 L6 28 Q10 46 6 62Z" fill="#ff9a4d"/><path d="M50 23 Q56 8 70 12 L68 25" fill="#ff9a4d"/><path d="M12 60 H94 Q96 74 80 74 H26 Q10 74 12 60Z" fill="#2f7fb5"/><path d="M44 36 q7 8 0 16" fill="none"/><circle cx="67" cy="42" r="8" fill="#fff"/><circle cx="67" cy="43" r="4" fill="#2c2540" stroke="none"/></g></g>
         <g transform="translate(222 116) scale(1)"><g stroke="#2c2540" stroke-width="2.5"><circle cx="30" cy="30" r="28" fill="#d3dae2"/><circle cx="30" cy="30" r="20" fill="#ffd95c" stroke-width="1.5"/></g><text x="30" y="39" text-anchor="middle" font-size="24" font-weight="bold" font-family="Trebuchet MS, Arial, sans-serif" fill="#2c2540" stroke="none">€2</text></g><g transform="translate(284 118) scale(.95)"><g stroke="#2c2540" stroke-width="2.5"><circle cx="30" cy="30" r="28" fill="#f2c230"/><circle cx="30" cy="30" r="23" fill="#ffe07a" stroke-width="1.5"/></g><text x="30" y="34" text-anchor="middle" font-size="24" font-weight="bold" font-family="Trebuchet MS, Arial, sans-serif" fill="#2c2540" stroke="none">50</text><text x="30" y="46" text-anchor="middle" font-size="11" font-weight="bold" font-family="Trebuchet MS, Arial, sans-serif" fill="#2c2540" stroke="none">cent</text></g>
       </svg>
-      <b>Penny's Oops Shop</b>
+      <b data-es="La tienda ¡Uy! de Perla">Penny's Oops Shop</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Hard" title="Hard">⭐⭐⭐</i>
     </a>
   </section>
   <section class="clock">
-    <h2>⏰ Clock</h2>
+    <h2 data-es="⏰ Reloj">⏰ Clock</h2>
     <a class="game" href="games/sleepy-owl/index.html">
       <svg viewBox="0 0 360 190" aria-hidden="true">
         <rect width="360" height="190" fill="#2f3270"/><g fill="#fff"><circle cx="24" cy="30" r="3"/><circle cx="166" cy="24" r="3"/><circle cx="336" cy="40" r="3"/><circle cx="178" cy="120" r="3"/></g><path d="M-5 168 Q170 152 365 166 V195 H-5Z" fill="#9a6a45"/>
         <g transform="translate(20 20) scale(1.18)"><g stroke="#2e2547" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M42 110 v9 m-7 1 l7 -3 7 3 M78 110 v9 m-7 1 l7 -3 7 3" fill="none" stroke="#ef8a17" stroke-width="5"/><path d="M14 18 Q24 28 60 27 Q96 28 106 18 Q114 14 112 28 Q102 66 112 102 Q114 116 100 111 Q60 104 20 111 Q6 116 8 102 Q18 66 8 28 Q6 14 14 18Z" fill="#b79cf0"/><path d="M22 32 Q60 38 98 32 Q92 66 98 98 Q60 93 22 98 Q28 66 22 32Z" fill="none" stroke="#8765cf" stroke-width="2" stroke-dasharray="5 6"/><path d="M36 76 Q60 66 84 76 Q88 98 60 99 Q32 98 36 76Z" fill="#f0e8ff" stroke="none"/><path d="M46 82 l5 5 5 -5 M64 82 l5 5 5 -5 M55 90 l5 5 5 -5" fill="none" stroke="#8765cf"/><path d="M15 60 Q-4 76 8 98 Q24 92 20 66Z M105 60 Q124 76 112 98 Q96 92 100 66Z" fill="#8765cf"/><circle cx="42" cy="51" r="16" fill="#fff"/><circle cx="42" cy="55" r="7" fill="#2e2547"/><path d="M26 51 A16 16 0 0 1 58 51Z" fill="#8765cf"/><circle cx="78" cy="51" r="16" fill="#fff"/><circle cx="78" cy="55" r="7" fill="#2e2547"/><path d="M62 51 A16 16 0 0 1 94 51Z" fill="#8765cf"/><path d="M53 62 H67 L60 75Z" fill="#ffb02e"/><path d="M30 28 Q40 -2 74 2 Q104 6 104 34 Q92 18 80 18 L88 28Z" fill="#5b6ee1"/><path d="M42 12 l3 6 M58 6 l3 6 M74 6 l1 6" stroke="#ffd23f" stroke-width="4"/><rect x="26" y="22" width="66" height="11" rx="5.5" fill="#fff"/><circle cx="104" cy="38" r="7" fill="#fff"/></g></g>
         <g transform="translate(262 92) scale(.82)" font-family="Trebuchet MS, Arial, sans-serif"><circle r="101" fill="#6a4fb3" stroke="#2e2547" stroke-width="3"/><circle r="83" fill="#fff" stroke="#2e2547" stroke-width="2"/><g text-anchor="middle" font-weight="bold"><text x="36.49" y="-56.71" font-size="19" fill="#2e2547">1</text><circle cx="45.74" cy="-79.24" r="1.8" fill="#fff"/><text x="63.21" y="-30.00" font-size="19" fill="#2e2547">2</text><circle cx="79.24" cy="-45.75" r="1.8" fill="#fff"/><text x="73" y="6.49" font-size="19" fill="#2e2547">3</text><circle cx="91.5" cy="-5.60e-15" r="1.8" fill="#fff"/><text x="63.21" y="42.99" font-size="19" fill="#2e2547">4</text><circle cx="79.24" cy="45.74" r="1.8" fill="#fff"/><text x="36.49" y="69.71" font-size="19" fill="#2e2547">5</text><circle cx="45.74" cy="79.24" r="1.8" fill="#fff"/><text x="8.93e-15" y="79.5" font-size="19" fill="#2e2547">6</text><circle cx="1.12e-14" cy="91.5" r="1.8" fill="#fff"/><text x="-36.49" y="69.71" font-size="19" fill="#2e2547">7</text><circle cx="-45.74" cy="79.24" r="1.8" fill="#fff"/><text x="-63.21" y="43.00" font-size="19" fill="#2e2547">8</text><circle cx="-79.24" cy="45.75" r="1.8" fill="#fff"/><text x="-73" y="6.50" font-size="19" fill="#2e2547">9</text><circle cx="-91.5" cy="1.68e-14" r="1.8" fill="#fff"/><text x="-63.21" y="-30.00" font-size="19" fill="#2e2547">10</text><circle cx="-79.24" cy="-45.75" r="1.8" fill="#fff"/><text x="-36.50" y="-56.71" font-size="19" fill="#2e2547">11</text><circle cx="-45.75" cy="-79.24" r="1.8" fill="#fff"/><text x="-1.78e-14" y="-66.5" font-size="19" fill="#2e2547">12</text><circle cx="-2.24e-14" cy="-91.5" r="1.8" fill="#fff"/></g><g stroke="#2e2547" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(210)" ><path d="M-6 12 V-26 H-13 L0 -44 L13 -26 H6 V12Z" fill="#cf3a26"/></g><g transform="rotate(2520)" ><path d="M-3.5 16 V-48 H-9 L0 -63 L9 -48 H3.5 V16Z" fill="#2467c9"/></g></g><circle r="6" fill="#ffd23f" stroke="#2e2547" stroke-width="2"/></g>
       </svg>
-      <b>Wake Up, Pillow!</b>
+      <b data-es="¡Despierta, Siesta!">Wake Up, Pillow!</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Hard" title="Hard">⭐⭐⭐</i>
     </a>
   </section>
   <section class="build">
-    <h2>🧱 Building</h2>
+    <h2 data-es="🧱 Construir">🧱 Building</h2>
     <a class="game" href="games/plonk-town/index.html">
       <svg viewBox="0 -9 360 190" aria-hidden="true">
         <rect y="-9" width="360" height="199" fill="#8fd3f2"/><g fill="#fff"><rect x="22" y="22" width="58" height="16" rx="8"/><rect x="36" y="12" width="28" height="18" rx="9"/><rect x="282" y="34" width="56" height="15" rx="7"/><rect x="296" y="25" width="26" height="16" rx="8"/></g><path d="M14.7 151.8 L180.0 231.6 L180.0 231.5 L14.7 151.7Z" fill="#8ccf6b"/><path d="M345.3 151.8 L180.0 231.6 L180.0 231.5 L345.3 151.7Z" fill="#70a555"/><path d="M180.0 71.9 L345.3 151.7 L180.0 231.5 L14.7 151.7Z" fill="#b4df9e"/><path d="M88.7 77.1 L120.0 92.2 L120.0 68.2 L88.7 53.1Z" fill="#3b86dd"/><path d="M151.3 77.1 L120.0 92.2 L120.0 68.2 L151.3 53.1Z" fill="#2f6bb0"/><path d="M120.0 38.0 L151.3 53.1 L120.0 68.2 L88.7 53.1Z" fill="#7fb0e8"/><path d="M120.0 37.8 L127.8 41.6 L120.0 45.3 L112.2 41.6Z" fill="#b0cef1"/><path d="M112.2 45.6 L120.0 49.3 L120.0 45.3 L112.2 41.6Z" fill="#3b86dd"/><path d="M127.8 45.6 L120.0 49.3 L120.0 45.3 L127.8 41.6Z" fill="#3271bb"/><path d="M104.3 45.3 L112.2 49.1 L104.3 52.9 L96.5 49.1Z" fill="#b0cef1"/><path d="M96.5 53.1 L104.3 56.9 L104.3 52.9 L96.5 49.1Z" fill="#3b86dd"/><path d="M112.2 53.1 L104.3 56.9 L104.3 52.9 L112.2 49.1Z" fill="#3271bb"/><path d="M135.7 45.3 L143.5 49.1 L135.7 52.9 L127.8 49.1Z" fill="#b0cef1"/><path d="M127.8 53.1 L135.7 56.9 L135.7 52.9 L127.8 49.1Z" fill="#3b86dd"/><path d="M143.5 53.1 L135.7 56.9 L135.7 52.9 L143.5 49.1Z" fill="#3271bb"/><path d="M120.0 52.9 L127.8 56.7 L120.0 60.5 L112.2 56.7Z" fill="#b0cef1"/><path d="M112.2 60.7 L120.0 64.5 L120.0 60.5 L112.2 56.7Z" fill="#3b86dd"/><path d="M127.8 60.7 L120.0 64.5 L120.0 60.5 L127.8 56.7Z" fill="#3271bb"/><path d="M88.7 53.1 L120.0 68.2 L120.0 44.2 L88.7 29.1Z" fill="#fbf6ea"/><path d="M151.3 53.1 L120.0 68.2 L120.0 44.2 L151.3 29.1Z" fill="#c8c4bb"/><path d="M120.0 14.0 L151.3 29.1 L120.0 44.2 L88.7 29.1Z" fill="#fcf9f1"/><path d="M120.0 13.8 L127.8 17.6 L120.0 21.3 L112.2 17.6Z" fill="#fdfbf6"/><path d="M112.2 21.6 L120.0 25.3 L120.0 21.3 L112.2 17.6Z" fill="#fbf6ea"/><path d="M127.8 21.6 L120.0 25.3 L120.0 21.3 L127.8 17.6Z" fill="#d5d1c6"/><path d="M104.3 21.3 L112.2 25.1 L104.3 28.9 L96.5 25.1Z" fill="#fdfbf6"/><path d="M96.5 29.1 L104.3 32.9 L104.3 28.9 L96.5 25.1Z" fill="#fbf6ea"/><path d="M112.2 29.1 L104.3 32.9 L104.3 28.9 L112.2 25.1Z" fill="#d5d1c6"/><path d="M135.7 21.3 L143.5 25.1 L135.7 28.9 L127.8 25.1Z" fill="#fdfbf6"/><path d="M127.8 29.1 L135.7 32.9 L135.7 28.9 L127.8 25.1Z" fill="#fbf6ea"/><path d="M143.5 29.1 L135.7 32.9 L135.7 28.9 L143.5 25.1Z" fill="#d5d1c6"/><path d="M120.0 28.9 L127.8 32.7 L120.0 36.5 L112.2 32.7Z" fill="#fdfbf6"/><path d="M112.2 36.7 L120.0 40.5 L120.0 36.5 L112.2 32.7Z" fill="#fbf6ea"/><path d="M127.8 36.7 L120.0 40.5 L120.0 36.5 L127.8 32.7Z" fill="#d5d1c6"/><path d="M88.7 29.1 L120.0 44.2 L120.0 20.2 L88.7 5.1Z" fill="#ea4f5c"/><path d="M151.3 29.1 L120.0 44.2 L120.0 20.2 L151.3 5.1Z" fill="#bb3f49"/><path d="M120.0 -10.0 L151.3 5.1 L120.0 20.2 L88.7 5.1Z" fill="#f18c95"/><path d="M120.0 -10.2 L127.8 -6.4 L120.0 -2.7 L112.2 -6.4Z" fill="#f6b8bd"/><path d="M112.2 -2.4 L120.0 1.3 L120.0 -2.7 L112.2 -6.4Z" fill="#ea4f5c"/><path d="M127.8 -2.4 L120.0 1.3 L120.0 -2.7 L127.8 -6.4Z" fill="#c6434e"/><path d="M104.3 -2.7 L112.2 1.1 L104.3 4.9 L96.5 1.1Z" fill="#f6b8bd"/><path d="M96.5 5.1 L104.3 8.9 L104.3 4.9 L96.5 1.1Z" fill="#ea4f5c"/><path d="M112.2 5.1 L104.3 8.9 L104.3 4.9 L112.2 1.1Z" fill="#c6434e"/><path d="M135.7 -2.7 L143.5 1.1 L135.7 4.9 L127.8 1.1Z" fill="#f6b8bd"/><path d="M127.8 5.1 L135.7 8.9 L135.7 4.9 L127.8 1.1Z" fill="#ea4f5c"/><path d="M143.5 5.1 L135.7 8.9 L135.7 4.9 L143.5 1.1Z" fill="#c6434e"/><path d="M120.0 4.9 L127.8 8.7 L120.0 12.5 L112.2 8.7Z" fill="#f6b8bd"/><path d="M112.2 12.7 L120.0 16.5 L120.0 12.5 L112.2 8.7Z" fill="#ea4f5c"/><path d="M127.8 12.7 L120.0 16.5 L120.0 12.5 L127.8 8.7Z" fill="#c6434e"/><path d="M200.7 89.1 L247.7 111.8 L247.7 87.8 L200.7 65.1Z" fill="#f78dba"/><path d="M279.0 96.7 L247.7 111.8 L247.7 87.8 L279.0 72.7Z" fill="#c57094"/><path d="M232.0 50.0 L279.0 72.7 L247.7 87.8 L200.7 65.1Z" fill="#f9b4d2"/><path d="M232.0 49.8 L239.8 53.6 L232.0 57.3 L224.2 53.6Z" fill="#fbd1e3"/><path d="M224.2 57.6 L232.0 61.3 L232.0 57.3 L224.2 53.6Z" fill="#f78dba"/><path d="M239.8 57.6 L232.0 61.3 L232.0 57.3 L239.8 53.6Z" fill="#d1779e"/><path d="M216.3 57.3 L224.2 61.1 L216.3 64.9 L208.5 61.1Z" fill="#fbd1e3"/><path d="M208.5 65.1 L216.3 68.9 L216.3 64.9 L208.5 61.1Z" fill="#f78dba"/><path d="M224.2 65.1 L216.3 68.9 L216.3 64.9 L224.2 61.1Z" fill="#d1779e"/><path d="M247.7 57.3 L255.5 61.1 L247.7 64.9 L239.8 61.1Z" fill="#fbd1e3"/><path d="M239.8 65.1 L247.7 68.9 L247.7 64.9 L239.8 61.1Z" fill="#f78dba"/><path d="M255.5 65.1 L247.7 68.9 L247.7 64.9 L255.5 61.1Z" fill="#d1779e"/><path d="M232.0 64.9 L239.8 68.7 L232.0 72.5 L224.2 68.7Z" fill="#fbd1e3"/><path d="M224.2 72.7 L232.0 76.5 L232.0 72.5 L224.2 68.7Z" fill="#f78dba"/><path d="M239.8 72.7 L232.0 76.5 L232.0 72.5 L239.8 68.7Z" fill="#d1779e"/><path d="M263.3 64.9 L271.1 68.7 L263.3 72.5 L255.5 68.7Z" fill="#fbd1e3"/><path d="M255.5 72.7 L263.3 76.5 L263.3 72.5 L255.5 68.7Z" fill="#f78dba"/><path d="M271.1 72.7 L263.3 76.5 L263.3 72.5 L271.1 68.7Z" fill="#d1779e"/><path d="M247.7 72.5 L255.5 76.2 L247.7 80.0 L239.8 76.2Z" fill="#fbd1e3"/><path d="M239.8 80.2 L247.7 84.0 L247.7 80.0 L239.8 76.2Z" fill="#f78dba"/><path d="M255.5 80.2 L247.7 84.0 L247.7 80.0 L255.5 76.2Z" fill="#d1779e"/><path d="M200.7 65.1 L247.7 87.8 L247.7 75.8 L200.7 53.1Z" fill="#8c69d6"/><path d="M279.0 72.7 L247.7 87.8 L247.7 75.8 L279.0 60.7Z" fill="#7054ab"/><path d="M232.0 38.0 L279.0 60.7 L247.7 75.8 L200.7 53.1Z" fill="#b49de4"/><path d="M232.0 37.8 L239.8 41.6 L232.0 45.3 L224.2 41.6Z" fill="#d1c3ee"/><path d="M224.2 45.6 L232.0 49.3 L232.0 45.3 L224.2 41.6Z" fill="#8c69d6"/><path d="M239.8 45.6 L232.0 49.3 L232.0 45.3 L239.8 41.6Z" fill="#7759b5"/><path d="M216.3 45.3 L224.2 49.1 L216.3 52.9 L208.5 49.1Z" fill="#d1c3ee"/><path d="M208.5 53.1 L216.3 56.9 L216.3 52.9 L208.5 49.1Z" fill="#8c69d6"/><path d="M224.2 53.1 L216.3 56.9 L216.3 52.9 L224.2 49.1Z" fill="#7759b5"/><path d="M247.7 45.3 L255.5 49.1 L247.7 52.9 L239.8 49.1Z" fill="#d1c3ee"/><path d="M239.8 53.1 L247.7 56.9 L247.7 52.9 L239.8 49.1Z" fill="#8c69d6"/><path d="M255.5 53.1 L247.7 56.9 L247.7 52.9 L255.5 49.1Z" fill="#7759b5"/><path d="M232.0 52.9 L239.8 56.7 L232.0 60.5 L224.2 56.7Z" fill="#d1c3ee"/><path d="M224.2 60.7 L232.0 64.5 L232.0 60.5 L224.2 56.7Z" fill="#8c69d6"/><path d="M239.8 60.7 L232.0 64.5 L232.0 60.5 L239.8 56.7Z" fill="#7759b5"/><path d="M263.3 52.9 L271.1 56.7 L263.3 60.5 L255.5 56.7Z" fill="#d1c3ee"/><path d="M255.5 60.7 L263.3 64.5 L263.3 60.5 L255.5 56.7Z" fill="#8c69d6"/><path d="M271.1 60.7 L263.3 64.5 L263.3 60.5 L271.1 56.7Z" fill="#7759b5"/><path d="M247.7 60.5 L255.5 64.2 L247.7 68.0 L239.8 64.2Z" fill="#d1c3ee"/><path d="M239.8 68.2 L247.7 72.0 L247.7 68.0 L239.8 64.2Z" fill="#8c69d6"/><path d="M255.5 68.2 L247.7 72.0 L247.7 68.0 L255.5 64.2Z" fill="#7759b5"/><path d="M141.2 120.8 L271.7 183.8 L271.7 178.8 L141.2 115.8Z" fill="#6a6d85"/><path d="M306.5 167.0 L271.7 183.8 L271.7 178.8 L306.5 162.0Z" fill="#54576a"/><path d="M176.0 99.0 L306.5 162.0 L271.7 178.8 L141.2 115.8Z" fill="#9ea0af"/><g transform="translate(220 103) scale(0.62)"><path d="M0 -27 V-34" stroke="#7a4a2c" stroke-width="3"/><path d="M0 -34 Q14 -46 22 -33 Q10 -27 0 -34Z" fill="#57bf66"/><ellipse rx="22" ry="27" fill="#ff9f5a"/><circle cx="-8" cy="-7" r="8" fill="#fff"/><circle cx="9" cy="-7" r="8" fill="#fff"/><circle cx="-6" cy="-6" r="4" fill="#22202e"/><circle cx="11" cy="-6" r="4" fill="#22202e"/><path d="M-6 7 Q2 17 10 7Z" fill="#8c2f45"/></g><g transform="translate(196 108)"><path d="M0 20 L10 8 H48 L62 20 V34 H0Z" fill="#ffd23f"/><path d="M0 20 H62 V26 H0Z" fill="#fff" opacity=".35"/><circle cx="14" cy="35" r="8" fill="#33354a"/><circle cx="14" cy="35" r="3" fill="#ffd23f"/><circle cx="47" cy="35" r="8" fill="#33354a"/><circle cx="47" cy="35" r="3" fill="#ffd23f"/></g><g transform="translate(62 134) scale(0.95)"><path d="M0 -27 V-34" stroke="#7a4a2c" stroke-width="3"/><path d="M0 -34 Q14 -46 22 -33 Q10 -27 0 -34Z" fill="#57bf66"/><ellipse rx="22" ry="27" fill="#8fd8ff"/><circle cx="-8" cy="-7" r="8" fill="#fff"/><circle cx="9" cy="-7" r="8" fill="#fff"/><circle cx="-6" cy="-6" r="4" fill="#22202e"/><circle cx="11" cy="-6" r="4" fill="#22202e"/><path d="M-6 7 Q2 17 10 7Z" fill="#8c2f45"/></g><g transform="translate(306 146) scale(0.7)"><path d="M0 -27 V-34" stroke="#7a4a2c" stroke-width="3"/><path d="M0 -34 Q14 -46 22 -33 Q10 -27 0 -34Z" fill="#57bf66"/><ellipse rx="22" ry="27" fill="#ff9fb5"/><circle cx="-8" cy="-7" r="8" fill="#fff"/><circle cx="9" cy="-7" r="8" fill="#fff"/><circle cx="-6" cy="-6" r="4" fill="#22202e"/><circle cx="11" cy="-6" r="4" fill="#22202e"/><path d="M-6 7 Q2 17 10 7Z" fill="#8c2f45"/></g>
       </svg>
-      <b>Plonk Town</b>
+      <b data-es="Plonk Town">Plonk Town</b>
       <span>▶ Play</span><i class="stars" role="img" aria-label="Hard" title="Hard">⭐⭐⭐</i>
     </a>
   </section>
 </main>
+<script>
+"use strict";
+/* English or Spanish, for all the games. A game reads the choice from the storage, or from ?lang=es in its link. */
+const KEY = "games-language-v1", heading = document.title;
+const LABELS = { en: { title: heading, play: "▶ Play", Easy: "Easy", Medium: "Medium", Hard: "Hard" }, es: { title: "Todos los juegos", play: "▶ Jugar", Easy: "Fácil", Medium: "Medio", Hard: "Difícil" } };
+for (const e of document.querySelectorAll("[data-es]")) e.dataset.en = e.textContent;
+for (const e of document.querySelectorAll(".stars")) e.dataset.hard = e.title;
+const linked = new URLSearchParams(location.search).get("lang");
+const read = () => { let lang = linked; try { lang = localStorage.getItem(KEY) || lang; } catch (e) { /* the link says it */ } return lang === "es" ? "es" : "en"; };
+function paint(lang) {
+  document.documentElement.lang = lang;
+  document.title = LABELS[lang].title;
+  for (const e of document.querySelectorAll("[data-es]")) e.textContent = e.dataset[lang];
+  for (const e of document.querySelectorAll("a.game")) {
+    e.querySelector("span").textContent = LABELS[lang].play;
+    e.href = e.getAttribute("href").split("?")[0] + (lang === "es" ? "?lang=es" : "");
+  }
+  for (const e of document.querySelectorAll(".stars")) { e.title = LABELS[lang][e.dataset.hard]; e.setAttribute("aria-label", e.title); }
+  for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
+}
+for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => {
+  try { localStorage.setItem(KEY, b.dataset.lang); } catch (e) { /* the links say it */ }
+  paint(b.dataset.lang);
+});
+addEventListener("storage", () => paint(read()));
+addEventListener("pageshow", (e) => { if (e.persisted) paint(read()); });
+paint(read());
+/* Opened as a file, Chromium sometimes gives an empty storage first, as in the games: look again. */
+const tries = Number((location.hash.match(/^#retry(\d)$/) || [])[1] || 0);
+let empty = false;
+try { empty = location.protocol === "file:" && localStorage.length === 0; } catch (e) { /* no storage at all */ }
+if (empty && tries < 4) { location.replace(`#retry${tries + 1}`); location.reload(); } else if (tries) location.replace("#");
+</script>
 </body>
 </html>
