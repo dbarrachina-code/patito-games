@@ -92,8 +92,8 @@
   .t0 { width: 52%; --t: #ffb3d1; } .t1 { width: 76%; --t: #ffe08a; } .t2 { width: 100%; --t: #a9dcf7; }
   .bubble .tiers { width: 210px; } .bubble .tier { height: 50px; } .bubble .tier svg { height: 78%; }
   .shelf { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #a8672f; border-radius: 0 0 20px 20px; box-shadow: inset 0 7px 0 #7e4a1e; min-height: 90px; }
-  .shelf button { color: #33254a; background: #fffdf6; padding: 5px 8px; margin: 0; width: clamp(116px, 16dvh, 138px); font-size: 16px; line-height: 1.15; }
-  .shelf button svg { height: clamp(48px, 10.5dvh, 88px); width: auto; max-width: 100%; margin: 0 auto; }
+  .shelf button { color: #33254a; background: #fffdf6; padding: 3px 7px; margin: 0; width: clamp(116px, 16dvh, 138px); font-size: 16px; line-height: 1.15; }
+  .shelf button svg { height: clamp(48px, 10dvh, 88px); width: auto; max-width: 100%; margin: 0 auto; }
   .shelf button:hover:enabled { background: #fff4c4; }
   .shelf button[aria-pressed=true] { background: #ffe48a; outline: 5px solid #ffb400; }
   .shelf p { color: #fff; font-weight: bold; align-self: center; }
@@ -127,15 +127,28 @@
     .shelf button { width: 84px; font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .glow, .seat .who svg { animation: none !important; } .glow { outline: 6px solid #ffc93c; } }
+  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
+  #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
 </style>
 </head>
 <body>
+<button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <main id="app"></main>
 <div id="subtitles"></div>
 <div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
 <button class="blue small" id="again">🔊 Say again</button>
 <script>
 "use strict";
+
+/* ---------- language: chosen on the main page, one setting for all the games ---------- */
+/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
+let spanish = new URLSearchParams(location.search).get("lang") === "es";
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+const tr = (en, es) => (spanish ? es : en);
+document.documentElement.lang = tr("en", "es");
+document.title = tr("Monster Café", "Café de monstruos");
 
 /* ---------- drawings (all original) ---------- */
 const INK = "#33254a";
@@ -146,21 +159,21 @@ const drawing = (box, art, extra = "") => `<svg viewBox="${box}" aria-hidden="tr
 /* Things to eat, on a 100 x 100 square: [one, two or more, usual colour, drawing in a colour].
    Monsters eat socks and boots too. */
 const THINGS = {
-  apple: ["apple", "apples", "red", (c) => `<path d="M50 30 Q49 16 57 7" fill="none" stroke="#7a5233" stroke-width="5"/><path d="M56 20 Q70 5 84 14 Q74 29 56 20Z" fill="#4c9e3c"/><path d="M50 31 Q70 18 84 34 Q95 60 75 85 Q63 97 50 90 Q37 97 25 85 Q5 60 16 34 Q30 18 50 31Z" fill="${c}"/><path d="M25 44 Q22 54 26 64" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`],
-  banana: ["banana", "bananas", "yellow", (c) => `<path d="M22 12 L33 10 Q34 52 86 64 Q93 68 88 76 Q44 98 22 58 Q12 36 22 12Z" fill="${c}"/><path d="M28 24 Q32 66 80 71" fill="none" stroke-width="2.5"/><path d="M22 12 L33 10 L34 18 L21 20Z" fill="#7a5233"/>`],
-  egg: ["egg", "eggs", "white", (c) => `<path d="M50 10 Q80 34 80 62 Q78 92 50 92 Q22 92 20 62 Q20 34 50 10Z" fill="${c}"/><path d="M20 58 L32 50 L42 61 L52 50 L62 61 L72 50 L80 58" fill="none"/>`],
-  cookie: ["cookie", "cookies", "", () => `<circle cx="50" cy="52" r="40" fill="#dc9a55"/><g fill="#6b3f22"><circle cx="34" cy="38" r="5.5"/><circle cx="60" cy="32" r="5.5"/><circle cx="70" cy="56" r="5.5"/><circle cx="46" cy="58" r="5.5"/><circle cx="30" cy="66" r="4"/><circle cx="58" cy="78" r="5.5"/></g>`],
-  carrot: ["carrot", "carrots", "orange", (c) => `<path d="M62 28 Q56 12 66 4 Q70 14 72 22 Q80 8 92 10 Q90 22 78 30 Q92 28 97 38 Q86 44 72 38Z" fill="#4c9e3c"/><path d="M58 26 Q76 26 76 46 Q54 78 10 94 Q22 50 58 26Z" fill="${c}"/><path d="M46 38 L56 47 M36 54 L46 62 M28 70 L35 76" fill="none" stroke-width="2.5"/>`],
-  strawberry: ["strawberry", "strawberries", "red", (c) => `<path d="M50 28 Q78 18 86 38 Q88 66 50 95 Q12 66 14 38 Q22 18 50 28Z" fill="${c}"/><path d="M50 8 V24 M50 24 Q38 10 24 20 Q34 34 50 28 Q66 34 76 20 Q62 10 50 24Z" fill="#4c9e3c"/><g stroke="#ffe08a"><path d="M34 46 v4 M52 44 v4 M68 46 v4 M42 60 v4 M60 60 v4 M50 75 v4"/></g>`],
-  fish: ["fish", "fish", "blue", (c) => `<path d="M70 50 L95 28 Q88 50 95 74Z" fill="${c}"/><path d="M5 52 Q26 20 58 28 Q74 36 80 51 Q70 72 50 77 Q22 80 5 52Z" fill="${c}"/><path d="M44 29 Q52 12 64 16 L62 31" fill="${c}"/><path d="M40 33 Q50 52 38 74" fill="none"/><path d="M54 46 q8 6 0 12 M64 46 q8 6 0 12" fill="none" stroke-width="2.5"/>${eye(25, 47, 7)}<path d="M9 58 Q16 63 22 60" fill="none"/>`],
-  sock: ["sock", "socks", "red", (c) => `<path d="M34 24 L70 24 L70 58 Q70 66 62 72 L38 91 Q20 97 14 82 Q12 72 22 66 L34 56Z" fill="${c}"/><path d="M31 8 H73 V26 H31Z" fill="#fff"/><path d="M34 38 H70 M34 49 H70" stroke="#fff" stroke-width="5"/><path d="M14 82 Q12 72 22 66 Q34 74 32 93 Q18 95 14 82Z" fill="#fff"/><path d="M82 34 q7 -6 0 -12 M90 46 q7 -6 0 -12" fill="none" stroke="#7c9c3a"/>`],
-  boot: ["boot", "boots", "yellow", (c) => `<path d="M28 10 H64 V54 Q90 56 92 82 H28Z" fill="${c}"/><path d="M24 82 H94 V92 H24Z" fill="#5b4a6e"/><path d="M28 22 H64" stroke="#fff" stroke-width="6"/><path d="M38 36 V66" stroke="#fff" stroke-width="5" opacity=".7"/>`],
-  cake: ["cake", "cakes", "pink", (c) => `<path d="M22 52 L30 92 H70 L78 52Z" fill="#f3c98b"/><path d="M36 56 L40 92 M50 56 V92 M64 56 L60 92" stroke-width="2.5"/><path d="M16 54 Q12 40 27 38 Q27 24 42 25 Q50 12 60 25 Q75 24 74 38 Q88 41 84 54 Q74 62 66 55 Q58 63 50 55 Q42 63 34 55 Q24 62 16 54Z" fill="${c}"/><circle cx="51" cy="14" r="7" fill="#fffdf6"/>`],
-  drink: ["drink", "drinks", "orange", (c) => `<path d="M56 26 L64 4 L80 2" fill="none" stroke-width="5"/><path d="M20 24 H80 L71 94 H29Z" fill="#f1fbff"/><path d="M23 42 H77 L70 91 H30Z" fill="${c}" stroke-width="2"/><g fill="#fff" stroke="none" opacity=".8"><circle cx="40" cy="58" r="4"/><circle cx="56" cy="70" r="5"/><circle cx="46" cy="80" r="3"/></g>`],
-  star: ["star", "stars", "yellow", (c) => `<path d="M50 6 L63 36 L95 39 L71 61 L78 93 L50 76 L22 93 L29 61 L5 39 L37 36Z" fill="${c}"/>`],
-  heart: ["heart", "hearts", "red", (c) => `<path d="M50 90 Q6 58 9 33 Q14 12 34 14 Q46 17 50 30 Q54 17 66 14 Q86 12 91 33 Q94 58 50 90Z" fill="${c}"/>`],
-  candle: ["candle", "candles", "blue", (c) => `<path d="M50 4 Q66 20 50 32 Q34 20 50 4Z" fill="#ff9430"/><path d="M50 32 V42"/><path d="M38 42 H62 V96 H38Z" fill="${c}"/><path d="M38 60 L62 48 M38 78 L62 66 M38 94 L62 84" stroke="#fff" stroke-width="5"/>`],
-  cherry: ["cherry", "cherries", "red", (c) => `<path d="M50 46 Q52 20 72 8" fill="none" stroke="#4c9e3c" stroke-width="5"/><circle cx="50" cy="66" r="27" fill="${c}"/><path d="M36 60 Q38 50 46 48" fill="none" stroke="#fff" stroke-width="5"/>`],
+  apple: [tr("apple", "manzana"), tr("apples", "manzanas"), "red", (c) => `<path d="M50 30 Q49 16 57 7" fill="none" stroke="#7a5233" stroke-width="5"/><path d="M56 20 Q70 5 84 14 Q74 29 56 20Z" fill="#4c9e3c"/><path d="M50 31 Q70 18 84 34 Q95 60 75 85 Q63 97 50 90 Q37 97 25 85 Q5 60 16 34 Q30 18 50 31Z" fill="${c}"/><path d="M25 44 Q22 54 26 64" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`],
+  banana: [tr("banana", "plátano"), tr("bananas", "plátanos"), "yellow", (c) => `<path d="M22 12 L33 10 Q34 52 86 64 Q93 68 88 76 Q44 98 22 58 Q12 36 22 12Z" fill="${c}"/><path d="M28 24 Q32 66 80 71" fill="none" stroke-width="2.5"/><path d="M22 12 L33 10 L34 18 L21 20Z" fill="#7a5233"/>`],
+  egg: [tr("egg", "huevo"), tr("eggs", "huevos"), "white", (c) => `<path d="M50 10 Q80 34 80 62 Q78 92 50 92 Q22 92 20 62 Q20 34 50 10Z" fill="${c}"/><path d="M20 58 L32 50 L42 61 L52 50 L62 61 L72 50 L80 58" fill="none"/>`],
+  cookie: [tr("cookie", "galleta"), tr("cookies", "galletas"), "", () => `<circle cx="50" cy="52" r="40" fill="#dc9a55"/><g fill="#6b3f22"><circle cx="34" cy="38" r="5.5"/><circle cx="60" cy="32" r="5.5"/><circle cx="70" cy="56" r="5.5"/><circle cx="46" cy="58" r="5.5"/><circle cx="30" cy="66" r="4"/><circle cx="58" cy="78" r="5.5"/></g>`],
+  carrot: [tr("carrot", "zanahoria"), tr("carrots", "zanahorias"), "orange", (c) => `<path d="M62 28 Q56 12 66 4 Q70 14 72 22 Q80 8 92 10 Q90 22 78 30 Q92 28 97 38 Q86 44 72 38Z" fill="#4c9e3c"/><path d="M58 26 Q76 26 76 46 Q54 78 10 94 Q22 50 58 26Z" fill="${c}"/><path d="M46 38 L56 47 M36 54 L46 62 M28 70 L35 76" fill="none" stroke-width="2.5"/>`],
+  strawberry: [tr("strawberry", "fresa"), tr("strawberries", "fresas"), "red", (c) => `<path d="M50 28 Q78 18 86 38 Q88 66 50 95 Q12 66 14 38 Q22 18 50 28Z" fill="${c}"/><path d="M50 8 V24 M50 24 Q38 10 24 20 Q34 34 50 28 Q66 34 76 20 Q62 10 50 24Z" fill="#4c9e3c"/><g stroke="#ffe08a"><path d="M34 46 v4 M52 44 v4 M68 46 v4 M42 60 v4 M60 60 v4 M50 75 v4"/></g>`],
+  fish: [tr("fish", "pez"), tr("fish", "peces"), "blue", (c) => `<path d="M70 50 L95 28 Q88 50 95 74Z" fill="${c}"/><path d="M5 52 Q26 20 58 28 Q74 36 80 51 Q70 72 50 77 Q22 80 5 52Z" fill="${c}"/><path d="M44 29 Q52 12 64 16 L62 31" fill="${c}"/><path d="M40 33 Q50 52 38 74" fill="none"/><path d="M54 46 q8 6 0 12 M64 46 q8 6 0 12" fill="none" stroke-width="2.5"/>${eye(25, 47, 7)}<path d="M9 58 Q16 63 22 60" fill="none"/>`],
+  sock: [tr("sock", "calcetín"), tr("socks", "calcetines"), "red", (c) => `<path d="M34 24 L70 24 L70 58 Q70 66 62 72 L38 91 Q20 97 14 82 Q12 72 22 66 L34 56Z" fill="${c}"/><path d="M31 8 H73 V26 H31Z" fill="#fff"/><path d="M34 38 H70 M34 49 H70" stroke="#fff" stroke-width="5"/><path d="M14 82 Q12 72 22 66 Q34 74 32 93 Q18 95 14 82Z" fill="#fff"/><path d="M82 34 q7 -6 0 -12 M90 46 q7 -6 0 -12" fill="none" stroke="#7c9c3a"/>`],
+  boot: [tr("boot", "bota"), tr("boots", "botas"), "yellow", (c) => `<path d="M28 10 H64 V54 Q90 56 92 82 H28Z" fill="${c}"/><path d="M24 82 H94 V92 H24Z" fill="#5b4a6e"/><path d="M28 22 H64" stroke="#fff" stroke-width="6"/><path d="M38 36 V66" stroke="#fff" stroke-width="5" opacity=".7"/>`],
+  cake: [tr("cake", "pastel"), tr("cakes", "pasteles"), "pink", (c) => `<path d="M22 52 L30 92 H70 L78 52Z" fill="#f3c98b"/><path d="M36 56 L40 92 M50 56 V92 M64 56 L60 92" stroke-width="2.5"/><path d="M16 54 Q12 40 27 38 Q27 24 42 25 Q50 12 60 25 Q75 24 74 38 Q88 41 84 54 Q74 62 66 55 Q58 63 50 55 Q42 63 34 55 Q24 62 16 54Z" fill="${c}"/><circle cx="51" cy="14" r="7" fill="#fffdf6"/>`],
+  drink: [tr("drink", "zumo"), tr("drinks", "zumos"), "orange", (c) => `<path d="M56 26 L64 4 L80 2" fill="none" stroke-width="5"/><path d="M20 24 H80 L71 94 H29Z" fill="#f1fbff"/><path d="M23 42 H77 L70 91 H30Z" fill="${c}" stroke-width="2"/><g fill="#fff" stroke="none" opacity=".8"><circle cx="40" cy="58" r="4"/><circle cx="56" cy="70" r="5"/><circle cx="46" cy="80" r="3"/></g>`],
+  star: [tr("star", "estrella"), tr("stars", "estrellas"), "yellow", (c) => `<path d="M50 6 L63 36 L95 39 L71 61 L78 93 L50 76 L22 93 L29 61 L5 39 L37 36Z" fill="${c}"/>`],
+  heart: [tr("heart", "corazón"), tr("hearts", "corazones"), "red", (c) => `<path d="M50 90 Q6 58 9 33 Q14 12 34 14 Q46 17 50 30 Q54 17 66 14 Q86 12 91 33 Q94 58 50 90Z" fill="${c}"/>`],
+  candle: [tr("candle", "vela"), tr("candles", "velas"), "blue", (c) => `<path d="M50 4 Q66 20 50 32 Q34 20 50 4Z" fill="#ff9430"/><path d="M50 32 V42"/><path d="M38 42 H62 V96 H38Z" fill="${c}"/><path d="M38 60 L62 48 M38 78 L62 66 M38 94 L62 84" stroke="#fff" stroke-width="5"/>`],
+  cherry: [tr("cherry", "cereza"), tr("cherries", "cerezas"), "red", (c) => `<path d="M50 46 Q52 20 72 8" fill="none" stroke="#4c9e3c" stroke-width="5"/><circle cx="50" cy="66" r="27" fill="${c}"/><path d="M36 60 Q38 50 46 48" fill="none" stroke="#fff" stroke-width="5"/>`],
 };
 const thingArt = (t) => {
   const [, , usual, art] = THINGS[t.kind], drawn = art(COLORS[t.color || usual]);
@@ -182,7 +195,7 @@ const MONSTERS = {
   pim: ["Pim", `<path d="M44 40 Q40 22 28 16 M76 40 Q80 22 92 16" fill="none" stroke-width="6"/><path d="M60 26 Q86 48 92 82 Q92 112 60 112 Q28 112 28 82 Q34 48 60 26Z" fill="#ffb627"/><path d="M36 64 Q60 76 84 64 M30 84 Q60 98 90 84" fill="none" stroke="#e07a1f" stroke-width="7"/><path d="M60 112 Q58 118 40 118 Q34 124 46 124 H96 Q100 114 80 112Z" fill="#e07a1f"/>`, eye(28, 16, 11) + eye(92, 16, 11), 70],
   grumbo: ["Grumbo", `<path d="M16 60 Q2 74 8 92 L22 84 M104 60 Q118 74 112 92 L98 84" fill="#8a5bd0"/><path d="M26 20 Q60 10 94 20 Q104 24 104 40 V104 Q104 120 88 120 H32 Q16 120 16 104 V40 Q16 24 26 20Z" fill="#8a5bd0"/><path d="M26 34 q4 -14 12 -4 q5 -12 12 0 q3 -5 5 4 M65 34 q4 -14 12 -4 q5 -12 12 0 q3 -5 5 4" fill="#8bc34a"/><path d="M30 120 v-9 M44 120 v-9 M76 120 v-9 M90 120 v-9"/>`, eye(41, 47, 10) + eye(79, 47, 10), 74],
   wuzz: ["Wuzz", `<path d="M44 90 L40 121 H30 M76 90 L80 121 H90" fill="none" stroke-width="5"/><path d="M60 8 Q72 0 78 14 Q94 10 94 26 Q110 30 102 46 Q116 58 102 70 Q106 88 90 88 Q84 104 70 95 Q60 108 50 95 Q36 104 30 88 Q14 88 18 70 Q4 58 18 46 Q10 30 26 26 Q26 10 42 14 Q48 0 60 8Z" fill="#ff86a8"/><path d="M28 60 q6 5 10 0 M84 78 q6 5 10 0 M52 20 q6 5 10 0" fill="none" stroke="#d94f7a"/>`, eye(42, 42, 14) + eye(77, 44, 8), 66],
-  olla: ["Olla", `<path d="M60 24 Q58 12 62 6" stroke="#4c9e3c" stroke-width="5"/><g fill="#fff"><circle cx="54" cy="8" r="6"/><circle cx="70" cy="8" r="6"/><circle cx="62" cy="1" r="6"/><circle cx="62" cy="14" r="6"/></g><circle cx="62" cy="8" r="4" fill="#ffd23a"/><path d="M22 52 Q0 46 4 66 Q8 80 24 78 M98 52 Q120 46 116 66 Q112 80 96 78" fill="none" stroke-width="8"/><path d="M28 34 Q60 16 92 34 L88 42 Q112 72 92 104 L96 120 H80 L76 113 H44 L40 120 H24 L28 104 Q8 72 32 42Z" fill="#e4703a"/><path d="M30 41 Q60 28 90 41" fill="none"/><path d="M24 92 l9 -8 l9 8 l9 -8 l9 8 l9 -8 l9 8 l9 -8 l9 8" fill="none" stroke="#ffe08a" stroke-width="4"/>`, eye(46, 54, 9) + eye(74, 54, 9), 67],
+  olla: [tr("Olla", "Oli"), `<path d="M60 24 Q58 12 62 6" stroke="#4c9e3c" stroke-width="5"/><g fill="#fff"><circle cx="54" cy="8" r="6"/><circle cx="70" cy="8" r="6"/><circle cx="62" cy="1" r="6"/><circle cx="62" cy="14" r="6"/></g><circle cx="62" cy="8" r="4" fill="#ffd23a"/><path d="M22 52 Q0 46 4 66 Q8 80 24 78 M98 52 Q120 46 116 66 Q112 80 96 78" fill="none" stroke-width="8"/><path d="M28 34 Q60 16 92 34 L88 42 Q112 72 92 104 L96 120 H80 L76 113 H44 L40 120 H24 L28 104 Q8 72 32 42Z" fill="#e4703a"/><path d="M30 41 Q60 28 90 41" fill="none"/><path d="M24 92 l9 -8 l9 8 l9 -8 l9 8 l9 -8 l9 8 l9 -8 l9 8" fill="none" stroke="#ffe08a" stroke-width="4"/>`, eye(46, 54, 9) + eye(74, 54, 9), 67],
   ziggo: ["Ziggo", `<path d="M34 24 L46 4 L58 20 L72 2 L88 24 L108 34 L96 48 L112 62 L98 76 L112 92 L98 100 L102 120 L80 112 L62 122 L42 112 L20 120 L24 100 L8 92 L22 76 L8 62 L24 48 L12 34Z" fill="#a4d13a"/><path d="M34 104 l8 -7 l8 7 l8 -7 l8 7 l8 -7 l8 7" fill="none" stroke="#5f8a16"/>`, eye(36, 38, 7) + eye(52, 32, 7) + eye(69, 32, 7) + eye(85, 38, 7), 64],
   tuft: ["Tuft", `<path d="M60 34 Q40 2 22 14 M60 34 Q50 0 42 2 M60 34 Q62 0 66 2 M60 34 Q76 0 88 6 M60 34 Q88 8 100 20" fill="none" stroke="#e8433f" stroke-width="6"/><path d="M34 48 Q34 28 60 28 Q86 28 86 48 L90 112 Q90 121 60 121 Q30 121 30 112Z" fill="#f4f1e4"/><path d="M33 72 L31 86 Q60 94 89 86 L87 72 M32 98 L31 110 Q60 118 90 110 L89 98" fill="#6ea8d8"/><path d="M32 76 Q10 84 12 104 M88 76 Q110 84 108 104" fill="none" stroke-width="6"/>`, eye(48, 48, 9) + eye(72, 48, 9), 62],
   nib: ["Nib", `<path d="M32 52 Q2 40 4 14 Q18 24 26 18 Q32 28 46 34Z M88 52 Q118 40 116 14 Q102 24 94 18 Q88 28 74 34Z" fill="#a8324a"/><path d="M60 30 Q96 30 96 72 Q96 116 60 116 Q24 116 24 72 Q24 30 60 30Z" fill="#e0526a"/><path d="M42 114 Q34 124 28 120 M78 114 Q86 124 92 120" fill="none" stroke-width="7"/><path d="M88 100 Q112 104 110 84 L116 88 M110 84 L103 88" fill="none"/>`, eye(46, 58, 10) + eye(74, 58, 10), 77],
@@ -197,24 +210,36 @@ const monster = (id, face = "smile", extra = "") => { const [, body, eyes, y] = 
 
 /* Chef Pock, the cook. The hats are prizes; the first is free. */
 const HATS = {
-  chef: ["Cook", `<path d="M36 40 V24 Q18 20 24 6 Q34 -6 44 0 Q58 -14 74 0 Q90 -6 96 8 Q100 20 84 24 V40Z" fill="#fff"/><path d="M36 32 H84" stroke-width="2"/>`],
-  apple: ["Apple", `<g transform="translate(30 -20) scale(.62)">${THINGS.apple[3](COLORS.red)}</g>`],
-  cone: ["Ice cream", `<path d="M34 38 L64 -22 L86 38Z" fill="#e8ab5c"/><path d="M46 14 L80 24 M40 28 L76 8" stroke="#b5762f" stroke-width="2.5"/><path d="M28 40 Q28 28 44 30 Q60 24 76 30 Q92 28 92 40Z" fill="#ff8fc4"/>`],
-  plate: ["Plate", `<ellipse cx="60" cy="34" rx="44" ry="9" fill="#dfe6f5"/><path d="M32 30 Q34 0 60 0 Q86 0 88 30Z" fill="#b9c4da"/><circle cx="60" cy="-4" r="6" fill="#ffd23a"/><path d="M42 20 Q46 10 54 8" fill="none" stroke="#fff" stroke-width="4"/>`],
-  candle: ["Candle", `<path d="M30 38 Q32 24 60 24 Q88 24 90 38Z" fill="#a9dcf7"/><g transform="translate(35 -24) scale(.5)">${THINGS.candle[3](COLORS.pink)}</g>`],
-  crown: ["Crown", `<path d="M30 40 L24 6 L44 22 L60 -4 L76 22 L96 6 L90 40Z" fill="#ffd23a"/><g fill="#e8433f"><circle cx="60" cy="28" r="5"/><circle cx="42" cy="31" r="3.5"/><circle cx="78" cy="31" r="3.5"/></g>`],
+  chef: [tr("Cook", "Cocinero"), `<path d="M36 40 V24 Q18 20 24 6 Q34 -6 44 0 Q58 -14 74 0 Q90 -6 96 8 Q100 20 84 24 V40Z" fill="#fff"/><path d="M36 32 H84" stroke-width="2"/>`],
+  apple: [tr("Apple", "Manzana"), `<g transform="translate(30 -20) scale(.62)">${THINGS.apple[3](COLORS.red)}</g>`],
+  cone: [tr("Ice cream", "Helado"), `<path d="M34 38 L64 -22 L86 38Z" fill="#e8ab5c"/><path d="M46 14 L80 24 M40 28 L76 8" stroke="#b5762f" stroke-width="2.5"/><path d="M28 40 Q28 28 44 30 Q60 24 76 30 Q92 28 92 40Z" fill="#ff8fc4"/>`],
+  plate: [tr("Plate", "Plato"), `<ellipse cx="60" cy="34" rx="44" ry="9" fill="#dfe6f5"/><path d="M32 30 Q34 0 60 0 Q86 0 88 30Z" fill="#b9c4da"/><circle cx="60" cy="-4" r="6" fill="#ffd23a"/><path d="M42 20 Q46 10 54 8" fill="none" stroke="#fff" stroke-width="4"/>`],
+  candle: [tr("Candle", "Vela"), `<path d="M30 38 Q32 24 60 24 Q88 24 90 38Z" fill="#a9dcf7"/><g transform="translate(35 -24) scale(.5)">${THINGS.candle[3](COLORS.pink)}</g>`],
+  crown: [tr("Crown", "Corona"), `<path d="M30 40 L24 6 L44 22 L60 -4 L76 22 L96 6 L90 40Z" fill="#ffd23a"/><g fill="#e8433f"><circle cx="60" cy="28" r="5"/><circle cx="42" cy="31" r="3.5"/><circle cx="78" cy="31" r="3.5"/></g>`],
 };
 const chef = (hat, face = "smile", extra = "") => drawing("0 -26 120 150", `<path d="M60 30 Q104 30 104 78 Q104 118 60 118 Q16 118 16 78 Q16 30 60 30Z" fill="#f2c9a1"/><g fill="#6fbf73" stroke="none"><circle cx="28" cy="66" r="6"/><circle cx="92" cy="62" r="7"/><circle cx="84" cy="48" r="4"/></g><path d="M38 86 H82 L86 114 Q60 122 34 114Z" fill="#fff"/><path d="M38 86 Q24 84 18 80 M82 86 Q96 84 102 80" fill="none"/><path d="M58 104 h12 v7 h-12Z" fill="${COLORS.red}"/>${eye(46, 56, 10)}${eye(74, 56, 10)}<g transform="translate(18 21) scale(.7)">${MOUTHS[face](70)}</g>${HATS[hat][1]}`, extra);
 
 /* ---------- words ---------- */
-const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const NUMBERS = tr(["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
+  ["ningún", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"]);
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 const keyOf = (t) => [t.size, t.color, t.kind].filter(Boolean).join(" ");
-const nameOf = (t, n = 1) => [t.size, t.color, THINGS[t.kind][n === 1 ? 0 : 1]].filter(Boolean).join(" ");
-const counted = (t, n = t.n) => `${NUMBERS[n]} ${nameOf(t, n)}`;
-const some = (t) => (t.n === 1 ? `${/^[aeiou]/.test(nameOf(t)) ? "an" : "a"} ${nameOf(t)}` : counted(t));
-const listed = (parts) => (parts.length < 3 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`);
-const PLACES = ["on the top", "in the middle", "at the bottom"];
+/* Spanish: "una bota roja grande", "dos botas rojas grandes". The orders keep the English colors and sizes. */
+const COLOR_ES = { red: "rojo", green: "verde", yellow: "amarillo", blue: "azul", orange: "naranja", pink: "rosa", purple: "morado", brown: "marrón", white: "blanco" };
+const SIZE_ES = { big: "grande", small: "pequeño" };
+const isLa = (kind) => ["apple", "cookie", "carrot", "strawberry", "boot", "star", "candle", "cherry"].includes(kind);
+function agree(word, kind, n) {
+  const w = isLa(kind) ? word.replace(/o$/, "a") : word;
+  return n === 1 ? w : /[aeo]$/.test(w) ? `${w}s` : `${w.replace("ó", "o")}es`;
+}
+const nameOf = (t, n = 1) => {
+  const word = THINGS[t.kind][n === 1 ? 0 : 1];
+  return (spanish ? [word, t.color && agree(COLOR_ES[t.color], t.kind, n), t.size && agree(SIZE_ES[t.size], t.kind, n)] : [t.size, t.color, word]).filter(Boolean).join(" ");
+};
+const counted = (t, n = t.n) => `${spanish && n < 2 && isLa(t.kind) ? ["ninguna", "una"][n] : NUMBERS[n]} ${nameOf(t, n)}`;
+const some = (t) => (t.n === 1 && !spanish ? `${/^[aeiou]/.test(nameOf(t)) ? "an" : "a"} ${nameOf(t)}` : counted(t));
+const listed = (parts) => (parts.length < 3 ? parts.join(tr(" and ", " y ")) : tr(`${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`, `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}`));
+const PLACES = [tr("on the top", "arriba"), tr("in the middle", "en el medio"), tr("at the bottom", "abajo")];
 
 /* ---------- orders ---------- */
 function shuffle(list) {
@@ -280,11 +305,11 @@ const MAKE = {
 function lineOf(way, order) {
   if (way === "tower") {
     const scoops = order.filter((x) => COLORS[x]), top = order.find((x) => !COLORS[x]);
-    if (order.length === 1) return `${capital(order[0])} ice cream, please.`;
-    return `${scoops.map((c, i) => `${i ? "Then" : "First"} ${c}.`).join(" ")}${top ? ` And a ${THINGS[top][0]} on top!` : ""}`;
+    if (order.length === 1) return tr(`${capital(order[0])} ice cream, please.`, `Helado ${COLOR_ES[order[0]]}, por favor.`);
+    return `${scoops.map((c, i) => `${i ? tr("Then", "Luego") : tr("First", "Primero")} ${tr(c, COLOR_ES[c])}.`).join(" ")}${top ? tr(` And a ${THINGS[top][0]} on top!`, ` ¡Y ${some({ kind: top, n: 1 })} arriba!`) : ""}`;
   }
-  if (way === "cake") return `${capital(listed(order.map((t) => `${counted(t)} ${PLACES[t.place]}`)))}, please.`;
-  return `${capital(listed(order.map(some)))}, please.`;
+  if (way === "cake") return tr(`${capital(listed(order.map((t) => `${counted(t)} ${PLACES[t.place]}`)))}, please.`, `${capital(listed(order.map((t) => `${counted(t)} ${PLACES[t.place]}`)))}, por favor.`);
+  return tr(`${capital(listed(order.map(some)))}, please.`, `${capital(listed(order.map(some)))}, por favor.`);
 }
 
 /* ---------- chapters ----------
@@ -299,8 +324,8 @@ function lineOf(way, order) {
 const _ = null;
 const CHAPTERS = [
   {
-    name: "Snack Time", body: "fruit", way: "serve", prize: "apple", rounds: [4, 4, 4, 4], art: () => picture({ kind: "apple" }),
-    story: "The monsters are hungry! Listen. Put the food on the plate. Then press the bell.",
+    name: tr("Snack Time", "La merienda"), body: "fruit", way: "serve", prize: "apple", rounds: [4, 4, 4, 4], art: () => picture({ kind: "apple" }),
+    story: tr("The monsters are hungry! Listen. Put the food on the plate. Then press the bell.", "¡Los monstruos tienen hambre! Escucha. Pon la comida en el plato. Luego toca la campana."),
     tune: { beat: 0.19, bar: 8, volume: 0.24, voice: "pluck", minor: [9, 2], low: [0, 4], chord: [2, 6],
       notes: [
         4, _, 7, _, 12, _, 7, _, 9, _, 12, _, 16, _, 12, _, 9, _, 5, _, 9, 12, _, 9, 11, _, 7, _, 14, _, _, _,
@@ -310,8 +335,8 @@ const CHAPTERS = [
       bass: [0, 9, 5, 7, 0, 5, 7, 0, 5, 0, 5, 0, 2, 7, 0, 0] },
   },
   {
-    name: "Ice Cream", body: "ice", way: "tower", prize: "cone", rounds: [4, 4, 4, 4], art: () => tower(["pink", "blue"]),
-    story: "Ice cream time! Start at the bottom. Then go up, up, up!",
+    name: tr("Ice Cream", "Helados"), body: "ice", way: "tower", prize: "cone", rounds: [4, 4, 4, 4], art: () => tower(["pink", "blue"]),
+    story: tr("Ice cream time! Start at the bottom. Then go up, up, up!", "¡Hora del helado! Empieza por abajo. ¡Luego sube, sube, sube!"),
     tune: { beat: 0.2, bar: 6, volume: 0.27, voice: "box", minor: [4, 9], low: [0], chord: [2, 4],
       notes: [
         14, _, 11, _, 7, _, 11, _, 7, _, 4, _, 12, _, 16, _, 12, _, 9, _, 14, _, _, _,
@@ -321,8 +346,8 @@ const CHAPTERS = [
       bass: [7, 4, 0, 2, 7, 0, 2, 7, 0, 7, 9, 2, 0, 4, 2, 7] },
   },
   {
-    name: "Who Wants This?", body: "night", way: "who", prize: "plate", rounds: [3, 3, 3, 3], art: () => monster("grumbo"),
-    story: "Many monsters are here! Listen to all of them. Then give the food to the right monster.",
+    name: tr("Who Wants This?", "¿Quién quiere esto?"), body: "night", way: "who", prize: "plate", rounds: [3, 3, 3, 3], art: () => monster("grumbo"),
+    story: tr("Many monsters are here! Listen to all of them. Then give the food to the right monster.", "¡Hay muchos monstruos! Escucha a todos. Luego da la comida al monstruo correcto."),
     tune: { beat: 0.23, bar: 8, volume: 0.3, voice: "wood", minor: [2, 7], low: [0, 3], chord: [2, 6],
       notes: [
         14, _, _, 9, 17, _, 14, _, 9, _, 5, _, 2, _, _, _, 14, _, 10, _, 17, _, 14, _, 13, _, 16, _, 9, _, _, _,
@@ -332,8 +357,8 @@ const CHAPTERS = [
       bass: [2, 2, 10, 9, 2, 7, 9, 2, 5, 0, 5, 0, 10, 5, 9, 2] },
   },
   {
-    name: "Cake Shop", body: "cake", way: "cake", prize: "candle", rounds: [4, 4, 4, 3], art: () => picture({ kind: "cake" }),
-    story: "Let's make cakes! Pick a thing. Then click the cake: the top, the middle or the bottom.",
+    name: tr("Cake Shop", "La pastelería"), body: "cake", way: "cake", prize: "candle", rounds: [4, 4, 4, 3], art: () => picture({ kind: "cake" }),
+    story: tr("Let's make cakes! Pick a thing. Then click the cake: the top, the middle or the bottom.", "¡Vamos a hacer tartas! Elige una cosa. Luego toca la tarta: arriba, en el medio o abajo."),
     tune: { beat: 0.26, bar: 8, volume: 0.28, voice: "bell", minor: [2, 7], low: [0], chord: [2, 4, 6],
       notes: [
         12, _, 9, _, 17, _, _, _, 14, _, 17, _, 22, _, _, _, 19, _, 16, _, 12, _, 16, _, 17, _, _, _, 12, _, _, _,
@@ -343,8 +368,8 @@ const CHAPTERS = [
       bass: [5, 10, 0, 5, 2, 10, 0, 5, 10, 5, 0, 2, 10, 0, 5, 5] },
   },
   {
-    name: "Monster Party", body: "party", way: "party", prize: "crown", rounds: [3, 3, 3, 3], art: () => monster("pim", "eat"),
-    story: "It is a party! Big food and small food. Click a monster. Then fill its plate.",
+    name: tr("Monster Party", "Fiesta de monstruos"), body: "party", way: "party", prize: "crown", rounds: [3, 3, 3, 3], art: () => monster("pim", "eat"),
+    story: tr("It is a party! Big food and small food. Click a monster. Then fill its plate.", "¡Es una fiesta! Comida grande y comida pequeña. Toca un monstruo. Luego llena su plato."),
     tune: { beat: 0.155, bar: 8, volume: 0.48, voice: "horn", minor: [6], low: [0, 2, 4, 6], chord: [3, 7],
       notes: [
         9, 9, _, 13, 16, _, 13, _, 21, _, 16, _, 13, _, _, _, 18, 18, _, 14, 9, _, 14, _, 16, _, 20, _, 11, _, _, _,
@@ -425,7 +450,7 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+  subtitlesButton.innerHTML = `💬 <span>${tr("Subtitles", "Subtítulos")} </span>${on ? tr("on", "sí") : tr("off", "no")}`;
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -455,8 +480,9 @@ function say(text) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = speechSynthesis.getVoices();
-  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB";
+  const lang = tr("en-GB", "es-ES");
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
+  u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
   /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
@@ -470,6 +496,7 @@ function say(text) {
   voiceUntil = performance.now() + 1500 + text.length * 120;
   speechSynthesis.speak(u);
 }
+$("again").textContent = tr("🔊 Say again", "🔊 Repetir");
 $("again").addEventListener("click", (e) => { if (lastLine) say(game ? game.again() : lastLine); e.currentTarget.blur(); });
 
 let audio;
@@ -549,7 +576,7 @@ function wakeMusic() {
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
-const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+const labelMusic = () => { $("music").textContent = !save.musicOff ? tr("🎵 Music on", "🎵 Música: sí") : tr("🔇 Music off", "🔇 Música: no"); };
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
@@ -573,30 +600,36 @@ function show(name, html) {
   voiceUntil = 0;
   window.scrollTo(0, 0);
 }
+
+/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
+document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
+document.getElementById("go-back").addEventListener("click", () => {
+  if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
+  else if (["story", "play", "done"].includes(screenNow)) map();
+  else home();
+});
 const on = (id, fn) => $(id).addEventListener("click", fn);
 const all = (selector, fn) => app.querySelectorAll(selector).forEach(fn);
 
 function home() {
   const mine = won(save);
-  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><h1>Monster Café</h1><button class="grey small" id="grown">Grown-ups</button></div>
+  show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Monster Café", "Café de monstruos")}</h1><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
     <div class="show">${monster("wuzz", "smile", 'width="120"')}${monster("dobbo", "eat", 'width="140"')}${chef(save.hat, "smile", 'width="178"')}${monster("ziggo", "smile", 'width="140"')}${monster("nib", "eat", 'width="120"')}</div>
-    <h2>Pick a hat for Chef Pock.</h2>
+    <h2>${tr("Pick a hat for Chef Pock.", "Elige un gorro para el chef Pock.")}</h2>
     <div class="row">${Object.entries(HATS).map(([id, [name]]) => `<button class="pick ${save.hat === id ? "on" : ""}" data-hat="${id}" aria-pressed="${save.hat === id}" ${mine.includes(id) ? "" : "disabled"}>${chef(id)}${mine.includes(id) ? name : "🔒"}</button>`).join("")}</div>
-    <button id="go">▶ Play</button></div>`);
-  all("[data-hat]", (b) => b.addEventListener("click", () => { save.hat = b.dataset.hat; store(); home(); say(`${HATS[save.hat][0]} hat!`); }));
-  on("games", () => { location.href = "../../"; });
+    <button id="go">${tr("▶ Play", "▶ Jugar")}</button></div>`);
+  all("[data-hat]", (b) => b.addEventListener("click", () => { save.hat = b.dataset.hat; store(); home(); say(tr(`${HATS[save.hat][0]} hat!`, `¡Gorro de ${HATS[save.hat][0].toLowerCase()}!`)); }));
   on("grown", grownUps);
   on("go", map);
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><h1>Pick a game</h1><b>⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}</b></div>
+  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}`, `⭐ ${save.done.length} de ${CHAPTERS.length * LEVEL_COUNT}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${c.art()}${ch + 1}. ${c.name}</h2><div class="row">${[0, 1, 2, 3].map((lv) =>
       `<button class="level" data-ch="${ch}" data-lv="${lv}" ${isOpen(ch, lv) ? "" : "disabled"}>${lv + 1}<br><small>${isDone(ch, lv) ? "⭐" : isOpen(ch, lv) ? "▶" : "🔒"}</small></button>`).join("")}</div>
-      <p>${chapterDone(save, ch) ? "You have a new hat!" : "Finish all 4 to win a hat."}</p></div>`).join("")}</div></div>`);
-  on("home", home);
+      <p>${chapterDone(save, ch) ? tr("You have a new hat!", "¡Tienes un sombrero nuevo!") : tr("Finish all 4 to win a hat.", "Termina los 4 para ganar un sombrero.")}</p></div>`).join("")}</div></div>`);
   all("[data-lv]", (b) => b.addEventListener("click", () => begin(Number(b.dataset.ch), Number(b.dataset.lv))));
-  say("Pick a game.");
+  say(tr("Pick a game.", "Elige un juego."));
 }
 
 /* The first level of a chapter starts with its story. */
@@ -606,7 +639,7 @@ function begin(ch, lv) {
   playMusic();
   if (lv) return play(ch, lv);
   show("story", `<div class="panel"><h1>${c.name}</h1><div class="show">${shuffle(Object.keys(MONSTERS)).slice(0, 3).map((id) => monster(id, "smile", 'width="150"')).join("")}${chef(save.hat, "smile", 'width="170"')}</div>
-    <p>${c.story}</p><button id="go">▶ Go!</button></div>`);
+    <p>${c.story}</p><button id="go">${tr("▶ Go!", "▶ ¡Vamos!")}</button></div>`);
   on("go", () => play(ch, 0));
   say(c.story);
 }
@@ -618,10 +651,10 @@ function finish() {
   if (prize) save.hat = c.prize;
   store();
   const next = lv + 1 < LEVEL_COUNT ? [ch, lv + 1] : ch + 1 < CHAPTERS.length ? [ch + 1, 0] : null;
-  const text = `You did it! The monsters are happy!${prize ? " You win a new hat!" : ""}${next ? "" : " You are a super chef!"}`;
-  show("done", `<div class="panel"><h1>You did it!</h1><div class="show">${happyFace()}<span class="hop">${chef(save.hat, "eat", 'width="190"')}</span>${happyFace()}</div>
-    <h2>${prize ? "You win a new hat! 🎉" : "The monsters are happy!"}</h2>
-    ${next ? '<button id="next">Next ▶</button>' : ""}<button class="blue" id="replay">🔁 Play again</button><button class="blue" id="map">🗺️ Map</button></div>`);
+  const text = tr(`You did it! The monsters are happy!${prize ? " You win a new hat!" : ""}${next ? "" : " You are a super chef!"}`, `¡Lo has conseguido! ¡Los monstruos están contentos!${prize ? " ¡Ganas un gorro nuevo!" : ""}${next ? "" : " ¡Eres un gran chef!"}`);
+  show("done", `<div class="panel"><h1>${tr("You did it!", "¡Lo has conseguido!")}</h1><div class="show">${happyFace()}<span class="hop">${chef(save.hat, "eat", 'width="190"')}</span>${happyFace()}</div>
+    <h2>${prize ? tr("You win a new hat! 🎉", "¡Ganas un gorro nuevo! 🎉") : tr("The monsters are happy!", "¡Los monstruos están contentos!")}</h2>
+    ${next ? `<button id="next">${tr("Next ▶", "Siguiente ▶")}</button>` : ""}<button class="blue" id="replay">${tr("🔁 Play again", "🔁 Jugar otra vez")}</button><button class="blue" id="map">${tr("🗺️ Map", "🗺️ Mapa")}</button></div>`);
   if (next) { on("next", () => begin(...next)); $("next").focus(); }
   on("replay", () => play(ch, lv));
   on("map", map);
@@ -631,7 +664,7 @@ function finish() {
 const happyFace = () => monster(shuffle(Object.keys(MONSTERS))[0], "eat", 'width="150"');
 
 /* ---------- playing ---------- */
-const YUM = ["Yum! Thank you!", "Mmm! So good!", "Yum, yum, yum!", "Burp! Oh, sorry!", "My tummy is happy!", "Wow! Thank you, chef!"];
+const YUM = [tr("Yum! Thank you!", "¡Ñam! ¡Gracias!"), tr("Mmm! So good!", "¡Mmm! ¡Qué rico!"), tr("Yum, yum, yum!", "¡Ñam, ñam, ñam!"), tr("Burp! Oh, sorry!", "¡Burp! ¡Uy, perdón!"), tr("My tummy is happy!", "¡Mi barriga está contenta!"), tr("Wow! Thank you, chef!", "¡Guau! ¡Gracias, chef!")];
 function play(ch, lv) {
   const c = CHAPTERS[ch];
   chapterNow = ch;
@@ -649,16 +682,15 @@ function nextRound() {
   const seats = made.orders.map((order) => ({ id: g.line.shift(), order, line: lineOf(g.way, order), got: g.way === "cake" ? [[], [], []] : [], face: "smile", done: false }));
   Object.assign(g, { seats, shelf: made.shelf, single: seats.length === 1, at: 0, tool: null, misses: 0, busy: true, dish: null,
     shown: g.ch === 0 && g.lv === 0,   // the very first orders show their pictures at once
-    again: () => (g.dish ? "Who wants this?" : g.seats[g.at].line) });
+    again: () => (g.dish ? tr("Who wants this?", "¿Quién quiere esto?") : g.seats[g.at].line) });
   const count = g.c.rounds[g.lv];
-  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🗺️ Map</button><span>${g.c.name} ${g.lv + 1}</span>
-      <span role="img" aria-label="Table ${g.round + 1} of ${count}">${"😋".repeat(g.round)}${"🍽️".repeat(count - g.round)}</span><button class="small" id="help">👀 Show me</button></div>
-    <div class="stage ${g.single ? "single" : "many"}">${seats.map((s, i) => `<div class="seat" data-seat="${i}"><button class="bubble" data-say="${i}" aria-label="Hear ${MONSTERS[s.id][0]} again"></button>
+  show("play", `<div class="play"><div class="bar"><span class="back-room"></span><span>${g.c.name} ${g.lv + 1}</span>
+      <span role="img" aria-label="${tr(`Table ${g.round + 1} of ${count}`, `Mesa ${g.round + 1} de ${count}`)}">${"😋".repeat(g.round)}${"🍽️".repeat(count - g.round)}</span><button class="small" id="help">${tr("👀 Show me", "👀 Ver")}</button></div>
+    <div class="stage ${g.single ? "single" : "many"}">${seats.map((s, i) => `<div class="seat" data-seat="${i}"><button class="bubble" data-say="${i}" aria-label="${tr(`Hear ${MONSTERS[s.id][0]} again`, `Escuchar otra vez a ${MONSTERS[s.id][0]}`)}"></button>
       <button class="who" data-who="${i}"></button>${g.way === "party" ? `<div class="plate" data-plate="${i}"></div>` : ""}</div>`).join("")}
-      ${{ serve: '<div class="plate" data-plate="0"></div>', tower: '<button class="cone" id="cone" aria-label="Take off the top"></button>', cake: '<div class="tiers" id="tiers"></div>' }[g.way] || ""}
-      ${g.way === "who" ? "" : '<button id="bell"><i>🛎️</i>Ready!</button>'}</div>
+      ${{ serve: '<div class="plate" data-plate="0"></div>', tower: `<button class="cone" id="cone" aria-label="${tr("Take off the top", "Quitar lo de arriba")}"></button>`, cake: '<div class="tiers" id="tiers"></div>' }[g.way] || ""}
+      ${g.way === "who" ? "" : `<button id="bell"><i>🛎️</i>${tr("Ready!", "¡Listo!")}</button>`}</div>
     <div class="shelf" id="shelf"></div></div>`);
-  on("map", map);
   on("help", () => { g.shown = !g.shown; drawSeats(); });
   all("[data-say]", (b) => b.addEventListener("click", () => ask(Number(b.dataset.say))));
   all("[data-who]", (b) => b.addEventListener("click", () => (g.dish ? give(Number(b.dataset.who)) : ask(Number(b.dataset.who)))));
@@ -689,7 +721,7 @@ function ask(i) {
   if (g.busy) return;
   if (!s.done) g.at = i;
   drawSeats(); drawWork();
-  say(s.done ? "Yum!" : s.line);
+  say(s.done ? tr("Yum!", "¡Ñam!") : s.line);
 }
 
 /* What the customer wants, in pictures. */
@@ -707,9 +739,9 @@ function drawSeats() {
     seat.querySelector(".bubble").innerHTML = s.done ? "❤️" : g.shown ? wanted(s) : "🔊 ❓";
     seat.querySelector(".who").innerHTML = `${monster(s.id, s.done ? "eat" : s.face)}<b>${MONSTERS[s.id][0]}</b>`;
   });
-  $("help").textContent = g.shown ? "🙈 Hide" : "👀 Show me";
+  $("help").textContent = g.shown ? tr("🙈 Hide", "🙈 Ocultar") : tr("👀 Show me", "👀 Ver");
 }
-const tiers = (layers, tag) => `<span class="tiers">${layers.map((l, p) => `<${tag} class="tier t${p}" ${tag === "button" ? `data-place="${p}" aria-label="${["The top", "The middle", "The bottom"][p]}"` : ""}>${l.map((t) => picture(t)).join("")}</${tag}>`).join("")}</span>`;
+const tiers = (layers, tag) => `<span class="tiers">${layers.map((l, p) => `<${tag} class="tier t${p}" ${tag === "button" ? `data-place="${p}" aria-label="${[tr("The top", "Arriba"), tr("The middle", "En el medio"), tr("The bottom", "Abajo")][p]}"` : ""}>${l.map((t) => picture(t)).join("")}</${tag}>`).join("")}</span>`;
 
 function drawWork() {
   const g = game;
@@ -722,7 +754,7 @@ function drawWork() {
     all("[data-place]", (b, p) => { b.innerHTML = g.seats[0].got[p].map(picture).join(""); });
   }
   all("[data-plate]", (plate, i) => {
-    plate.innerHTML = g.seats[i].got.map((t, n) => `<button data-take="${n}" aria-label="Take away the ${nameOf(t)}">${picture(t)}</button>`).join("");
+    plate.innerHTML = g.seats[i].got.map((t, n) => `<button data-take="${n}" aria-label="${tr(`Take away the ${nameOf(t)}`, `Quitar: ${nameOf(t)}`)}">${picture(t)}</button>`).join("");
     plate.querySelectorAll("[data-take]").forEach((b, n) => b.addEventListener("click", () => {
       if (g.busy || g.seats[i].done) return;
       g.at = i;
@@ -735,8 +767,8 @@ function drawWork() {
 
 const SPONGE = drawing("0 0 100 100", `<rect x="12" y="34" width="76" height="46" rx="12" fill="#ffd23a"/><g fill="#e0a51a" stroke="none"><circle cx="30" cy="50" r="5"/><circle cx="52" cy="62" r="6"/><circle cx="72" cy="48" r="4"/></g><g fill="#eafaff"><circle cx="28" cy="26" r="9"/><circle cx="50" cy="18" r="12"/><circle cx="72" cy="27" r="8"/></g>`);
 function drawShelf() {
-  const g = game, item = (x) => (typeof x !== "string" ? [picture(x), nameOf(x)] : COLORS[x] ? [drawing("14 0 92 60", SCOOP(x, 48)), x] : [picture({ kind: x }), nameOf({ kind: x })]);
-  $("shelf").innerHTML = g.shelf.map((x, i) => `<button data-item="${i}" disabled>${item(x).join("")}</button>`).join("") + (g.way === "cake" ? `<button data-item="-1" disabled>${SPONGE}clean</button>` : "");
+  const g = game, item = (x) => (typeof x !== "string" ? [picture(x), nameOf(x)] : COLORS[x] ? [drawing("14 0 92 60", SCOOP(x, 48)), tr(x, COLOR_ES[x])] : [picture({ kind: x }), nameOf({ kind: x })]);
+  $("shelf").innerHTML = g.shelf.map((x, i) => `<button data-item="${i}" disabled>${item(x).join("")}</button>`).join("") + (g.way === "cake" ? `<button data-item="-1" disabled>${tr(`${SPONGE}clean`, `${SPONGE}limpiar`)}</button>` : "");
   all("[data-item]", (b) => b.addEventListener("click", () => use(g.shelf[b.dataset.item] || "clean", b)));
 }
 
@@ -749,21 +781,21 @@ function use(x, button) {
     g.tool = x;
     all("[data-item]", (b) => b.setAttribute("aria-pressed", b === button));
     chime([440], 0.08);
-    return say(x === "clean" ? "Clean the cake." : `${capital(nameOf(x))}.`);
+    return say(x === "clean" ? tr("Clean the cake.", "Limpia la tarta.") : `${capital(nameOf(x))}.`);
   }
-  if (s.got.length >= (g.way === "tower" ? 6 : FULL)) return say("It is full!");
+  if (s.got.length >= (g.way === "tower" ? 6 : FULL)) return say(tr("It is full!", "¡Está lleno!"));
   s.got.push(x);
   chime([392 + s.got.length * 40], 0.08);
   drawWork();
-  if (g.way === "tower") return say(`${capital(COLORS[x] ? x : nameOf({ kind: x }))}.`);
+  if (g.way === "tower") return say(`${capital(COLORS[x] ? tr(x, COLOR_ES[x]) : nameOf({ kind: x }))}.`);
   say(`${capital(counted(x, s.got.filter((t) => keyOf(t) === keyOf(x)).length))}.`);
 }
 function decorate(place) {
   const g = game, layer = g.seats[0].got[place];
   if (g.busy) return;
-  if (!g.tool) { all("[data-item]", (b) => b.classList.add("glow")); later(() => all("[data-item]", (b) => b.classList.remove("glow")), 2500); return say("First pick a thing."); }
+  if (!g.tool) { all("[data-item]", (b) => b.classList.add("glow")); later(() => all("[data-item]", (b) => b.classList.remove("glow")), 2500); return say(tr("First pick a thing.", "Primero elige una cosa.")); }
   if (g.tool === "clean") { layer.length = 0; chime([330, 294], 0.08); return drawWork(); }
-  if (layer.length >= 6) return say("It is full!");
+  if (layer.length >= 6) return say(tr("It is full!", "¡Está lleno!"));
   layer.push(g.tool);
   chime([392 + layer.length * 40], 0.08);
   drawWork();
@@ -774,26 +806,26 @@ function decorate(place) {
 function problem(way, order, got) {
   if (way === "tower") {
     if (order.length === got.length && order.every((x, i) => x === got[i])) return "";
-    return got.length ? `Not yet! ${lineOf(way, order)}` : "The cone is empty!";
+    return got.length ? tr(`Not yet! ${lineOf(way, order)}`, `¡Todavía no! ${lineOf(way, order)}`) : tr("The cone is empty!", "¡El cucurucho está vacío!");
   }
-  if (!got.flat().length) return way === "cake" ? "The cake is empty!" : "The plate is empty!";
+  if (!got.flat().length) return way === "cake" ? tr("The cake is empty!", "¡La tarta está vacía!") : tr("The plate is empty!", "¡El plato está vacío!");
   if (way === "cake") {
     for (const t of order) {
       const have = got[t.place].filter((x) => x.kind === t.kind).length;
-      if (have !== t.n) return `I want ${counted(t)} ${PLACES[t.place]}.`;
+      if (have !== t.n) return tr(`I want ${counted(t)} ${PLACES[t.place]}.`, `Quiero ${counted(t)} ${PLACES[t.place]}.`);
     }
     for (let p = 0; p < 3; p++) {
       const extra = got[p].find((x) => !order.some((t) => t.place === p && t.kind === x.kind));
-      if (extra) return `No ${nameOf(extra, 2)} ${PLACES[p]}, please.`;
+      if (extra) return tr(`No ${nameOf(extra, 2)} ${PLACES[p]}, please.`, `Sin ${nameOf(extra, 2)} ${PLACES[p]}, por favor.`);
     }
     return "";
   }
   for (const t of order) {
     const have = got.filter((x) => keyOf(x) === keyOf(t)).length;
-    if (have !== t.n) return `I want ${counted(t)}.${have ? ` I have ${NUMBERS[have]}.` : ""}`;
+    if (have !== t.n) return tr(`I want ${counted(t)}.${have ? ` I have ${NUMBERS[have]}.` : ""}`, `Quiero ${counted(t)}.${have ? ` Tengo ${have > 1 ? NUMBERS[have] : isLa(t.kind) ? "una" : "uno"}.` : ""}`);
   }
   const extra = got.find((x) => !order.some((t) => keyOf(t) === keyOf(x)));
-  return extra ? `No ${nameOf(extra, 2)}, please.` : "";
+  return extra ? tr(`No ${nameOf(extra, 2)}, please.`, `Sin ${nameOf(extra, 2)}, por favor.`) : "";
 }
 
 /* The bell: every customer looks at the food. */
@@ -836,20 +868,20 @@ function nextDish() {
   const g = game;
   g.dish = g.seats[g.dishes[0]];
   drawSeats();
-  $("shelf").innerHTML = `<p>Who wants this?</p><button id="dish" aria-label="The food"><span class="things">${g.dish.order.map((t) => picture(t).repeat(t.n)).join("")}</span></button>`;
+  $("shelf").innerHTML = `<p>${tr("Who wants this?", "¿Quién quiere esto?")}</p><button id="dish" aria-label="${tr("The food", "La comida")}"><span class="things">${g.dish.order.map((t) => picture(t).repeat(t.n)).join("")}</span></button>`;
   on("dish", () => say(`${capital(listed(g.dish.order.map(some)))}.`));
-  say("Who wants this?");
+  say(tr("Who wants this?", "¿Quién quiere esto?"));
 }
 function give(i) {
   const g = game, s = g.seats[i];
   if (g.busy) return;
-  if (s.done) return say("I am full! Thank you!");
+  if (s.done) return say(tr("I am full! Thank you!", "¡Estoy lleno! ¡Gracias!"));
   if (s !== g.dish) {
     s.face = "hmm";
     if (++g.misses > 1) g.shown = true;
     chime([220]);
     drawSeats();
-    return say(`No, thank you. I want ${listed(s.order.map(some))}.`);
+    return say(tr(`No, thank you. I want ${listed(s.order.map(some))}.`, `No, gracias. Quiero ${listed(s.order.map(some))}.`));
   }
   s.done = true;
   g.dishes.shift();
@@ -883,14 +915,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- grown-ups ---------- */
-const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "level" : "levels"}`;
+const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "level" : "levels"}`, `${s.done.length} ${s.done.length === 1 ? "nivel terminado" : "niveles terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
   link.download = `monster-cafe-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
   link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  $("backup-note").textContent = `Backup file made: ${link.download}`;
+  $("backup-note").textContent = tr(`Backup file made: ${link.download}`, `Copia guardada: ${link.download}`);
 }
 async function loadBackup(file) {
   if (!file) return;
@@ -900,23 +932,23 @@ async function loadBackup(file) {
     const data = JSON.parse(await file.text());
     if (data.game !== KEY || !data.save) throw new Error("not a backup");
     loaded = clean(data.save);
-  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
-  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  } catch (e) { note.textContent = tr("This file is not a backup of this game.", "Este archivo no es una copia de este juego."); return; }
+  note.textContent = tr(`The backup has ${summary(loaded)}. The game now has ${summary(save)}. `, `La copia tiene ${summary(loaded)}. El juego tiene ahora ${summary(save)}. `);
   const use = document.createElement("button");
   use.className = "small";
-  use.textContent = "Use the backup";
+  use.textContent = tr("Use the backup", "Usar la copia");
   use.addEventListener("click", () => {
     save = loaded; store(); labelMusic(); grownUps();
-    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+    $("backup-note").textContent = tr(`Backup loaded: ${summary(save)}.`, `Copia cargada: ${summary(save)}.`);
   });
   note.append(use);
 }
 function grownUps() {
-  show("grown", `<div class="panel"><h1>Grown-ups</h1>
-    <p>Progress: ${summary(save)} of ${CHAPTERS.length * LEVEL_COUNT}. It stays in this browser. Save a backup file to keep a copy.</p>
-    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+  show("grown", `<div class="panel"><h1>${tr("Grown-ups", "Para mayores")}</h1>
+    <p>${tr(`Progress: ${summary(save)} of ${CHAPTERS.length * LEVEL_COUNT}. It stays in this browser. Save a backup file to keep a copy.`, `Progreso: ${summary(save)} de ${CHAPTERS.length * LEVEL_COUNT}. Se queda en este navegador. Guarda una copia en un archivo para no perderlo.`)}</p>
+    <p><button class="small" id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button><button class="small" id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button><input type="file" id="file" accept=".json" hidden></p>
     <p id="backup-note" role="status"></p><p id="sound-note"></p>
-    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all levels</button><button class="grey small" id="reset">Erase progress</button></div>`);
+    <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button><button class="blue" id="open">${tr("🔓 Open all levels", "🔓 Abrir todos los niveles")}</button><button class="grey small" id="reset">${tr("Erase progress", "Borrar el progreso")}</button></div>`);
   on("home", home);
   on("open", () => { save.open = true; store(); map(); });
   on("backup", saveBackup);
@@ -924,12 +956,12 @@ function grownUps() {
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   /* Says why the music can or can't be heard. */
   later(() => {
-    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
-    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
+    $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
   }, 1500);
   let sure = false;
   on("reset", (e) => {
-    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    if (!sure) { sure = true; e.target.textContent = tr("Click again to erase", "Haz clic otra vez para borrar"); return; }
     save = fresh(); store(); labelMusic(); home();
   });
 }

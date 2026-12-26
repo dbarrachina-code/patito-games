@@ -138,15 +138,28 @@
     .buses { flex-wrap: wrap; } .bus { width: 48cqw; height: 48%; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .glow, .wiggle, .pop-in, .frog.jump { animation: none; } .glow { outline: 6px solid #ffb400; } }
+  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
+  #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
 </style>
 </head>
 <body>
+<button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <main id="app"></main>
 <div id="subtitles"></div>
 <div id="switches"><button class="blue small" id="subtitles-button"></button><button class="blue small" id="music"></button></div>
 <button class="blue small" id="again">🔊 Say again</button>
 <script>
 "use strict";
+
+/* ---------- language: chosen on the main page, one setting for all the games ---------- */
+/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
+let spanish = new URLSearchParams(location.search).get("lang") === "es";
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+const tr = (en, es) => (spanish ? es : en);
+document.documentElement.lang = tr("en", "es");
+document.title = tr("Baby Math", "Mates para peques");
 
 /* ---------- drawings (all original) ---------- */
 const INK = "#33254d";
@@ -156,12 +169,12 @@ const smile = (x, y, w = 9, d = 7) => `<path d="M${x - w} ${y} Q${x} ${y + d * 2
 
 /* Hats sit on a head whose top is at 0,0. The first is free, the others are prizes. */
 const HATS = {
-  none: ["No hat", ""],
-  party: ["A party hat", `<path d="M-20 4 L0 -44 L20 4Z" fill="#ff5c9a"/><path d="M-14 -10 L9 -22 M-18 1 L15 -8" stroke="#ffe14d" stroke-width="5"/><circle cx="0" cy="-45" r="7" fill="#ffe14d"/>`],
-  pan: ["A pan", `<path d="M22 -16 L62 -28" stroke-width="9"/><path d="M-28 -26 H26 L22 6 H-24Z" fill="#8f9bb3"/><path d="M-18 -18 V-4" stroke="#fff" stroke-width="5"/>`],
-  sock: ["A sock", `<path d="M-16 6 V-34 H12 V-14 L30 -8 Q40 0 32 8 Q22 14 8 8Z" fill="#46b8a6"/><path d="M-16 -24 H12 M-16 -10 H12" stroke="#fff" stroke-width="6"/>`],
-  fish: ["A fish", `<path d="M-30 -12 Q0 -42 28 -12 L46 -28 V8 L28 -8 Q0 20 -30 -12Z" fill="#ff9a3d"/>${eye(-13, -15, 6, -1, 0)}<path d="M4 -24 Q12 -12 4 0" fill="none"/>`],
-  crown: ["A crown", `<path d="M-30 6 L-36 -34 L-15 -14 L0 -42 L15 -14 L36 -34 L30 6Z" fill="#ffd23f"/><circle cx="0" cy="-8" r="6" fill="#e8455b"/><circle cx="-18" cy="-4" r="4" fill="#3f9fe0"/><circle cx="18" cy="-4" r="4" fill="#3f9fe0"/>`],
+  none: [tr("No hat", "Sin gorro"), ""],
+  party: [tr("A party hat", "Un gorro de fiesta"), `<path d="M-20 4 L0 -44 L20 4Z" fill="#ff5c9a"/><path d="M-14 -10 L9 -22 M-18 1 L15 -8" stroke="#ffe14d" stroke-width="5"/><circle cx="0" cy="-45" r="7" fill="#ffe14d"/>`],
+  pan: [tr("A pan", "Una sartén"), `<path d="M22 -16 L62 -28" stroke-width="9"/><path d="M-28 -26 H26 L22 6 H-24Z" fill="#8f9bb3"/><path d="M-18 -18 V-4" stroke="#fff" stroke-width="5"/>`],
+  sock: [tr("A sock", "Un calcetín"), `<path d="M-16 6 V-34 H12 V-14 L30 -8 Q40 0 32 8 Q22 14 8 8Z" fill="#46b8a6"/><path d="M-16 -24 H12 M-16 -10 H12" stroke="#fff" stroke-width="6"/>`],
+  fish: [tr("A fish", "Un pez"), `<path d="M-30 -12 Q0 -42 28 -12 L46 -28 V8 L28 -8 Q0 20 -30 -12Z" fill="#ff9a3d"/>${eye(-13, -15, 6, -1, 0)}<path d="M4 -24 Q12 -12 4 0" fill="none"/>`],
+  crown: [tr("A crown", "Una corona"), `<path d="M-30 6 L-36 -34 L-15 -14 L0 -42 L15 -14 L36 -34 L30 6Z" fill="#ffd23f"/><circle cx="0" cy="-8" r="6" fill="#e8455b"/><circle cx="-18" cy="-4" r="4" fill="#3f9fe0"/><circle cx="18" cy="-4" r="4" fill="#3f9fe0"/>`],
 };
 
 /* Tubs the hippo. "belly" holds the food that can be seen inside. */
@@ -182,20 +195,20 @@ function tubs(mood = "smile", hat = "none", belly = "", fat = 0) {
 
 /* Food on a 100 x 100 square: [one, many, what Tubs says, drawing]. */
 const FOOD = {
-  cookie: ["cookie", "cookies", "Crunch, crunch!", `<circle cx="50" cy="50" r="42" fill="#dfa25c"/><g fill="#6b3f22" stroke="none"><circle cx="24" cy="46" r="6"/><circle cx="50" cy="18" r="6"/><circle cx="78" cy="42" r="6"/><circle cx="32" cy="74" r="6"/><circle cx="70" cy="76" r="6"/></g>${eye(38, 42, 8)}${eye(62, 42, 8)}${smile(50, 58)}`],
-  apple: ["apple", "apples", "Yum, yum!", `<path d="M50 26 Q32 12 17 27 Q3 44 16 72 Q28 97 44 92 Q50 89 56 92 Q74 97 85 72 Q97 44 83 27 Q68 12 50 26Z" fill="#e5444b"/><path d="M50 26 Q48 12 56 5" fill="none" stroke="#6b4426" stroke-width="6"/><path d="M57 16 Q68 2 84 9 Q74 24 57 16Z" fill="#5fb85a"/>${eye(36, 48, 8)}${eye(62, 48, 8)}${smile(49, 64)}`],
-  sock: ["smelly sock", "smelly socks", "Pee-yew! Yum!", `<path d="M28 22 H60 V56 L84 68 Q96 78 86 90 H44 Q26 86 28 66Z" fill="#46b8a6"/><path d="M28 34 H60 M28 47 H60" stroke="#fff" stroke-width="7"/><path d="M34 14 q-7 -5 0 -11 M50 14 q-7 -5 0 -11" fill="none" stroke="#7fa832" stroke-width="4"/>${eye(42, 64, 7)}${eye(60, 68, 7)}${smile(50, 79, 7, 4)}`],
-  banana: ["banana", "bananas", "Mmm! Soft!", `<path d="M66 6 L78 4 L80 16 Q97 60 62 86 Q40 101 16 92 Q10 88 17 83 Q50 74 56 44 Q58 24 66 16Z" fill="#ffe14d"/>${eye(62, 42, 7)}${eye(78, 44, 7)}${smile(68, 58, 7, 5)}`],
-  cake: ["cake", "cakes", "Cake! I love cake!", `<path d="M20 52 H80 L72 92 H28Z" fill="#5f9df0"/><path d="M36 54 L39 91 M50 54 V91 M64 54 L61 91" stroke-width="2.500"/><path d="M14 54 Q8 36 26 34 Q28 14 50 14 Q72 14 74 34 Q92 36 86 54Z" fill="#ff9cc4"/><circle cx="50" cy="11" r="8" fill="#e5383f"/>${eye(39, 36, 7)}${eye(61, 36, 7)}${smile(50, 45, 6, 3)}`],
+  cookie: [tr("cookie", "una galleta"), tr("cookies", "galletas"), tr("Crunch, crunch!", "¡Cronch, cronch!"), `<circle cx="50" cy="50" r="42" fill="#dfa25c"/><g fill="#6b3f22" stroke="none"><circle cx="24" cy="46" r="6"/><circle cx="50" cy="18" r="6"/><circle cx="78" cy="42" r="6"/><circle cx="32" cy="74" r="6"/><circle cx="70" cy="76" r="6"/></g>${eye(38, 42, 8)}${eye(62, 42, 8)}${smile(50, 58)}`],
+  apple: [tr("apple", "una manzana"), tr("apples", "manzanas"), tr("Yum, yum!", "¡Ñam, ñam!"), `<path d="M50 26 Q32 12 17 27 Q3 44 16 72 Q28 97 44 92 Q50 89 56 92 Q74 97 85 72 Q97 44 83 27 Q68 12 50 26Z" fill="#e5444b"/><path d="M50 26 Q48 12 56 5" fill="none" stroke="#6b4426" stroke-width="6"/><path d="M57 16 Q68 2 84 9 Q74 24 57 16Z" fill="#5fb85a"/>${eye(36, 48, 8)}${eye(62, 48, 8)}${smile(49, 64)}`],
+  sock: [tr("smelly sock", "un calcetín apestoso"), tr("smelly socks", "calcetines apestosos"), tr("Pee-yew! Yum!", "¡Puaj! ¡Qué rico!"), `<path d="M28 22 H60 V56 L84 68 Q96 78 86 90 H44 Q26 86 28 66Z" fill="#46b8a6"/><path d="M28 34 H60 M28 47 H60" stroke="#fff" stroke-width="7"/><path d="M34 14 q-7 -5 0 -11 M50 14 q-7 -5 0 -11" fill="none" stroke="#7fa832" stroke-width="4"/>${eye(42, 64, 7)}${eye(60, 68, 7)}${smile(50, 79, 7, 4)}`],
+  banana: [tr("banana", "un plátano"), tr("bananas", "plátanos"), tr("Mmm! Soft!", "¡Mmm! ¡Qué blandito!"), `<path d="M66 6 L78 4 L80 16 Q97 60 62 86 Q40 101 16 92 Q10 88 17 83 Q50 74 56 44 Q58 24 66 16Z" fill="#ffe14d"/>${eye(62, 42, 7)}${eye(78, 44, 7)}${smile(68, 58, 7, 5)}`],
+  cake: [tr("cake", "una tarta"), tr("cakes", "tartas"), tr("Cake! I love cake!", "¡Tarta! ¡Me encanta la tarta!"), `<path d="M20 52 H80 L72 92 H28Z" fill="#5f9df0"/><path d="M36 54 L39 91 M50 54 V91 M64 54 L61 91" stroke-width="2.500"/><path d="M14 54 Q8 36 26 34 Q28 14 50 14 Q72 14 74 34 Q92 36 86 54Z" fill="#ff9cc4"/><circle cx="50" cy="11" r="8" fill="#e5383f"/>${eye(39, 36, 7)}${eye(61, 36, 7)}${smile(50, 45, 6, 3)}`],
 };
 
 /* Friends for the bus, as heads: [one, many, drawing]. */
 const FRIENDS = {
-  pig: ["pig", "pigs", `<path d="M22 32 L16 8 L42 20Z M78 32 L84 8 L58 20Z" fill="#ff8fa8"/><circle cx="50" cy="54" r="38" fill="#ffb9c9"/>${eye(34, 44, 8, 2, 0)}${eye(66, 44, 8, -2, 0)}<ellipse cx="50" cy="60" rx="14" ry="10" fill="#ff8fa8"/><path d="M45 58 v4 M55 58 v4" stroke-width="4"/>${smile(50, 76, 9, 4)}`],
-  cow: ["cow", "cows", `<path d="M26 24 Q10 20 14 4 Q28 8 36 20 M74 24 Q90 20 86 4 Q72 8 64 20" fill="#f3dfb4"/><circle cx="50" cy="52" r="37" fill="#fff"/><path d="M60 17 Q88 24 86 58 Q62 54 60 17Z" fill="#6a5a78" stroke="none"/>${eye(36, 42, 8, 0, 2)}${eye(66, 42, 8, 0, 2)}<ellipse cx="50" cy="73" rx="30" ry="17" fill="#ffc3cf"/><path d="M40 69 v4 M60 69 v4" stroke-width="4"/>${smile(50, 79, 8, 3)}`],
-  bear: ["bear", "bears", `<circle cx="20" cy="24" r="14" fill="#a8713f"/><circle cx="80" cy="24" r="14" fill="#a8713f"/><circle cx="50" cy="54" r="38" fill="#bf8650"/><ellipse cx="50" cy="68" rx="19" ry="15" fill="#f2dcb8"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="${INK}"/>${smile(50, 71, 8, 4)}<g fill="#2a2140"><rect x="20" y="36" width="27" height="17" rx="5"/><rect x="53" y="36" width="27" height="17" rx="5"/></g><path d="M47 42 h6"/>`],
-  cat: ["cat", "cats", `<path d="M16 40 L14 6 L44 20Z M84 40 L86 6 L56 20Z" fill="#8896ad"/><circle cx="50" cy="54" r="38" fill="#a9b7cd"/>${eye(34, 46, 10, 4, 0)}${eye(66, 46, 10, -4, 0)}<path d="M45 60 H55 L50 66Z" fill="#ff6f8f"/><path d="M50 66 Q45 76 38 71 M50 66 Q55 76 62 71 M22 62 L2 58 M22 68 L4 74 M78 62 L98 58 M78 68 L96 74" fill="none"/>`],
-  duck: ["duck", "ducks", `<path d="M44 16 Q34 2 48 6 Q52 -3 58 14" fill="#ffd83d"/><circle cx="50" cy="52" r="38" fill="#ffd83d"/>${eye(34, 42, 9, 1, -2)}${eye(66, 42, 9, -1, 2)}<path d="M24 62 Q50 48 76 62 Q72 84 50 84 Q28 84 24 62Z" fill="#ff8a2a"/><path d="M24 62 Q50 76 76 62" fill="none"/>`],
+  pig: [tr("pig", "un cerdo"), tr("pigs", "cerdos"), `<path d="M22 32 L16 8 L42 20Z M78 32 L84 8 L58 20Z" fill="#ff8fa8"/><circle cx="50" cy="54" r="38" fill="#ffb9c9"/>${eye(34, 44, 8, 2, 0)}${eye(66, 44, 8, -2, 0)}<ellipse cx="50" cy="60" rx="14" ry="10" fill="#ff8fa8"/><path d="M45 58 v4 M55 58 v4" stroke-width="4"/>${smile(50, 76, 9, 4)}`],
+  cow: [tr("cow", "una vaca"), tr("cows", "vacas"), `<path d="M26 24 Q10 20 14 4 Q28 8 36 20 M74 24 Q90 20 86 4 Q72 8 64 20" fill="#f3dfb4"/><circle cx="50" cy="52" r="37" fill="#fff"/><path d="M60 17 Q88 24 86 58 Q62 54 60 17Z" fill="#6a5a78" stroke="none"/>${eye(36, 42, 8, 0, 2)}${eye(66, 42, 8, 0, 2)}<ellipse cx="50" cy="73" rx="30" ry="17" fill="#ffc3cf"/><path d="M40 69 v4 M60 69 v4" stroke-width="4"/>${smile(50, 79, 8, 3)}`],
+  bear: [tr("bear", "un oso"), tr("bears", "osos"), `<circle cx="20" cy="24" r="14" fill="#a8713f"/><circle cx="80" cy="24" r="14" fill="#a8713f"/><circle cx="50" cy="54" r="38" fill="#bf8650"/><ellipse cx="50" cy="68" rx="19" ry="15" fill="#f2dcb8"/><ellipse cx="50" cy="61" rx="7" ry="5" fill="${INK}"/>${smile(50, 71, 8, 4)}<g fill="#2a2140"><rect x="20" y="36" width="27" height="17" rx="5"/><rect x="53" y="36" width="27" height="17" rx="5"/></g><path d="M47 42 h6"/>`],
+  cat: [tr("cat", "un gato"), tr("cats", "gatos"), `<path d="M16 40 L14 6 L44 20Z M84 40 L86 6 L56 20Z" fill="#8896ad"/><circle cx="50" cy="54" r="38" fill="#a9b7cd"/>${eye(34, 46, 10, 4, 0)}${eye(66, 46, 10, -4, 0)}<path d="M45 60 H55 L50 66Z" fill="#ff6f8f"/><path d="M50 66 Q45 76 38 71 M50 66 Q55 76 62 71 M22 62 L2 58 M22 68 L4 74 M78 62 L98 58 M78 68 L96 74" fill="none"/>`],
+  duck: [tr("duck", "un pato"), tr("ducks", "patos"), `<path d="M44 16 Q34 2 48 6 Q52 -3 58 14" fill="#ffd83d"/><circle cx="50" cy="52" r="38" fill="#ffd83d"/>${eye(34, 42, 9, 1, -2)}${eye(66, 42, 9, -1, 2)}<path d="M24 62 Q50 48 76 62 Q72 84 50 84 Q28 84 24 62Z" fill="#ff8a2a"/><path d="M24 62 Q50 76 76 62" fill="none"/>`],
 };
 
 const balloon = (color) => svg("0 0 100 140", `<path d="M44 102 L50 92 L56 102Z" fill="${color}"/><path d="M50 4 Q90 6 88 48 Q84 86 50 94 Q16 86 12 48 Q10 6 50 4Z" fill="${color}"/><path d="M27 30 Q32 18 44 16" fill="none" stroke="#fff" stroke-width="7"/>${eye(38, 50, 8, 0, 3)}${eye(62, 50, 8, 0, 3)}<ellipse cx="50" cy="70" rx="5" ry="6" fill="#8c2f45"/><path d="M50 102 V138" fill="none"/>`);
@@ -232,32 +245,32 @@ function dots(n) {
 /* ---------- chapters ----------
    Each level: [smallest answer, biggest answer, biggest number in the sum, signs, choices]. Nothing goes over 20. */
 const CHAPTERS = [
-  { name: "Feed Tubs!", way: "feed", body: "lunch", prize: "party", art: () => tubs("open", save.hat),
-    story: "This is Tubs. Tubs is hungry! Click the food.",
+  { name: tr("Feed Tubs!", "¡Dale de comer a Tripón!"), way: "feed", body: "lunch", prize: "party", art: () => tubs("open", save.hat),
+    story: tr("This is Tubs. Tubs is hungry! Click the food.", "Este es Tripón. ¡Tripón tiene hambre! Toca la comida."),
     levels: [[2, 4, 3, "+", 2], [2, 5, 5, "+", 3], [3, 6, 6, "+", 3], [4, 8, 8, "+", 3]],
     tune: { beat: 0.21, bar: 8, volume: 0.3, voice: "wood", minor: [9], low: [0, 4], chord: [2, 6], bass: [0, 5, 7, 0, 9, 5, 7, 0],
       notes: [7, null, 4, 7, 9, null, 7, null, 5, null, 9, 5, 4, null, null, null, 2, null, 5, 7, 11, null, 7, null, 4, 7, 4, 2, 0, null, null, null,
         9, null, 12, 9, 4, null, 9, null, 5, 7, 9, null, 12, null, null, null, 11, null, 7, 11, 14, null, 11, null, 12, null, 7, 4, 0, null, null, null] } },
-  { name: "Up, up, up!", way: "pop", body: "sky", prize: "pan", art: () => balloon("#ff5c6c"),
-    story: "Oh no! Tubs is in the sky! Pop the balloons.",
+  { name: tr("Up, up, up!", "¡Arriba, arriba!"), way: "pop", body: "sky", prize: "pan", art: () => balloon("#ff5c6c"),
+    story: tr("Oh no! Tubs is in the sky! Pop the balloons.", "¡Oh, no! ¡Tripón está en el cielo! Explota los globos."),
     levels: [[1, 3, 4, "-", 3], [1, 5, 6, "-", 3], [0, 6, 7, "-", 3], [2, 7, 8, "-", 3]],
     tune: { beat: 0.24, bar: 6, volume: 0.3, voice: "box", minor: [2, 9], low: [0], chord: [2, 4], bass: [5, 0, 2, 7, 5, 9, 7, 0],
       notes: [9, null, 12, 17, null, 16, 12, null, 7, 4, null, null, 5, null, 9, 14, null, 12, 11, null, 7, 2, null, null,
         9, null, 5, 9, null, 12, 16, null, 12, 9, null, null, 14, null, 11, 7, null, 11, 12, null, null, null, null, null] } },
-  { name: "Toot, toot!", way: "bus", body: "road", prize: "sock", art: () => bus(3, "#ffc93c", ["pig", "bear", "duck"]),
-    story: "Toot, toot! All the friends go on one bus. Pick the bus!",
+  { name: tr("Toot, toot!", "¡Piii, piii!"), way: "bus", body: "road", prize: "sock", art: () => bus(3, "#ffc93c", ["pig", "bear", "duck"]),
+    story: tr("Toot, toot! All the friends go on one bus. Pick the bus!", "¡Piii, piii! Todos los amigos van en un autobús. ¡Elige el autobús!"),
     levels: [[2, 5, 4, "+", 2], [3, 7, 6, "+", 3], [5, 9, 7, "+", 3], [6, 10, 9, "+", 3]],
     tune: { beat: 0.17, bar: 8, volume: 0.42, voice: "horn", minor: [], low: [0, 4], chord: [2, 3, 6, 7], bass: [0, 0, 5, 0, 7, 7, 5, 0],
       notes: [0, null, 0, 4, 7, null, 7, null, 9, 7, 4, null, 7, null, null, null, 5, null, 5, 9, 12, null, 9, null, 7, 4, 0, null, 4, null, null, null,
         2, null, 2, 7, 11, null, 7, null, 14, 11, 7, null, 2, null, null, null, 12, null, 9, null, 5, 9, 5, null, 4, 4, 2, 2, 0, null, null, null] } },
-  { name: "Jump, Boing!", way: "jump", body: "pond", prize: "fish", art: () => FROG,
-    story: "This is Boing. Boing can jump! Click where Boing lands.",
+  { name: tr("Jump, Boing!", "¡Salta, Boing!"), way: "jump", body: "pond", prize: "fish", art: () => FROG,
+    story: tr("This is Boing. Boing can jump! Click where Boing lands.", "Este es Boing. ¡Boing salta mucho! Toca donde cae Boing."),
     levels: [[1, 8, 7, "+", 0], [1, 10, 10, "+-", 0], [4, 14, 14, "+-", 0], [8, 18, 18, "+-", 0]],
     tune: { beat: 0.2, bar: 8, volume: 0.3, voice: "pluck", minor: [2, 9, 4], low: [0, 3, 6], chord: [4], bass: [9, 5, 2, 4, 9, 2, 4, 9],
       notes: [9, null, null, 12, null, null, 16, null, 14, null, null, 12, null, null, 9, null, 5, null, null, 9, null, null, 14, null, 11, null, 8, null, 4, null, null, null,
         16, null, null, 12, null, null, 9, null, 17, null, null, 14, null, null, 9, null, 8, null, null, 11, null, null, 16, null, 9, null, 9, null, 9, null, null, null] } },
-  { name: "Eggs, eggs!", way: "eggs", body: "farm", prize: "crown", art: () => HEN,
-    story: "This is Olga the hen. Olga has a lot of eggs!",
+  { name: tr("Eggs, eggs!", "¡Huevos, huevos!"), way: "eggs", body: "farm", prize: "crown", art: () => HEN,
+    story: tr("This is Olga the hen. Olga has a lot of eggs!", "Esta es la gallina Olga. ¡Olga tiene muchos huevos!"),
     levels: [[4, 10, 10, "+-", 3], [6, 14, 13, "+-", 3], [9, 17, 16, "+-", 4], [11, 20, 19, "+-", 4]],
     tune: { beat: 0.16, bar: 8, volume: 0.3, voice: "pluck", minor: [2], low: [0, 4], chord: [2, 6], bass: [7, 0, 7, 2, 0, 7, 2, 7],
       notes: [7, 7, 11, null, 14, 11, 7, null, 12, 12, 16, null, 12, null, null, null, 11, 14, 11, 7, 11, null, 7, null, 9, null, 6, null, 2, null, null, null,
@@ -367,7 +380,7 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+  subtitlesButton.innerHTML = `💬 <span>${tr("Subtitles", "Subtítulos")} </span>${on ? tr("on", "sí") : tr("off", "no")}`;
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -397,8 +410,9 @@ function say(text) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = speechSynthesis.getVoices();
-  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB";
+  const lang = tr("en-GB", "es-ES");
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
+  u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
   /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
@@ -412,6 +426,7 @@ function say(text) {
   voiceUntil = performance.now() + 1500 + text.length * 120;
   speechSynthesis.speak(u);
 }
+$("again").textContent = tr("🔊 Say again", "🔊 Repetir");
 $("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
 
 let audio;
@@ -517,7 +532,7 @@ document.addEventListener("click", wakeMusic);
 document.addEventListener("pointerdown", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
-const labelMusic = () => { $("music").textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+const labelMusic = () => { $("music").textContent = !save.musicOff ? tr("🎵 Music on", "🎵 Música: sí") : tr("🔇 Music off", "🔇 Música: no"); };
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
@@ -544,6 +559,14 @@ function show(name, html) {
   voiceUntil = 0;
   window.scrollTo(0, 0);
 }
+
+/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
+document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
+document.getElementById("go-back").addEventListener("click", () => {
+  if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
+  else if (["story", "play", "done"].includes(screenNow)) map();
+  else home();
+});
 const on = (id, fn) => $(id).addEventListener("click", fn);
 /* Small children often move the mouse while they click, so a press counts at once.
    The keyboard sends a click with detail 0. */
@@ -552,37 +575,35 @@ function press(el, fn) {
   el.addEventListener("click", (e) => { if (e.detail === 0) fn(e.target); });
 }
 
-function home(line = "Hello! Click the green button to play!") {
+function home(line = tr("Hello! Click the green button to play!", "¡Hola! ¡Pulsa el botón verde para jugar!")) {
   const mine = won(save);
-  show("home", `<div class="panel"><div class="bar"><button class="blue small" id="games">🎮 All games</button><h1>Baby Math</h1><button class="grey small" id="grown">Grown-ups</button></div>
-    <button class="tubs-button" id="tubs" aria-label="Tubs">${tubs("smile", save.hat)}</button>
+  show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Baby Math", "Mates para peques")}</h1><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
+    <button class="tubs-button" id="tubs" aria-label="${tr("Tubs", "Tripón")}">${tubs("smile", save.hat)}</button>
     <div class="row">${Object.entries(HATS).map(([id, [name, art]]) => `<button class="pick" data-hat="${id}" aria-label="${name}" aria-pressed="${save.hat === id}" ${mine.includes(id) ? "" : "disabled"}>${!mine.includes(id) ? "🔒" : id === "none" ? "🚫" : svg("-46 -58 112 78", art)}</button>`).join("")}</div>
-    <button class="huge" id="go" aria-label="Play">▶</button></div>`);
+    <button class="huge" id="go" aria-label="${tr("Play", "Jugar")}">▶</button></div>`);
   for (const b of app.querySelectorAll("[data-hat]")) {
     b.classList.toggle("on", b.dataset.hat === save.hat);
-    b.addEventListener("click", () => { save.hat = b.dataset.hat; store(); home(`${HATS[save.hat][0]}!`); });
+    b.addEventListener("click", () => { save.hat = b.dataset.hat; store(); home(`${tr("", "¡")}${HATS[save.hat][0]}!`); });
   }
-  on("games", () => { location.href = "../../"; });
   on("grown", grownUps);
-  on("tubs", () => { noise.burp(); wiggle($("tubs")); say("Hello! I am Tubs. Oops! Sorry!"); });
+  on("tubs", () => { noise.burp(); wiggle($("tubs")); say(tr("Hello! I am Tubs. Oops! Sorry!", "¡Hola! Soy Tripón. ¡Uy! ¡Perdón!")); });
   on("go", map);
   say(line);
 }
 
 function map() {
   const next = LEVELS.findIndex((l, i) => isOpen(i) && !save.done.includes(levelId(i)));
-  show("map", `<div class="panel"><div class="bar"><button class="blue small" id="home">🏠 Home</button><h1>Pick a game</h1><b>⭐ ${save.done.length} of ${LEVELS.length}</b></div>
+  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><button class="face" data-chapter="${ch}">${c.art()}${c.name}</button><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
       `<button class="level ${i === next ? "glow" : ""}" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<small>${save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div></div>`).join("")}</div></div>`);
-  on("home", () => home());
   for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
   /* The picture opens the first game of the chapter that isn't finished. */
   for (const b of app.querySelectorAll("[data-chapter]")) b.addEventListener("click", () => {
     const mine = LEVELS.map((l, i) => i).filter((i) => LEVELS[i].ch === Number(b.dataset.chapter) && isOpen(i));
     if (mine.length) begin(mine.find((i) => !save.done.includes(levelId(i))) ?? mine[0]);
-    else say("Not yet! Play the other games first.");
+    else say(tr("Not yet! Play the other games first.", "¡Todavía no! Primero juega a los otros juegos."));
   });
-  say("Pick a game!");
+  say(tr("Pick a game!", "¡Elige un juego!"));
 }
 
 /* The first level of a chapter starts with its story. */
@@ -591,7 +612,7 @@ function begin(i) {
   chapterNow = LEVELS[i].ch;
   playMusic();
   if (i % LEVEL_COUNT) return play(i);
-  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row"><div class="tubs-button">${c.art()}</div></div><p>${c.story}</p><button class="huge glow" id="go" aria-label="Go">▶</button></div>`);
+  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row"><div class="tubs-button">${c.art()}</div></div><p>${c.story}</p><button class="huge glow" id="go" aria-label="${tr("Go", "Empezar")}">▶</button></div>`);
   on("go", () => play(i));
   say(c.story);
 }
@@ -603,27 +624,27 @@ function done(i) {
   if (prize) save.hat = c.prize;
   store();
   show("done", `<div class="panel"><h1>⭐ ⭐ ⭐ ⭐ ⭐</h1><div class="tubs-button"><span class="hop">${tubs(prize ? "open" : "smile", save.hat)}</span></div>
-    <div class="row"><button class="blue huge" id="map" aria-label="Map">🗺️</button><button class="blue huge" id="replay" aria-label="Play again">🔁</button>${last ? "" : '<button class="huge glow" id="next" aria-label="Next game">▶</button>'}</div></div>`);
+    <div class="row"><button class="blue huge" id="map" aria-label="${tr("Map", "Mapa")}">🗺️</button><button class="blue huge" id="replay" aria-label="${tr("Play again", "Jugar otra vez")}">🔁</button>${last ? "" : `<button class="huge glow" id="next" aria-label="${tr("Next game", "Siguiente juego")}">▶</button>`}</div></div>`);
   if (!last) on("next", () => begin(i + 1));
   on("replay", () => play(i));
   on("map", map);
   chime([523, 659, 784, 1047, 1319]);
   if (prize) later(noise.burp, 700);
-  say(prize ? `You did it! You win ${HATS[c.prize][0].toLowerCase()} for Tubs!${last ? " You are a number star!" : ""}` : "You did it! Five stars!");
+  say(prize ? tr(`You did it! You win ${HATS[c.prize][0].toLowerCase()} for Tubs!${last ? " You are a number star!" : ""}`, `¡Lo has conseguido! ¡Ganas ${HATS[c.prize][0].toLowerCase()} para Tripón!${last ? " ¡Eres una estrella de los números!" : ""}`) : tr("You did it! Five stars!", "¡Lo has conseguido! ¡Cinco estrellas!"));
 }
 
 /* ---------- playing ---------- */
-const many = (n, [one, more]) => `${n} ${n === 1 ? one : more}`;
+/* In Spanish the word for one thing has its own "un" or "una". */
+const many = (n, [one, more]) => (spanish && n === 1 ? one : `${n} ${n === 1 ? one : more}`), capital = (text) => text[0].toUpperCase() + text.slice(1);
 const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
-const YES = ["Yes!", "Great!", "Wow!", "Super!"], AGAIN = ["Oops! Let's count.", "Hmm. Let's count.", "Almost! Let's count."];
+const YES = [tr("Yes!", "¡Sí!"), tr("Great!", "¡Genial!"), tr("Wow!", "¡Guau!"), tr("Super!", "¡Súper!")], AGAIN = [tr("Oops! Let's count.", "¡Uy! Vamos a contar."), tr("Hmm. Let's count.", "Mmm. Vamos a contar."), tr("Almost! Let's count.", "¡Casi! Vamos a contar.")];
 function replay(el, name) { el.classList.remove(name); void el.getBoundingClientRect(); el.classList.add(name); }
 const wiggle = (el) => replay(el, "wiggle");
 
 function play(i) {
   const l = LEVELS[i], c = CHAPTERS[l.ch];
   chapterNow = l.ch;
-  show("play", `<div class="play"><div class="bar"><button class="blue small" id="map">🗺️ Map</button><span class="sum" id="sum"></span><span class="steps" id="steps"></span></div><div class="scene" id="scene"></div><div class="answers" id="answers"></div></div>`);
-  on("map", map);
+  show("play", `<div class="play"><div class="bar"><span class="back-room"></span><span class="sum" id="sum"></span><span class="steps" id="steps"></span></div><div class="scene" id="scene"></div><div class="answers" id="answers"></div></div>`);
   game = { i, c, list: questions(i), at: 0 };
   ask();
   nudge();
@@ -684,7 +705,7 @@ function pressNear(scene, list, fn) {
 /* Counts things one by one. Over 10, the first 10 are counted together. */
 async function countUp(things) {
   let n = 0;
-  if (!things.length) return talk("Zero! Nothing here!");
+  if (!things.length) return talk(tr("Zero! Nothing here!", "¡Cero! ¡Aquí no hay nada!"));
   if (things.length > 10) { n = 10; things.slice(0, 10).forEach((el) => replay(el, "counted")); await talk("10"); }
   for (; n < things.length; n++) { replay(things[n], "counted"); chime([392 + n * 24], 0.06); say(`${n + 1}`); await wait(880); }
 }
@@ -700,7 +721,7 @@ function choose(line, count, things) {
     if (Number(b.dataset.n) === c) { b.classList.add("yes"); return right(); }
     b.disabled = true;
     chime([330, 294], 0.08);
-    await talk(`${b.dataset.n}? ${oneOf(AGAIN)}`);
+    await talk(`${tr("", "¿")}${b.dataset.n}? ${oneOf(AGAIN)}`);
     await countUp(things());
     task(line, left);
     if (left().length === 1) replay(left()[0], "glow");
@@ -716,8 +737,8 @@ async function right(joke = "") {
   $("steps").textContent = "⭐".repeat(g.at + 1) + "⚪".repeat(QUESTIONS - g.at - 1);
   chime([523, 659, 784]);
   if (g.c.way === "feed") { $("eater").innerHTML = tubs("smile", save.hat, g.belly, g.fat); later(() => { noise.burp(); wiggle($("eater").firstChild); }, 500); }
-  if (g.c.way === "feed") joke = oneOf(["Burp! Oops!", "Burp! Sorry!", "What a big burp!"]);
-  await talk(`${oneOf(YES)} ${a} ${sign === "+" ? "and" : "take away"} ${b} is ${c}. ${joke}`.trim());
+  if (g.c.way === "feed") joke = oneOf([tr("Burp! Oops!", "¡Burp! ¡Uy!"), tr("Burp! Sorry!", "¡Burp! ¡Perdón!"), tr("What a big burp!", "¡Qué eructo tan grande!")]);
+  await talk(tr(`${oneOf(YES)} ${a} ${sign === "+" ? "and" : "take away"} ${b} is ${c}. ${joke}`, `${oneOf(YES)} ${a} ${sign === "+" ? "más" : "menos"} ${b} ${c < 2 ? "es" : "son"} ${c}. ${joke}`).trim());
   await wait(400);
   g.at++;
   if (g.at < QUESTIONS) ask(); else done(g.i);
@@ -747,9 +768,9 @@ const WAYS = {
       await wait(1000);
       await talk(food[2]);
       $("eater").innerHTML = tubs("smile", save.hat, g.belly, g.fat);
-      choose(`How many did Tubs eat?`, LEVELS[g.i].rule[4], () => [...scene.querySelectorAll(".in-belly")]);
+      choose(tr(`How many did Tubs eat?`, `¿Cuántos ha comido Tripón?`), LEVELS[g.i].rule[4], () => [...scene.querySelectorAll(".in-belly")]);
     });
-    task(`${many(q.a, food)} and ${many(q.b, food)}. Feed Tubs!`, left);
+    task(tr(`${many(q.a, food)} and ${many(q.b, food)}. Feed Tubs!`, `${capital(many(q.a, food))} y ${many(q.b, food)}. ¡Dale de comer a Tripón!`), left);
   },
 
   /* 2: pop some balloons; Tubs comes down a little each time. */
@@ -757,7 +778,7 @@ const WAYS = {
     const g = game, step = Math.min(9.6, 92 / q.a), start = 50 - (q.a * step) / 2, colors = shuffle(BALLOONS);
     const x = (n) => start + (n + 0.5) * step;
     scene.innerHTML = `<div class="fly" id="fly"><svg class="strings" viewBox="0 0 100 100" preserveAspectRatio="none">${Array.from({ length: q.a }, (_, n) => `<path d="M${x(n)} 38 L50 57" stroke="#fff" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join("")}</svg>
-      <div class="rider" id="rider">${tubs("worry", save.hat)}</div>${Array.from({ length: q.a }, (_, n) => `<button class="balloon" aria-label="balloon" style="left:calc(${x(n)}cqw - 5.5cqw)">${balloon(colors[n % colors.length])}</button>`).join("")}</div>
+      <div class="rider" id="rider">${tubs("worry", save.hat)}</div>${Array.from({ length: q.a }, (_, n) => `<button class="balloon" aria-label="${tr("balloon", "globo")}" style="left:calc(${x(n)}cqw - 5.5cqw)">${balloon(colors[n % colors.length])}</button>`).join("")}</div>
       <div class="pins">${PIN.repeat(q.b)}</div>`;
     const all = [...scene.querySelectorAll(".balloon")], strings = scene.querySelectorAll(".strings path"), pins = scene.querySelectorAll(".pins svg");
     const left = () => all.filter((el) => !el.classList.contains("popped"));
@@ -773,10 +794,10 @@ const WAYS = {
       say(`${popped}`);
       if (!last) return;
       await wait(1100);
-      if (!q.c) { $("rider").innerHTML = tubs("smile", save.hat); wiggle($("rider").firstChild); noise.plop(); await talk("Bump! Tubs is down!"); }
-      choose("How many balloons now?", LEVELS[g.i].rule[4], left);
+      if (!q.c) { $("rider").innerHTML = tubs("smile", save.hat); wiggle($("rider").firstChild); noise.plop(); await talk(tr("Bump! Tubs is down!", "¡Pum! ¡Tripón ya está abajo!")); }
+      choose(tr("How many balloons now?", "¿Cuántos globos hay ahora?"), LEVELS[g.i].rule[4], left);
     });
-    task(`${many(q.a, ["balloon", "balloons"])}. Pop ${q.b}!`, left);
+    task(tr(`${many(q.a, ["balloon", "balloons"])}. Pop ${q.b}!`, `${capital(many(q.a, ["un globo", "globos"]))}. ¡Explota ${q.b}!`), left);
   },
 
   /* 3: pick the bus with the right number of seats. The friends try the bus, so a wrong one shows why. */
@@ -785,9 +806,9 @@ const WAYS = {
     const colors = shuffle(["#ffc93c", "#ff7d6b", "#6cb8f5", "#8bd17c"]), head = (id) => svg("0 0 100 100", FRIENDS[id][2]);
     const sizes = shuffle(choicesFor(q.c, LEVELS[g.i].rule[4], 1, 10));
     scene.innerHTML = `<div class="queue"><div>${head(one).repeat(q.a)}</div><div>${head(two).repeat(q.b)}</div></div>
-      <div class="buses">${sizes.map((n, k) => `<button class="bus" data-n="${n}" aria-label="bus with ${n} seats">${bus(n, colors[k])}</button>`).join("")}</div>`;
+      <div class="buses">${sizes.map((n, k) => `<button class="bus" data-n="${n}" aria-label="${tr(`bus with ${n} seats`, `autobús con ${n} asientos`)}">${bus(n, colors[k])}</button>`).join("")}</div>`;
     const waiting = [...scene.querySelectorAll(".queue svg")], all = [...scene.querySelectorAll(".bus")], left = () => all.filter((b) => !b.disabled);
-    const line = `${many(q.a, FRIENDS[one])} and ${many(q.b, FRIENDS[two])}. Pick the bus!`;
+    const line = tr(`${many(q.a, FRIENDS[one])} and ${many(q.b, FRIENDS[two])}. Pick the bus!`, `${capital(many(q.a, FRIENDS[one]))} y ${many(q.b, FRIENDS[two])}. ¡Elige el autobús!`);
     pressNear(scene, left, async (el) => {
       g.busy = true;
       const seats = Number(el.dataset.n), color = colors[all.indexOf(el)], inside = [];
@@ -803,11 +824,11 @@ const WAYS = {
       if (seats === q.c) {
         noise.toot();
         el.classList.add("drive");
-        return right(oneOf(["Toot, toot!", "Bye-bye!", "Go, bus, go!"]));
+        return right(oneOf([tr("Toot, toot!", "¡Piii, piii!"), tr("Bye-bye!", "¡Adiós!"), tr("Go, bus, go!", "¡Corre, autobús, corre!")]));
       }
       chime([330, 294], 0.08);
       const more = Math.abs(seats - q.c);
-      await talk(seats < q.c ? `Oh no! No seat for ${more}!` : `Too big! ${many(more, ["seat has", "seats have"])} no friend.`);
+      await talk(seats < q.c ? tr(`Oh no! No seat for ${more}!`, `¡Oh, no! ¡No hay sitio para ${more}!`) : tr(`Too big! ${many(more, ["seat has", "seats have"])} no friend.`, `¡Muy grande! ${more === 1 ? "Sobra un asiento" : `Sobran ${more} asientos`}.`));
       waiting.forEach((w) => w.classList.remove("away"));
       el.innerHTML = bus(seats, color);
       el.disabled = true;
@@ -828,7 +849,7 @@ const WAYS = {
     const left = () => pads.filter((p) => !p.disabled && Number(p.dataset.n) !== q.a);
     const put = (n) => { frog.style.left = `${((n - first + 0.5) / 11) * 100}cqw`; };
     put(q.a);
-    const line = `Boing is on ${q.a}. Jump ${q.b} ${way > 0 ? "more" : "back"}! Where?`;
+    const line = tr(`Boing is on ${q.a}. Jump ${q.b} ${way > 0 ? "more" : "back"}! Where?`, `Boing está en el ${q.a}. ¡Salta ${q.b} ${way > 0 ? "más" : "hacia atrás"}! ¿Dónde cae?`);
     const hops = async () => {
       for (let k = 1; k <= q.b; k++) {
         put(q.a + way * k);
@@ -841,11 +862,11 @@ const WAYS = {
     };
     pressNear(scene, left, async (el) => {
       g.busy = true;
-      if (Number(el.dataset.n) === q.c) { replay(el, "glow"); await hops(); return right(oneOf(["Boing, boing!", "Yum! Flies!", "Ribbit!"])); }
+      if (Number(el.dataset.n) === q.c) { replay(el, "glow"); await hops(); return right(oneOf([tr("Boing, boing!", "¡Boing, boing!"), tr("Yum! Flies!", "¡Ñam! ¡Moscas!"), tr("Ribbit!", "¡Croac!")])); }
       el.disabled = true;
       el.classList.add("sunk");
       noise.sink();
-      await talk(`${el.dataset.n}? Splash! Look at Boing.`);
+      await talk(tr(`${el.dataset.n}? Splash! Look at Boing.`, `¿${el.dataset.n}? ¡Chof! Mira a Boing.`));
       await hops();
       await wait(500);
       put(q.a);
@@ -858,19 +879,19 @@ const WAYS = {
 
   /* 5: make the sum with eggs in boxes of ten: the hen lays more, or eggs open. Then say how many. */
   eggs(q, scene) {
-    const g = game, more = q.sign === "+", things = more ? ["blue egg", "blue eggs"] : ["chick", "chicks"];
+    const g = game, more = q.sign === "+", things = more ? [tr("blue egg", "un huevo azul"), tr("blue eggs", "huevos azules")] : [tr("chick", "un pollito"), tr("chicks", "pollitos")];
     let extra = 0, open = new Set();
     const paint = (sorted) => {
       const total = more ? q.a + extra : q.a, size = Math.max(q.a, more ? q.a + q.b : 0) > 10 || total > 10 ? 20 : 10;
       const hatched = sorted ? new Set(Array.from(open, (_, k) => q.a - 1 - k)) : open;
-      const cell = (k) => k >= total ? "" : hatched.has(k) ? `<button class="chick" data-k="${k}" aria-label="chick">${CHICK}</button>`
-        : `<button class="egg ${k >= q.a ? "new" : ""}" data-k="${k}" aria-label="egg">${egg(k >= q.a ? "#8fd0ff" : "#fff3e0")}</button>`;
+      const cell = (k) => k >= total ? "" : hatched.has(k) ? `<button class="chick" data-k="${k}" aria-label="${tr("chick", "pollito")}">${CHICK}</button>`
+        : `<button class="egg ${k >= q.a ? "new" : ""}" data-k="${k}" aria-label="${tr("egg", "huevo")}">${egg(k >= q.a ? "#8fd0ff" : "#fff3e0")}</button>`;
       $("boxes").innerHTML = Array.from({ length: size / 10 }, (_, box) => `<div class="box">${Array.from({ length: 10 }, (_, k) => `<div class="cell">${cell(box * 10 + k)}</div>`).join("")}</div>`).join("");
     };
-    scene.innerHTML = `<button class="hen" id="hen" aria-label="hen">${HEN}</button><div class="boxes" id="boxes"></div>`;
+    scene.innerHTML = `<button class="hen" id="hen" aria-label="${tr("hen", "gallina")}">${HEN}</button><div class="boxes" id="boxes"></div>`;
     paint();
     const eggs = () => [...scene.querySelectorAll(".egg")];
-    const line = more ? `${many(q.a, ["egg", "eggs"])}. Click Olga for ${q.b} more!` : `${many(q.a, ["egg", "eggs"])}. Open ${q.b}!`;
+    const line = more ? tr(`${many(q.a, ["egg", "eggs"])}. Click Olga for ${q.b} more!`, `${capital(many(q.a, ["un huevo", "huevos"]))}. ¡Pulsa a Olga para tener ${q.b} más!`) : tr(`${many(q.a, ["egg", "eggs"])}. Open ${q.b}!`, `${capital(many(q.a, ["un huevo", "huevos"]))}. ¡Abre ${q.b}!`);
     const made = () => (more ? extra : open.size);
     let making = true;
     const change = (by, k) => {
@@ -879,7 +900,7 @@ const WAYS = {
         if (by > 0) { noise.plop(); wiggle($("hen").firstChild); } else noise.sink();
       } else if (by > 0) { open.add(k); noise.crack(); } else { open.delete(k); noise.plop(); }
       paint();
-      say(made() ? `${made()}` : "Zero!");
+      say(made() ? `${made()}` : tr("Zero!", "¡Cero!"));
     };
     const act = (target) => {
       if (!making || !free()) return;
@@ -887,44 +908,44 @@ const WAYS = {
         if (target.closest(".new")) return change(-1);
         if (extra < Math.min(q.b + 3, MAX - q.a)) return change(1);
         wiggle($("hen").firstChild);
-        return say("Too many eggs! Click a blue egg.");
+        return say(tr("Too many eggs! Click a blue egg.", "¡Demasiados huevos! Toca un huevo azul."));
       }
       const it = target.closest(".egg, .chick");
       if (it) change(it.classList.contains("egg") ? 1 : -1, Number(it.dataset.k));
-      else if (target.closest(".hen")) { wiggle($("hen").firstChild); say("Cluck! Click an egg!"); }
+      else if (target.closest(".hen")) { wiggle($("hen").firstChild); say(tr("Cluck! Click an egg!", "¡Coc, coc! ¡Toca un huevo!")); }
     };
     scene.addEventListener("pointerdown", (e) => act(e.target));
     scene.addEventListener("click", (e) => { if (e.detail === 0) act(e.target); });
-    $("answers").innerHTML = '<button id="ready" aria-label="Ready">✅</button>';
+    $("answers").innerHTML = `<button id="ready" aria-label="${tr("Ready", "Listo")}">✅</button>`;
     const hint = () => (made() === q.b ? [$("ready")] : more ? [$("hen")] : eggs().slice(0, 1));
     press($("ready"), async () => {
       if (!free()) return;
       const off = q.b - made();
       if (off) {
         chime([330, 294], 0.08);
-        return task(`We have ${many(made(), things)}. We want ${q.b}. ${off > 0 ? `${off} more!` : `Click ${-off === 1 ? "1" : -off} to put back!`}`, hint);
+        return task(tr(`We have ${many(made(), things)}. We want ${q.b}. ${off > 0 ? `${off} more!` : `Click ${-off === 1 ? "1" : -off} to put back!`}`, `Tenemos ${many(made(), things)}. Queremos ${q.b}. ${off > 0 ? `¡${off} más!` : `¡Toca ${-off} para devolver!`}`), hint);
       }
       making = false;
       g.busy = true;
       $("answers").replaceChildren();
       paint(true);
       chime([523, 659]);
-      await talk(more ? "Good! Olga is tired now." : `Peep, peep! Hello, ${q.b === 1 ? "chick" : "chicks"}!`);
-      choose("How many eggs now?", LEVELS[g.i].rule[4], eggs);
+      await talk(more ? tr("Good! Olga is tired now.", "¡Muy bien! Olga ya está cansada.") : tr(`Peep, peep! Hello, ${q.b === 1 ? "chick" : "chicks"}!`, `¡Pío, pío! ¡Hola, ${q.b === 1 ? "pollito" : "pollitos"}!`));
+      choose(tr("How many eggs now?", "¿Cuántos huevos hay ahora?"), LEVELS[g.i].rule[4], eggs);
     });
-    task(`${line} Then click the green button.`, hint);
+    task(tr(`${line} Then click the green button.`, `${line} Después pulsa el botón verde.`), hint);
   },
 };
 
 /* ---------- grown-ups ---------- */
-const summary = (s) => `${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`;
+const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`, `${s.done.length} ${s.done.length === 1 ? "juego terminado" : "juegos terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
   link.download = `baby-math-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
   link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  $("backup-note").textContent = `Backup file made: ${link.download}`;
+  $("backup-note").textContent = tr(`Backup file made: ${link.download}`, `Copia guardada: ${link.download}`);
 }
 async function loadBackup(file) {
   if (!file) return;
@@ -934,23 +955,23 @@ async function loadBackup(file) {
     const data = JSON.parse(await file.text());
     if (data.game !== KEY || !data.save) throw new Error("not a backup");
     loaded = clean(data.save);
-  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
-  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  } catch (e) { note.textContent = tr("This file is not a backup of this game.", "Este archivo no es una copia de este juego."); return; }
+  note.textContent = tr(`The backup has ${summary(loaded)}. The game now has ${summary(save)}. `, `La copia tiene ${summary(loaded)}. El juego tiene ahora ${summary(save)}. `);
   const use = document.createElement("button");
   use.className = "small";
-  use.textContent = "Use the backup";
+  use.textContent = tr("Use the backup", "Usar la copia");
   use.addEventListener("click", () => {
     save = loaded; store(); labelMusic(); grownUps();
-    $("backup-note").textContent = `Backup loaded: ${summary(save)}.`;
+    $("backup-note").textContent = tr(`Backup loaded: ${summary(save)}.`, `Copia cargada: ${summary(save)}.`);
   });
   note.append(use);
 }
 function grownUps() {
-  show("grown", `<div class="panel"><h1>Grown-ups</h1>
-    <p>Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.</p>
-    <p><button class="small" id="backup">💾 Save backup</button><button class="small" id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+  show("grown", `<div class="panel"><h1>${tr("Grown-ups", "Para mayores")}</h1>
+    <p>${tr(`Progress: ${summary(save)} of ${LEVELS.length}. It stays in this browser. Save a backup file to keep a copy.`, `Progreso: ${summary(save)} de ${LEVELS.length}. Se queda en este navegador. Guarda una copia en un archivo para no perderlo.`)}</p>
+    <p><button class="small" id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button><button class="small" id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button><input type="file" id="file" accept=".json" hidden></p>
     <p id="backup-note" role="status"></p><p id="sound-note"></p>
-    <button class="blue" id="home">🏠 Home</button><button class="blue" id="open">🔓 Open all games</button><button class="grey small" id="reset">Erase progress</button></div>`);
+    <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button><button class="blue" id="open">${tr("🔓 Open all games", "🔓 Abrir todos los juegos")}</button><button class="grey small" id="reset">${tr("Erase progress", "Borrar el progreso")}</button></div>`);
   on("home", () => home());
   on("open", () => { save.open = true; store(); map(); });
   on("backup", saveBackup);
@@ -958,12 +979,12 @@ function grownUps() {
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   /* Says why the music can or can't be heard. */
   later(() => {
-    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
-    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
+    $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
   }, 1500);
   let sure = false;
   on("reset", (e) => {
-    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    if (!sure) { sure = true; e.target.textContent = tr("Click again to erase", "Haz clic otra vez para borrar"); return; }
     save = fresh(); store(); labelMusic(); home();
   });
 }

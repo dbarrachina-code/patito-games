@@ -33,7 +33,7 @@
   #hand span { display: block; animation: poke 1s ease-in-out infinite; }
   @keyframes poke { 50% { transform: translateY(15px); } }
 
-  #topleft { left: 14px; top: 14px; display: flex; gap: 12px; }
+  #topleft { left: 84px; top: 14px; display: flex; gap: 12px; }
   #topleft button { height: 56px; padding: 0 18px; font-size: 19px; }
   #life { background: #7a5bd0; color: #fff; font-size: 22px !important; }
   #life.on { background: #cf3f63; }
@@ -100,7 +100,6 @@
   .world { flex-direction: column; width: 250px; padding: 9px; gap: 4px; font-size: 22px; border-radius: 24px; }
   .world .pic { width: 232px; height: 122px; border-radius: 16px; background: linear-gradient(#8fd3f2, #d9f1f7 60%, #8ccf6b 61%); display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; }
   .world img { width: 100%; height: 100%; object-fit: cover; }
-  .corner { position: fixed; top: 14px; left: 14px; height: 56px; padding: 0 18px; font-size: 19px; }
   #grown { position: fixed; bottom: 16px; left: 14px; height: 46px; padding: 0 14px; font-size: 16px; }
 
   #panel { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: rgba(42, 38, 66, .45); }
@@ -117,9 +116,13 @@
   @media (max-width: 1150px) { #colours { grid-template-columns: repeat(5, 36px); } #colours button { height: 46px; } #materials button { width: 66px; font-size: 13px; } .piece { flex-basis: 64px; } }
   @media (max-width: 900px) { #tabs button { width: 62px; font-size: 13px; } #colours { grid-template-columns: repeat(5, 28px); } h1 { font-size: 52px; } .world { width: 200px; } .world .pic { width: 182px; height: 96px; } #life { font-size: 17px !important; } }
   @media (max-height: 560px) { #whole { display: none; } #put { height: 66px; } #turn { height: 50px; } #undo { height: 58px; } }
+  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
+  #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
+<button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <div id="night"></div>
 <svg id="sun" viewBox="0 0 104 104" color="#5a3a1c">
   <g class="day"><g fill="#ffb52e" stroke="none"><rect x="20" y="20" width="64" height="64" rx="12"/><rect x="20" y="20" width="64" height="64" rx="12" transform="rotate(45 52 52)"/></g><rect x="27" y="27" width="50" height="50" rx="16" fill="#ffd94a" stroke="none"/><circle cx="43" cy="48" r="3.5" fill="#5a3a1c"/><circle cx="61" cy="48" r="3.5" fill="#5a3a1c"/><path d="M42 59q10 10 20 0"/></g>
@@ -128,7 +131,6 @@
 <canvas id="view" aria-label="Your town" data-es="Tu ciudad"></canvas>
 <div id="hud" hidden>
   <div class="hud" id="topleft">
-    <button id="towns" data-es="Mis ciudades"><svg width="24" height="24"><path d="M3 12 12 4l9 8M6 10v10h12V10"/></svg>My towns</button>
     <button id="life"></button>
   </div>
   <button class="hud" id="sweep" data-es="🧹 Barrer" hidden>🧹 Sweep up</button>
@@ -3501,7 +3503,14 @@ on("nearer", () => zoom(0.75)); on("further", () => zoom(1.33));
 on("spin-left", () => { goal.turn += Math.PI / 4; }); on("spin-right", () => { goal.turn -= Math.PI / 4; });
 on("grow", growIsland); on("shrink", shrinkIsland);
 on("whole", () => { const turn = goal.turn; Object.assign(goal, HOME_VIEW, { turn, far: farMost() }); });
-on("towns", () => { takePicture(); townNow = -1; home(); });
+/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
+document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
+on("go-back", () => {
+  if (testing) return;
+  if (townNow < 0) return $("panel").hidden ? location.assign(`../../${tr("", "?lang=es")}`) : home();
+  if (!$("panel").hidden) { $("panel").hidden = true; return; }   // a question in a town: the same as "no"
+  takePicture(); townNow = -1; home();
+});
 on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
@@ -3722,11 +3731,10 @@ function home() {
   resize();
   refresh(); bipsArrive(true); setAlive(true, true);
   Object.assign(goal, HOME_VIEW, { far: 47, lift: 0.42, y: 2 }); Object.assign(view, goal);
-  $("home").innerHTML = `<button class="corner" id="games">🎮 ${tr("All games", "Todos los juegos")}</button><h1 aria-label="Plonk Town">${TITLE}</h1>
+  $("home").innerHTML = `<h1 aria-label="Plonk Town">${TITLE}</h1>
     <div id="worlds">${save.towns.map((t, i) => `<button class="world" data-t="${i}"><span class="pic">${t.pic ? `<img alt="" src="${t.pic}">` : '<svg width="60" height="60" stroke-width="7"><path d="M30 8v44M8 30h44"/></svg>'}</span>${t.blocks.length || t.loose.length ? `${tr("Town", "Ciudad")} ${i + 1}` : tr("New town", "Ciudad nueva")}</button>`).join("")}</div>
     <button id="grown">${tr("Grown-ups", "Para mayores")}</button>`;
   $("home").querySelectorAll("[data-t]").forEach((el) => el.addEventListener("click", () => openTown(Number(el.dataset.t))));
-  on("games", () => { location.href = "../../"; });
   on("grown", grownUps);
 }
 /* A small town behind the first screen. */

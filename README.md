@@ -1,6 +1,6 @@
 # Patito Games
 
-15 little games for children, in simple English: numbers, letters, words, music, mazes, a clock, a shop and a 3D town to build. The stars show how hard a game is: ⭐ easy, ⭐⭐ medium, ⭐⭐⭐ hard.
+15 little games for children, in simple English or Spanish: numbers, letters, words, music, mazes, a clock, a shop and a 3D town to build. The stars show how hard a game is: ⭐ easy, ⭐⭐ medium, ⭐⭐⭐ hard.
 
 ## Play
 

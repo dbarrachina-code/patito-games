@@ -2,7 +2,9 @@
    On a phone it shows the laptop page, smaller, and asks to hold the phone sideways.
    The main page has a button to install the games, and a way to Chrome when the browser changes the colors. */
 (() => {
-  const home = new URL(".", document.currentScript.src).href;
+  const home = new URL(".", document.currentScript.src).href, page = document.documentElement;
+  /* Both languages are on the page, and the style below shows the one that the games use now. */
+  const both = (english, spanish) => `<span class="web-en">${english}</span><span class="web-es">${spanish}</span>`;
 
   /* ---- install it, and play without internet ---- */
   const link = (rel, file) => document.head.append(Object.assign(document.createElement("link"), { rel, href: home + file }));
@@ -17,13 +19,14 @@
     if (document.hidden && "speechSynthesis" in window) speechSynthesis.cancel();
   });
 
-  /* ---- phones have English voices from many countries, some written en_GB: the games take the first English one ---- */
+  /* ---- phones have English voices from many countries, some written en_GB: the games take the first one of their language.
+     A Spanish game (its page says lang="es") gets the voice from Spain first. ---- */
   if ("speechSynthesis" in window) {
-    const voices = speechSynthesis.getVoices.bind(speechSynthesis), british = (v) => /^en[-_]GB/i.test(v.lang);
-    speechSynthesis.getVoices = () => { const all = voices(); return [...all.filter(british), ...all.filter((v) => !british(v))]; };
+    const voices = speechSynthesis.getVoices.bind(speechSynthesis), best = (v) => (page.lang === "es" ? /^es[-_]ES/i : /^en[-_]GB/i).test(v.lang);
+    speechSynthesis.getVoices = () => { const all = voices(); return [...all.filter(best), ...all.filter((v) => !best(v))]; };
   }
 
-  const page = document.documentElement, web = navigator.userAgent, android = /Android/.test(web), iphone = /iPhone|iPad/.test(web);
+  const web = navigator.userAgent, android = /Android/.test(web), iphone = /iPhone|iPad/.test(web);
   const main = new URL("./", location.href).href === home;
   /* Asks for the system too: Samsung Internet, the first browser of many phones, can say that it has a mouse. */
   const touch = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && (android || iphone));
@@ -39,6 +42,7 @@
     #web-turn, #web-steps, #web-colors { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       padding: 20px; background: #7cc8f5; color: #1d2b4f; font: 24px/1.35 "Trebuchet MS", Verdana, sans-serif; text-align: center; }
     #web-steps, #web-colors { z-index: 10000; }
+    :root:not([lang="es"]) .web-es, :root[lang="es"] .web-en { display: none; }
     #web-turn[hidden], #web-steps[hidden], #web-colors[hidden], .web-button[hidden] { display: none; }
     #web-turn b, #web-steps b, #web-colors b { font-size: 32px; }
     #web-turn p, #web-steps p, #web-steps ol, #web-colors p { margin: 0; max-width: 860px; }
@@ -58,7 +62,7 @@
     const upright = matchMedia("(orientation: portrait)"), view = document.querySelector("meta[name=viewport]");
     const turn = add("web-turn", `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="32" y="6" width="56" height="108" rx="11" fill="#2b2f4a"/><rect x="38" y="16" width="44" height="86" rx="4" fill="#fff"/>
       <circle cx="60" cy="54" r="15" fill="#ffd23f"/><circle cx="64" cy="50" r="3" fill="#2b2f4a"/><path d="M73 54q11 -1 9 4q-4 5 -11 2z" fill="#ff8a2a"/></svg>
-      <b role="status">Turn your phone.</b>${main ? `<button class="web-button web-install" hidden>📲 Install</button><a class="web-button plain web-chrome" hidden>Open in Chrome</a>` : ""}`);
+      <b role="status">${both("Turn your phone.", "Gira el móvil.")}</b>${main ? `<button class="web-button web-install" hidden>📲 ${both("Install", "Instalar")}</button><a class="web-button plain web-chrome" hidden>${both("Open in Chrome", "Abrir en Chrome")}</a>` : ""}`);
     const fit = () => {
       turn.hidden = !upright.matches;
       const width = upright.matches ? "device-width" : Math.max(WIDTH, Math.round(HEIGHT * page.clientWidth / page.clientHeight));
@@ -79,8 +83,10 @@
   addEventListener("appinstalled", () => { install = null; asApp = true; offer(); });
   if (!main) return;
 
-  const steps = add("web-steps", `<b>Install the games</b><p>You get an icon on your phone. The games open in the whole screen, also without internet.</p>
-    <ol>${iphone ? "<li>Tap the share button of the browser.</li><li>Choose “Add to Home Screen”.</li>" : "<li>Open the menu of the browser (⋮ or ☰).</li><li>Choose “Add to Home screen” or “Install”.</li>"}<li>Open the games from the icon.</li></ol>
+  const steps = add("web-steps", `<b>${both("Install the games", "Instala los juegos")}</b><p>${both("You get an icon on your phone. The games open in the whole screen, also without internet.",
+    "Tendrás un icono en el móvil. Los juegos se abren en toda la pantalla, también sin internet.")}</p>
+    <ol>${iphone ? `<li>${both("Tap the share button of the browser.", "Toca el botón de compartir del navegador.")}</li><li>${both("Choose “Add to Home Screen”.", "Elige «Añadir a pantalla de inicio».")}</li>`
+    : `<li>${both("Open the menu of the browser (⋮ or ☰).", "Abre el menú del navegador (⋮ o ☰).")}</li><li>${both("Choose “Add to Home screen” or “Install”.", "Elige «Añadir a pantalla de inicio» o «Instalar».")}</li>`}<li>${both("Open the games from the icon.", "Abre los juegos desde el icono.")}</li></ol>
     <button class="web-button">OK</button>`, "dialog");
   const showSteps = (yes) => { steps.hidden = !yes; if (yes) steps.querySelector("button").focus(); };
   steps.querySelector("button").onclick = () => showSteps(false);
@@ -99,12 +105,15 @@
       return Math.abs(r - 255) + Math.abs(g - 238) + Math.abs(b - 181) > 60;
     } catch (e) { return false; }
   };
-  const colors = add("web-colors", `<b>This browser changes the colors</b><p>Its dark mode paints over the games. Chrome shows the real colors.</p>
-    <a class="web-button web-chrome">Open in Chrome</a><p>Or turn off the dark mode of this browser, and open the games again.</p><button class="web-button plain">Play anyway</button>`, "dialog");
+  const colors = add("web-colors", `<b>${both("This browser changes the colors", "Este navegador cambia los colores")}</b>
+    <p>${both("Its dark mode paints over the games. Chrome shows the real colors.", "Su modo oscuro pinta encima de los juegos. Chrome muestra los colores de verdad.")}</p>
+    <a class="web-button web-chrome">${both("Open in Chrome", "Abrir en Chrome")}</a>
+    <p>${both("Or turn off the dark mode of this browser, and open the games again.", "O quita el modo oscuro de este navegador y abre los juegos otra vez.")}</p>
+    <button class="web-button plain">${both("Play anyway", "Jugar así")}</button>`, "dialog");
   colors.querySelector("button").onclick = () => { colors.hidden = true; };
 
   addEventListener("DOMContentLoaded", async () => {
-    const button = Object.assign(document.createElement("button"), { id: "web-install", className: "web-button web-install", textContent: "📲 Install", hidden: true });
+    const button = Object.assign(document.createElement("button"), { id: "web-install", className: "web-button web-install", innerHTML: `📲 ${both("Install", "Instalar")}`, hidden: true });
     document.body.append(button);
     for (const b of document.querySelectorAll(".web-install")) b.onclick = () => {
       if (!install) return showSteps(true);

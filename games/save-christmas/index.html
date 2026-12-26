@@ -115,14 +115,27 @@
     #subtitles { left: 8px; right: 8px; bottom: 62px; font-size: 20px; }
     #subtitles-button span { display: none; }
   }
+  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
+  #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
 </style>
 </head>
 <body>
+<button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <main id="app"></main>
 <div id="subtitles"></div>
 <div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
 <script>
 "use strict";
+
+/* ---------- language: chosen on the main page, one setting for all the games ---------- */
+/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
+let spanish = new URLSearchParams(location.search).get("lang") === "es";
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+const tr = (en, es) => (spanish ? es : en);
+document.documentElement.lang = tr("en", "es");
+document.title = tr("Save Christmas! A math adventure", "¡Salva la Navidad! Una aventura de mates");
 
 /* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "christmas-math-v1";
@@ -182,12 +195,12 @@ const svg = (label, body, size) => `<svg viewBox="0 0 120 130" width="${size || 
 const eyes = (y) => `<circle cx="46" cy="${y}" r="6" fill="#222"/><circle cx="74" cy="${y}" r="6" fill="#222"/><circle cx="48" cy="${y - 2}" r="2" fill="#fff"/><circle cx="76" cy="${y - 2}" r="2" fill="#fff"/>`;
 const smile = (y) => `<path d="M48 ${y} q12 14 24 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>`;
 const ART = {
-  biscuit: (s) => svg("Biscuit the puppy", `<ellipse cx="30" cy="24" rx="13" ry="24" fill="#b9772a" transform="rotate(-12 30 24)"/><ellipse cx="102" cy="68" rx="13" ry="26" fill="#b9772a" transform="rotate(-18 102 68)"/><circle cx="60" cy="66" r="46" fill="#f2b84b"/><ellipse cx="60" cy="82" rx="24" ry="19" fill="#ffe7b8"/>${eyes(56)}<ellipse cx="60" cy="72" rx="8" ry="6" fill="#4a2c12"/>${smile(82)}<path d="M24 104 q36 22 72 0" fill="none" stroke="#c8323c" stroke-width="9" stroke-linecap="round"/>`, s),
-  pepper: (s) => svg("Pepper the puppy", `<path d="M28 44 L10 20 Q34 12 46 30Z" fill="#222"/><path d="M92 44 L110 20 Q86 12 74 30Z" fill="#222"/><ellipse cx="60" cy="64" rx="40" ry="42" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="78" cy="50" r="14" fill="#333"/><circle cx="32" cy="80" r="6" fill="#333"/><circle cx="56" cy="30" r="5" fill="#333"/><circle cx="74" cy="55" r="9" fill="#fff"/>${eyes(55)}<ellipse cx="60" cy="70" rx="7" ry="5" fill="#222"/>${smile(80)}<path d="M28 98 q32 20 64 0 l-4 14 q-28 14 -56 0Z" fill="#7b4bb7"/><path d="M80 106 l14 20 l-18 -6Z" fill="#7b4bb7"/>`, s),
-  nutmeg: (s) => svg("Nutmeg the elf", `<ellipse cx="18" cy="74" rx="12" ry="7" fill="#c98d5e"/><ellipse cx="102" cy="74" rx="12" ry="7" fill="#c98d5e"/><path d="M26 70 Q18 104 30 112 L44 96Z M94 70 Q102 104 90 112 L76 96Z" fill="#5a3218"/><circle cx="60" cy="76" r="37" fill="#c98d5e"/><path d="M24 58 L58 4 L96 58Z" fill="#e8702a"/><path d="M38 36 L78 32 L84 42 L32 46Z" fill="#fff3d6"/><rect x="20" y="52" width="80" height="12" rx="6" fill="#fff3d6"/><circle cx="58" cy="7" r="8" fill="#7b4bb7"/>${eyes(80)}${smile(93)}`, s),
-  reindeer: (s) => svg("A reindeer", `<path d="M42 40 Q30 28 32 6 M34 22 L18 14 M78 40 Q90 28 88 6 M86 22 L102 14" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><ellipse cx="20" cy="50" rx="15" ry="8" fill="#a8713d" transform="rotate(18 20 50)"/><ellipse cx="100" cy="50" rx="15" ry="8" fill="#a8713d" transform="rotate(-18 100 50)"/><path d="M28 58 Q30 32 60 32 Q90 32 92 58 Q88 116 60 118 Q32 116 28 58Z" fill="#b98049"/><ellipse cx="60" cy="96" rx="25" ry="20" fill="#ecd2ae"/>${eyes(62)}<ellipse cx="60" cy="86" rx="9" ry="6" fill="#3b2413"/>${smile(98)}<path d="M34 112 q26 18 52 0" fill="none" stroke="#2e8b57" stroke-width="8" stroke-linecap="round"/>`, s),
-  jingle: (s) => svg("Jingle the elf", `<ellipse cx="18" cy="72" rx="12" ry="7" fill="#f6c9a0"/><ellipse cx="102" cy="72" rx="12" ry="7" fill="#f6c9a0"/><circle cx="60" cy="74" r="38" fill="#f6c9a0"/><path d="M22 58 Q55 -8 106 20 Q92 30 98 58Z" fill="#2e8b57"/><rect x="20" y="52" width="80" height="12" rx="6" fill="#c8323c"/><circle cx="107" cy="23" r="9" fill="#ffc400"/>${eyes(78)}<circle cx="36" cy="90" r="6" fill="#f29b9b"/><circle cx="84" cy="90" r="6" fill="#f29b9b"/>${smile(92)}`, s),
-  santa: (s) => svg("Santa Claus", `<path d="M24 50 Q58 -10 102 40 L96 54Z" fill="#c8323c"/><circle cx="103" cy="42" r="9" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><circle cx="60" cy="68" r="34" fill="#f6c9a0"/><rect x="22" y="40" width="76" height="14" rx="7" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><path d="M26 76 Q22 126 60 128 Q98 126 94 76 Q78 92 60 82 Q42 92 26 76Z" fill="#fff" stroke="#d5dbe5" stroke-width="2"/>${eyes(66)}<circle cx="46" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><circle cx="74" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><path d="M57 66h6" stroke="#8a6d1d" stroke-width="2"/><circle cx="60" cy="78" r="6" fill="#ee9a86"/><path d="M50 98 q10 9 20 0" fill="none" stroke="#a33" stroke-width="3" stroke-linecap="round"/>`, s),
+  biscuit: (s) => svg(tr("Biscuit the puppy", "Galleta, el perrito"), `<ellipse cx="30" cy="24" rx="13" ry="24" fill="#b9772a" transform="rotate(-12 30 24)"/><ellipse cx="102" cy="68" rx="13" ry="26" fill="#b9772a" transform="rotate(-18 102 68)"/><circle cx="60" cy="66" r="46" fill="#f2b84b"/><ellipse cx="60" cy="82" rx="24" ry="19" fill="#ffe7b8"/>${eyes(56)}<ellipse cx="60" cy="72" rx="8" ry="6" fill="#4a2c12"/>${smile(82)}<path d="M24 104 q36 22 72 0" fill="none" stroke="#c8323c" stroke-width="9" stroke-linecap="round"/>`, s),
+  pepper: (s) => svg(tr("Pepper the puppy", "Pimienta, la perrita"), `<path d="M28 44 L10 20 Q34 12 46 30Z" fill="#222"/><path d="M92 44 L110 20 Q86 12 74 30Z" fill="#222"/><ellipse cx="60" cy="64" rx="40" ry="42" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="78" cy="50" r="14" fill="#333"/><circle cx="32" cy="80" r="6" fill="#333"/><circle cx="56" cy="30" r="5" fill="#333"/><circle cx="74" cy="55" r="9" fill="#fff"/>${eyes(55)}<ellipse cx="60" cy="70" rx="7" ry="5" fill="#222"/>${smile(80)}<path d="M28 98 q32 20 64 0 l-4 14 q-28 14 -56 0Z" fill="#7b4bb7"/><path d="M80 106 l14 20 l-18 -6Z" fill="#7b4bb7"/>`, s),
+  nutmeg: (s) => svg(tr("Nutmeg the elf", "Canela, la elfa"), `<ellipse cx="18" cy="74" rx="12" ry="7" fill="#c98d5e"/><ellipse cx="102" cy="74" rx="12" ry="7" fill="#c98d5e"/><path d="M26 70 Q18 104 30 112 L44 96Z M94 70 Q102 104 90 112 L76 96Z" fill="#5a3218"/><circle cx="60" cy="76" r="37" fill="#c98d5e"/><path d="M24 58 L58 4 L96 58Z" fill="#e8702a"/><path d="M38 36 L78 32 L84 42 L32 46Z" fill="#fff3d6"/><rect x="20" y="52" width="80" height="12" rx="6" fill="#fff3d6"/><circle cx="58" cy="7" r="8" fill="#7b4bb7"/>${eyes(80)}${smile(93)}`, s),
+  reindeer: (s) => svg(tr("A reindeer", "Un reno"), `<path d="M42 40 Q30 28 32 6 M34 22 L18 14 M78 40 Q90 28 88 6 M86 22 L102 14" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><ellipse cx="20" cy="50" rx="15" ry="8" fill="#a8713d" transform="rotate(18 20 50)"/><ellipse cx="100" cy="50" rx="15" ry="8" fill="#a8713d" transform="rotate(-18 100 50)"/><path d="M28 58 Q30 32 60 32 Q90 32 92 58 Q88 116 60 118 Q32 116 28 58Z" fill="#b98049"/><ellipse cx="60" cy="96" rx="25" ry="20" fill="#ecd2ae"/>${eyes(62)}<ellipse cx="60" cy="86" rx="9" ry="6" fill="#3b2413"/>${smile(98)}<path d="M34 112 q26 18 52 0" fill="none" stroke="#2e8b57" stroke-width="8" stroke-linecap="round"/>`, s),
+  jingle: (s) => svg(tr("Jingle the elf", "Cascabel, el elfo"), `<ellipse cx="18" cy="72" rx="12" ry="7" fill="#f6c9a0"/><ellipse cx="102" cy="72" rx="12" ry="7" fill="#f6c9a0"/><circle cx="60" cy="74" r="38" fill="#f6c9a0"/><path d="M22 58 Q55 -8 106 20 Q92 30 98 58Z" fill="#2e8b57"/><rect x="20" y="52" width="80" height="12" rx="6" fill="#c8323c"/><circle cx="107" cy="23" r="9" fill="#ffc400"/>${eyes(78)}<circle cx="36" cy="90" r="6" fill="#f29b9b"/><circle cx="84" cy="90" r="6" fill="#f29b9b"/>${smile(92)}`, s),
+  santa: (s) => svg(tr("Santa Claus", "Papá Noel"), `<path d="M24 50 Q58 -10 102 40 L96 54Z" fill="#c8323c"/><circle cx="103" cy="42" r="9" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><circle cx="60" cy="68" r="34" fill="#f6c9a0"/><rect x="22" y="40" width="76" height="14" rx="7" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><path d="M26 76 Q22 126 60 128 Q98 126 94 76 Q78 92 60 82 Q42 92 26 76Z" fill="#fff" stroke="#d5dbe5" stroke-width="2"/>${eyes(66)}<circle cx="46" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><circle cx="74" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><path d="M57 66h6" stroke="#8a6d1d" stroke-width="2"/><circle cx="60" cy="78" r="6" fill="#ee9a86"/><path d="M50 98 q10 9 20 0" fill="none" stroke="#a33" stroke-width="3" stroke-linecap="round"/>`, s),
 };
 
 /* ---------- voice and sounds ---------- */
@@ -218,7 +231,7 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.innerHTML = `💬 <span>Subtitles </span>${on ? "on" : "off"}`;
+  subtitlesButton.innerHTML = `💬 <span>${tr("Subtitles", "Subtítulos")} </span>${on ? tr("on", "sí") : tr("off", "no")}`;
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -241,8 +254,9 @@ function say(text) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = speechSynthesis.getVoices();
-  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB";
+  const lang = tr("en-GB", "es-ES");
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
+  u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
   /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
@@ -328,7 +342,7 @@ function wakeMusic() {
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
 const musicButton = document.getElementById("music");
-const labelMusic = () => { musicButton.textContent = !save.musicOff ? "🎵 Music on" : "🔇 Music off"; };
+const labelMusic = () => { musicButton.textContent = !save.musicOff ? tr("🎵 Music on", "🎵 Música: sí") : tr("🔇 Music off", "🔇 Música: no"); };
 musicButton.addEventListener("click", () => { save.musicOff = !save.musicOff; store(); labelMusic(); musicButton.blur(); });
 labelMusic();
 
@@ -410,7 +424,8 @@ const countable = () => [...document.querySelectorAll("#blocks [data-v]:not(.gon
 const app = document.getElementById("app");
 let mission = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-function show(html) {
+function show(html, goBack) {
+  back = goBack;
   timers.forEach(clearTimeout); timers = [];
   app.innerHTML = html;
   subtitles.replaceChildren();
@@ -420,32 +435,35 @@ function show(html) {
 }
 const on = (id, fn) => document.getElementById(id).addEventListener("click", fn);
 
+/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
+document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
+let back = null;   // each screen says where its button goes
+on("go-back", () => back());
+
 function home() {
   mission = null;
-  show(`<div class="bar"><button class="blue small" id="games">🎮 All games</button></div>
-    <h1>Save Christmas!</h1>
-    <p>Pick your puppy.</p>
+  show(`<h1>${tr("Save Christmas!", "¡Salva la Navidad!")}</h1>
+    <p>${tr("Pick your puppy.", "Elige a tu perrito.")}</p>
     <div class="row">
-      <button class="pick ${save.puppy === "biscuit" ? "on" : ""}" id="biscuit">${ART.biscuit(130)}<br>Biscuit</button>
+      <button class="pick ${save.puppy === "biscuit" ? "on" : ""}" id="biscuit">${ART.biscuit(130)}<br>${tr("Biscuit", "Galleta")}</button>
       ${ART.santa(150)}
-      <button class="pick ${save.puppy === "pepper" ? "on" : ""}" id="pepper">${ART.pepper(130)}<br>Pepper</button>
+      <button class="pick ${save.puppy === "pepper" ? "on" : ""}" id="pepper">${ART.pepper(130)}<br>${tr("Pepper", "Pimienta")}</button>
     </div>
-    <p><label for="name">Your name:</label> <input type="text" id="name" maxlength="14" autocomplete="off"></p>
-    <button id="go">▶ Play</button>
-    <button class="blue" id="album">⭐ My stickers</button>
-    <div><button class="blue small" id="grown">Grown-ups</button></div>`);
+    <p><label for="name">${tr("Your name:", "Tu nombre:")}</label> <input type="text" id="name" maxlength="14" autocomplete="off"></p>
+    <button id="go">${tr("▶ Play", "▶ Jugar")}</button>
+    <button class="blue" id="album">${tr("⭐ My stickers", "⭐ Mis pegatinas")}</button>
+    <div><button class="blue small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>`, () => { location.href = `../../${tr("", "?lang=es")}`; });
   const name = document.getElementById("name");
   name.value = save.name;
   name.addEventListener("input", () => { save.name = name.value.trim(); store(); });
-  for (const p of ["biscuit", "pepper"]) on(p, () => { save.puppy = p; store(); home(); say(p === "biscuit" ? "Biscuit!" : "Pepper!"); });
-  on("games", () => { location.href = "../../"; });
+  for (const p of ["biscuit", "pepper"]) on(p, () => { save.puppy = p; store(); home(); say(p === "biscuit" ? tr("Biscuit!", "¡Galleta!") : tr("Pepper!", "¡Pimienta!")); });
   on("go", map);
   on("album", album);
   on("grown", grownUps);
 }
 
 /* ---------- chapters ---------- */
-const NAMES = ["Dot", "Clover", "Maple", "Fern", "Hazel", "Bramble", "Poppy", "Moss"];
+const NAMES = [tr("Dot", "Lunares"), tr("Clover", "Trébol"), tr("Maple", "Arce"), tr("Fern", "Helecho"), tr("Hazel", "Avellana"), tr("Bramble", "Zarza"), tr("Poppy", "Amapola"), tr("Moss", "Musgo")];
 const shuffle = (list) => list.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 /* The right number plus believable wrong ones: near misses, a ten away, swapped digits. */
 function choices(answer, count) {
@@ -454,7 +472,7 @@ function choices(answer, count) {
   return shuffle([answer, ...shuffle(wrong.filter((n) => n > 0 && n <= 99 && n !== answer)).slice(0, count - 1)]);
 }
 const sign = (q) => (q.op === "add" ? "+" : "−");
-const howMany = (q) => (q.op === "add" ? "How many now?" : "How many are left?");
+const howMany = (q) => (q.op === "add" ? tr("How many now?", "¿Cuántos hay ahora?") : tr("How many are left?", "¿Cuántos quedan?"));
 const helpRow = '<div class="blocks" id="blocks" style="min-height:0"></div><p id="msg" aria-live="polite"></p>';
 const msg = (text) => { document.getElementById("msg").textContent = text; };
 
@@ -462,18 +480,18 @@ const msg = (text) => { document.getElementById("msg").textContent = text; };
    what help to count (help) and what to say after counting (tell). */
 const CHAPTERS = [
   {
-    title: "The toy workshop", icon: "🧸", key: 0, beat: 0.27,
-    story: [["santa", "Oh no! Christmas is tonight!"], ["jingle", "The toys are all mixed up!"], ["puppy", "Let's help! Count the toys."]],
+    title: tr("The toy workshop", "El taller de juguetes"), icon: "🧸", key: 0, beat: 0.27,
+    story: [["santa", tr("Oh no! Christmas is tonight!", "¡Oh, no! ¡Esta noche es Navidad!")], ["jingle", tr("The toys are all mixed up!", "¡Los juguetes están mezclados!")], ["puppy", tr("Let's help! Count the toys.", "¡Vamos a ayudar! Cuenta los juguetes.")]],
     steps: ["🧸", "🚂", "⚽", "🪁", "🚀", "🦖", "🎺", "🚗"], ready: "🎁",
-    end: "All the presents are ready.", friends: ["santa", "jingle"],
-    lines: (q) => [q.op === "add" ? `${q.a} toys and ${q.b} toys.` : `${q.a} toys. ${q.b} go away.`, howMany(q)],
+    end: tr("All the presents are ready.", "Todos los regalos están listos."), friends: ["santa", "jingle"],
+    lines: (q) => [q.op === "add" ? tr(`${q.a} toys and ${q.b} toys.`, `${q.a} juguetes y ${q.b} juguetes.`) : tr(`${q.a} toys. ${q.b} go away.`, `${q.a} juguetes. Se van ${q.b}.`), howMany(q)],
     view: (q, lines) => `<div class="play">
         <div>${ART[save.puppy](140)}${ART.jingle(110)}</div>
         <div><p>${lines.join("<br>")}</p>
           <div class="sum">${q.a} ${sign(q)} ${q.b} = <span class="answer" id="answer">?</span></div>
           <div class="blocks" id="blocks">${picture(q, false)}</div><p id="msg" aria-live="polite"></p></div>
         <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="blue" data-k="${n}">${n}</button>`).join("")}
-          <button data-k="del" style="background:#888" aria-label="Delete">⌫</button><button class="blue" data-k="0">0</button><button data-k="ok">OK</button></div>
+          <button data-k="del" style="background:#888" aria-label="${tr("Delete", "Borrar")}">⌫</button><button class="blue" data-k="0">0</button><button data-k="ok">OK</button></div>
       </div>`,
     setup() {
       mission.typed = "";
@@ -487,23 +505,23 @@ const CHAPTERS = [
         if (mission.typed === "") return;
         if (Number(mission.typed) === mission.q.answer) return right();
         mission.typed = "";
-        wrong("Try again. Let's count.");
+        wrong(tr("Try again. Let's count.", "Prueba otra vez. Vamos a contar."));
       } else {
         mission.typed = k === "del" ? mission.typed.slice(0, -1) : (mission.typed + k).slice(-2);
       }
       document.getElementById("answer").textContent = mission.typed || "?";
     },
     help: (q) => picture(q, true),
-    tell: (n) => `It's ${n}. Type ${n}!`,
+    tell: (n) => tr(`It's ${n}. Type ${n}!`, `Son ${n}. ¡Escribe ${n}!`),
   },
   {
-    title: "The snowy bridge", icon: "🌉", key: 3, beat: 0.31,
-    story: [["jingle", "The bridge is broken!"], ["santa", "My sleigh is over there!"], ["puppy", "Let's fix it! Find the planks."]],
+    title: tr("The snowy bridge", "El puente nevado"), icon: "🌉", key: 3, beat: 0.31,
+    story: [["jingle", tr("The bridge is broken!", "¡El puente está roto!")], ["santa", tr("My sleigh is over there!", "¡Mi trineo está al otro lado!")], ["puppy", tr("Let's fix it! Find the planks.", "¡Vamos a arreglarlo! Busca las tablas.")]],
     steps: Array(8).fill("🕳️"), ready: "🪵",
-    end: "The bridge is ready.", friends: ["jingle", "santa"],
+    end: tr("The bridge is ready.", "El puente está listo."), friends: ["jingle", "santa"],
     /* The missing number is the one the plank must match. */
     make(q) { q.total = q.answer; q.answer = q.b; },
-    lines: (q) => [q.op === "add" ? `Go from ${q.a} to ${q.total}.` : `Go back from ${q.a} to ${q.total}.`, "Which plank fits?"],
+    lines: (q) => [q.op === "add" ? tr(`Go from ${q.a} to ${q.total}.`, `Ve del ${q.a} al ${q.total}.`) : tr(`Go back from ${q.a} to ${q.total}.`, `Vuelve del ${q.a} al ${q.total}.`), tr("Which plank fits?", "¿Qué tabla encaja?")],
     view: (q, lines) => `<p>${lines.join(" ")}</p>
       <div class="bridge ${q.op === "add" ? "" : "back"}">
         <div class="bank left"><b>${Math.min(q.a, q.total)}</b></div><div class="river">❄️ 🐟 ❄️</div><div class="bank right"><b>${Math.max(q.a, q.total)}</b></div>
@@ -524,7 +542,7 @@ const CHAPTERS = [
         mission.locked = true;
         later(() => plank.classList.add("drop"), 500);
         later(() => { el.disabled = true; mission.locked = false; document.getElementById("gap").textContent = "?"; }, 1300);
-        later(() => wrong(n < q.answer ? "Too short! Count the jumps." : "Too long! Count the jumps."), 1310);
+        later(() => wrong(n < q.answer ? tr("Too short! Count the jumps.", "¡Muy corta! Cuenta los saltos.") : tr("Too long! Count the jumps.", "¡Muy larga! Cuenta los saltos.")), 1310);
       }));
     },
     /* Jumps along the number line: tens first, then ones. */
@@ -538,14 +556,14 @@ const CHAPTERS = [
       }
       return h + "</div>";
     },
-    tell: (n) => `It's ${n}. Take plank ${n}!`,
+    tell: (n) => tr(`It's ${n}. Take plank ${n}!`, `Son ${n}. ¡Coge la tabla ${n}!`),
   },
   {
-    title: "Hungry reindeer", icon: "🥕", key: -2, beat: 0.24,
-    story: [["nutmeg", "The reindeer are hungry!"], ["reindeer", "No carrots, no flying!"], ["puppy", "Let's help! Fill the bowls."]],
+    title: tr("Hungry reindeer", "Renos con hambre"), icon: "🥕", key: -2, beat: 0.24,
+    story: [["nutmeg", tr("The reindeer are hungry!", "¡Los renos tienen hambre!")], ["reindeer", tr("No carrots, no flying!", "¡Sin zanahorias no vuelan!")], ["puppy", tr("Let's help! Fill the bowls.", "¡Vamos a ayudar! Llena los cuencos.")]],
     steps: Array(8).fill("🥣"), ready: "🦌",
-    end: "The reindeer can fly now.", friends: ["nutmeg", "reindeer"],
-    lines: (q) => [`${NAMES[mission.step]} wants ${q.a} ${q.op === "add" ? "plus" : "minus"} ${q.b} carrots.`, "Fill the bowl!"],
+    end: tr("The reindeer can fly now.", "Ahora los renos pueden volar."), friends: ["nutmeg", "reindeer"],
+    lines: (q) => [tr(`${NAMES[mission.step]} wants ${q.a} ${q.op === "add" ? "plus" : "minus"} ${q.b} carrots.`, `${NAMES[mission.step]} quiere ${q.a} ${q.op === "add" ? "más" : "menos"} ${q.b} zanahorias.`), tr("Fill the bowl!", "¡Llena el cuenco!")],
     view: (q, lines) => `<p>${lines.join(" ")}</p>
       <div class="stable">
         <div id="eater">${ART.reindeer(150)}<br><b>${NAMES[mission.step]}</b></div>
@@ -553,7 +571,7 @@ const CHAPTERS = [
         <div class="feed">
           <button class="wood" data-c="10">🎒 +10</button><button class="wood" data-c="1">🥕 +1</button>
           <button class="blue small" data-c="-10">−10</button><button class="blue small" data-c="-1">−1</button>
-          <button id="feed">Eat!</button>
+          <button id="feed">${tr("Eat!", "¡A comer!")}</button>
         </div>
       </div>${helpRow}`,
     setup() {
@@ -569,7 +587,7 @@ const CHAPTERS = [
         const n = mission.count, q = mission.q;
         if (mission.locked || n === 0) return;
         if (n === q.answer) { document.getElementById("eater").classList.add("happy"); return right(); }
-        wrong(n < q.answer ? "Not enough! Let's count." : "Too many! Let's count.");
+        wrong(n < q.answer ? tr("Not enough! Let's count.", "¡Faltan! Vamos a contar.") : tr("Too many! Let's count.", "¡Sobran! Vamos a contar."));
       });
     },
     /* Ten carrots always make one bag. */
@@ -578,15 +596,15 @@ const CHAPTERS = [
       document.getElementById("bowl").innerHTML = '<span class="bag">🎒<i>10</i></span>'.repeat(Math.floor(n / 10)) + '<span class="carrot">🥕</span>'.repeat(n % 10);
     },
     help: (q) => picture(q, true),
-    tell: (n) => `It's ${n}. Give ${n} carrots!`,
+    tell: (n) => tr(`It's ${n}. Give ${n} carrots!`, `Son ${n}. ¡Dale ${n} zanahorias!`),
   },
   {
-    title: "Christmas night", icon: "🛷", key: 5, beat: 0.21,
-    story: [["santa", "It's time to fly!"], ["reindeer", "We are ready! Hold on!"], ["puppy", "Let's go! Find the houses."]],
+    title: tr("Christmas night", "La noche de Navidad"), icon: "🛷", key: 5, beat: 0.21,
+    story: [["santa", tr("It's time to fly!", "¡Es hora de volar!")], ["reindeer", tr("We are ready! Hold on!", "¡Estamos listos! ¡Agárrate!")], ["puppy", tr("Let's go! Find the houses.", "¡Vamos! Busca las casas.")]],
     steps: Array(8).fill("🏠"), ready: "🎄",
-    end: "Merry Christmas! You saved it!", friends: ["santa", "jingle", "nutmeg", "reindeer"],
-    lines: (q) => [`Find house ${q.a} ${q.op === "add" ? "plus" : "minus"} ${q.b}.`],
-    view: (q, lines) => `<p>${lines[0]} <small>Use ← → and Enter, or click.</small></p>
+    end: tr("Merry Christmas! You saved it!", "¡Feliz Navidad! ¡La has salvado!"), friends: ["santa", "jingle", "nutmeg", "reindeer"],
+    lines: (q) => [tr(`Find house ${q.a} ${q.op === "add" ? "plus" : "minus"} ${q.b}.`, `Busca la casa ${q.a} ${q.op === "add" ? "más" : "menos"} ${q.b}.`)],
+    view: (q, lines) => `<p>${lines[0]} <small>${tr("Use ← → and Enter, or click.", "Usa ← → y Enter, o haz clic.")}</small></p>
       <div class="row" style="gap:40px"><div class="sum" style="margin:0">${q.a} ${sign(q)} ${q.b} = <span class="answer" id="found">?</span></div><div class="blocks" id="blocks" style="min-height:0"></div></div>
       <div class="night"><div id="sleigh">${ART.santa(66)}<span>🛷</span></div><div id="gift">🎁</div>
         ${choices(q.answer, 3).map((n, i) => `<button class="house" data-i="${i}" data-n="${n}"><span>${n}</span></button>`).join("")}</div><p id="msg" aria-live="polite"></p>`,
@@ -617,31 +635,31 @@ const CHAPTERS = [
         if (Number(house.dataset.n) === mission.q.answer) { house.classList.add("lit"); document.getElementById("found").textContent = mission.q.answer; return right(); }
         house.disabled = true;
         mission.locked = false;
-        wrong("Not this house. Let's count.");
+        wrong(tr("Not this house. Let's count.", "Esta casa no es. Vamos a contar."));
       }, 1100);
     },
     help: (q) => picture(q, true),
-    tell: (n) => `It's ${n}. Fly to ${n}!`,
+    tell: (n) => tr(`It's ${n}. Fly to ${n}!`, `Son ${n}. ¡Vuela al ${n}!`),
   },
 ];
 const isOpen = (i) => i === 0 || save.open || save.done.includes(i - 1);
 
 function map() {
   mission = null;
-  show(`<h1>Pick a chapter</h1><div class="row">${CHAPTERS.map((c, i) => `<button class="pick chapter" data-ch="${i}" ${isOpen(i) ? "" : "disabled"}>
+  show(`<h1>${tr("Pick a chapter", "Elige un capítulo")}</h1><div class="row">${CHAPTERS.map((c, i) => `<button class="pick chapter" data-ch="${i}" ${isOpen(i) ? "" : "disabled"}>
       <span class="big">${isOpen(i) ? c.icon : "🔒"}</span><br>${i + 1}. ${c.title} ${save.done.includes(i) ? "✅" : ""}</button>`).join("")}</div>
-    <button class="blue" id="home">🏠 Home</button>`);
+    <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button>`, home);
   app.querySelectorAll("[data-ch]").forEach((el) => el.addEventListener("click", () => story(Number(el.dataset.ch), 0)));
   on("home", home);
-  say("Pick a chapter.");
+  say(tr("Pick a chapter.", "Elige un capítulo."));
 }
 
 function story(ch, i) {
   chapterNow = ch;
   const c = CHAPTERS[ch], [who, text] = c.story[i];
-  show(`<h2>Chapter ${ch + 1}: ${c.title}</h2>
+  show(`<h2>${tr(`Chapter ${ch + 1}: ${c.title}`, `Capítulo ${ch + 1}: ${c.title}`)}</h2>
     <div class="card">${ART[who === "puppy" ? save.puppy : who](220)}<p style="font-size:34px">${text}</p></div>
-    <button class="blue" id="listen">🔊 Listen</button><button id="next">Next ▶</button>`);
+    <button class="blue" id="listen">${tr("🔊 Listen", "🔊 Escuchar")}</button><button id="next">${tr("Next ▶", "Siguiente ▶")}</button>`, () => (i ? story(ch, i - 1) : map()));
   on("listen", () => say(text));
   on("next", () => (i + 1 < c.story.length ? story(ch, i + 1) : start(ch)));
   say(text);
@@ -663,8 +681,7 @@ function ask() {
   const lines = c.lines(q);
   mission.speech = lines.join(" ");
   const steps = c.steps.map((t, i) => `<span id="step${i}">${i < mission.step ? c.ready : t}</span>`).join("");
-  show(`<div class="bar"><button class="blue small" id="home">🏠 Home</button><div id="toys">${steps}</div><button class="blue small" id="listen">🔊 Listen</button></div>${c.view(q, lines)}`);
-  on("home", home);
+  show(`<div class="bar"><span class="back-room"></span><div id="toys">${steps}</div><button class="blue small" id="listen">${tr("🔊 Listen", "🔊 Escuchar")}</button></div>${c.view(q, lines)}`, map);
   on("listen", () => say(mission.speech));
   c.setup();
   say(mission.speech);
@@ -684,8 +701,8 @@ function countAloud() {
   const answer = mission.q.answer;
   mission.locked = true;
   document.getElementById("blocks").innerHTML = mission.c.help(mission.q);
-  msg("Let's count together.");
-  say("Let's count together.");
+  msg(tr("Let's count together.", "Vamos a contar juntos."));
+  say(tr("Let's count together.", "Vamos a contar juntos."));
   let total = 0, t = 1600;
   for (const el of countable()) {
     total += Number(el.dataset.v);
@@ -703,7 +720,7 @@ function right() {
   step.textContent = mission.c.ready;
   step.className = "new";
   chime([523, 659, 784]);
-  const text = save.name ? `Great job, ${save.name}!` : "Great job!";
+  const text = save.name ? tr(`Great job, ${save.name}!`, `¡Muy bien, ${save.name}!`) : tr("Great job!", "¡Muy bien!");
   msg(text);
   say(text);
   mission.step++;
@@ -718,27 +735,27 @@ function done() {
   save.stickers.push(sticker);
   if (!save.done.includes(ch)) save.done.push(ch);
   store();
-  const text = save.name ? `You did it, ${save.name}!` : "You did it!";
+  const text = save.name ? tr(`You did it, ${save.name}!`, `¡Lo has conseguido, ${save.name}!`) : tr("You did it!", "¡Lo has conseguido!");
   show(`<h1>${text}</h1><p>${c.end}</p>
     <div class="row">${[save.puppy, ...c.friends].map((f) => ART[f](c.friends.length > 2 ? 130 : 160)).join("")}</div>
-    <p class="big new">${sticker}</p><p>A new sticker!</p>
-    ${next ? '<button id="next">Next chapter ▶</button>' : ""}<button class="blue" id="again">🔁 Play again</button><button class="blue" id="map">🗺️ Chapters</button><button class="blue" id="album">⭐ My stickers</button>`);
+    <p class="big new">${sticker}</p><p>${tr("A new sticker!", "¡Una pegatina nueva!")}</p>
+    ${next ? `<button id="next">${tr("Next chapter ▶", "Siguiente capítulo ▶")}</button>` : ""}<button class="blue" id="again">${tr("🔁 Play again", "🔁 Jugar otra vez")}</button><button class="blue" id="map">${tr("🗺️ Chapters", "🗺️ Capítulos")}</button><button class="blue" id="album">${tr("⭐ My stickers", "⭐ Mis pegatinas")}</button>`, map);
   if (next) on("next", () => story(ch + 1, 0));
   on("again", () => start(ch));
   on("map", map);
   on("album", album);
   chime([523, 659, 784, 1047, 784, 1047]);
-  say(`${text} ${c.end} A new sticker!`);
+  say(tr(`${text} ${c.end} A new sticker!`, `${text} ${c.end} ¡Una pegatina nueva!`));
 }
 
 function album() {
   mission = null;
-  const list = save.stickers.length ? `<div class="stickers">${save.stickers.map((s) => `<div>${s}</div>`).join("")}</div>` : "<p>Play to get stickers!</p>";
-  show(`<h2>My stickers</h2>${list}<button class="blue" id="home">🏠 Home</button>`);
+  const list = save.stickers.length ? `<div class="stickers">${save.stickers.map((s) => `<div>${s}</div>`).join("")}</div>` : `<p>${tr("Play to get stickers!", "¡Juega para ganar pegatinas!")}</p>`;
+  show(`<h2>${tr("My stickers", "Mis pegatinas")}</h2>${list}<button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button>`, home);
   on("home", home);
 }
 
-const countStickers = (s) => `${s.stickers.length} sticker${s.stickers.length === 1 ? "" : "s"}`;
+const countStickers = (s) => tr(`${s.stickers.length} sticker${s.stickers.length === 1 ? "" : "s"}`, `${s.stickers.length} pegatina${s.stickers.length === 1 ? "" : "s"}`);
 
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0");
@@ -747,7 +764,7 @@ function saveBackup() {
   link.href = URL.createObjectURL(new Blob([JSON.stringify({ game: KEY, save }, null, 2)], { type: "application/json" }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  document.getElementById("backup-note").textContent = `Backup file made: ${link.download}`;
+  document.getElementById("backup-note").textContent = tr(`Backup file made: ${link.download}`, `Copia guardada: ${link.download}`);
 }
 
 async function loadBackup(file) {
@@ -758,34 +775,34 @@ async function loadBackup(file) {
     const data = JSON.parse(await file.text());
     if (data.game !== KEY || !data.save) throw new Error("not a backup");
     loaded = clean(data.save);
-  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
-  note.textContent = `The backup has ${countStickers(loaded)}. The game now has ${countStickers(save)}. `;
+  } catch (e) { note.textContent = tr("This file is not a backup of this game.", "Este archivo no es una copia de este juego."); return; }
+  note.textContent = tr(`The backup has ${countStickers(loaded)}. The game now has ${countStickers(save)}. `, `La copia tiene ${countStickers(loaded)}. El juego tiene ahora ${countStickers(save)}. `);
   const use = document.createElement("button");
   use.className = "small";
-  use.textContent = "Use the backup";
+  use.textContent = tr("Use the backup", "Usar la copia");
   use.addEventListener("click", () => {
     save = loaded; store(); labelMusic(); grownUps();
-    document.getElementById("backup-note").textContent = `Backup loaded: ${countStickers(save)}.`;
+    document.getElementById("backup-note").textContent = tr(`Backup loaded: ${countStickers(save)}.`, `Copia cargada: ${countStickers(save)}.`);
   });
   note.append(use);
 }
 
 function grownUps() {
-  const names = ["Up to 20", "Whole tens", "Two digits, no carrying", "Carrying / borrowing"];
+  const names = [tr("Up to 20", "Hasta 20"), tr("Whole tens", "Decenas enteras"), tr("Two digits, no carrying", "Dos cifras, sin llevar"), tr("Carrying / borrowing", "Llevando")];
   const select = (op) => `<select id="lv-${op}">${names.map((n, i) => `<option value="${i + 1}" ${save.level[op] === i + 1 ? "selected" : ""}>${i + 1}. ${n}</option>`).join("")}</select>`;
-  show(`<h2>Grown-ups</h2>
-    <p>Adding level: ${select("add")}</p>
-    <p>Taking away level: ${select("sub")}</p>
-    <p style="font-size:18px">The game also changes the level by itself.</p>
-    <p style="font-size:18px">Progress stays in this browser. Save a backup file to keep a copy.</p>
-    <p><button class="small" id="backup">💾 Save backup</button>
-    <button class="small" id="load">📂 Load backup</button>
+  show(`<h2>${tr("Grown-ups", "Para mayores")}</h2>
+    <p>${tr(`Adding level: ${select("add")}`, `Nivel de sumas: ${select("add")}`)}</p>
+    <p>${tr(`Taking away level: ${select("sub")}`, `Nivel de restas: ${select("sub")}`)}</p>
+    <p style="font-size:18px">${tr("The game also changes the level by itself.", "El juego también cambia el nivel solo.")}</p>
+    <p style="font-size:18px">${tr("Progress stays in this browser. Save a backup file to keep a copy.", "El progreso se queda en este navegador. Guarda una copia en un archivo para no perderlo.")}</p>
+    <p><button class="small" id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button>
+    <button class="small" id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button>
     <input type="file" id="file" accept=".json" hidden></p>
     <p id="sound-note" style="font-size:18px"></p>
     <p id="backup-note" role="status" style="font-size:18px"></p>
-    <button class="blue" id="home">🏠 Home</button>
-    <button class="blue" id="open">🔓 Open all chapters</button>
-    <button id="reset" class="small" style="background:#888">Erase stickers and levels</button>`);
+    <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button>
+    <button class="blue" id="open">${tr("🔓 Open all chapters", "🔓 Abrir todos los capítulos")}</button>
+    <button id="reset" class="small" style="background:#888">${tr("Erase stickers and levels", "Borrar pegatinas y niveles")}</button>`, home);
   for (const op of ["add", "sub"]) {
     document.getElementById(`lv-${op}`).addEventListener("change", (e) => { save.level[op] = Number(e.target.value); save.recent[op] = []; store(); });
   }
@@ -793,15 +810,15 @@ function grownUps() {
   on("open", () => { save.open = true; store(); map(); });
   /* Says why the music can or can't be heard. */
   later(() => {
-    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
-    document.getElementById("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
+    document.getElementById("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
   }, 1500);
   on("backup", saveBackup);
   on("load", () => document.getElementById("file").click());
   document.getElementById("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   let sure = false;
   on("reset", (e) => {
-    if (!sure) { sure = true; e.target.textContent = "Click again to erase"; return; }
+    if (!sure) { sure = true; e.target.textContent = tr("Click again to erase", "Haz clic otra vez para borrar"); return; }
     save = fresh(); store(); labelMusic(); home();
   });
 }
