@@ -138,6 +138,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Plonk Town
 
+- **6.2** (2026-12-26): Fire engines and police cars drive out of their station to the road and come home again. Buildings have a way to the street, also to a fast road. A road over a train track gets a crossing with gates by itself. Lava can go two ways, with a gate that you tap, and a cold wall stops it.
 - **6.1** (2026-12-26): One button for complete silence: no music, no voice and no sounds.
 - **6.0** (2026-12-26): Castles, dragons and horses. A castle with a bridge, and towers, walls and a gate to build your own. A friendly dragon that takes the Bips for a flight. A stable with horses to ride.
 - **5.3** (2026-12-26): Roundabouts: a little one, a big one with room to build in the middle, and one with a giant duck. Tap a crossing to change it into a roundabout.
