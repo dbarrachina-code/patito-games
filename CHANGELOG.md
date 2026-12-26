@@ -138,6 +138,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Plonk Town
 
+- **10.0** (2026-12-26): A ski station with cabins and a ski path, a farm, vegetable gardens, a bouncy castle, hot-air balloons that travel, a hospital with an ambulance, a bank with a silly robber for the police to catch, and a strike. Many new lights for the night, 10 new missions and 4 new prizes.
 - **9.0** (2026-12-26): Beach, palm trees, port with boats, fishing spots and a water park. Rivers run softly down the mountains and into the lakes.
 - **8.0** (2026-12-26): Missions give prizes for the towns: 16 special things, such as a giant robot, a happy whale, a flying saucer and a garage with silly cars. And weather: rain, snow, wind and rainbows that come by themselves, or the one that you choose.
 - **7.0** (2026-12-26): Draw with your finger! Roads, fast roads, train tracks, tram roads, rivers, lava, forests and new paths for the Bips. They turn, cross, go over water and through mountains by themselves. Putting them one by one is still there.
