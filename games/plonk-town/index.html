@@ -761,20 +761,58 @@ const KEY = "plonk-town-v1", TOWNS = 3;
 /* wide and deep: the size of the floor when it was saved. The first saves don't have them.
    A town is { blocks, loose, before, pic, grown }. grown: how many times the player made the island bigger. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
 const LEARNED = 6;   // after this many first steps, the pointing hand stays away
-const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0, cities: [] });
+const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0, cities: [], past: [], next: [] });
 const fresh = () => ({ musicOff: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null }, album: [] });
 /* Blocks are kept as short lists of numbers. */
 const packBlock = (b) => [SHAPE_IDS.indexOf(b.s), b.x, b.y, b.z, b.r, b.c, b.m];
 const packLoose = (b) => [SHAPE_IDS.indexOf(b.s), b.c, b.m, ...b.p.map((n) => Math.round(n * 100) / 100), ...b.q.map((n) => Math.round(n * 1000) / 1000)];
+/* Undo and Redo are saved too, so that a big change can be undone after the game was closed. Each step only has what is different from the one before:
+   o is what goes away, i is what comes in, l the fallen blocks, g the size of the island. The nearest step is the first one. */
+const MOST_STEPS = 60, MOST_HISTORY = 120000, stepCache = new WeakMap();
+function packSteps(now, list) {
+  const out = [];
+  let from = now, room = MOST_HISTORY;
+  for (let i = list.length - 1; i >= 0 && out.length < MOST_STEPS; i--) {
+    const to = list[i];
+    let step = stepCache.get(to);
+    if (!step || step.from !== from.blocks) {
+      const had = new Set(from.blocks), has = new Set(to.blocks);
+      const data = { o: from.blocks.filter((b) => !has.has(b)).map(packBlock), i: to.blocks.filter((b) => !had.has(b)).map(packBlock), l: to.loose.map(packLoose), g: to.grown || 0 };
+      stepCache.set(to, step = { from: from.blocks, data, size: JSON.stringify(data).length });
+    }
+    if ((room -= step.size) < 0) break;
+    out.push(step.data); from = to;
+  }
+  return out;
+}
+function openSteps(blocks, steps) {
+  const out = [];
+  for (const { o, i, l, g } of steps) {
+    const gone = new Set(o.map(String));
+    blocks = [...blocks.filter((b) => !gone.has(String(packBlock(b)))), ...i.map((n) => unpackBlock(n))];
+    out.unshift({ blocks, loose: openLoose(l), grown: g });
+  }
+  return out;
+}
+const goodBlock = (n) => Array.isArray(n) && n.length === 7 && n.every(Number.isInteger) && whole(n[0], SHAPE_IDS.length) && whole(n[4], 4) && whole(n[5], COLOURS.length) && whole(n[6], MATERIALS.length);
+const unpackBlock = (n, inX = 0, inZ = 0) => ({ id: ++lastId, s: SHAPE_IDS[n[0]], x: n[1] + inX, y: n[2], z: n[3] + inZ, r: n[4], c: n[5], m: n[6] });
+function cleanSteps(list) {
+  const out = [];
+  for (const d of (Array.isArray(list) ? list : []).slice(0, MOST_STEPS)) {
+    if (!d || ![d.o, d.i].every((l) => Array.isArray(l) && l.length <= MOST_BLOCKS && l.every(goodBlock)) || !whole(d.g, MOST_GROWN + 1)) break;
+    out.push({ o: d.o, i: d.i, l: openLoose(d.l).map(packLoose), g: d.g });
+  }
+  return out;
+}
 let lastId = 0;
 const whole = (n, most) => Number.isInteger(n) && n >= 0 && n < most;
 /* inX, inZ: how far to move the blocks, when the floor was smaller. */
 function openBlocks(list, inX = 0, inZ = 0) {
   const out = [], grid = new Map();
   for (const n of Array.isArray(list) ? list : []) {
-    if (!Array.isArray(n) || !whole(n[0], SHAPE_IDS.length) || !whole(n[4], 4) || !whole(n[5], COLOURS.length) || !whole(n[6], MATERIALS.length)) continue;
-    const b = { id: ++lastId, s: SHAPE_IDS[n[0]], x: n[1] + inX, y: n[2], z: n[3] + inZ, r: n[4], c: n[5], m: n[6] };
-    if (![b.x, b.y, b.z].every(Number.isInteger) || !fits(grid, b.s, b.r, b.x, b.y, b.z) || out.length >= MOST_BLOCKS) continue;
+    if (!goodBlock(n)) continue;
+    const b = unpackBlock(n, inX, inZ);
+    if (!fits(grid, b.s, b.r, b.x, b.y, b.z) || out.length >= MOST_BLOCKS) continue;
     for (const c of cells(b.s, b.r)) grid.set(key(b.x + c.x, b.y + c.y, b.z + c.z), b);
     out.push(b);
   }
@@ -809,6 +847,7 @@ function clean(data) {
       grown: t.grown,
       /* The names of the neighbourhoods: n is the name, l how far it has grown, at the square of its sign. */
       cities: (Array.isArray(t.cities) ? t.cities : []).filter((c) => c && whole(c.n, 16) && whole(c.l, 5)).slice(0, 16).map((c) => ({ n: c.n, l: c.l, at: Array.isArray(c.at) && c.at.length === 2 && c.at.every(Number.isInteger) ? c.at : null })),
+      past: inX || inZ ? [] : cleanSteps(t.past), next: inX || inZ ? [] : cleanSteps(t.next),
     };
     edge = now;
     return kept;
@@ -2690,11 +2729,13 @@ function withLoose() {
   });
   return (town = { blocks: town.blocks, loose });
 }
+/* The town as it is now, for Undo: with the size of its island. */
+const snap = () => ({ ...withLoose(), grown: mission || townNow < 0 ? 0 : save.towns[townNow].grown });
 function persist() {
   if (townNow < 0) return;
   if (mission) { if (!town.loose.length && !mission.won) { save.missions.now = { id: mission.M.id, blocks: town.blocks.map(packBlock) }; store(); } return; }
   const now = withLoose(), keep = save.towns[townNow];
-  save.towns[townNow] = { blocks: now.blocks.map(packBlock), loose: now.loose.map(packLoose), before: beforeFall && now.loose.length ? beforeFall.blocks.map(packBlock) : null, pic: keep.pic, grown: keep.grown, cities: keep.cities };
+  save.towns[townNow] = { blocks: now.blocks.map(packBlock), loose: now.loose.map(packLoose), before: null, pic: keep.pic, grown: keep.grown, cities: keep.cities, past: packSteps(now, past), next: packSteps(now, future) };
   store();
 }
 /* The legs of roads in the air. */
@@ -2719,7 +2760,7 @@ function refresh() {
   labels();
 }
 function change(blocks, loose) {
-  past.push(withLoose());
+  past.push(snap());
   if (past.length > MOST_UNDO) past.shift();
   future = [];
   beforeFall = null;
@@ -2920,10 +2961,10 @@ function setLand(grown) {
   labels();
   Object.assign(goal, HOME_VIEW, { turn: goal.turn, far: farMost() });
 }
-/* Only the new grass is added, so this needs no Undo. */
 function growIsland() {
   const t = save.towns[townNow];
   if (t.grown >= MOST_GROWN) { say(tr("This is the biggest island!", "¡Esta es la isla más grande!")); return; }
+  past.push(snap()); future = [];
   setLand(t.grown + 1);
   persist(); pictureSoon();
   const w = WIDE / 2 + edge, d = DEEP / 2 + edge;
@@ -2939,7 +2980,7 @@ function shrinkIsland() {
   const grown = save.towns[townNow].grown - 1, now = withLoose();
   if (grown < 0) return;
   const lost = now.blocks.filter((b) => outBy(b) > grown * GROW), count = lost.length + now.loose.filter((b) => looseOut(b) > grown * GROW).length;
-  if (!count) { setLand(grown); persist(); pictureSoon(); sound(520, 180, 0.6, 0.14, "triangle"); say(tr("Your island is smaller.", "Tu isla es más pequeña.")); return; }
+  if (!count) { past.push(snap()); future = []; setLand(grown); persist(); pictureSoon(); sound(520, 180, 0.6, 0.14, "triangle"); say(tr("Your island is smaller.", "Tu isla es más pequeña.")); return; }
   const one = count === 1, things = tr(one ? "1 thing" : `${count} things`, one ? "1 cosa" : `${count} cosas`);
   setGhost(null);
   panel(`<div class="ask"><h2>⚠️ ${tr("Less land?", "¿Menos tierra?")}</h2><p>${tr(`There ${one ? "is" : "are"} <b>${things}</b> on that land.<br>${one ? "It" : "They"} will fall off the island and be gone.`, `Hay <b>${things}</b> en esa tierra.<br>Se ${one ? "caerá" : "caerán"} de la isla y se ${one ? "perderá" : "perderán"}.`)}</p>
@@ -2948,7 +2989,7 @@ function shrinkIsland() {
   on("keep", () => { $("panel").hidden = true; });
   on("drop", () => {
     $("panel").hidden = true;
-    past.push(withLoose()); future = [];
+    past.push(snap()); future = [];
     setLand(grown);
     const stay = town.blocks.filter((b) => !lost.includes(b));
     for (const body of bodies.values()) body.wakeUp();
@@ -3068,8 +3109,9 @@ function stepBack(from, to) {
   if (!from.length) return false;
   clearTimeout(fallTimer);
   falling = null; beforeFall = null;
-  to.push(withLoose());
+  to.push(snap());
   town = from.pop();
+  if (!mission && townNow >= 0 && town.grown !== undefined && town.grown !== save.towns[townNow].grown) setLand(town.grown);
   fitLand();
   $("undo").classList.remove("help");
   setGhost(null);
@@ -3140,12 +3182,20 @@ function setGhost(next) {
 /* chosen: the pieces, of town.blocks or town.loose. carry: what is on its way to a new place. Its ghost is a piece like any other:
    one piece uses its own shape, and many pieces make the shape "chosen", which only lives here and is never in a town or a save. */
 const MOST_CHOSEN = 400;
-let chosen = [], carry = null, one = null, partsOf = 0;
+let chosen = [], carry = null, one = null, partsOf = 0, many = false;
 const others = () => (carry && carry.move ? town.blocks.filter((b) => !carry.from.has(b)) : town.blocks);
 const held = () => (carry ? carry.s : tool);
 const chosenBox = new L.Group(), chosenLook = new L.MeshBasicMaterial({ color: "#ffb03a", transparent: true, opacity: 0.22, depthWrite: false }), chosenLine = new L.MeshBasicMaterial({ color: "#f0761f" });
 chosenBox.add(new L.Mesh(new L.BoxGeometry(1, 1, 1), chosenLook), ...Array.from({ length: 12 }, () => new L.Mesh(new L.BoxGeometry(1, 1, 1), chosenLine)));
 chosenBox.visible = false; scene.add(chosenBox);
+/* Many chosen things have a light box each, because one big box would also hold what is not chosen. */
+const marks = new L.InstancedMesh(new L.BoxGeometry(1, 1, 1), new L.MeshBasicMaterial({ color: "#ff9a2e", transparent: true, opacity: 0.4, depthWrite: false }), MOST_BLOCKS);
+marks.frustumCulled = false; marks.count = 0; scene.add(marks);
+function drawMarks() {
+  marks.count = many && chosen.length > 1 ? chosen.length : 0;
+  for (let i = 0; i < marks.count; i++) { const b = chosen[i], [w, d] = size(b.s, b.r); marks.setMatrixAt(i, M.compose(middle(b), Q.identity(), S3.set(w + 0.12, SHAPES[b.s].h * HALF + 0.12, d + 0.12))); }
+  marks.instanceMatrix.needsUpdate = true;
+}
 /* The smallest box around some pieces, in squares: [x, y, z, w, h, d]. */
 function boxOf(list) {
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
@@ -3153,7 +3203,8 @@ function boxOf(list) {
   return [...low, ...high.map((n, i) => n - low[i])];
 }
 function drawChosen() {
-  chosenBox.visible = chosen.length > 0; dirty = true;
+  drawMarks();
+  chosenBox.visible = chosen.length > 0 && !(many && chosen.length > 1); dirty = true;
   if (!chosen.length) return;
   let at, w, h, d;
   const b = chosen[0], [fill, ...bars] = chosenBox.children, thick = 0.13;
@@ -3181,9 +3232,31 @@ function choosePieces(list, quiet) {
   if (list.length && !quiet) { sound(520, 780, 0.08, 0.1); if (list.length === 1) say(tr(`${SHAPES[one.s].name}!`, `¡${SPANISH_NAMES[one.s]}!`)); }
   drawChosen(); showPieces(); trayLabels();
 }
+/* Many things: a tap adds one or lets it go, and a finger that slides over the grass draws a frame around more of them. */
+function chooseMany(list) {
+  chosen = list.filter((b) => !b.p); one = chosen[0] || null; partsOf = 0;
+  sound(480 + Math.min(chosen.length, 20) * 20, 700, 0.07, 0.09);
+  drawChosen(); showPieces(); trayLabels();
+}
+const frame3d = new L.Mesh(new L.BoxGeometry(1, 1, 1), new L.MeshBasicMaterial({ color: "#ffb03a", transparent: true, opacity: 0.35, depthWrite: false }));
+frame3d.visible = false; scene.add(frame3d);
+/* Where a finger is on the grass, in squares. */
+function onGrass(x, y) {
+  const from = camera.position, to = new V((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5).unproject(camera).sub(from);
+  if (to.y > -0.001) return null;
+  const p = from.clone().addScaledVector(to, -from.y / to.y);
+  return [Math.max(-edge, Math.min(WIDE + edge, p.x + WIDE / 2)), Math.max(-edge, Math.min(DEEP + edge, p.z + DEEP / 2))];
+}
+const inFrame = ([a, b], [c, d]) => town.blocks.filter((o) => { const [w, e] = size(o.s, o.r), x = o.x + w / 2, z = o.z + e / 2; return x > Math.min(a, c) && x < Math.max(a, c) && z > Math.min(b, d) && z < Math.max(b, d); });
+function drawFrame(from, to) {
+  frame3d.visible = !!(from && to); dirty = true;
+  if (!frame3d.visible) return;
+  frame3d.scale.set(Math.abs(from[0] - to[0]) + 0.1, 0.5, Math.abs(from[1] - to[1]) + 0.1);
+  frame3d.position.set((from[0] + to[0]) / 2 - WIDE / 2, 0.26, (from[1] + to[1]) / 2 - DEEP / 2);
+}
 function startChoosing() {
   if (tool === "pick") { choosePieces([]); return; }
-  tool = "pick"; sound(600, 700, 0.06, 0.07);
+  tool = "pick"; many = false; sound(600, 700, 0.06, 0.07);
   choosePieces([]);
   say(tr("Tap something in your town!", "¡Toca algo de tu ciudad!"));
 }
@@ -3288,6 +3361,16 @@ function turnChosen() {
     carry = null; sound(420, 640, 0.09, 0.08); keepChosen(next, away);
   } else { carryChosen(true); turnNow = r; aim(x + w / 2, z + d / 2, 0, true, true); }
 }
+/* More than one thing: the player has to say yes first. */
+function askAway() {
+  const n = chosen.length, list = chosen;
+  if (n < 2) { awayChosen(); return; }
+  panel(`<div class="ask"><h2>🗑️ ${tr("Take them away?", "¿Quitarlas?")}</h2><p>${tr(`<b>${n} things</b> will go away.`, `Se quitarán <b>${n} cosas</b>.`)}</p>
+    <button class="main" id="keep">${tr("No, keep them", "No, las dejo")}</button><button id="drop">${tr("Yes, take them away", "Sí, quitarlas")}</button></div>`);
+  say(tr(`Take ${n} things away?`, `¿Quitar ${n} cosas?`));
+  on("keep", () => { $("panel").hidden = true; });
+  on("drop", () => { $("panel").hidden = true; if (chosen === list) awayChosen(); });
+}
 function awayChosen() {
   const list = chosen, at = list[0].p ? new V(...list[0].p) : chosenMiddle(list);
   chosen = [];
@@ -3360,19 +3443,21 @@ function showActions() {
   $("materials").hidden = $("colours").hidden || !chosen.some((b) => !oneLook(b.s));
   box.dataset.page = "pick";
   const button = (id, icon, text) => `<button class="piece act" id="${id}"><svg width="40" height="40" stroke-width="4.5">${icon}</svg><span>${text}</span></button>`;
+  const severalButton = button("act-many", '<path d="M5 13V5h8M27 5h8v8M35 27v8h-8M13 35H5v-8" stroke-dasharray="5 5"/><path d="M12 12h7v7h-7zM22 21h7v7h-7z"/>', tr("Many", "Varias") + (many && some ? ` ${chosen.length}` : ""));
   if (carry) box.innerHTML = `<p>👆 ${tr("Tap the place!", "¡Toca el sitio!")}</p>${button("act-no", '<path d="M10 10l20 20M30 10 10 30"/>', tr("Leave it", "Déjalo"))}`;
-  else if (!some) box.innerHTML = `<p>👆 ${tr("Tap something in your town!", "¡Toca algo de tu ciudad!")}</p>`;
-  else box.innerHTML = button("act-move", '<path d="M20 5v30M5 20h30M15 10l5-5 5 5M15 30l5 5 5-5M10 15l-5 5 5 5M30 15l5 5-5 5"/>', tr("Move it", "Mover")) +
+  else if (!some) box.innerHTML = `<p>👆 ${many ? tr("Tap things, or slide over them!", "¡Toca cosas o pasa el dedo por encima!") : tr("Tap something in your town!", "¡Toca algo de tu ciudad!")}</p>` + severalButton;
+  else box.innerHTML = (chosen.length > MOST_CHOSEN ? "" : button("act-move", '<path d="M20 5v30M5 20h30M15 10l5-5 5 5M15 30l5 5 5-5M10 15l-5 5 5 5M30 15l5 5-5 5"/>', tr("Move it", "Mover")) +
     button("act-turn", '<path d="M32 26a13 13 0 1 1 0-12M33 5v10H23"/>', tr("Turn it", "Girar")) +
-    button("act-copy", '<path d="M15 15h19v19H15zM10 25H6V6h19v4"/>', tr("One more", "Otro igual")) +
+    button("act-copy", '<path d="M15 15h19v19H15zM10 25H6V6h19v4"/>', tr("One more", "Otro igual"))) +
     button("act-away", '<path d="M8 12h24M16 12V7h8v5M11 12l2 22h14l2-22M17 18v10M23 18v10"/>', tr("Take away", "Quitar")) +
     (chosen.length === 1 && plain(one.s) ? button("act-size", '<path d="M6 14h28v14H6zM11 14V9h5v5M24 14V9h5v5M2 36h36"/>', tr("Size", "Tamaño")) : "") +
-    (partsOf > 1 ? button("act-all", '<path d="M5 13V5h8M27 5h8v8M35 27v8h-8M13 35H5v-8M13 13h14v14H13z"/>', tr("All of it", "Todo junto")) : "");
+    (partsOf > 1 && !many ? button("act-all", '<path d="M5 13V5h8M27 5h8v8M35 27v8h-8M13 35H5v-8M13 13h14v14H13z"/>', tr("All of it", "Todo junto")) : "") + severalButton;
+  if (!carry) on("act-many", () => { many = !many; if (!many) choosePieces(chosen.length === 1 ? chosen : [], true); else { drawChosen(); showPieces(); trayLabels(); say(tr("Tap things, or slide your finger over them!", "¡Toca cosas o pasa el dedo por encima!")); } });
   if (carry) on("act-no", () => { const was = [...carry.from]; choosePieces([], true); chosen = was; drawChosen(); showPieces(); trayLabels(); });
   else if (some) {
-    on("act-move", () => carryChosen(true)); on("act-turn", turnChosen); on("act-copy", () => carryChosen(false)); on("act-away", awayChosen);
+    if ($("act-move")) { on("act-move", () => carryChosen(true)); on("act-turn", turnChosen); on("act-copy", () => carryChosen(false)); } on("act-away", askAway);
     if ($("act-size")) on("act-size", sizeChosen);
-    if (partsOf > 1) { on("act-all", () => { if (chosen.length > 1) choosePieces([one], true); else choosePieces(wholeOf(one)); }); }
+    if ($("act-all")) { on("act-all", () => { if (chosen.length > 1) choosePieces([one], true); else choosePieces(wholeOf(one)); }); }
   }
 }
 
@@ -4251,7 +4336,12 @@ function tap(x, y) {
   if (tool !== "take" && tool !== "pick" && play(x, y, hit)) return;
   if (hit && hit.car) { hit.car.hop = 0.5; if (hit.car.kind === "police") siren(); else honk(); return; }
   if (tool === "take") { if (hit && hit.block) takeAway(hit.block); return; }
-  if (tool === "pick" && !carry) { choosePieces(hit && hit.block ? [hit.block] : []); return; }
+  if (tool === "pick" && !carry) {
+    const b = hit && hit.block;
+    if (!many) choosePieces(b ? [b] : []);
+    else if (b && !b.p) chooseMany(chosen.includes(b) ? chosen.filter((o) => o !== b) : [...chosen, b]);
+    return;
+  }
   if (!aimAt(x, y)) return;
   /* From far away, a tap goes to that place, close enough to build there. That way he can get anywhere without a gesture. */
   const there = ghostBox.position, far = goal.far > 66 * wider(), much = far ? 1 : 0.35;
@@ -4266,10 +4356,11 @@ canvas.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" && e.button) e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size > 1) { gesture = { kind: "pinch" }; pinch = 0; return; }
+  if (fingers.size > 1) { drawFrame(); gesture = { kind: "pinch" }; pinch = 0; return; }
   if (e.pointerType === "mouse" && (e.button || e.shiftKey)) { gesture = { kind: "slide" }; return; }   // the right or the middle button moves the map
   let kind = "wait";
   if (ghost) { const [x, y] = onScreen(ghostBox.position); if (Math.hypot(e.clientX - x, e.clientY - y) < 62) kind = "maybe carry"; }
+  else if (tool === "pick" && many) kind = "maybe frame";
   else if (chosen.length) { const hit = spot(e.clientX, e.clientY); if (hit && chosen.includes(hit.block)) kind = "maybe carry"; }   // a chosen piece can be dragged away
   gesture = { kind, x: e.clientX, y: e.clientY, lift: e.pointerType === "mouse" ? 0 : 46 };
 });
@@ -4287,12 +4378,14 @@ canvas.addEventListener("pointermove", (e) => {
     return;
   }
   if (gesture.kind === "slide") { slide(dx, dy); return; }
-  if (gesture.kind === "wait" || gesture.kind === "maybe carry") {
+  if (gesture.kind === "wait" || gesture.kind === "maybe carry" || gesture.kind === "maybe frame") {
     if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 14) return;   // a small shake of the finger is still a tap
-    gesture.kind = gesture.kind === "maybe carry" ? "carry" : "camera";
+    if (gesture.kind === "maybe frame") { gesture.kind = "frame"; gesture.from = onGrass(gesture.x, gesture.y); }
+    else gesture.kind = gesture.kind === "maybe carry" ? "carry" : "camera";
     if (gesture.kind === "carry" && !ghost && chosen.length) carryChosen(true);
   }
   if (gesture.kind === "carry") aimAt(e.clientX, e.clientY - gesture.lift);   // the piece floats above the finger
+  else if (gesture.kind === "frame") drawFrame(gesture.from, gesture.to = onGrass(e.clientX, e.clientY) || gesture.to);
   else if (gesture.kind === "camera") { goal.turn -= dx * 0.006; goal.lift += dy * 0.004; keepGoal(); }
 });
 function slide(dx, dy) {   // moves the picture along the ground
@@ -4302,10 +4395,12 @@ function slide(dx, dy) {   // moves the picture along the ground
 }
 const lift = (e, cancelled) => {
   if (!fingers.delete(e.pointerId) || !gesture) return;
-  const { kind } = gesture;
+  const { kind, from, to } = gesture;
+  drawFrame();
   if (kind === "pinch") { if (!fingers.size) gesture = null; return; }
   gesture = null;
-  if (!cancelled && (kind === "wait" || kind === "maybe carry")) tap(e.clientX, e.clientY);
+  if (!cancelled && kind === "frame" && from && to) { const more = inFrame(from, to); chooseMany([...new Set([...chosen, ...more])]); if (!more.length) sound(240, 180, 0.12, 0.1, "triangle"); return; }
+  if (!cancelled && (kind === "wait" || kind === "maybe carry" || kind === "maybe frame")) tap(e.clientX, e.clientY);
 };
 canvas.addEventListener("pointerup", (e) => lift(e));
 canvas.addEventListener("pointercancel", (e) => lift(e, true));
@@ -4323,7 +4418,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "r" || e.key === "R") turnPiece();
   else if (e.key === "Enter" && e.target.tagName !== "BUTTON") put();
   else if (e.key === "Escape") { if (tool === "pick") choosePieces([], true); else setGhost(null); }
-  else if (e.key === "Delete" && chosen.length && !carry) awayChosen();
+  else if (e.key === "Delete" && chosen.length && !carry) askAway();
 });
 function zoom(k) {
   /* Going closer also goes to the piece he is working on. */
@@ -4488,7 +4583,7 @@ function trayLabels() {
   $("shrink").hidden = townNow < 0 || !!mission || !save.towns[townNow].grown;
   const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
   mark($("tabs"), (el) => el.dataset.page === page);
-  mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1);
+  mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1 || el.id === "act-many" && many);
   mark($("colours"), (el) => Number(el.dataset.c) === colour);
   mark($("materials"), (el) => Number(el.dataset.m) === material);
   $("take").classList.toggle("on", tool === "take"); $("pick").classList.toggle("on", tool === "pick");
@@ -5193,7 +5288,9 @@ function openTown(i) {
   const t = save.towns[i];
   leaveMission();
   townNow = i;
-  enterTown({ blocks: openBlocks(t.blocks), loose: openLoose(t.loose), past: t.before && t.loose.length ? [{ blocks: openBlocks(t.before), loose: [] }] : [], grown: t.grown });
+  setEdge(t.grown * GROW);   // first the island, or what stands on the new grass would be thrown away
+  const blocks = openBlocks(t.blocks), old = t.before && t.loose.length && !t.past.length;   // older saves only had the town before a fall
+  enterTown({ blocks, loose: openLoose(t.loose), past: old ? [{ blocks: openBlocks(t.before), loose: [] }] : openSteps(blocks, t.past), future: openSteps(blocks, t.next), grown: t.grown });
 }
 /* Shows a town or a mission. */
 function enterTown(t) {
@@ -5201,7 +5298,7 @@ function enterTown(t) {
   setEdge(t.grown * GROW); swell = 1;
   town = { blocks: t.blocks, loose: t.loose };
   past = t.past;
-  future = []; falling = null; beforeFall = past[0] || null; clearTimeout(fallTimer);
+  future = t.future || []; falling = null; beforeFall = null; clearTimeout(fallTimer);
   cars = []; carOwner.clear(); bips = []; alive = false; page = "blocks"; extra.clear(); rush.clear(); happyThings.clear(); for (const b of town.blocks) happyThings.add(b.s); setDark(false, true); balloon.visible = town.blocks.length >= 30; tool = "long"; turnNow = 0;
   if (physics) newPhysics();
   $("home").replaceChildren(); $("home").hidden = true; $("panel").hidden = true; $("hud").hidden = false;
@@ -5291,7 +5388,9 @@ function grownUps() {
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   $("panel").querySelectorAll("[data-erase]").forEach((el) => el.addEventListener("click", () => {
     if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = tr("Click again to erase", "Pulsa otra vez para borrar"); return; }
-    save.towns[Number(el.dataset.erase)] = emptyTown(); store(); grownUps();
+    const i = Number(el.dataset.erase), was = save.towns[i];
+    save.towns[i] = { ...emptyTown(), past: [{ o: [], i: was.blocks, l: was.loose, g: was.grown }, ...was.past].slice(0, MOST_STEPS) };   // Undo in the empty town brings it back
+    store(); grownUps();
   }));
   $("no-missions").addEventListener("click", (e) => {
     if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = tr("Click again to erase", "Pulsa otra vez para borrar"); return; }
