@@ -499,12 +499,68 @@ function fits(grid, s, r, x, y, z) {
   if (x < -edge || z < -edge || y < 0 || x + w > WIDE + edge || z + d > DEEP + edge || y + SHAPES[s].h > HIGHEST) return false;
   return cells(s, r).every((c) => !grid.has(key(x + c.x, y + c.y, z + c.z)));
 }
+/* The shape of the land: how high each square is, in half blocks, or null when all of it is flat. Below 0 is a lake.
+   Like the blocks, it never changes: each change makes a new one. The middle of the island is the middle of the list. */
+const LAND = 200, DEEPEST = -4, TALLEST = 30;
+let hills = null;
+const landAt = (x, z) => x - WIDE / 2 + LAND / 2 + (z - (DEEP >> 1) + LAND / 2) * LAND;
+const groundAt = (x, z) => (hills ? Math.max(0, hills[landAt(x, z)]) : 0);
+/* On which height a piece stands on the land: the middle one of its squares. The land under it is made flat when it comes. */
+function groundOf(s, r, x, z) {
+  if (!hills) return 0;
+  const all = cells(s, r).filter((c) => c.y === 0).map((c) => groundAt(x + c.x, z + c.z)).sort((a, b) => a - b);
+  return all[all.length >> 1];
+}
+/* A road that goes into a mountain, with the mountain on top of it: a tunnel. */
+const TUNNEL = 7;
+const inside3 = (s, r, x, y, z) => !!hills && !!SHAPES[s].ports && cells(s, r).every((c) => !c.low || groundAt(x + c.x, z + c.z) >= y + c.y + TUNNEL);
+const onLand = (s, r, x, y, z) => (hills ? cells(s, r).some((c) => c.low && groundAt(x + c.x, z + c.z) >= y + c.y) : y === 0);
+const grounded = (b) => onLand(b.s, b.r, b.x, b.y, b.z);
+/* A piece can't cut away the land that something else stands on. */
+const undermines = (grid, s, r, x, y, z) => !!hills && !inside3(s, r, x, y, z) && cells(s, r).some((c) => { const h = groundAt(x + c.x, z + c.z); return h > y + c.y && grid.has(key(x + c.x, h, z + c.z)); });
+/* The land under new pieces is made flat: hills are cut, and small holes and lakes are filled. */
+function levelled(added, blocks) {
+  if (!hills) return null;
+  const grid = gridOf(blocks), next = hills.slice();
+  let changed = false;
+  for (const b of added) {
+    if (!grounded(b) || inside3(b.s, b.r, b.x, b.y, b.z)) continue;
+    const base = groundOf(b.s, b.r, b.x, b.z);
+    for (const c of cells(b.s, b.r)) {
+      if (!c.low) continue;
+      const x = b.x + c.x, z = b.z + c.z, i = landAt(x, z), h = next[i], y = b.y + c.y;
+      if (h === y) continue;
+      if (h < y) {
+        if (c.y || (b.y !== base && y - h > 3)) continue;
+        let free = true;
+        for (let k = Math.max(0, h); k < y; k++) if (grid.has(key(x, k, z))) free = false;
+        if (!free) continue;
+      }
+      next[i] = y; changed = true;
+    }
+  }
+  return changed ? next : hills;
+}
+/* In a save, the land is a text: a letter for each height, and how many squares in a row have it. */
+const packLand = (land) => (land ? String.fromCharCode(...land.map((h) => { const n = h - DEEPEST; return n < 26 ? 65 + n : 71 + n; })).replace(/(.)\1+/g, (t, c) => c + t.length) : "");
+function openLand(text) {
+  if (typeof text !== "string" || !/^(?:[A-Za-z]\d*)+$/.test(text) || text.length > LAND * LAND) return null;
+  const land = new Int8Array(LAND * LAND);
+  let at = 0;
+  for (const [, c, n] of text.matchAll(/([A-Za-z])(\d*)/g)) {
+    const many = n ? Number(n) : 1, h = c.charCodeAt(0) - (c < "a" ? 65 : 71) + DEEPEST;
+    if (h > TALLEST || at + many > land.length) return null;
+    land.fill(h, at, at += many);
+  }
+  return at === land.length && land.some((h) => h) ? land : null;
+}
 /* Where a piece comes to rest: the nearest height with room, then down until it touches. null when there is no room. */
 function restAt(grid, s, r, x, z, from) {
+  const low = groundOf(s, r, x, z);
   let y = null;
-  for (let off = 0; off <= HIGHEST && y === null; off++) y = [from - off, from + off].find((h) => fits(grid, s, r, x, h, z)) ?? null;
+  for (let off = 0; off <= HIGHEST && y === null; off++) y = [from - off, from + off].find((h) => h >= low && fits(grid, s, r, x, h, z)) ?? null;
   if (y === null) return null;
-  while (y > 0 && fits(grid, s, r, x, y - 1, z)) y--;
+  while (y > low && fits(grid, s, r, x, y - 1, z)) y--;
   return y;
 }
 
@@ -517,7 +573,7 @@ function holdsAt(b, x, y, z) {
 }
 
 /* Is there anything to stand on? */
-const stands = (grid, s, r, x, y, z) => y === 0 || cells(s, r).some((c) => { const b = c.low && grid.get(key(x + c.x, y + c.y - 1, z + c.z)); return b && holdsAt(b, x + c.x, y + c.y - 1, z + c.z); });
+const stands = (grid, s, r, x, y, z) => !undermines(grid, s, r, x, y, z) && (onLand(s, r, x, y, z) || cells(s, r).some((c) => { const b = c.low && grid.get(key(x + c.x, y + c.y - 1, z + c.z)); return b && holdsAt(b, x + c.x, y + c.y - 1, z + c.z); }));
 
 /* A road in the air grows its own legs, down to the ground or to a block, but never onto another road.
    Each leg: the middle of its square, and from which height to which. under: the block it stands on. */
@@ -540,11 +596,11 @@ function legSpots(s, r) {
 function legsOf(b, grid) {
   const legs = [];
   for (const c of legSpots(b.s, b.r)) {
-    const x = b.x + c.x, z = b.z + c.z, from = b.y + c.y;
+    const x = b.x + c.x, z = b.z + c.z, from = b.y + c.y, low = groundAt(x, z);
     let y = from - 1;
-    while (y >= 0 && !grid.has(key(x, y, z))) y--;
+    while (y >= low && !grid.has(key(x, y, z))) y--;
     if (y === from - 1) continue;   // it stands on something already
-    const under = y < 0 ? null : grid.get(key(x, y, z));
+    const under = y < low ? null : grid.get(key(x, y, z));
     if (under && (under === b || SHAPES[under.s].ports || !holdsAt(under, x, y, z))) continue;
     legs.push({ x: x + 0.5, z: z + 0.5, from, to: y + 1, under });
   }
@@ -566,7 +622,7 @@ function clips(blocks) {
     for (const c of cells(b.s, b.r)) {
       if (!c.low) continue;
       const x = b.x + c.x, y = b.y + c.y, z = b.z + c.z, corners = [[x, z], [x + 1, z], [x, z + 1], [x + 1, z + 1]];
-      if (y === 0) { add(b, "ground", corners); continue; }
+      if (groundAt(x, z) >= y) { add(b, "ground", corners); continue; }
       const under = grid.get(key(x, y - 1, z));
       if (!under || under === b) continue;
       if (holdsAt(under, x, y - 1, z)) { add(b, under, corners); add(under, b, corners); }
@@ -742,7 +798,7 @@ function placesIn(blocks, homes = neighbourhoods(blocks).list) {
 const DOOR = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 function footpath(b, grid, squares, most = 12) {
   const [w, d] = size(b.s, b.r), [dx, dz] = DOOR[b.r], first = [b.x + (dx > 0 ? w : dx < 0 ? -1 : Math.floor(w / 2)), b.z + (dz > 0 ? d : dz < 0 ? -1 : Math.floor(d / 2))];
-  const name = ([x, z]) => key(x, b.y, z), free = ([x, z]) => !grid.has(key(x, b.y, z)) && x >= -edge && z >= -edge && x < WIDE + edge && z < DEEP + edge;
+  const name = ([x, z]) => key(x, 0, z), free = ([x, z]) => !grid.has(key(x, groundAt(x, z), z)) && !(hills && (hills[landAt(x, z)] < 0 || Math.abs(groundAt(x, z) - b.y) > 5)) && x >= -edge && z >= -edge && x < WIDE + edge && z < DEEP + edge;
   if (squares.has(key(first[0], 0, first[1]))) return [];
   if (!free(first)) return null;
   const before = new Map([[name(first), null]]), todo = [first];
@@ -759,15 +815,15 @@ function footpath(b, grid, squares, most = 12) {
 /* ---------- saved towns (they stay on this computer) ---------- */
 const KEY = "plonk-town-v1", TOWNS = 3;
 /* wide and deep: the size of the floor when it was saved. The first saves don't have them.
-   A town is { blocks, loose, before, pic, grown }. grown: how many times the player made the island bigger. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
+   A town is { blocks, loose, before, pic, grown, land }. land: the shape of the land. grown: how many times the player made the island bigger. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
 const LEARNED = 6;   // after this many first steps, the pointing hand stays away
-const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0, cities: [], past: [], next: [] });
+const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0, land: "", cities: [], past: [], next: [] });
 const fresh = () => ({ musicOff: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null }, album: [] });
 /* Blocks are kept as short lists of numbers. */
 const packBlock = (b) => [SHAPE_IDS.indexOf(b.s), b.x, b.y, b.z, b.r, b.c, b.m];
 const packLoose = (b) => [SHAPE_IDS.indexOf(b.s), b.c, b.m, ...b.p.map((n) => Math.round(n * 100) / 100), ...b.q.map((n) => Math.round(n * 1000) / 1000)];
 /* Undo and Redo are saved too, so that a big change can be undone after the game was closed. Each step only has what is different from the one before:
-   o is what goes away, i is what comes in, l the fallen blocks, g the size of the island. The nearest step is the first one. */
+   o is what goes away, i is what comes in, l the fallen blocks, g the size of the island, h the shape of the land when it is another one. The nearest step is the first one. */
 const MOST_STEPS = 60, MOST_HISTORY = 120000, stepCache = new WeakMap();
 function packSteps(now, list) {
   const out = [];
@@ -775,22 +831,24 @@ function packSteps(now, list) {
   for (let i = list.length - 1; i >= 0 && out.length < MOST_STEPS; i--) {
     const to = list[i];
     let step = stepCache.get(to);
-    if (!step || step.from !== from.blocks) {
+    if (!step || step.from !== from.blocks || step.land !== from.hills) {
       const had = new Set(from.blocks), has = new Set(to.blocks);
       const data = { o: from.blocks.filter((b) => !has.has(b)).map(packBlock), i: to.blocks.filter((b) => !had.has(b)).map(packBlock), l: to.loose.map(packLoose), g: to.grown || 0 };
-      stepCache.set(to, step = { from: from.blocks, data, size: JSON.stringify(data).length });
+      if ((to.hills || null) !== (from.hills || null)) data.h = packLand(to.hills);
+      stepCache.set(to, step = { from: from.blocks, land: from.hills, data, size: JSON.stringify(data).length });
     }
     if ((room -= step.size) < 0) break;
     out.push(step.data); from = to;
   }
   return out;
 }
-function openSteps(blocks, steps) {
+function openSteps(blocks, steps, land) {
   const out = [];
-  for (const { o, i, l, g } of steps) {
+  for (const { o, i, l, g, h } of steps) {
+    if (h !== undefined) land = openLand(h);
     const gone = new Set(o.map(String));
     blocks = [...blocks.filter((b) => !gone.has(String(packBlock(b)))), ...i.map((n) => unpackBlock(n))];
-    out.unshift({ blocks, loose: openLoose(l), grown: g });
+    out.unshift({ blocks, loose: openLoose(l), grown: g, hills: land });
   }
   return out;
 }
@@ -800,7 +858,7 @@ function cleanSteps(list) {
   const out = [];
   for (const d of (Array.isArray(list) ? list : []).slice(0, MOST_STEPS)) {
     if (!d || ![d.o, d.i].every((l) => Array.isArray(l) && l.length <= MOST_BLOCKS && l.every(goodBlock)) || !whole(d.g, MOST_GROWN + 1)) break;
-    out.push({ o: d.o, i: d.i, l: openLoose(d.l).map(packLoose), g: d.g });
+    out.push({ o: d.o, i: d.i, l: openLoose(d.l).map(packLoose), g: d.g, ...(typeof d.h === "string" ? { h: packLand(openLand(d.h)) } : {}) });
   }
   return out;
 }
@@ -844,7 +902,7 @@ function clean(data) {
       blocks: openBlocks(t.blocks, inX, inZ).map(packBlock), loose: openLoose(t.loose).map(packLoose),
       before: Array.isArray(t.before) ? openBlocks(t.before, inX, inZ).map(packBlock) : null,
       pic: typeof t.pic === "string" && /^data:image\/jpeg;base64,[\w+/=]+$/.test(t.pic) ? t.pic : "",
-      grown: t.grown,
+      grown: t.grown, land: packLand(openLand(t.land)),
       /* The names of the neighbourhoods: n is the name, l how far it has grown, at the square of its sign. */
       cities: (Array.isArray(t.cities) ? t.cities : []).filter((c) => c && whole(c.n, 16) && whole(c.l, 5)).slice(0, 16).map((c) => ({ n: c.n, l: c.l, at: Array.isArray(c.at) && c.at.length === 2 && c.at.every(Number.isInteger) ? c.at : null })),
       past: inX || inZ ? [] : cleanSteps(t.past), next: inX || inZ ? [] : cleanSteps(t.next),
@@ -1296,19 +1354,112 @@ scene.add(land, around);
 function drawIsland() {
   const w = WIDE + edge * 2, d = DEEP + edge * 2, island = new Maker(), bx = w / 36, bz = d / 27;
   for (const old of [...land.children]) { old.geometry.dispose(); land.remove(old); }
-  island.box(0, -0.5, 0, w + 1.6, 1, d + 1.6, "#8ed070", 0.3);
-  island.box(0, -1.7, 0, w - 0.2, 1.6, d - 0.2, "#c98f5a", 0.4);
+  /* The top is a frame with a floor lower down, because lakes are dug into it. */
+  for (const e of [-1, 1]) {
+    island.box(0, -0.5, e * (d / 2 + 0.4), w + 1.6, 1, 0.8, "#8ed070", 0.3).box(e * (w / 2 + 0.4), -0.5, 0, 0.8, 1, d + 0.8, "#8ed070", 0.3);
+    island.box(0, -1.7, e * (d / 2 - 0.5), w - 0.2, 1.6, 0.8, "#c98f5a", 0.1).box(e * (w / 2 - 0.5), -1.7, 0, 0.8, 1.6, d - 0.6, "#c98f5a", 0.1);
+  }
+  island.box(0, -2.9, 0, w - 0.3, 0.8, d - 0.3, "#8ed070", 0.1);
   for (const [x, z, a, b, h, c] of [[-8, -4, 17, 16, 4, "#b57a49"], [8, 3, 18, 15, 5, "#b57a49"], [0, 0, 24, 18, 6.5, "#a56b3e"], [-3, 2, 13, 10, 10, "#935d35"], [7, -3, 7, 7, 8.4, "#935d35"], [-2, 1, 6, 5, 13, "#80502d"]]) island.box(x * bx, -2 - h * 0.75, z * bz, a * bx, h * 1.5, b * bz, c, 0.6);
   lawnPicture.repeat.set(w / 6, d / 6);
   lawnPicture.offset.set(-edge / 6, -edge / 6);   // the squares stay where they were
-  const lawn = new L.Mesh(new L.PlaneGeometry(w, d).rotateX(-Math.PI / 2), lawnLook);
-  lawn.position.y = 0.012;
-  land.add(new L.Mesh(island.done(), LOOKS[0]), lawn);
-  for (const part of land.children) part.receiveShadow = true;
+  land.add(new L.Mesh(island.done(), LOOKS[0]));
+  land.children[0].receiveShadow = true;
   around.scale.setScalar(Math.max(w / WIDE, d / DEEP));
+  drawnLand = null; drawLand();
 }
-const lawnLook = new L.MeshLambertMaterial({ map: lawnPicture });
-drawIsland();
+/* The grass, the hills and the lakes. Each corner of a square is as high as the squares around it, so the steps between the squares
+   become slopes. A square with something on it stays flat. Steep land is rock, high land is snow, and the ground of a lake is sand. */
+let drawnLand = null, corner = null, lakeSquares = [];   // corner: the heights of the corners, in half blocks
+const GRASSY = [new L.Color("#ffffff"), new L.Color("#dfeccb")], EARTHS = { rock: ["#a89d92", "#978c83", "#b5aa9c"], snow: ["#ffffff", "#eef4ff", "#f7faff"], sand: ["#f1dfa9", "#ead596", "#f6e6b8"], deep: ["#b9d3b0", "#a7cbb4", "#c3d8b2"] };
+for (const k in EARTHS) EARTHS[k] = EARTHS[k].map((c) => new L.Color(c));
+/* The squares that can't change, because something stands there, and how high the land may come under a roof. */
+function standing(blocks, light) {
+  const low = new Int16Array(LAND * LAND).fill(999);
+  for (const b of blocks) if (!light || !light.has(b)) for (const c of cells(b.s, b.r)) if (c.low) { const i = landAt(b.x + c.x, b.z + c.z); if (b.y + c.y < low[i]) low[i] = b.y + c.y; }
+  return low;
+}
+/* shape: other heights than the ones of the town, while a finger is making a hill. */
+function drawLand(shape = hills) {
+  const now = `${edge} ${shape ? 1 : 0}`;
+  if (drawnLand && drawnLand.now === now && drawnLand.shape === shape && (!shape || drawnLand.blocks === town.blocks)) return;
+  drawnLand = { now, shape, blocks: town.blocks };
+  const w = WIDE + edge * 2, d = DEEP + edge * 2, x0 = -edge - WIDE / 2, z0 = -edge - DEEP / 2;
+  lawnMesh.geometry.dispose(); hillMesh.geometry.dispose(); lakeMesh.geometry.dispose();
+  lakeSquares = []; corner = null; hillMesh.visible = lakeMesh.visible = false;
+  const flat = [], flatUp = [], flatUv = [], flatTint = [], hill = [], hillUp = [], hillTint = [], lake = [], solid = [];
+  const uvAt = (x, z) => flatUv.push((x - x0) / w, 1 - (z - z0) / d);
+  const flatRow = (a, b, z) => { for (const [x, e] of [[a, 0], [a, 1], [b, 1], [a, 0], [b, 1], [b, 0]]) { flat.push(x0 + x, 0.012, z0 + z + e); flatUp.push(0, 1, 0); uvAt(x0 + x, z0 + z + e); flatTint.push(1, 1, 1); } };
+  if (!shape) for (const [x, e] of [[0, 0], [0, d], [w, d], [0, 0], [w, d], [w, 0]]) { flat.push(x0 + x, 0.012, z0 + e); flatUp.push(0, 1, 0); uvAt(x0 + x, z0 + e); flatTint.push(1, 1, 1); }
+  else {
+    const W = w + 1, low = standing(town.blocks), high = new Float32Array(w * d), fixed = new Uint8Array(w * d);
+    for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) { const i = landAt(x - edge, z - edge), h = shape[i]; high[x + z * w] = h; fixed[x + z * w] = low[i] <= Math.max(0, h) ? 1 : 0; }
+    corner = new Float32Array(W * (d + 1));
+    for (let z = 1; z < d; z++) for (let x = 1; x < w; x++) {
+      let sum = 0, n = 0, all = 0;
+      for (const i of [x - 1 + (z - 1) * w, x + (z - 1) * w, x - 1 + z * w, x + z * w]) { all += high[i]; if (fixed[i]) { sum += high[i]; n++; } }
+      corner[x + z * W] = n ? sum / n : all / 4;
+    }
+    const slope = (x, z) => { const g = (a, b) => corner[Math.max(0, Math.min(w, a)) + Math.max(0, Math.min(d, b)) * W]; return [(g(x - 1, z) - g(x + 1, z)) * HALF / 2, 1, (g(x, z - 1) - g(x, z + 1)) * HALF / 2]; };
+    /* the four corners of a square: back left, back right, front left, front right */
+    const four = (x, z) => { if (x < 0 || z < 0 || x >= w || z >= d) return [0, 0, 0, 0]; const i = x + z * w; if (fixed[i]) return [high[i], high[i], high[i], high[i]]; const k = x + z * W; return [corner[k], corner[k + 1], corner[k + W], corner[k + W + 1]]; };
+    const E1 = new V(), E2 = new V();
+    const facet = (points, colour) => {
+      const [p, q, t] = points; E1.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); E2.set(t[0] - p[0], t[1] - p[1], t[2] - p[2]); E1.cross(E2).normalize();
+      for (const o of points) { hill.push(...o); hillUp.push(E1.x, E1.y, E1.z); hillTint.push(colour.r, colour.g, colour.b); solid.push(...o); }
+    };
+    for (let z = 0; z < d; z++) {
+      let from = -1;
+      for (let x = 0; x <= w; x++) {
+        const at = x < w ? four(x, z) : null, plain = at && at.every((h) => h === 0);
+        if (plain) { if (from < 0) from = x; } else if (from >= 0) { flatRow(from, x, z); from = -1; }
+        if (!at) break;
+        const X = x0 + x, Z = z0 + z, i = x + z * w, points = [[X, at[0] * HALF + 0.012, Z], [X + 1, at[1] * HALF + 0.012, Z], [X, at[2] * HALF + 0.012, Z + 1], [X + 1, at[3] * HALF + 0.012, Z + 1]];
+        if (!plain) {
+          if (at.some((h) => h < 0)) { for (const [a, b] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) lake.push(X + a, -0.16, Z + b); if (high[i] <= -2 && at.every((h) => h < -0.6)) lakeSquares.push([x - edge, z - edge]); }
+          const across = Math.abs(at[0] - at[3]) < Math.abs(at[1] - at[2]);
+          for (const three of across ? [[0, 2, 3], [0, 3, 1]] : [[0, 2, 1], [1, 2, 3]]) {
+            const hs = three.map((k) => at[k]), mean = (hs[0] + hs[1] + hs[2]) / 3, steep = Math.max(...hs) - Math.min(...hs), noise = rnd3(x * 3.7 + z * 11.3 + three[1]);
+            const kind = mean < -2.2 ? "deep" : Math.min(...hs) < -0.05 ? "sand" : mean > 16.5 + noise * 3 && steep < 7 ? "snow" : steep > 3.1 + noise * 0.7 || mean > 13 + noise * 3 ? "rock" : "";
+            if (kind) facet(three.map((k) => points[k]), EARTHS[kind][Math.floor(noise * 3)]);
+            else for (const k of three) {
+              const p = points[k], n = fixed[i] ? [0, 1, 0] : slope(x + (k & 1), z + (k >> 1)), t = Math.min(1, Math.max(0, p[1] / 6)), a = GRASSY[0], b = GRASSY[1];
+              flat.push(...p); solid.push(...p); flatUp.push(...n); uvAt(p[0], p[2]); flatTint.push(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t);
+            }
+          }
+        }
+        /* A wall where this square and the next one don't have the same height: next to a house or a road that is cut into a hill. */
+        for (const [dx, dz, a, b, c, e] of [[1, 0, 1, 3, 0, 2], [0, 1, 2, 3, 0, 1], ...(x ? [] : [[-1, 0, 0, 2, 1, 3]]), ...(z ? [] : [[0, -1, 0, 1, 2, 3]])]) {
+          const next = four(x + dx, z + dz), d1 = at[a] - next[c], d2 = at[b] - next[e];
+          if (Math.abs(d1) < 0.01 && Math.abs(d2) < 0.01) continue;
+          const p = points[a], q = points[b], p2 = [p[0], next[c] * HALF + 0.012, p[2]], q2 = [q[0], next[e] * HALF + 0.012, q[2]], colour = EARTHS[Math.max(at[a], at[b], next[c], next[e]) > 0.1 ? "rock" : "sand"][(x + z) % 3];
+          const turn = (d1 + d2 > 0) === (dx > 0 || dz < 0);   // the side that shows looks at the lower square
+          for (const three of [[p, q, q2], [p, q2, p2]]) facet(turn ? [three[0], three[2], three[1]] : three, colour);
+        }
+      }
+    }
+  }
+  const mesh = (m, p, n, more) => { const g = new L.BufferGeometry(); g.setAttribute("position", new L.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new L.Float32BufferAttribute(n, 3)); for (const [k, list, size] of more) g.setAttribute(k, new L.Float32BufferAttribute(list, size)); m.geometry = g; m.visible = p.length > 0; };
+  mesh(lawnMesh, flat, flatUp, [["uv", flatUv, 2], ["color", flatTint, 3]]);
+  mesh(hillMesh, hill, hillUp, [["color", hillTint, 3]]);
+  mesh(lakeMesh, lake, lake.map((_, i) => (i % 3 === 1 ? 1 : 0)), []);
+  slopeShape = new Float32Array(solid);
+  if (!brush && physics) addSlopes();
+  renderer.shadowMap.needsUpdate = true; dirty = true;
+}
+/* The height of the land in the middle of a square, as it is drawn. */
+function landY(x, z) {
+  if (!corner || x < -edge || z < -edge || x >= WIDE + edge || z >= DEEP + edge) return 0;
+  const W = WIDE + edge * 2 + 1, k = x + edge + (z + edge) * W;
+  return (corner[k] + corner[k + 1] + corner[k + W] + corner[k + W + 1]) * HALF / 4;
+}
+const lawnLook = new L.MeshLambertMaterial({ map: lawnPicture, vertexColors: true }), lakeLook = new L.MeshPhongMaterial({ color: "#4db9ee", transparent: true, opacity: 0.74, shininess: 90, specular: "#ffffff", depthWrite: false });
+const lawnMesh = new L.Mesh(new L.BufferGeometry(), lawnLook), hillMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), lakeMesh = new L.Mesh(new L.BufferGeometry(), lakeLook);
+for (const m of [lawnMesh, hillMesh]) { m.castShadow = m.receiveShadow = true; }
+for (const m of [lawnMesh, hillMesh, lakeMesh]) m.frustumCulled = false;
+const skin = new L.Group();
+skin.add(lawnMesh, hillMesh, lakeMesh); scene.add(skin);
+let brush = null;   // the finger that is making a hill
 {
   /* small islands far away, with trees */
   for (const [x, y, z, k] of [[-60, -10, -42, 1.5], [58, -8, -56, 1.3], [-34, -12, -84, 1.2], [-56, -8, 56, 1.3], [66, -16, 34, 1.5], [16, -10, 74, 1.3]]) {
@@ -1368,6 +1519,7 @@ function showNight() {
 function moveSky(dt, now) {
   moveClouds(dt);
   if (swell !== 1) { swell = swell < 1 ? Math.min(1, swell + dt * 0.45) : Math.max(1, swell - dt * 0.45); land.scale.set(swell, 1, swell); } else if (land.scale.x !== 1) land.scale.setScalar(1);
+  skin.scale.copy(land.scale);
   const to = dark ? 1 : 0;
   if (night !== to) { night = Math.max(0, Math.min(1, night + Math.sign(to - night) * dt / 1.4)); showNight(); }
   if (dark && now > nextRocket && !falling && (rockets > 0 || alive)) { firework(); rockets--; nextRocket = now + (rockets > 0 ? 900 : 9000 + Math.random() * 8000); }
@@ -1452,6 +1604,7 @@ function moveCamera(dt) {
     if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
     const flat = Math.cos(view.lift) * view.far;
     camera.position.set(view.x + Math.sin(view.turn) * flat, view.y + Math.sin(view.lift) * view.far, view.z + Math.cos(view.turn) * flat);
+    if (corner) camera.position.y = Math.max(camera.position.y, 1.6 + landY(Math.floor(camera.position.x + WIDE / 2), Math.floor(camera.position.z + DEEP / 2)));   // never inside a mountain
     camera.lookAt(view.x, view.y, view.z);
     camera.updateMatrixWorld();
     dirty = true;
@@ -2009,7 +2162,7 @@ Object.assign(THINGS, {
     parts: [
       { make: (m) => { for (const x of [-0.95, 0.95]) m.box(x, 0.36, 1.92, 1.3, 0.62, 0.1, "#ffffff", 0.03); for (const e of [-1, 1]) m.box(e * 1.83, 0.38, 0, 0.12, 0.3, 2.4, "#ffffff", 0.03); return m.box(0, 0.38, -1.83, 2.4, 0.3, 0.12, "#ffffff", 0.03); }, tint: true },
       { make(m) { for (const x of [-0.95, 0.95]) m.box(x, 1.1, 1.81, 0.95, 1.1, 0.06, "#ffffff", 0.02).box(x, 1.15, -1.81, 0.9, 0.8, 0.06, "#ffffff", 0.02); for (const e of [-1, 1]) for (const z of [-0.8, 0.8]) m.box(e * 1.81, 1.15, z, 0.06, 0.8, 0.85, "#ffffff", 0.02); return m; }, look: "window" },
-      { make: (m) => m.box(0, 0.75, 1.86, 1.1, 1.5, 0.12, "#8a5a34", 0.04).box(0.32, 0.75, 1.94, 0.1, 0.1, 0.06, GOLD, 0.02).box(0, 1.6, 2.0, 1.5, 0.1, 0.4, "#ea4f5c", 0.03), only: (b) => !b.p && !b.y },
+      { make: (m) => m.box(0, 0.75, 1.86, 1.1, 1.5, 0.12, "#8a5a34", 0.04).box(0.32, 0.75, 1.94, 0.1, 0.1, 0.06, GOLD, 0.02).box(0, 1.6, 2.0, 1.5, 0.1, 0.4, "#ea4f5c", 0.03), only: (b) => !b.p && grounded(b) },
       /* someone looks out */
       { make: (m) => { m.add(new L.SphereGeometry(0.3, 12, 9), "#ffb36b", [0, 0, 0]); return drawFace(0, m, 0); }, only: (b) => !b.p && b.id % 5 < 2, move: (t, i, n, b) => at(b.id % 2 ? 0.95 : -0.95, 0.82 + Math.abs(Math.sin(t * 1.1 + n)) * 0.12, 1.72, UP, Math.sin(t * 0.7 + n) * 0.6) },
       { make: roofGarden, only: (b) => b.p || !covered(b) },
@@ -2650,9 +2803,17 @@ let ground = null;
 function addGround() {
   if (ground) physics.removeCollider(ground, true);
   ground = physics.createCollider(L.ColliderDesc.cuboid(WIDE / 2 + edge + 0.8, 3, DEEP / 2 + edge + 0.8).setTranslation(0, -3, 0).setFriction(0.8));
+  addSlopes();
+}
+/* The hills for the physics. A lake stays a flat floor: things float on it. */
+let slopes = null, slopeShape = null;   // slopeShape: the corners of all the triangles that are not flat
+function addSlopes() {
+  if (slopes) physics.removeCollider(slopes, true);
+  slopes = slopeShape && slopeShape.length ? physics.createCollider(L.ColliderDesc.trimesh(slopeShape, Uint32Array.from({ length: slopeShape.length / 3 }, (_, i) => i)).setFriction(0.8)) : null;
+  asked = false;
 }
 function newPhysics() {
-  ground = null;
+  ground = slopes = null;
   physics = new L.World({ x: 0, y: -22, z: 0 });
   physics.timestep = 1 / 60;
   addGround();
@@ -2660,13 +2821,13 @@ function newPhysics() {
 }
 /* The first crash of blocks is slow, because the browser is still preparing the physics code. So it happens once out of sight. */
 function warmUp() {
-  const real = physics, blocks = town, floor = ground;
+  const real = physics, blocks = town, floor = ground, sides = slopes;
   newPhysics();
   town = { blocks: [], loose: SHAPE_IDS.slice(0, 23).flatMap((s, i) => [0, 1].map((k) => ({ id: -1 - i * 2 - k, s, c: 0, m: 0, p: [(i % 4) * 2, 2 + k * 2, Math.floor(i / 4) * 2], q: [0, 0, 0, 1] }))) };
   matchPhysics();
   for (let i = 0; i < 90; i++) physics.step();
   physics.free();
-  physics = real; town = blocks; ground = floor;
+  physics = real; town = blocks; ground = floor; slopes = sides;
 }
 /* Makes the walls and bodies match the town. */
 function matchPhysics() {
@@ -2708,6 +2869,8 @@ function touchRay(x, y) {
   return { at: from.clone().addScaledVector(to, hit.timeOfImpact), normal: hit.normal, block: wallOwner.get(hit.collider.handle), car: carOwner.get(hit.collider.handle) };
 }
 
+drawIsland();
+
 /* ---------- building ---------- */
 let townNow = -1;           // which saved town is open, -1 on the first screen
 let past = [], future = []; // for Undo and Redo: a town never changes, each change makes a new one
@@ -2730,12 +2893,12 @@ function withLoose() {
   return (town = { blocks: town.blocks, loose });
 }
 /* The town as it is now, for Undo: with the size of its island. */
-const snap = () => ({ ...withLoose(), grown: mission || townNow < 0 ? 0 : save.towns[townNow].grown });
+const snap = () => ({ ...withLoose(), hills, grown: mission || townNow < 0 ? 0 : save.towns[townNow].grown });
 function persist() {
   if (townNow < 0) return;
   if (mission) { if (!town.loose.length && !mission.won) { save.missions.now = { id: mission.M.id, blocks: town.blocks.map(packBlock) }; store(); } return; }
   const now = withLoose(), keep = save.towns[townNow];
-  save.towns[townNow] = { blocks: now.blocks.map(packBlock), loose: now.loose.map(packLoose), before: null, pic: keep.pic, grown: keep.grown, cities: keep.cities, past: packSteps(now, past), next: packSteps(now, future) };
+  save.towns[townNow] = { blocks: now.blocks.map(packBlock), loose: now.loose.map(packLoose), before: null, pic: keep.pic, grown: keep.grown, land: packLand(hills), cities: keep.cities, past: packSteps({ ...now, hills }, past), next: packSteps({ ...now, hills }, future) };
   store();
 }
 /* The legs of roads in the air. */
@@ -2752,6 +2915,7 @@ function drawLegs() {
 }
 function refresh() {
   checkChosen();
+  drawLand();
   matchPhysics();
   drawBlocks();
   drawLegs();
@@ -2764,6 +2928,7 @@ function change(blocks, loose) {
   if (past.length > MOST_UNDO) past.shift();
   future = [];
   beforeFall = null;
+  if (hills) { const had = new Set(town.blocks); hills = levelled(blocks.filter((b) => !had.has(b)), blocks); }
   town = { blocks, loose: loose || town.loose };
   $("undo").classList.remove("help");
   refresh();
@@ -2845,7 +3010,7 @@ function roadAt(end, s, first, good = () => true) {
     for (const p of ports({ s, r, x: 0, y: 0, z: 0 })) {
       if (p.dx !== -end.dx || p.dz !== -end.dz || p.k !== end.k) continue;
       const piece = { s, r, x: end.x - p.x, y: end.y - p.y, z: end.z - p.z, c: colour, m: 0 };
-      if (Number.isInteger(piece.x) && Number.isInteger(piece.z) && piece.y >= 0 && fits(grid, s, r, piece.x, piece.y, piece.z) && good(piece)) return piece;
+      if (Number.isInteger(piece.x) && Number.isInteger(piece.z) && piece.y >= 0 && fits(grid, s, r, piece.x, piece.y, piece.z) && !undermines(grid, s, r, piece.x, piece.y, piece.z) && good(piece)) return piece;
     }
   }
   return null;
@@ -2865,8 +3030,8 @@ function firstEnd(s) {
 }
 /* Ready-made things stand in line: one square from the street that they look at, and side by side with a neighbour that is almost next to them. */
 function tidy(grid, s, x, z, face) {
-  const [w, d] = size(s, turnNow), full = (a, b) => { const o = grid.get(key(a, 0, b)); return o && ready(o.s) ? o : null; };
-  const good = (a, b) => fits(grid, s, turnNow, a, 0, b);
+  const [w, d] = size(s, turnNow), full = (a, b) => { const o = grid.get(key(a, groundAt(a, b), b)); return o && ready(o.s) ? o : null; };
+  const good = (a, b) => fits(grid, s, turnNow, a, groundOf(s, turnNow, a, b), b);
   if (face !== null) {
     const [dx, dz] = DOOR[face], out = (n) => key(dx > 0 ? x + w + n : dx < 0 ? x - 1 - n : x + (w >> 1), 0, dz > 0 ? z + d + n : dz < 0 ? z - 1 - n : z + (d >> 1));
     let n = -3;
@@ -2901,7 +3066,7 @@ function aim(x, z, from, magnet = true, ground = false) {
   for (let reach = 0; reach < (ground ? 30 : 12); reach++) for (let a = -reach * step; a <= reach * step; a += step) for (let b = -reach * step; b <= reach * step; b += step) {
     if (Math.max(Math.abs(a), Math.abs(b)) !== reach * step || px + a < -edge || pz + b < -edge || px + a + w > WIDE + edge || pz + b + d > DEEP + edge) continue;
     const y = restAt(grid, s, turnNow, px + a, pz + b, from);
-    if (y !== null && !(ground && y) && stands(grid, s, turnNow, px + a, y, pz + b)) { setGhost({ s, x: px + a, y, z: pz + b, r: turnNow, c: carry ? carry.c : colour, m: carry ? carry.m : oneLook(s) ? 0 : material }); return; }
+    if (y !== null && !(ground && y > groundOf(s, turnNow, px + a, pz + b)) && stands(grid, s, turnNow, px + a, y, pz + b)) { setGhost({ s, x: px + a, y, z: pz + b, r: turnNow, c: carry ? carry.c : colour, m: carry ? carry.m : oneLook(s) ? 0 : material }); return; }
   }
   if (ground) aim(x, z, from, false);
 }
@@ -3018,6 +3183,146 @@ function warnFull(b) {
   else if (isRide(b.s) && rideLeft === 3) say(tr("Only 3 more rides!", "¡Solo quedan 3 atracciones!"));
 }
 
+/* ---------- making hills and lakes with a finger ---------- */
+/* Each stroke adds one hill where the finger is, and a ridge where it slides. Going over it again makes it higher. */
+const BRUSHES = [{ r: 3.6, up: 6 }, { r: 6.4, up: 13 }, { r: 10.5, up: 24 }], STAMPS = 15, LIGHT = new Set(["tree", "flowers", "lamp"]);   // LIGHT: they go up and down with the land
+let shaping = "up", wideBrush = 1;
+const told = new Set();   // what was said about the land since the game was opened
+function startLand(x, y) {
+  const hit = spot(x, y);
+  if (!hit || falling) return;
+  const grid = gridOf(town.blocks), light = town.blocks.filter((b) => LIGHT.has(b.s) && grounded(b) && !cells(b.s, b.r).some((c) => c.top && grid.has(key(b.x + c.x, b.y + c.y + 1, b.z + c.z))));
+  const start = Float32Array.from(hills || new Int8Array(LAND * LAND)), i = landAt(Math.floor(Math.max(-edge, Math.min(WIDE + edge - 1, hit.x))), Math.floor(Math.max(-edge, Math.min(DEEP + edge - 1, hit.z))));
+  brush = { x: hit.x, z: hit.z, lastX: hit.x, lastZ: hit.z, start, now: start.slice(), level: start[i], light, limit: standing(town.blocks, new Set(light)), wet: new Uint8Array(LAND * LAND), stamps: 0, owed: -0.09, up: false, was: hills, blocks: town.blocks };
+  for (const b of light) for (const c of cells(b.s, b.r)) if (c.y === 0) brush.wet[landAt(b.x + c.x, b.z + c.z)] = 1;   // no water under a tree
+  showRing();
+}
+/* One stamp of the brush: a round hill, or a hole, that grows a bit. */
+function stamp(cx, cz) {
+  const { r, up } = BRUSHES[wideBrush], { start, now, limit, wet, level } = brush, way = shaping === "up" ? 1 : -1;
+  const x0 = Math.max(-edge, Math.floor(cx - r)), x1 = Math.min(WIDE + edge - 1, Math.ceil(cx + r)), z0 = Math.max(-edge, Math.floor(cz - r)), z1 = Math.min(DEEP + edge - 1, Math.ceil(cz + r));
+  const free = (i) => limit[i] > Math.max(0, start[i]);
+  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+    const far = Math.hypot(x + 0.5 - cx, z + 0.5 - cz) / r, i = landAt(x, z);
+    if (far >= 1 || !free(i)) continue;
+    const round = (1 - far * far) ** 1.5 * (0.84 + rnd3(x * 5.1 + z * 9.7) * 0.32), step = Math.max(0.35, (up * round) / STAMPS);
+    let h = now[i];
+    if (shaping === "flat") h += Math.max(-1.2, Math.min(1.2, level - h));
+    else if (way > 0) h = Math.max(h, Math.min(h + step, start[i] + up * round * (1 - start[i] / (TALLEST + 6))));
+    else h = Math.min(h, Math.max(h - step, start[i] - up * (start[i] > 1 ? round : Math.min(1, round * 1.7))));
+    now[i] = Math.max(wet[i] ? 0 : DEEPEST, Math.min(TALLEST, limit[i] - 1, h));
+  }
+  /* No wall next to a house: the land comes down to it. */
+  for (let again = 0; again < 4; again++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+    const i = landAt(x, z);
+    if (!free(i)) continue;
+    for (const n of [i - 1, i + 1, i - LAND, i + LAND]) { if (now[i] > now[n] + 5) now[i] = way > 0 || !free(n) ? Math.max(Math.min(start[i], now[i]), now[n] + 5) : now[n] + 5; else if (way < 0 && now[i] < now[n] - 5 && !free(n)) now[i] = now[n] - 5; }
+  }
+}
+function moveLand(dt) {
+  if (!brush) return;
+  brush.owed += dt;
+  let stamps = 0;
+  while (brush.owed > 1 / STAMPS) { brush.owed -= 1 / STAMPS; stamps++; }
+  if (!stamps) return;
+  /* A quick finger leaves no holes in the ridge. */
+  const far = Math.hypot(brush.x - brush.lastX, brush.z - brush.lastZ), steps = Math.max(1, Math.ceil(far / (BRUSHES[wideBrush].r * 0.45)));
+  for (let i = 1; i <= steps; i++) stamp(brush.lastX + ((brush.x - brush.lastX) * i) / steps, brush.lastZ + ((brush.z - brush.lastZ) * i) / steps);
+  if (steps > 1) for (let i = 1; i < steps; i++) for (let k = 0; k < 3; k++) stamp(brush.lastX + ((brush.x - brush.lastX) * i) / steps, brush.lastZ + ((brush.z - brush.lastZ) * i) / steps);
+  brush.lastX = brush.x; brush.lastZ = brush.z; brush.stamps++;
+  liftLight();
+  drawLand(brush.now.slice());
+  showRing();
+  if (brush.stamps % 3 === 1) { const h = Math.max(0, brush.now[landAt(Math.floor(brush.x), Math.floor(brush.z))] || 0); if (shaping === "down") sound(150 - brush.stamps, 90, 0.16, 0.09, "triangle"); else sound(80 + h * 7, 100 + h * 8, 0.18, 0.1, "triangle"); }
+  if (brush.up && brush.stamps >= 5) endLand();
+}
+/* Trees and flowers stay on top of the land. */
+function liftLight() {
+  let moved = false;
+  brush.light.forEach((b, k) => {
+    const list = cells(b.s, b.r).filter((c) => c.y === 0);
+    const y = Math.max(0, Math.round(list.reduce((sum, c) => sum + brush.now[landAt(b.x + c.x, b.z + c.z)], 0) / list.length));
+    if (y === b.y || y + SHAPES[b.s].h > HIGHEST) return;
+    const next = { ...b, id: ++lastId, y };
+    town = { blocks: town.blocks.map((o) => (o === b ? next : o)), loose: town.loose }; brush.light[k] = next; moved = true;
+    if (happyThings.has(b.s)) landing.delete(b.id);
+  });
+  if (moved) { matchPhysics(); drawBlocks(); }
+}
+function endLand(cancelled) {
+  if (!brush) return;
+  const { now, was, blocks, light, stamps } = brush, next = Int8Array.from(now, Math.round), moved = town.blocks;
+  brush = null; ring.visible = false;
+  town = { blocks, loose: town.loose };
+  if (cancelled || !stamps || (!was && next.every((h) => !h)) || (was && next.every((h, i) => h === was[i]))) { drawnLand = null; refresh(); return; }
+  past.push(snap()); if (past.length > MOST_UNDO) past.shift();
+  future = [];
+  for (const b of light) for (const c of cells(b.s, b.r)) if (c.y === 0) next[landAt(b.x + c.x, b.z + c.z)] = b.y;
+  hills = next.some((h) => h) ? next : null;
+  town = { blocks: moved, loose: withLoose().loose.map((b) => { const y = landY(Math.floor(b.p[0] + WIDE / 2), Math.floor(b.p[2] + DEEP / 2)); return b.p[1] < y + 0.3 ? { ...b, p: [b.p[0], y + 1, b.p[2]] } : b; }) };
+  refresh(); persist(); pictureSoon();
+  for (const body of bodies.values()) body.wakeUp();
+  const top = next.reduce((m, h) => Math.max(m, h), 0), old = was ? was.reduce((m, h) => Math.max(m, h), 0) : 0, once = (k, line) => { if (told.has(k)) return false; told.add(k); say(line); return true; };
+  plonk(4);
+  if (shaping === "up" && top > 19 && old <= 19) once("snow", tr("Wow! There is snow on the top!", "¡Hala! ¡Hay nieve en lo alto!"));
+  else if (shaping === "down" && lakeSquares.length > 8) once("lake", tr("You made a lake!", "¡Has hecho un lago!"));
+  else if (shaping === "up") once("hill", tr("A hill! Do it again to make it higher.", "¡Una colina! Otra vez y será más alta."));
+}
+/* A ring of dots shows where the finger works. */
+const ring = new L.InstancedMesh(new L.SphereGeometry(0.2, 8, 6), new L.MeshBasicMaterial({ color: "#fffdf7" }), 40);
+ring.frustumCulled = false; ring.visible = false; scene.add(ring);
+function showRing() {
+  const { r } = BRUSHES[wideBrush];
+  for (let i = 0; i < ring.count; i++) {
+    const a = (i / ring.count) * Math.PI * 2, x = brush.x + Math.cos(a) * r, z = brush.z + Math.sin(a) * r, off = x < -edge || z < -edge || x > WIDE + edge || z > DEEP + edge;
+    ring.setMatrixAt(i, M.compose(P.set(x - WIDE / 2, Math.max(0, landY(Math.floor(x), Math.floor(z))) + 0.3, z - DEEP / 2), Q.identity(), S3.setScalar(off ? 0 : 1)));
+  }
+  ring.instanceMatrix.needsUpdate = true; ring.visible = true; dirty = true;
+}
+/* A lake that he dug gets ducks, and sometimes a fish jumps. */
+const duckShape = new Maker().box(0, 0.18, 0, 0.62, 0.42, 0.9, "#fffdf7", 0.18).box(0, 0.36, -0.46, 0.3, 0.3, 0.3, "#fffdf7", 0.1).box(0, 0.62, 0.34, 0.36, 0.62, 0.36, "#fffdf7", 0.14).box(0, 0.7, 0.6, 0.26, 0.1, 0.3, "#ff9636", 0.03).box(0.17, 0.78, 0.46, 0.06, 0.1, 0.08, "#33304a", 0.01).box(-0.17, 0.78, 0.46, 0.06, 0.1, 0.08, "#33304a", 0.01).box(0.32, 0.26, -0.06, 0.1, 0.26, 0.5, "#e9e4f2", 0.04).box(-0.32, 0.26, -0.06, 0.1, 0.26, 0.5, "#e9e4f2", 0.04).done();
+const fishShape = new Maker().box(0, 0, 0.1, 0.24, 0.4, 0.7, "#ff9636", 0.1).box(0, 0, -0.42, 0.08, 0.42, 0.26, "#ffd23f", 0.03).box(0.13, 0.06, 0.28, 0.04, 0.09, 0.09, "#33304a", 0.01).box(-0.13, 0.06, 0.28, 0.04, 0.09, 0.09, "#33304a", 0.01).done();
+const ducks = [], fish = new L.Mesh(fishShape, LOOKS[0]); fish.visible = false; fish.userData = { t: 0, next: 4 }; scene.add(fish);
+const WATER_Y = -0.16, onLake = ([x, z], y = WATER_Y) => new V(x + 0.5 - WIDE / 2, y, z + 0.5 - DEEP / 2);
+function moveLake(dt) {
+  const want = lakeSquares.length < 6 ? 0 : Math.min(8, 1 + Math.floor(lakeSquares.length / 22));
+  while (ducks.length < want) { const m = new L.Mesh(duckShape, LOOKS[0]), size = ducks.length % 3 ? 0.7 : 1.15; m.scale.setScalar(size); m.castShadow = true; m.userData = { at: null, dive: 0, speed: 0.7 + rnd3(ducks.length) * 0.5 }; ducks.push(m); scene.add(m); }
+  ducks.forEach((m, i) => {
+    m.visible = i < want;
+    if (!m.visible) return;
+    const d = m.userData, wet = ([x, z]) => lakeSquares.some((q) => q[0] === x && q[1] === z);
+    if (!d.at || !wet(d.at)) { d.at = pick(lakeSquares); d.to = null; m.position.copy(onLake(d.at)); m.rotation.y = Math.random() * 6; }
+    if (!d.to) { const near = lakeSquares.filter((q) => { const a = Math.abs(q[0] - d.at[0]), b = Math.abs(q[1] - d.at[1]); return a <= 1 && b <= 1 && a + b; }); if (!near.length) return; d.to = near.reduce((p, q) => (score(q) > score(p) ? q : p)); function score(q) { return Math.cos(Math.atan2(q[0] - d.at[0], q[1] - d.at[1]) - m.rotation.y) + Math.random() * 1.2; } }
+    const to = onLake(d.to), way = to.clone().sub(m.position); way.y = 0;
+    const far = way.length(), turn = Math.atan2(way.x, way.z) - m.rotation.y;
+    m.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 2.5);
+    if (far < 0.1) { d.at = d.to; d.to = null; } else m.position.addScaledVector(way, Math.min(1, (dt * d.speed) / far));
+    d.dive = Math.max(0, d.dive - dt / 1.4); if (!d.dive && Math.random() < dt * 0.04) d.dive = 1;
+    m.rotation.x = Math.sin(Math.min(1, d.dive * 1.6) * Math.PI) * (d.dive ? 1.5 : 0); m.position.y = WATER_Y + Math.sin(performance.now() / 500 + i) * 0.03;
+  });
+  const f = fish.userData;
+  if (fish.visible) {
+    f.t += dt / 0.9;
+    const u = f.t; fish.position.copy(f.from).addScaledVector(f.way, u * 1.6); fish.position.y = WATER_Y - 0.3 + Math.sin(u * Math.PI) * 1.7; fish.rotation.set(-Math.cos(u * Math.PI) * 1.1, Math.atan2(f.way.x, f.way.z), 0, "YXZ");
+    if (u >= 1) { fish.visible = false; burst(fish.position.clone().setY(0), 7, ["#ffffff", "#bfe9ff"], 2, 0.16); }
+  } else if (want && (f.next -= dt) < 0) { f.next = 4 + Math.random() * 7; f.t = 0; f.from = onLake(pick(lakeSquares)); const a = Math.random() * 7; f.way = new V(Math.sin(a), 0, Math.cos(a)); fish.visible = true; burst(f.from.clone().setY(0), 6, ["#ffffff", "#bfe9ff"], 2, 0.16); }
+}
+function chooseLand() {
+  stopChoosing(); tool = "land"; setGhost(null); showPieces(); trayLabels(); sound(200, 420, 0.25, 0.1, "triangle");
+  if (!told.has("how")) { told.add("how"); say(tr("Slide your finger to make hills!", "¡Desliza el dedo para hacer colinas!")); }
+}
+/* The ways to change the land take the place of the pieces in the tray. */
+function showLand() {
+  const box = $("pieces"), icons = { up: '<path d="M3 33 15 12l7 10 5-7 10 18z"/><path d="M20 9V2M16.5 5 20 1.5 23.5 5" stroke-width="3.5"/>', down: '<path d="M3 13q8 0 9 9 8 6 16 0 1-9 9-9M20 3v11M15 10l5 5 5-5M4 31q4-4 8 0t8 0 8 0 8 0"/>', flat: '<path d="M3 30h34M6 22h28M12 8l4 6M28 8l-4 6"/>' };
+  $("colours").hidden = $("materials").hidden = true; box.dataset.page = "land";
+  const button = (id, icon, text, more = "") => `<button class="piece act" id="${id}" ${more}><svg width="40" height="40" stroke-width="4.5">${icon}</svg><span>${text}</span></button>`;
+  box.innerHTML = button("land-up", icons.up, tr("Hill", "Subir")) + button("land-down", icons.down, tr("Dig", "Cavar")) + button("land-flat", icons.flat, tr("Flat", "Llano")) +
+    button("land-size", `<circle cx="20" cy="20" r="${[6, 11, 16][wideBrush]}" fill="currentColor"/>`, tr(["Small", "Medium", "Big"], ["Pequeño", "Mediano", "Grande"])[wideBrush]) + button("land-done", '<path d="M7 21l9 9 17-20"/>', tr("Done", "Listo"));
+  for (const way of ["up", "down", "flat"]) on(`land-${way}`, () => { shaping = way; sound(way === "up" ? 300 : 420, way === "up" ? 480 : 280, 0.12, 0.09); trayLabels(); });
+  on("land-size", () => { wideBrush = (wideBrush + 1) % 3; sound(360 + wideBrush * 90, 420 + wideBrush * 90, 0.08, 0.08); showPieces(); trayLabels(); });
+  on("land-done", () => choose("tree"));
+}
+
 /* ---------- falling ---------- */
 /* A short moment before the fall, so that the player sees the piece land first. */
 function checkFall(near, added) {
@@ -3110,7 +3415,7 @@ function stepBack(from, to) {
   clearTimeout(fallTimer);
   falling = null; beforeFall = null;
   to.push(snap());
-  town = from.pop();
+  town = from.pop(); hills = town.hills || null;
   if (!mission && townNow >= 0 && town.grown !== undefined && town.grown !== save.towns[townNow].grown) setLand(town.grown);
   fitLand();
   $("undo").classList.remove("help");
@@ -3170,8 +3475,8 @@ function setGhost(next) {
     ghostLook.color.copy(carry && carry.parts ? WHITE : tintOf(ghost)).lerp(WHITE, 0.12);
     ghostBox.position.copy(middle(ghost));
     ghostBox.quaternion.copy(turned(ghost.r));
-    const beam = ghostBox.children[ghostBox.children.length - 1], h = SHAPES[ghost.s].h * HALF;
-    beam.position.y = -h / 2; beam.scale.y = Math.max(0.02, ghost.y * HALF); beam.visible = ghost.y > 0;
+    const beam = ghostBox.children[ghostBox.children.length - 1], h = SHAPES[ghost.s].h * HALF, high = ghost.y - groundOf(ghost.s, ghost.r, ghost.x, ghost.z);
+    beam.position.y = -h / 2; beam.scale.y = Math.max(0.02, high * HALF); beam.visible = high > 0;
   }
   ghostBox.visible = !!ghost;
   $("put").hidden = $("turn").hidden = !ghost;
@@ -3242,6 +3547,8 @@ const frame3d = new L.Mesh(new L.BoxGeometry(1, 1, 1), new L.MeshBasicMaterial({
 frame3d.visible = false; scene.add(frame3d);
 /* Where a finger is on the grass, in squares. */
 function onGrass(x, y) {
+  const hit = hills && spot(x, y);
+  if (hit) return [hit.x, hit.z];
   const from = camera.position, to = new V((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5).unproject(camera).sub(from);
   if (to.y > -0.001) return null;
   const p = from.clone().addScaledVector(to, -from.y / to.y);
@@ -3252,6 +3559,7 @@ function drawFrame(from, to) {
   frame3d.visible = !!(from && to); dirty = true;
   if (!frame3d.visible) return;
   frame3d.scale.set(Math.abs(from[0] - to[0]) + 0.1, 0.5, Math.abs(from[1] - to[1]) + 0.1);
+  frame3d.material.depthTest = !hills;   // behind a hill it is still seen
   frame3d.position.set((from[0] + to[0]) / 2 - WIDE / 2, 0.26, (from[1] + to[1]) / 2 - DEEP / 2);
 }
 function startChoosing() {
@@ -3425,7 +3733,7 @@ function sizeChosen() {
     const [w, d] = [SHAPES[s].w, SHAPES[s].d], [a, c] = r % 2 ? [d, w] : [w, d];
     const [wide, deep] = b.p ? [0, 0] : (b.r % 2 ? [old.d, old.w] : [old.w, old.d]), grid = gridOf(others());
     for (const x of b.p ? [] : [b.x, b.x + wide - a]) for (const z of [b.z, b.z + deep - c]) {
-      if (!fits(grid, s, r, x, b.y, z) || (b.y && !stands(grid, s, r, x, b.y, z))) continue;
+      if (!fits(grid, s, r, x, b.y, z) || !stands(grid, s, r, x, b.y, z)) continue;
       const next = unpack({ s, r, x, y: b.y, z, c: b.c, m: b.m });
       carry = null; landing.set(next[0].id, performance.now()); plonk(b.y); chosen = [b]; partsOf = 0; keepChosen(next, [b]); partsOf = wholeOf(next[0]).length; showPieces(); trayLabels();
       return;
@@ -3608,7 +3916,7 @@ const siren = () => { for (let i = 0; i < 4; i++) sound(i % 2 ? 620 : 830, i % 2
 function readRoads() {
   const grid = gridOf(town.blocks);
   roadEnds = new Map(); blocked = new Set();
-  roadList = town.blocks.filter((b) => SHAPES[b.s].ports); officers = town.blocks.filter((b) => b.s === "officer" && !b.y);
+  roadList = town.blocks.filter((b) => SHAPES[b.s].ports); officers = town.blocks.filter((b) => b.s === "officer" && grounded(b));
   for (const b of roadList) {
     for (const p of ports(b)) { const k = portKey(p); if (!roadEnds.has(k)) roadEnds.set(k, []); roadEnds.get(k).push({ b, p }); }
     for (const [x, y, z] of airOf(b.s, b.r)) { const o = grid.get(key(b.x + x, b.y + y, b.z + z)); if (o && o !== b) { blocked.add(b); break; } }
@@ -4019,10 +4327,11 @@ const bipsWanted = () => Math.min(MOST_BIPS, town.blocks.length ? 1 + Math.floor
 /* Height a Bip can stand at in a square, or null when there is no room. They walk on the grass and on low, flat things, not on roads. */
 function bipFloor(x, z) {
   if (x < -edge || z < -edge || x >= WIDE + edge || z >= DEEP + edge) return null;
-  const grid = gridOf(town.blocks), low = grid.get(key(x, 0, z));
-  if (grid.has(key(x, 1, z)) || grid.has(key(x, 2, z)) || (low && (oneLook(low.s) || low.m === 1))) return null;
-  for (const b of town.loose) if (Math.hypot(b.p[0] + WIDE / 2 - x - 0.5, b.p[2] + DEEP / 2 - z - 0.5) < 1.6 && b.p[1] < 2) return null;
-  return low ? HALF : 0;
+  const g = groundAt(x, z), grid = gridOf(town.blocks), low = grid.get(key(x, g, z));
+  if (hills && hills[landAt(x, z)] < 0) return null;   // a lake
+  if (grid.has(key(x, g + 1, z)) || grid.has(key(x, g + 2, z)) || (low && (oneLook(low.s) || low.m === 1))) return null;
+  for (const b of town.loose) if (Math.hypot(b.p[0] + WIDE / 2 - x - 0.5, b.p[2] + DEEP / 2 - z - 0.5) < 1.6 && b.p[1] < g * HALF + 2) return null;
+  return low ? (g + 1) * HALF : landY(x, z);
 }
 function freeSquare(x, z, reach) {
   for (let i = 0; i < 60; i++) {
@@ -4251,7 +4560,7 @@ let gesture = null, pinch = 0;
 const spot = (x, y) => {   // where a touch meets the town, in squares
   const hit = touchRay(x, y);
   if (!hit) return null;
-  const n = hit.normal, flat = Math.hypot(n.x, n.z), up = n.y > 0.5;
+  const n = hit.normal, flat = Math.hypot(n.x, n.z), up = n.y > 0.5 || (!hit.block && !hit.car);   // on a steep hill it also goes on the land
   return { ...hit, up, x: hit.at.x + WIDE / 2, z: hit.at.z + DEEP / 2, nx: up || !flat ? 0 : n.x / flat, nz: up || !flat ? 0 : n.z / flat };
 };
 function aimAt(x, y) {
@@ -4271,6 +4580,8 @@ function play(x, y, hit) {
   if (train) { train.hop = 1; toot(); return true; }
   const sign = signs.find((s) => s.visible && near(s.position.clone().setY(s.userData.board.position.y), 4) && front(s.position.clone().setY(s.userData.board.position.y)));
   if (sign && townNow >= 0) { openCity(sign.userData.place); return true; }
+  const duck = ducks.find((m) => m.visible && near(m.position.clone().setY(0.4), 1.4) && front(m.position));
+  if (duck) { duck.userData.dive = 1; [0, 0.14, 0.3].forEach((t, i) => sound(420 - i * 20, 300, 0.1, 0.06, "sawtooth", t)); burst(duck.position.clone().setY(0.2), 8, ["#ffffff", "#bfe9ff"], 2, 0.16); return true; }
   const bip = bips.find((b) => !b.home && !b.sky && near(b.p.clone().setY(b.p.y + 0.6), 1.3) && front(b.p));
   if (bip) { if (!bip.trick) bip.trick = 1; giggle(); return true; }
   if (balloon.visible && near(balloon.position.clone().setY(balloon.position.y + 3), 5) && front(balloon.position)) {
@@ -4356,8 +4667,9 @@ canvas.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" && e.button) e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size > 1) { drawFrame(); gesture = { kind: "pinch" }; pinch = 0; return; }
+  if (fingers.size > 1) { drawFrame(); endLand(true); gesture = { kind: "pinch" }; pinch = 0; return; }
   if (e.pointerType === "mouse" && (e.button || e.shiftKey)) { gesture = { kind: "slide" }; return; }   // the right or the middle button moves the map
+  if (tool === "land") { startLand(e.clientX, e.clientY); gesture = { kind: "land" }; return; }
   let kind = "wait";
   if (ghost) { const [x, y] = onScreen(ghostBox.position); if (Math.hypot(e.clientX - x, e.clientY - y) < 62) kind = "maybe carry"; }
   else if (tool === "pick" && many) kind = "maybe frame";
@@ -4378,6 +4690,7 @@ canvas.addEventListener("pointermove", (e) => {
     return;
   }
   if (gesture.kind === "slide") { slide(dx, dy); return; }
+  if (gesture.kind === "land") { const hit = brush && !brush.up && spot(e.clientX, e.clientY); if (hit) { brush.x = hit.x; brush.z = hit.z; showRing(); } return; }
   if (gesture.kind === "wait" || gesture.kind === "maybe carry" || gesture.kind === "maybe frame") {
     if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 14) return;   // a small shake of the finger is still a tap
     if (gesture.kind === "maybe frame") { gesture.kind = "frame"; gesture.from = onGrass(gesture.x, gesture.y); }
@@ -4399,6 +4712,7 @@ const lift = (e, cancelled) => {
   drawFrame();
   if (kind === "pinch") { if (!fingers.size) gesture = null; return; }
   gesture = null;
+  if (kind === "land") { if (cancelled) endLand(true); else if (brush && brush.stamps < 5) { brush.up = true; brush.owed = Math.max(0, brush.owed); } else endLand(); return; }
   if (!cancelled && kind === "frame" && from && to) { const more = inFrame(from, to); chooseMany([...new Set([...chosen, ...more])]); if (!more.length) sound(240, 180, 0.12, 0.1, "triangle"); return; }
   if (!cancelled && (kind === "wait" || kind === "maybe carry" || kind === "maybe frame")) tap(e.clientX, e.clientY);
 };
@@ -4473,7 +4787,7 @@ const PAGES = {
   city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "playground", "school", "market", "firestation", "townhall", "skyscraper", "police", "officer", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
   fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
   mission: ["", "", []],   // the pieces of the mission that is open
-  nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend6", "lake", "waterfall", "mountain"]],
+  nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend6", "lake", "waterfall"]],
 };
 const noColours = () => page === "roads" || page === "tracks" || (page === "mission" && PAGES.mission[2].every((s) => SHAPES[s].ports || !SHAPES[s].name || s === "rocket"));
 const ownColour = {};   // each ready-made thing keeps the colour he chose for it
@@ -4493,7 +4807,7 @@ function choose(s) {
   const change = tool !== s, kind = (id) => (ready(id) ? 1 : oneLook(id) ? 2 : 0), other = kind(tool) !== kind(s);
   tool = s;
   colour = colourOf(s);
-  if ($("pieces").dataset.page === "pick") showPieces();
+  if (["pick", "land"].includes($("pieces").dataset.page)) showPieces();
   if (other && !falling) showPiece();
   else if (ghost && change) {
     const [w, d] = size(ghost.s, ghost.r), old = ghost;
@@ -4552,11 +4866,12 @@ const shelf = {};   // which part of a long list of pieces is showing, for each 
 let turnedPage = false;
 function showPieces() {
   if (tool === "pick") { showActions(); return; }
+  if (tool === "land") { showLand(); return; }
   const list = PAGES[page][2], box = $("pieces");
   if (!list.length) { box.innerHTML = ""; box.dataset.page = ""; $("colours").hidden = $("materials").hidden = true;  return; }
   $("colours").hidden = noColours(); $("materials").hidden = page !== "blocks";   // more room for pieces
   /* When not all of them fit, the last button shows the next ones, so nobody has to slide the list. */
-  const room = Math.max(3, Math.floor((box.clientWidth - 2) / 76) - (page === "blocks" && !mission && save.step >= LEARNED ? 1 : 0)), many = list.length > room ? room - 1 : room, sets = Math.ceil(list.length / many);
+  const room = Math.max(3, Math.floor((box.clientWidth - 2) / 76) - ((page === "blocks" && !mission && save.step >= LEARNED) || page === "nature" ? 1 : 0)), many = list.length > room ? room - 1 : room, sets = Math.ceil(list.length / many);
   
   if (list.includes(tool) && !turnedPage) shelf[page] = Math.floor(list.indexOf(tool) / many);
   turnedPage = false;
@@ -4571,6 +4886,10 @@ function showPieces() {
       if (from) box.prepend(el); else box.children[3].after(el);
       on("any-size", newSize);
     }
+    if (page === "nature") {
+      box.insertAdjacentHTML("afterbegin", `<button class="piece act" id="hills"><svg viewBox="0 0 60 46" width="68" height="52" stroke="none"><path d="M1 45 22 8l11 18 8-10 18 29z" fill="#7cc162"/><path d="m22 8 9 15-6-2-4 4-4-4-3 1z" fill="#fff"/><path d="M34 45q-3-9 8-9t12 9z" fill="#4db9ee"/></svg><span>${tr("Hills", "Montañas")}</span></button>`);
+      on("hills", chooseLand);
+    }
     box.querySelectorAll("[data-s]").forEach((el) => el.addEventListener("click", () => { choose(el.dataset.s); el.blur(); }));
     if (sets > 1) on("more", () => { shelf[page] = (from / many + 1) % sets; turnedPage = true; sound(520, 700, 0.07, 0.07); showPieces(); trayLabels(); });
   }
@@ -4583,7 +4902,7 @@ function trayLabels() {
   $("shrink").hidden = townNow < 0 || !!mission || !save.towns[townNow].grown;
   const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
   mark($("tabs"), (el) => el.dataset.page === page);
-  mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1 || el.id === "act-many" && many);
+  mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1 || el.id === "act-many" && many || tool === "land" && el.id === `land-${shaping}`);
   mark($("colours"), (el) => Number(el.dataset.c) === colour);
   mark($("materials"), (el) => Number(el.dataset.m) === material);
   $("take").classList.toggle("on", tool === "take"); $("pick").classList.toggle("on", tool === "pick");
@@ -4750,7 +5069,7 @@ const GOALS = {
   stays: ({ blocks, M }, i) => [M.start[i][0], blockAt(blocks, M.start[i]) ? 1 : 0, 1],
   count: ({ blocks, fixed }, s, n) => [s, Math.min(n, blocks.filter((b) => b.s === s && !fixed.has(spotOf(b))).length), n],
   kinds: ({ blocks }, list, n) => ["wheel", Math.min(n, list.filter((s) => blocks.some((b) => b.s === s)).length), n],
-  floors({ blocks }, high, n) { const has = new Set(blocks.filter((b) => b.s === "flats").map((b) => `${b.x} ${b.y} ${b.z}`)); return ["flats", Math.min(n, blocks.filter((b) => b.s === "flats" && !b.y && Array.from({ length: high }, (_, i) => has.has(`${b.x} ${i * 4} ${b.z}`)).every(Boolean)).length), n, high]; },
+  floors({ blocks }, high, n) { const has = new Set(blocks.filter((b) => b.s === "flats").map((b) => `${b.x} ${b.y} ${b.z}`)); return ["flats", Math.min(n, blocks.filter((b) => b.s === "flats" && grounded(b) && Array.from({ length: high }, (_, i) => has.has(`${b.x} ${i * 4} ${b.z}`)).every(Boolean)).length), n, high]; },
   dark: ({ now }) => ["🌙", now.dark ? 1 : 0, 1],
 };
 const placeIn = ([x, y, z]) => [x + INX, y, z + INZ];
@@ -4973,14 +5292,14 @@ function drawStreets() {
   pathSquares.clear();
   let count = 0;
   for (const n of places.list) for (const b of n.things) {
-    if (b.y || !FRONT.has(b.s)) continue;
+    if (!grounded(b) || !FRONT.has(b.s)) continue;
     const way = footpath(b, grid, places.squares);
     if (!way || !way.length) continue;
-    way.forEach(([x, z], i) => { const k = key(x, 0, z); if (!pathSquares.has(k)) { pathSquares.add(k); slab(stones, x + 0.5 - WIDE / 2 + (rnd3(x * 7 + z) - 0.5) * 0.12, b.y * HALF + 0.015, z + 0.5 - DEEP / 2 + (rnd3(z * 5 + x) - 0.5) * 0.12, 0.84, 0.05, 0.8, i % 2 ? "#e9dfc6" : "#f3ead3"); } });
+    way.forEach(([x, z], i) => { const k = key(x, 0, z); if (!pathSquares.has(k)) { pathSquares.add(k); slab(stones, x + 0.5 - WIDE / 2 + (rnd3(x * 7 + z) - 0.5) * 0.12, landY(x, z) + 0.015, z + 0.5 - DEEP / 2 + (rnd3(z * 5 + x) - 0.5) * 0.12, 0.84, 0.05, 0.8, i % 2 ? "#e9dfc6" : "#f3ead3"); } });
     /* a lamp next to the path, where there is room */
-    const [x, z] = way[way.length - 1], [dx, dz] = DOOR[b.r], side = [[dz, dx], [-dz, -dx]].map(([i, k]) => [x + i, z + k]).find(([i, k]) => !grid.has(key(i, 0, k)) && !places.squares.has(key(i, 0, k)));
+    const [x, z] = way[way.length - 1], [dx, dz] = DOOR[b.r], side = [[dz, dx], [-dz, -dx]].map(([i, k]) => [x + i, z + k]).find(([i, k]) => !grid.has(key(i, groundAt(i, k), k)) && !places.squares.has(key(i, 0, k)));
     if (!side || count++ > 120) continue;
-    const px = side[0] + 0.5 - WIDE / 2 - (side[0] - x) * 0.2, pz = side[1] + 0.5 - DEEP / 2 - (side[1] - z) * 0.2, py = b.y * HALF;
+    const px = side[0] + 0.5 - WIDE / 2 - (side[0] - x) * 0.2, pz = side[1] + 0.5 - DEEP / 2 - (side[1] - z) * 0.2, py = landY(...side);
     stones.box(px, py + 0.55, pz, 0.1, 1.1, 0.1, "#5b5e78", 0.01).box(px, py + 1.52, pz, 0.42, 0.08, 0.42, "#5b5e78", 0.03);
     lamps.box(px, py + 1.3, pz, 0.32, 0.36, 0.32, "#ffe9a8", 0.06);
     light.add(new L.PlaneGeometry(4, 4).rotateX(-Math.PI / 2), "#ffffff", [px, py + 0.08, pz]);
@@ -5014,13 +5333,13 @@ function drawSigns() {
     s.visible = !!n;
     if (!n) return;
     const [x, z] = n.city.at, { pole, board, front } = s.userData;
-    s.position.set(x + 0.5 - WIDE / 2, 0, z + 0.5 - DEEP / 2);
+    s.position.set(x + 0.5 - WIDE / 2, landY(x, z), z + 0.5 - DEEP / 2);
     pole.scale.y = n.high; board.position.y = n.high + 0.8; front.material = signLook(tr(...NAMES[n.city.n]), n.step); s.userData.place = n;
   });
 }
 /* A free square next to the street, near the middle of the homes. The sign stays there until something is built on it. */
 function signSpot(n, old) {
-  const grid = gridOf(town.blocks), free = (x, z) => x > -edge && z > -edge && x < WIDE + edge - 1 && z < DEEP + edge - 1 && !grid.has(key(x, 0, z)) && !grid.has(key(x, 1, z)) && !pathSquares.has(key(x, 0, z));
+  const grid = gridOf(town.blocks), free = (x, z) => x > -edge && z > -edge && x < WIDE + edge - 1 && z < DEEP + edge - 1 && !grid.has(key(x, groundAt(x, z), z)) && !grid.has(key(x, groundAt(x, z) + 1, z)) && !(hills && hills[landAt(x, z)] < 0) && !pathSquares.has(key(x, 0, z));
   const byRoad = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => places.squares.get(key(x + a, 0, z + b)) === n.squareOf);
   if (old && free(...old) && byRoad(...old)) return old;
   const mid = n.homes.reduce(([x, z], b) => [x + b.x / n.homes.length, z + b.z / n.homes.length], [2, 5]);
@@ -5132,7 +5451,7 @@ let wished = null, wishTimer = 0;   // { need, n: how many there were, home }
 const bubble = $("wish");
 function nextWish() {
   if (townNow < 0 || mission || falling || save.step < LEARNED || testing) return null;
-  const lost = town.blocks.filter((b) => !b.y && HOMES[b.s] && !places.street.has(b)), all = places.list.filter((n) => n.need).map((n) => ({ need: n.need, home: pick(n.homes.filter((b) => !b.y)) || n.homes[0], n }));
+  const lost = town.blocks.filter((b) => grounded(b) && HOMES[b.s] && !places.street.has(b)), all = places.list.filter((n) => n.need).map((n) => ({ need: n.need, home: pick(n.homes.filter(grounded)) || n.homes[0], n }));
   if (lost.length) all.push({ need: "road", home: pick(lost), n: null });
   const near = (w) => { const p = middle(w.home); return Math.hypot(p.x - goal.x, p.z - goal.z); };
   return all.sort((a, b) => near(a) - near(b))[0] || null;
@@ -5150,7 +5469,7 @@ function thankYou() {
 /* The bubble stays above the home. It hides when he is building there. */
 function placeWish(now) {
   for (const s of signs) if (s.visible) s.userData.board.rotation.y = view.turn;
-  if (townNow < 0 || mission || falling || !$("panel").hidden || tool === "take" || tool === "pick") { bubble.hidden = true; return; }
+  if (townNow < 0 || mission || falling || !$("panel").hidden || ["take", "pick", "land"].includes(tool)) { bubble.hidden = true; return; }
   if (wished && !town.blocks.includes(wished.home)) wished = null;
   if (!wished && now > wishTimer) {
     wishTimer = now + 1500;
@@ -5192,7 +5511,7 @@ const streetEnd = (s, n) => { const mine = new Set(n.roads.flatMap((r) => ports(
 /* The first piece of a street in front of a home. */
 function roadTo(b) {
   const [w, d] = size(b.s, b.r), [dx, dz] = DOOR[b.r], r = dx ? 0 : 1;
-  for (const gap of [1, 2, 0]) { const x = dx > 0 ? b.x + w + gap : dx < 0 ? b.x - 3 - gap : b.x + Math.floor(w / 2) - 1, z = dz > 0 ? b.z + d + gap : dz < 0 ? b.z - 3 - gap : b.z + Math.floor(d / 2) - 1; if (fits(gridOf(town.blocks), "road", r, x, 0, z)) return { s: "road", r, x, y: 0, z, c: colour, m: 0 }; }
+  for (const gap of [1, 2, 0]) { const x = dx > 0 ? b.x + w + gap : dx < 0 ? b.x - 3 - gap : b.x + Math.floor(w / 2) - 1, z = dz > 0 ? b.z + d + gap : dz < 0 ? b.z - 3 - gap : b.z + Math.floor(d / 2) - 1; const y = groundOf("road", r, x, z); if (fits(gridOf(town.blocks), "road", r, x, y, z)) return { s: "road", r, x, y, z, c: colour, m: 0 }; }
   return null;
 }
 function spotByStreet(s, n, home) {
@@ -5204,8 +5523,10 @@ function spotByStreet(s, n, home) {
     const [dx, dz] = DOOR[r], [w, d] = size(s, r), rx = road.x + c.x, rz = road.z + c.z;   // the door looks at the road
     const x = dx < 0 ? rx + 2 : dx > 0 ? rx - 1 - w : rx - Math.floor(w / 2), z = dz < 0 ? rz + 2 : dz > 0 ? rz - 1 - d : rz - Math.floor(d / 2);
     const far = Math.hypot(x + w / 2 - WIDE / 2 - to.x, z + d / 2 - DEEP / 2 - to.z);
-    if (far >= near || keep.some((k) => x < k.x + 3 && x + w > k.x && z < k.z + 3 && z + d > k.z) || !fits(grid, s, r, x, 0, z)) continue;
-    near = far; best = { s, r, x, y: 0, z, c: colour, m: 0 };
+    if (far >= near || keep.some((k) => x < k.x + 3 && x + w > k.x && z < k.z + 3 && z + d > k.z)) continue;
+    const y = groundOf(s, r, x, z);
+    if (Math.abs(y - road.y) > 6 || !fits(grid, s, r, x, y, z) || !stands(grid, s, r, x, y, z)) continue;
+    near = far; best = { s, r, x, y, z, c: colour, m: 0 };
   }
   return best;
 }
@@ -5289,14 +5610,14 @@ function openTown(i) {
   leaveMission();
   townNow = i;
   setEdge(t.grown * GROW);   // first the island, or what stands on the new grass would be thrown away
-  const blocks = openBlocks(t.blocks), old = t.before && t.loose.length && !t.past.length;   // older saves only had the town before a fall
-  enterTown({ blocks, loose: openLoose(t.loose), past: old ? [{ blocks: openBlocks(t.before), loose: [] }] : openSteps(blocks, t.past), future: openSteps(blocks, t.next), grown: t.grown });
+  const blocks = openBlocks(t.blocks), hills = openLand(t.land), old = t.before && t.loose.length && !t.past.length;   // older saves only had the town before a fall
+  enterTown({ blocks, loose: openLoose(t.loose), past: old ? [{ blocks: openBlocks(t.before), loose: [] }] : openSteps(blocks, t.past, hills), future: openSteps(blocks, t.next, hills), grown: t.grown, hills });
 }
 /* Shows a town or a mission. */
 function enterTown(t) {
   showingMissions = false;
   setEdge(t.grown * GROW); swell = 1;
-  town = { blocks: t.blocks, loose: t.loose };
+  town = { blocks: t.blocks, loose: t.loose }; hills = t.hills || null;
   past = t.past;
   future = t.future || []; falling = null; beforeFall = null; clearTimeout(fallTimer);
   cars = []; carOwner.clear(); bips = []; alive = false; page = "blocks"; extra.clear(); rush.clear(); happyThings.clear(); for (const b of town.blocks) happyThings.add(b.s); setDark(false, true); balloon.visible = town.blocks.length >= 30; tool = "long"; turnNow = 0;
@@ -5318,7 +5639,7 @@ function home() {
   leaveMission(); showingMissions = false;
   townNow = -1; falling = null; clearTimeout(fallTimer); clearTimeout(pictureTimer);
   setEdge(0); swell = 1;
-  town = { blocks: exampleTown(), loose: [] };
+  town = { blocks: exampleTown(), loose: [] }; hills = null;
   past = []; future = []; cars = []; carOwner.clear(); bips = []; extra.clear(); rush.clear(); setDark(false, true); balloon.visible = false;   // it would fly behind the title
   if (physics) newPhysics();
   setGhost(null);
@@ -5525,7 +5846,7 @@ function lightShadows(on) {
 function frame(now) {
   requestAnimationFrame(frame);
   if (testing || document.hidden) return;
-  const busy = falling || cars.length || trains.length || gesture || push || landing.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
+  const busy = falling || cars.length || trains.length || gesture || brush || push || landing.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
   /* When only the Bips walk around, or nobody touches anything for a minute, half the pictures are enough. That keeps the laptop cool. */
   if (!busy && !skipped) { skipped = true; return; }
   skipped = false;
@@ -5533,10 +5854,10 @@ function frame(now) {
   lastFrame = now;
   if (townNow < 0) goal.turn += dt * 0.05;
   moveSky(dt, now);
-  movePad(dt); moveCamera(dt); aimSun(view);
+  movePad(dt); moveLand(dt); moveCamera(dt); aimSun(view);
   movePhysics(dt);
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
-  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveMission(dt); moveBits(dt);
+  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveLake(dt); moveMission(dt); moveBits(dt);
   dirty = true;   // the clouds always drift
   placeWish(now);
   if (ghost) { ghostBox.children[0].position.y = 0.16 + Math.sin(now / 260) * 0.1; dirty = true; }
