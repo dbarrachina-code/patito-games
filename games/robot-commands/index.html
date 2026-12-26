@@ -15,6 +15,9 @@
   body.beach { background: linear-gradient(#6fd3ee, #ffeebc 80%); background-attachment: fixed; }
   body.fair { background: linear-gradient(#33306e, #b05a9c); background-attachment: fixed; }
   body.ice { background: linear-gradient(#3f6fb5, #cfeefc); background-attachment: fixed; }
+  body.moles { background: linear-gradient(#8a5a3c, #e6c08c 80%); background-attachment: fixed; }
+  body.mirror { background: linear-gradient(#7fc9c4, #f3c9ef 80%); background-attachment: fixed; }
+  body.moon { background: linear-gradient(#0f1230, #3e4a86); background-attachment: fixed; }
   .panel { max-width: 1080px; margin: 0 auto; background: #fffdf6; border: 6px solid #d9822b; border-radius: 28px; padding: 10px 20px 14px; }
   h1 { font-size: 38px; margin: 0; color: #b35a10; }
   h2 { font-size: 26px; margin: 4px 0; }
@@ -35,22 +38,31 @@
   .pick { color: #3a2a1e; background: #fff; border: 5px solid #f0dfc8; padding: 6px; width: 112px; font-size: 17px; }
   .pick.on { border-color: #ffb400; background: #fff4d0; }
   .pick svg { display: block; width: 78px; height: 78px; margin: 0 auto; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
+  .panel.wide { max-width: 1240px; }
+  .hats { margin-top: 8px; }
+  .hats .pick { width: 128px; padding: 3px; font-size: 16px; line-height: 1.1; }
+  .hats .pick svg { width: 58px; height: 58px; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; margin: 8px 0; }
   .chapter { border-radius: 20px; padding: 6px 8px; background: #e2f5d3; }
   .chapter.toys { background: #ffe3c9; } .chapter.beach { background: #fdf0bf; } .chapter.fair { background: #ecd9f3; } .chapter.ice { background: #d6eefb; }
-  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 24px; margin: 0; }
-  .chapter h2 svg { width: 50px; height: 50px; }
+  .chapter.moles { background: #f0dcc4; } .chapter.mirror { background: #dcf3ee; } .chapter.moon { background: #d9dcf3; }
+  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 21px; line-height: 1.1; min-height: 52px; margin: 0; }
+  .chapter h2 svg { width: 50px; height: 50px; flex: none; }
   .chapter p { font-size: 17px; margin: 2px 0; }
-  .level { width: 62px; padding: 5px 0; margin: 3px; line-height: 1.1; background: #b35a10; }
+  .chapter .row { gap: 4px; flex-wrap: nowrap; }
+  .level { width: 56px; padding: 5px 0; margin: 3px 0; line-height: 1.1; background: #b35a10; }
   .play { background: rgba(255, 253, 246, .95); border-radius: 22px; padding: 6px 12px 10px; display: inline-block; max-width: 100%; }
   .play .bar { font-size: 22px; font-weight: bold; margin-bottom: 4px; }
   .table { display: flex; justify-content: center; align-items: center; gap: 16px; }
   .board { flex: none; }
   .board svg { display: block; border-radius: 16px; border: 4px solid #fff; box-shadow: 0 3px 10px rgba(40, 20, 0, .35); }
-  #robot { transition: transform var(--time, .4s) linear; }
-  #robot.hop > g { animation: step .4s infinite; }
+  #robot, #friend { transition: transform var(--time, .4s) linear; }
+  #robot.hop > g, #friend.hop > g { animation: step .4s infinite; }
+  #robot.dive > g { animation: dive .25s forwards; transform-origin: 50px 70px; }
+  #robot.pop > g { animation: dive .25s reverse; transform-origin: 50px 70px; }
+  @keyframes dive { to { transform: scale(.05); } }
   @keyframes step { 50% { transform: translateY(-9px); } }
-  #robot.shake > g { animation: shake .12s 6 alternate; }
+  #robot.shake > g, #friend.shake > g { animation: shake .12s 6 alternate; }
   @keyframes shake { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
   #robot.spin > g { animation: spin .7s 3 linear; transform-origin: 50px 50px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -66,6 +78,14 @@
   .step.bad { background: #c2255c; }
   .step.now { background: #2b8a3e; transform: scale(1.12); z-index: 1; }
   .times { width: 100%; height: 44px; margin: 5px 0 0; padding: 0; border-radius: 12px; font-size: 22px; background: #0b7285; }
+  /* The trick: a second, small plan. The one that gets the arrows has a yellow frame. */
+  .part { border: 4px solid transparent; border-radius: 18px; padding: 3px 5px 5px; margin-bottom: 4px; }
+  .part.active { border-color: #ffb400; background: #fff4d0; }
+  .part .name { display: block; margin: 0 0 3px; padding: 0 4px; background: none; box-shadow: none; color: #3a2a1e; font-size: 18px; }
+  .pad.star { grid-template-columns: repeat(3, 84px) 92px; }
+  .pad #star { grid-row: 1 / 3; grid-column: 4; height: auto; background: #e08600; }
+  .step.trick { background: #e08600; }
+  .step.trick.now { background: #2b8a3e; } .step.trick.on { background: #d9480f; } .step.trick.bad { background: #c2255c; }
   .loop { font-size: 19px; font-weight: bold; margin: 0 0 4px; }
   .side p { font-size: 18px; font-weight: bold; margin: 8px 0 4px; min-height: 26px; }
   .pad { display: grid; grid-template-columns: repeat(3, 92px); gap: 8px; justify-content: center; }
@@ -98,7 +118,7 @@
     #switches button, #again { font-size: 15px; padding: 6px 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hop1, .glow, #robot.hop > g, #robot.shake > g, #robot.spin > g { animation: none; }
+    .hop1, .glow, #robot > g, #friend > g { animation: none !important; }
     .glow { outline: 6px solid #ffc93c; }
   }
   /* The way back: the same button, in the same corner, on every screen of every game. */
@@ -126,6 +146,8 @@ document.title = tr("Go, Waffle, Go!", "¡Corre, Gofre!");
 
 /* ---------- levels ----------
    U start, G home, # something in the way, ~ water, S a thing to pick up, . a free square.
+   a, b and c are tunnels: each letter is there two times. In the mirror chapter, V is the friend, | the mirror, and there are two homes.
+   "trick" is how many steps fit in the trick, the small second plan.
    "max" is how many steps fit in the plan. "plan" is the mixed-up plan the player has to fix.
    After any change run: node games/robot-commands/robot.test.js */
 const LEVELS = [
@@ -149,6 +171,18 @@ const LEVELS = [
   { ch: 4, max: 7, map: ["..~...", "...#.#", "..G#..", "#.##.#", "#..U.#"] },
   { ch: 4, max: 8, map: [".S..#..", ".#.##..", ".#..G..", ".....~.", "..U.#.."] },
   { ch: 4, max: 10, map: ["..S...#", "S..G...", "....##.", "#..#...", ".......", ".~~..U."] },
+  { ch: 5, max: 7, map: [".U.#G", ".~#a.", "a..#."] },
+  { ch: 5, max: 9, map: ["G..b#", "#.~..", "###.U", "a.ba."] },
+  { ch: 5, max: 11, say: tr("Get the carrot. Then go home.", "Coge la zanahoria. Luego ve a casa."), map: ["bS##a.", "a.~..G", "~b###.", "....U#"] },
+  { ch: 5, max: 12, map: ["G#Sc~Sb", "..###.#", ".a..#a.", "~U...cb"] },
+  { ch: 6, max: 6, map: ["..U|...", ".G#|GV#", "...|..."] },
+  { ch: 6, max: 8, map: [".U#|#..", ".G.|G.V", "...|...", ".##|..."] },
+  { ch: 6, max: 10, map: ["..U#|G...", "..~#|.#..", "....|V...", "G#.#|...."] },
+  { ch: 6, max: 12, map: ["..G#|...#", "....|.V#~", "..U~|...G", "...#|..#.", ".#..|#..."] },
+  { ch: 7, max: 4, trick: 3, say: tr("Make a trick with 3 arrows. Then put the star again and again.", "Haz un truco con 3 flechas. Luego pon la estrella varias veces."), map: ["U..####", "##...##", "####..G"] },
+  { ch: 7, max: 4, trick: 3, map: ["#..#US", ".#...#", "...~#.", "G....#"] },
+  { ch: 7, max: 4, trick: 4, map: ["#.~.#S", ".GSU..", "#.#.#.", "#...~.", ".....#"] },
+  { ch: 7, max: 5, trick: 4, map: ["#.~.#.~", ".G#...#", "..##..#", ".....S.", ".S#..U#"] },
 ];
 /* end of levels */
 const LEVEL_COUNT = 4;   // levels in each chapter
@@ -157,19 +191,34 @@ const LEVEL_COUNT = 4;   // levels in each chapter
    A plan is a list of { d: direction, n: how many times }. The same rules move the robot, give help and test the levels. */
 const WAYS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
 const TIMES = 5;   // the most times one step can be repeated
-const RULES = ["walk", "walk", "times", "loop", "slide"];   // one for each chapter
+const RULES = ["walk", "walk", "times", "loop", "slide", "tunnel", "mirror", "trick"];   // one for each chapter
 function read(l) {
   if (l.spots) return l;
-  l.w = l.map[0].length; l.h = l.map.length; l.spots = [];
+  l.w = l.map[0].length; l.h = l.map.length; l.spots = []; l.holes = {};
+  const ends = {}, friend = {};
   l.map.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === "U") l.start = { x, y, got: 0 };
     if (c === "S") l.spots.push(`${x},${y}`);
+    if (c === "V") Object.assign(friend, { x2: x, y2: y });
+    if (/[abc]/.test(c)) (ends[c] = ends[c] || []).push({ x, y });
   }));
+  Object.assign(l.start, friend);
+  for (const [one, two] of Object.values(ends)) { l.holes[`${one.x},${one.y}`] = two; l.holes[`${two.x},${two.y}`] = one; }
   l.all = 2 ** l.spots.length - 1;
   return l;
 }
+/* One step for the two robots: the friend goes left when Waffle goes right. A block only stops a robot here. */
+function moveBoth(l, from, d) {
+  const [dx, dy] = WAYS[d], cell = (x, y) => (l.map[y] || "")[x] || "#";
+  const to = (x, y, ax) => ("#|".includes(cell(x + ax, y + dy)) ? [x, y] : [x + ax, y + dy]);
+  const [x, y] = to(from.x, from.y, dx), [x2, y2] = to(from.x2, from.y2, -dx), at = { x, y, got: 0, x2, y2 };
+  const both = [cell(x, y), cell(x2, y2)];
+  return { path: idOf(at) === idOf(from) ? [] : [at], at, end: both.includes("~") ? "splash" : both.every((c) => c === "G") ? "home" : "" };
+}
+const idOf = (at) => `${at.x},${at.y},${at.got},${at.x2},${at.y2}`;
 /* One step of the plan. "end" is empty when the robot can go on. */
 function move(l, from, step) {
+  if (RULES[l.ch] === "mirror") return moveBoth(l, from, step.d);
   const [dx, dy] = WAYS[step.d], slide = RULES[l.ch] === "slide", path = [];
   let at = from;
   for (let i = 0; slide || i < step.n; i++) {
@@ -181,35 +230,44 @@ function move(l, from, step) {
     if (c === "~") return { path, at, end: "splash" };
     if (c === "G" && at.got === l.all) return { path, at, end: "home" };
     if (c === "G" && slide) break;
+    const out = l.holes[`${x},${y}`];
+    if (out) { at = { ...out, got: at.got, jump: true }; path.push(at); }
   }
   return { path, at, end: "" };
 }
+/* A step of the plan as single moves: the star (T) is the whole trick. */
+const parts = (step, trick) => (step.d === "T" ? trick : [step]);
 /* The whole plan: every move, and how it ends (home, bonk, splash, short, missing or dizzy). */
-function run(l, plan, from = read(l).start) {
+function run(l, plan, from = read(l).start, trick = []) {
   const moves = [], seen = new Set();
   let at = from;
   for (let round = 1; ; round++) {
     for (let i = 0; i < plan.length; i++) {
-      const r = move(l, at, plan[i]);
-      moves.push({ step: i, round, path: r.path, end: r.end });
-      at = r.at;
-      if (r.end) return { moves, at, end: r.end, step: i };
+      for (const [k, s] of parts(plan[i], trick).entries()) {
+        const r = move(l, at, s), sub = plan[i].d === "T" ? k : -1;
+        moves.push({ step: i, sub, d: s.d, round, path: r.path, end: r.end });
+        at = r.at;
+        if (r.end) return { moves, at, end: r.end, step: i, sub };
+      }
     }
-    const here = `${at.x},${at.y},${at.got}`;
-    if (RULES[l.ch] !== "loop" || !plan.length) return { moves, at, end: l.map[at.y][at.x] === "G" ? "missing" : "short", step: -1 };
-    if (seen.has(here)) return { moves, at, end: "dizzy", step: -1 };
+    const here = idOf(at), home = l.map[at.y][at.x] === "G" || (l.map[at.y2] || "")[at.x2] === "G";
+    if (RULES[l.ch] !== "loop" || !plan.length) return { moves, at, end: home ? "missing" : "short", step: -1, sub: -1 };
+    if (seen.has(here)) return { moves, at, end: "dizzy", step: -1, sub: -1 };
     seen.add(here);
   }
 }
 /* The shortest way home from a place, with at most "max" steps, or null. */
-function solve(l, from, max) {
+function solve(l, from, max, trick = []) {
   const steps = Object.keys(WAYS).flatMap((d) => Array.from({ length: RULES[l.ch] === "times" ? TIMES : 1 }, (x, i) => ({ d, n: i + 1 })));
-  const seen = new Set([`${from.x},${from.y},${from.got}`]);
+  if (trick.length) steps.unshift({ d: "T", n: 1 });
+  const seen = new Set([idOf(from)]);
   let now = [[from, []]];
   for (let k = 0; k < max; k++) {
     const next = [];
     for (const [at, plan] of now) for (const s of steps) {
-      const r = move(l, at, s), id = `${r.at.x},${r.at.y},${r.at.got}`;
+      let r = { at, end: "" };
+      for (const one of parts(s, trick)) if (!r.end) r = move(l, r.at, one);
+      const id = idOf(r.at);
       if (r.end === "home") return [...plan, s];
       if (r.end || seen.has(id)) continue;
       seen.add(id);
@@ -218,6 +276,17 @@ function solve(l, from, max) {
     now = next;
   }
   return null;
+}
+/* All the tricks that can bring the robot home, each with its shortest plan. The fewest steps come first. */
+function tricks(l) {
+  if (l.good) return l.good;
+  l.good = [];
+  let list = [[]];
+  for (let k = 1; k <= l.trick; k++) {
+    list = list.flatMap((p) => Object.keys(WAYS).map((d) => [...p, { d, n: 1 }]));
+    for (const trick of list) { const plan = solve(l, read(l).start, l.max, trick); if (plan) l.good.push({ trick, plan }); }
+  }
+  return l.good.sort((a, b) => a.trick.length + a.plan.length - b.trick.length - b.plan.length);
 }
 /* All the plans that work when the plan plays again and again, shortest first. */
 function loopPlans(l) {
@@ -230,25 +299,29 @@ function loopPlans(l) {
   }
   return l.good;
 }
-const shortest = (l) => (RULES[l.ch] === "loop" ? loopPlans(l)[0] : solve(l, read(l).start, l.max));
-/* The first step to change so that the plan can still work: { at, step }, or { at, out: true } for a step too many. */
-function hint(l, plan) {
+const fewest = (l) => (l.trick ? tricks(l)[0].trick.length + tricks(l)[0].plan.length : shortest(l).length);
+const shortest = (l) => (RULES[l.ch] === "loop" ? loopPlans(l)[0] : l.trick ? tricks(l)[0].plan : solve(l, read(l).start, l.max));
+/* The first step to change so that the plan can still work: { at, step }, or { at, out: true } for a step too many.
+   "part" is "trick" when the change is in the trick, which is made first. */
+function hint(l, plan, trick = []) {
   read(l);
   const same = (a, b) => a && b && a.d === b.d && a.n === b.n;
-  if (RULES[l.ch] === "loop") {
+  const nearest = (goods, mine) => {
     let best = null;
-    for (const good of loopPlans(l)) {
+    for (const good of goods) {
       let at = 0;
-      while (at < good.length && same(good[at], plan[at])) at++;
+      while (at < good.length && same(good[at], mine[at])) at++;
       if (!best || at > best.at) best = { at, step: good[at], out: at === good.length };
     }
     return best;
-  }
+  };
+  if (RULES[l.ch] === "loop") return nearest(loopPlans(l), plan);
+  if (l.trick && !tricks(l).some((t) => t.trick.length === trick.length && t.trick.every((x, k) => same(x, trick[k])))) return { ...nearest(tricks(l).map((t) => t.trick), trick), part: "trick" };
   for (let k = plan.length; k >= 0; k--) {
     if (plan.slice(0, k).includes(null)) continue;
-    const r = run(l, plan.slice(0, k));
+    const r = run(l, plan.slice(0, k), l.start, trick);
     if (!["short", "missing"].includes(r.end)) continue;
-    const rest = solve(l, r.at, l.max - k);
+    const rest = solve(l, r.at, l.max - k, trick);
     if (rest) return { at: k, step: rest[0] };
   }
 }
@@ -271,6 +344,9 @@ const WEAR = {
   sunhat: [tr("Sun hat", "Sombrero de sol"), `<ellipse cx="50" cy="28" rx="36" ry="7" fill="#f7e08c"/><path d="M32 27 Q32 6 50 6 Q68 6 68 27Z" fill="#f7e08c"/><path d="M32 20 Q50 26 68 20 V27 Q50 32 32 27Z" fill="#e2473f"/>`],
   party: [tr("Party hat", "Gorro de fiesta"), `<path d="M34 30 L51 -4 L67 30Z" fill="#5b6ee1"/><g fill="#ffd23f" stroke="none"><circle cx="50" cy="12" r="3"/><circle cx="44" cy="23" r="3"/><circle cx="58" cy="22" r="3"/></g><circle cx="51" cy="-3" r="5" fill="#ff7fa8"/>`],
   woolly: [tr("Woolly hat", "Gorro de lana"), `<path d="M29 28 Q29 4 50 4 Q71 4 71 28Z" fill="#d6336c"/><path d="M31 17 L38 12 L45 17 L52 12 L59 17 L66 12 L70 18" fill="none" stroke="#fff" stroke-width="3"/><rect x="26" y="23" width="48" height="10" rx="5" fill="#fff"/><circle cx="50" cy="1" r="7" fill="#fff"/>`],
+  lamp: [tr("Mole hat", "Casco de topo"), `<path d="M27 29 Q27 5 50 5 Q73 5 73 29Z" fill="#ffc93c"/><path d="M20 27 H80 V33 H20Z" fill="#e09a12"/><circle cx="50" cy="17" r="9" fill="#fff"/><circle cx="50" cy="17" r="4.5" fill="#fff6a8"/><path d="M50 3 V-4 M37 6 L33 -1 M63 6 L67 -1" stroke="#ffb400" stroke-width="3"/>`],
+  magic: [tr("Magic hat", "Chistera"), `<path d="M33 27 L30 -6 H70 L67 27Z" fill="#4a3a7c"/><path d="M32 17 L33 26 H67 L68 17Z" fill="#ff7fa8"/><path d="M20 26 H80 V32 H20Z" fill="#4a3a7c"/><path d="M42 -6 q-4 -14 2 -14 q5 1 4 14 M54 -6 q-1 -14 5 -13 q5 2 0 13" fill="#fff"/>`],
+  space: [tr("Antennas", "Antenas"), `<path d="M38 29 q-8 -8 0 -13 q6 -5 -4 -12 M62 29 q8 -8 0 -13 q-6 -5 4 -12" fill="none" stroke="#5bc48a" stroke-width="4"/><circle cx="33" cy="0" r="8" fill="#b6f36a"/><circle cx="67" cy="0" r="8" fill="#b6f36a"/><circle cx="33" cy="0" r="3" fill="${INK}"/><circle cx="67" cy="0" r="3" fill="${INK}"/><path d="M30 29 H70" stroke="#5bc48a" stroke-width="6"/>`],
 };
 const eye = (x, y, r, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * .5}" fill="${INK}" stroke="none"/>`;
 const cross = (x, y) => `<path d="M${x - 5} ${y - 5} l10 10 m0 -10 l-10 10" fill="none" stroke-width="3.5"/>`;
@@ -290,6 +366,8 @@ function robot(face = "happy", color = save.color, wear = save.wear) {
     <path d="M35 32 V82 M50 32 V82 M65 32 V82 M22 44 H78 M22 58 H78 M22 71 H78" stroke="${dark}" stroke-width="3" opacity=".45"/>
     ${face === "wet" ? duck : WEAR[wear][1]}${FACES[face]}</g>`;
 }
+/* The friend in the mirror: another color, and the other way round. */
+const pal = (face) => `<g transform="translate(100 0) scale(-1 1)">${robot(face, save.color === "blue" ? "berry" : "blue")}</g>`;
 const picture = (inside, size = 100) => `<svg viewBox="-4 -10 108 112" width="${size}" height="${size}" aria-hidden="true">${inside}</svg>`;
 
 /* ---------- things on the board: 100 x 100 each ---------- */
@@ -304,6 +382,16 @@ const water = (c1, c2) => `<rect x="4" y="4" width="92" height="92" rx="26" fill
 const SHELL = outline(`<path d="M50 80 L18 48 Q20 24 50 20 Q80 24 82 48Z" fill="#ff9db8"/><path d="M50 78 V22 M50 78 L32 28 M50 78 L68 28" fill="none" stroke="#c2476c"/><path d="M40 72 H60 V84 H40Z" fill="#ff7fa8"/>`);
 const BALLOON = outline(`<path d="M50 66 Q42 80 52 94" fill="none"/><path d="M50 8 Q78 10 74 40 Q68 62 50 66 Q32 62 26 40 Q22 10 50 8Z" fill="#ffd23f"/><path d="M36 24 Q40 16 48 16" fill="none" stroke="#fff" stroke-width="5"/><path d="M44 72 L50 65 L56 72Z" fill="#ffd23f"/>`);
 const FISH = outline(`<path d="M72 50 L94 30 V70Z" fill="#ff8a3c"/><path d="M8 50 Q22 26 50 26 Q72 30 80 50 Q72 70 50 74 Q22 74 8 50Z" fill="#ffab5e"/>${eye(28, 45, 7, -1)}<path d="M16 58 q6 5 12 1 M50 38 q10 12 0 24" fill="none"/>`);
+
+const MOLE = outline(`<path d="M4 90 Q14 62 50 60 Q86 62 96 90Z" fill="#8a5a3c"/><path d="M24 76 Q20 26 50 24 Q80 26 76 76Z" fill="#6a5b78"/><circle cx="38" cy="42" r="9" fill="#dff4ff"/><circle cx="62" cy="42" r="9" fill="#dff4ff"/><path d="M47 42 H53"/><path d="M34 43 q4 4 8 0 M58 43 q4 4 8 0" fill="none"/><circle cx="50" cy="54" r="8" fill="#ff7fa8"/><path d="M44 66 q6 6 12 0" fill="none"/><path d="M14 74 l4 -10 6 6 6 -7 3 11Z M86 74 l-4 -10 -6 6 -6 -7 -3 11Z" fill="#ffc9b0"/>`);
+const CARROT = outline(`<path d="M40 24 Q30 6 42 4 Q48 8 50 20 Q54 2 64 6 Q68 14 60 26" fill="#5fb85a"/><path d="M30 28 Q50 16 70 28 Q74 50 50 94 Q26 50 30 28Z" fill="#ff8c2e"/><path d="M34 42 h12 M56 52 h10 M42 64 h10" stroke="#c9600e"/>`);
+/* A tunnel. The rim and the number of stones say which one is its other end. */
+const HOLES = { a: ["#ff5c7c", 1], b: ["#3f8fe0", 2], c: ["#ffd23f", 3] };
+const hole = (k) => outline(`<ellipse cx="50" cy="56" rx="44" ry="34" fill="${HOLES[k][0]}"/><ellipse cx="50" cy="58" rx="32" ry="23" fill="#2a1a14"/>${Array.from({ length: HOLES[k][1] }, (x, i) => `<circle cx="${50 + (i - (HOLES[k][1] - 1) / 2) * 22}" cy="17" r="8" fill="#fff"/>`).join("")}`);
+const JELLY = outline(`<path d="M8 88 Q12 78 16 48 Q20 18 50 18 Q80 18 84 48 Q88 78 92 88Z" fill="#7fe08a"/><path d="M26 44 Q28 30 40 28" fill="none" stroke="#fff" stroke-width="6"/>${eye(38, 52, 8, 1)}${eye(63, 52, 8, -1)}<path d="M38 68 Q50 80 62 68Z" fill="#2f7d3b"/><path d="M4 88 H96" stroke-width="5"/>`);
+const MIRROR = `<rect x="22" y="-1" width="56" height="102" fill="#c99a2e" stroke="${INK}" stroke-width="2.5"/><rect x="32" y="-1" width="36" height="102" fill="#d8f3ff"/><path d="M36 46 L62 14 M36 84 L62 52" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
+const ALIEN = outline(`<path d="M6 90 Q4 56 26 50 Q30 26 54 32 Q80 30 80 54 Q98 62 94 90Z" fill="#8d93b8"/><circle cx="24" cy="76" r="6" fill="#6f759c"/><circle cx="80" cy="74" r="7" fill="#6f759c"/><path d="M42 34 L36 16 M60 34 L66 16"/><circle cx="35" cy="13" r="6" fill="#b6f36a"/><circle cx="67" cy="13" r="6" fill="#b6f36a"/>${eye(51, 54, 13, 0, 2)}<path d="M40 76 Q51 84 62 76" fill="none"/>`);
+const CHEESE = outline(`<path d="M8 58 L66 20 Q90 30 92 58 V82 H8Z" fill="#ffd93b"/><path d="M8 58 H92" fill="none"/><g fill="#e0a41c"><circle cx="30" cy="70" r="6"/><circle cx="60" cy="71" r="7"/><circle cx="62" cy="42" r="6"/></g>`);
 
 /* ---------- chapters ----------
    "line" is said when a level starts, "bonk" and "splash" when a plan goes wrong.
@@ -354,6 +442,33 @@ const CHAPTERS = [
       notes: [9, _, _, _, 16, _, 12, _, 9, _, _, _, 12, _, 5, _, 7, _, _, _, 16, _, 12, _, 11, _, _, _, 14, _, 7, _,
         14, _, 12, _, 9, _, 5, _, 12, _, _, 9, 4, _, _, _, 11, _, 14, _, 19, _, 14, _, 16, _, _, 12, 9, _, _, _],
       bass: [9, 5, 0, 7, 2, 9, 7, 9] },
+  },
+  {
+    name: tr("Mole Town", "El pueblo topo"), body: "moles", prize: "lamp", floor: ["#d9b083", "#cfa273"], block: MOLE, pool: water("#7a4a2c", "#b98256"), item: CARROT, things: tr("carrots", "zanahorias"),
+    story: tr("The moles made tunnels! Go in one hole. Come out of the other hole with the same color.", "¡Los topos han hecho túneles! Entra por un agujero. Sales por el otro agujero del mismo color."),
+    line: tr("Use the tunnels.", "Usa los túneles."), bonk: tr("Bonk! Sorry, Mr. Mole!", "¡Bonk! ¡Perdón, señor topo!"), splash: tr("Splat! Mud on Waffle!", "¡Plaf! ¡Barro en Gofre!"),
+    tune: { beat: 0.18, bar: 8, volume: 0.3, voice: "wood", minor: [2, 9], low: [0, 4], chord: [2, 3, 6],
+      notes: [2, _, 5, _, 9, _, 5, 2, 9, _, 4, _, 0, _, 4, _, 5, _, 9, _, 12, _, 9, 5, 7, _, 11, _, 2, _, _, _,
+        14, _, 9, _, 5, _, 9, 14, 12, _, 9, _, 4, _, 9, _, 7, 9, 11, _, 14, _, 11, 7, 2, _, 5, 9, 2, _, _, _],
+      bass: [2, 9, 5, 7, 2, 9, 7, 2] },
+  },
+  {
+    name: tr("Magic Mirror", "El espejo mágico"), body: "mirror", prize: "magic", floor: ["#fbe9fa", "#efd8f0"], block: JELLY, pool: water("#58b8ea", "#d8f2ff"), things: "",
+    story: tr("This is Elffaw. Elffaw lives in the mirror! You go right, Elffaw goes left. Jelly stops a robot, and that can help. Bring the two robots home together.", "Este es Erfog. ¡Erfog vive en el espejo! Tú vas a la derecha y Erfog va a la izquierda. La gelatina para a un robot, y eso puede ayudar. Lleva a los dos a casa a la vez."),
+    line: tr("One plan, two robots!", "¡Un plan, dos robots!"), bonk: tr("Boing! Hello, jelly!", "¡Boing! ¡Hola, gelatina!"), splash: tr("Splash! One robot is wet!", "¡Chof! ¡Un robot está mojado!"),
+    tune: { beat: 0.22, bar: 6, volume: 0.22, voice: "bell", minor: [4, 9], low: [0], chord: [2, 4],
+      notes: [7, _, 11, 14, _, 11, 16, _, 11, 7, _, 11, 12, _, 16, 19, _, 16, 14, _, 9, 6, _, 9,
+        19, _, 14, 11, _, 14, 16, _, 12, 9, _, 12, 14, 16, 18, 21, _, 18, 19, _, 11, 7, _, _],
+      bass: [7, 4, 0, 2, 7, 9, 2, 7] },
+  },
+  {
+    name: tr("Moon Tricks", "Trucos en la luna"), body: "moon", prize: "space", floor: ["#c3c8e2", "#b5bbd9"], block: ALIEN, pool: water("#4f9e3a", "#b6f36a"), item: CHEESE, things: tr("cheeses", "quesos"),
+    story: tr("Waffle is on the moon! First teach Waffle a trick. Then put the star in your plan. One star is the whole trick!", "¡Gofre está en la luna! Primero enseña un truco a Gofre. Luego pon la estrella en tu plan. ¡Una estrella es todo el truco!"),
+    line: tr("Make a trick. Then use the star.", "Haz un truco. Luego usa la estrella."), bonk: tr("Bonk! Sorry, moon rock!", "¡Bonk! ¡Perdón, roca lunar!"), splash: tr("Splat! Green moon soup!", "¡Plaf! ¡Sopa verde de la luna!"),
+    tune: { beat: 0.17, bar: 8, volume: 0.2, voice: "horn", minor: [4, 9], low: [0, 3, 6], chord: [2, 5],
+      notes: [4, _, 7, 11, _, 7, 16, _, 0, _, 4, 7, _, 4, 12, _, 7, _, 11, 14, _, 11, 19, _, 14, _, 9, 6, _, 9, 14, _,
+        16, _, 11, 7, _, 11, 4, _, 9, _, 12, 16, _, 12, 21, _, 18, 19, 14, _, 9, _, 6, _, 4, _, 11, _, 16, _, _, _],
+      bass: [4, 0, 7, 2, 4, 9, 2, 4] },
   },
 ];
 /* end of chapters */
@@ -590,7 +705,7 @@ function home() {
     <h1>${tr("Go, Waffle, Go!", "¡Corre, Gofre!")}</h1>
     <div class="table"><div>${picture(robot(), 210)}<br><button id="go">${tr("▶ Play", "▶ Jugar")}</button></div><div><h2>${tr("Pick a color and a hat.", "Elige un color y un gorro.")}</h2>
     <div class="row">${Object.entries(COLORS).map(([id, [name]]) => choice("color", id, name, picture(robot("happy", id, "none")), true)).join("")}</div>
-    <div class="row" style="margin-top:8px">${Object.entries(WEAR).map(([id, [name]]) => choice("wear", id, name, picture(robot("happy", save.color, id)), mine.includes(id))).join("")}</div></div></div></div>`);
+    <div class="row hats">${Object.entries(WEAR).map(([id, [name]]) => choice("wear", id, name, picture(robot("happy", save.color, id)), mine.includes(id))).join("")}</div></div></div></div>`);
   for (const kind of ["color", "wear"]) for (const b of app.querySelectorAll(`[data-${kind}]`)) {
     b.classList.toggle("on", b.dataset[kind] === save[kind]);
     b.addEventListener("click", () => {
@@ -604,7 +719,7 @@ function home() {
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
+  show("map", `<div class="panel wide"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${picture(c.block)}${ch + 1}. ${c.name}</h2><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
       `<button class="level" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<br><small>${save.short.includes(levelId(i)) ? "🏆" : save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div>
       <p>${chapterDone(save, ch) ? tr("You have a new hat!", "¡Tienes un sombrero nuevo!") : tr("Finish all 4 to win a hat.", "Termina los 4 para ganar un sombrero.")}</p></div>`).join("")}</div></div>`);
@@ -618,7 +733,7 @@ function begin(i) {
   chapterNow = LEVELS[i].ch;
   playMusic();
   if (i % LEVEL_COUNT) return play(i);
-  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row">${picture(c.block, 130)}${picture(robot(), 210)}${picture(HOUSE, 150)}</div>
+  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row">${picture(c.block, 130)}${c.body === "moles" ? picture(hole("a"), 130) + picture(hole("a"), 130) : ""}${picture(robot(), 210)}${c.body === "mirror" ? picture(MIRROR, 120) + picture(pal("happy"), 210) : ""}${picture(HOUSE, 150)}</div>
     <p>${c.story}</p><button id="go">${tr("▶ Start", "▶ Empezar")}</button></div>`);
   on("go", () => play(i));
   $("go").focus();
@@ -627,7 +742,7 @@ function begin(i) {
 
 function done(i, steps) {
   const l = LEVELS[i], c = CHAPTERS[l.ch], id = levelId(i), before = chapterDone(save, l.ch);
-  const short = steps <= shortest(l).length;
+  const short = steps <= fewest(l);
   if (!save.done.includes(id)) save.done.push(id);
   if (short && !save.short.includes(id)) save.short.push(id);
   const prize = !before && chapterDone(save, l.ch), next = i + 1 < LEVELS.length;
@@ -646,9 +761,9 @@ function done(i, steps) {
 }
 
 /* ---------- playing ---------- */
-const WORDS = tr({ U: "up", D: "down", L: "left", R: "right" }, { U: "arriba", D: "abajo", L: "a la izquierda", R: "a la derecha" });
+const WORDS = tr({ U: "up", D: "down", L: "left", R: "right", T: "the star" }, { U: "arriba", D: "abajo", L: "a la izquierda", R: "a la derecha", T: "la estrella" });
 const TURN = { U: 0, R: 90, D: 180, L: 270 };
-const arrow = (d, size = 38) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><path transform="rotate(${TURN[d]} 20 20)" d="M20 4 L35 20 H26 V35 H14 V20 H5Z" fill="#fff"/></svg>`;
+const arrow = (d, size = 38) => d === "T" ? `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><path d="M20 3 L25 15 L38 16 L28 24 L31 37 L20 30 L9 37 L12 24 L2 16 L15 15Z" fill="#fff"/></svg>` : `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><path transform="rotate(${TURN[d]} 20 20)" d="M20 4 L35 20 H26 V35 H14 V20 H5Z" fill="#fff"/></svg>`;
 const given = (l) => [...(l.plan || "")].map((d) => ({ d, n: 1 }));
 const STEP_TIME = 420;   // for one square, in ms
 
@@ -659,18 +774,24 @@ function play(i) {
   chapterNow = l.ch;
   show("play", `<div class="play"><div class="bar"><span class="back-room"></span><span>${c.name} ${i % LEVEL_COUNT + 1}</span><span id="count"></span><button class="grey small" id="clear">${tr("🔁 Start again", "🔁 Empezar otra vez")}</button></div>
     <div class="table"><div class="board" id="board"></div>
-    <div class="side">${rule === "loop" ? '<div class="loop" id="loop"></div>' : ""}<div class="plan" id="plan"></div><p id="tip"></p>
-      <div class="pad">${["back", "U", "put", "L", "D", "R"].map((b) => (WAYS[b] ? `<button data-way="${b}" aria-label="${WORDS[b]}">${arrow(b)}</button>` : b === "back" ? `<button class="edit" id="back" aria-label="${tr("Take a step out", "Quitar un paso")}">🗑️</button>` : `<button class="edit" id="put" aria-label="${tr("Put in a step", "Meter un paso")}">+</button>`)).join("")}</div>
+    <div class="side">${rule === "loop" ? '<div class="loop" id="loop"></div>' : ""}${l.trick ? `<div class="part" data-part="trick"><button class="name">${tr("⭐ The trick", "⭐ El truco")}</button><div class="plan" id="trick"></div></div><div class="part" data-part="plan"><button class="name">${tr("The plan", "El plan")}</button><div class="plan" id="plan"></div></div>` : '<div class="plan" id="plan"></div>'}<p id="tip"></p>
+      <div class="pad ${l.trick ? "star" : ""}">${["back", "U", "put", "L", "D", "R"].map((b) => (WAYS[b] ? `<button data-way="${b}" aria-label="${WORDS[b]}">${arrow(b)}</button>` : b === "back" ? `<button class="edit" id="back" aria-label="${tr("Take a step out", "Quitar un paso")}">🗑️</button>` : `<button class="edit" id="put" aria-label="${tr("Put in a step", "Meter un paso")}">+</button>`)).join("")}${l.trick ? `<button id="star" data-way="T" aria-label="${WORDS.T}">${arrow("T", 60)}</button>` : ""}</div>
       <div class="go"><button id="run"></button><button class="blue" id="help">${tr("💡 Help", "💡 Ayuda")}</button></div></div></div></div>`);
-  game = { i, l, c, rule, plan: given(l), sel: -1, bad: -1, now: -1, state: "plan", at: l.start, face: "happy", trail: [], fails: 0, round: 0, tip: "" };
+  game = { i, l, c, rule, plan: given(l), trick: [], part: l.trick ? "trick" : "plan", sel: -1, bad: -1, badSub: -1, now: -1, nowSub: -1, state: "plan", at: l.start, face: "happy", trail: [], fails: 0, round: 0, tip: "" };
   board();
   paint();
-  on("clear", () => { stop(); game.plan = given(l); game.sel = game.bad = -1; game.trail = []; game.tip = ""; drawTrail(); paint(); tell(l.plan ? tr("Here is the first plan.", "Aquí está el primer plan.") : tr("A new plan!", "¡Un plan nuevo!")); });
+  on("clear", () => { stop(); game.plan = given(l); game.trick = []; game.part = l.trick ? "trick" : "plan"; game.sel = game.bad = game.badSub = -1; game.trail = []; game.tip = ""; drawTrail(); paint(); tell(l.plan ? tr("Here is the first plan.", "Aquí está el primer plan.") : tr("A new plan!", "¡Un plan nuevo!")); });
   on("run", () => (game.state === "go" ? stop() : go()));
   on("help", help);
   on("back", takeOut);
   on("put", putIn);
   for (const b of app.querySelectorAll("[data-way]")) b.addEventListener("click", () => press(b.dataset.way));
+  /* A click on the trick or on the plan chooses which one gets the arrows. */
+  for (const p of app.querySelectorAll("[data-part]")) p.addEventListener("click", (e) => {
+    if (e.target.closest(".step") || !editing()) return;
+    game.part = p.dataset.part; game.sel = -1;
+    paint();
+  });
   /* After a mouse click the arrow keys and Enter must go to the plan, not to the button. */
   app.querySelector(".side").addEventListener("click", (e) => { if (e.detail) document.activeElement.blur(); });
   layout();
@@ -684,10 +805,12 @@ function board() {
     floor += `<rect x="${x * 100}" y="${y * 100}" width="100" height="100" fill="${c.floor[(x + y) % 2]}"/>`;
     if (k === "#") things += at(x, y, c.block);
     if (k === "~") things += at(x, y, c.pool);
+    if (k === "|") things += at(x, y, MIRROR);
+    if (HOLES[k]) things += at(x, y, hole(k));
     if (k === "G") things += at(x, y, HOUSE);
     if (k === "S") things += at(x, y, `<g transform="translate(15 15) scale(.7)">${c.item}</g>`, `data-spot="${l.spots.indexOf(`${x},${y}`)}"`);
   }));
-  $("board").innerHTML = `<svg viewBox="0 0 ${l.w * 100} ${l.h * 100}" role="img" aria-label="${tr("Waffle, the way and the house", "Gofre, el camino y la casa")}">${floor}${things}<g id="trail"></g><g id="robot"><g></g></g></svg>`;
+  $("board").innerHTML = `<svg viewBox="0 0 ${l.w * 100} ${l.h * 100}" role="img" aria-label="${tr("Waffle, the way and the house", "Gofre, el camino y la casa")}">${floor}${things}<g id="trail"></g>${l.start.x2 === undefined ? "" : '<g id="friend"><g></g></g>'}<g id="robot"><g></g></g></svg>`;
   place(l.start, 0);
 }
 /* The biggest board that fits. */
@@ -706,14 +829,23 @@ function place(at, time) {
   game.at = at;
   el.style.setProperty("--time", `${time}ms`);
   el.style.transform = `translate(${at.x * 100}px, ${at.y * 100}px)`;
+  if ($("friend")) {
+    $("friend").style.setProperty("--time", `${time}ms`);
+    $("friend").style.transform = `translate(${at.x2 * 100}px, ${at.y2 * 100}px)`;
+  }
   for (const s of app.querySelectorAll("[data-spot]")) s.style.visibility = at.got & 2 ** Number(s.dataset.spot) ? "hidden" : "";
   count();
 }
 /* How the robot looks and moves: "hop", "shake", "spin" or nothing. */
 function look(face, way = "") {
   const el = $("robot");
-  if (game.face !== face || !el.firstChild.innerHTML) el.firstChild.innerHTML = robot(face);
+  if (game.face !== face || !el.firstChild.innerHTML) {
+    const wet = (x, y) => face !== "wet" || game.l.map[y][x] === "~";
+    el.firstChild.innerHTML = robot(wet(game.at.x, game.at.y) ? face : "happy");
+    if ($("friend")) $("friend").firstChild.innerHTML = pal(wet(game.at.x2, game.at.y2) ? face : "happy");
+  }
   game.face = face;
+  $("friend")?.setAttribute("class", way);
   el.setAttribute("class", way);
 }
 function drawTrail() {
@@ -724,25 +856,33 @@ function count() {
   $("count").innerHTML = all ? tr(`${game.c.things}: ${got} of ${all}`, `${game.c.things}: ${got} de ${all}`) : "";
 }
 
+const listOf = (part) => (part === "trick" ? game.trick : game.plan);
+const roomOf = (part) => (part === "trick" ? game.l.trick : game.l.max);
+const stepName = (part, k) => (part === "trick" ? tr(`Trick step ${k + 1}`, `Paso ${k + 1} del truco`) : tr(`Step ${k + 1}`, `Paso ${k + 1}`));
+
 /* Draws the plan and the text above the arrows. */
 function paint() {
-  const g = game, { l } = g, focus = document.activeElement?.dataset, moving = g.state === "go";
+  const g = game, { l } = g, focus = document.activeElement?.dataset, moving = g.state === "go", mine = listOf(g.part);
   if (g.state === "plan") look(g.face === "think" ? "happy" : g.face);
-  const old = focus?.step ? `[data-step="${focus.step}"]` : focus?.times ? `[data-times="${focus.times}"]` : "";
-  $("plan").innerHTML = Array.from({ length: l.max }, (x, k) => {
-    const s = g.plan[k];
-    if (s === undefined) return `<div class="slot">${k + 1}</div>`;
-    const mark = k === g.now ? "now" : k === g.sel ? "on" : k === g.bad ? "bad" : "";
-    return `<div><button class="step ${mark}" data-step="${k}" ${moving ? 'aria-disabled="true"' : ""} aria-label="${tr(`Step ${k + 1}: ${s ? WORDS[s.d] : "empty"}`, `Paso ${k + 1}: ${s ? WORDS[s.d] : "vacío"}`)}"><i>${k + 1}</i>${s ? arrow(s.d) : "?"}</button>${g.rule === "times" && s ? `<button class="times" data-times="${k}" aria-label="${tr(`Step ${k + 1}: ${s.n} times`, `Paso ${k + 1}: ${s.n} ${s.n === 1 ? "vez" : "veces"}`)}">×${s.n}</button>` : ""}</div>`;
-  }).join("");
-  for (const b of $("plan").querySelectorAll("[data-step]")) b.addEventListener("click", () => choose(Number(b.dataset.step)));
+  const old = focus?.step ? `#${focus.in} [data-step="${focus.step}"]` : focus?.times ? `[data-times="${focus.times}"]` : "";
+  for (const part of l.trick ? ["trick", "plan"] : ["plan"]) {
+    const [now, bad] = part === "trick" ? [g.nowSub, g.badSub] : [g.now, g.bad];
+    $(part).innerHTML = Array.from({ length: roomOf(part) }, (x, k) => {
+      const s = listOf(part)[k];
+      if (s === undefined) return `<div class="slot">${k + 1}</div>`;
+      const mark = k === now ? "now" : part === g.part && k === g.sel ? "on" : k === bad ? "bad" : "";
+      return `<div><button class="step ${s?.d === "T" ? "trick" : ""} ${mark}" data-in="${part}" data-step="${k}" ${moving ? 'aria-disabled="true"' : ""} aria-label="${stepName(part, k)}: ${s ? WORDS[s.d] : tr("empty", "vacío")}"><i>${k + 1}</i>${s ? arrow(s.d) : "?"}</button>${g.rule === "times" && s ? `<button class="times" data-times="${k}" aria-label="${tr(`Step ${k + 1}: ${s.n} times`, `Paso ${k + 1}: ${s.n} ${s.n === 1 ? "vez" : "veces"}`)}">×${s.n}</button>` : ""}</div>`;
+    }).join("");
+    for (const b of $(part).querySelectorAll("[data-step]")) b.addEventListener("click", () => choose(part, Number(b.dataset.step)));
+  }
+  for (const p of app.querySelectorAll("[data-part]")) p.classList.toggle("active", !moving && p.dataset.part === g.part);
   for (const b of $("plan").querySelectorAll("[data-times]")) b.addEventListener("click", () => more(Number(b.dataset.times)));
-  if (old) $("plan").querySelector(old)?.focus();
-  $("tip").textContent = moving ? tr("Look at Waffle!", "¡Mira a Gofre!") : g.tip ? g.tip : g.sel >= 0 ? tr(`Step ${g.sel + 1}: pick a new arrow.`, `Paso ${g.sel + 1}: elige otra flecha.`) : g.plan.length ? tr("Click a step to change it.", "Toca un paso para cambiarlo.") : tr("Pick an arrow.", "Elige una flecha.");
+  if (old) app.querySelector(old)?.focus();
+  $("tip").textContent = moving ? tr("Look at Waffle!", "¡Mira a Gofre!") : g.tip ? g.tip : g.sel >= 0 ? tr(`${stepName(g.part, g.sel)}: pick a new arrow.`, `${stepName(g.part, g.sel)}: elige otra flecha.`) : mine.length ? tr("Click a step to change it.", "Toca un paso para cambiarlo.") : g.part === "trick" ? tr("Pick arrows for the trick.", "Elige flechas para el truco.") : tr("Pick an arrow.", "Elige una flecha.");
   $("run").textContent = moving ? tr("⏹ Stop", "⏹ Parar") : tr("▶ Go!", "▶ ¡Vamos!");
   $("run").classList.toggle("stop", moving);
-  $("put").disabled = moving || g.sel < 0 || g.plan.length >= l.max;
-  $("back").disabled = moving || !g.plan.length;
+  $("put").disabled = moving || g.sel < 0 || mine.length >= roomOf(g.part);
+  $("back").disabled = moving || !mine.length;
   $("help").disabled = moving;
   if ($("loop")) $("loop").textContent = moving ? tr(`🔁 Round ${g.round}`, `🔁 Vuelta ${g.round}`) : tr("🔁 This plan plays again and again.", "🔁 Este plan se repite una y otra vez.");
 }
@@ -759,7 +899,7 @@ function stop() {
   const g = game;
   if (g.state === "plan") return;
   timers.forEach(clearTimeout); timers = [];
-  g.state = "plan"; g.now = -1; g.face = "";
+  g.state = "plan"; g.now = g.nowSub = -1; g.face = "";
   place(g.l.start, 0);
   look("happy");
   paint();
@@ -769,7 +909,7 @@ function editing() {
   if (!game || game.state === "go") return false;
   stop();
   game.tip = "";
-  game.bad = -1;
+  game.bad = game.badSub = -1;
   unglow();
   return true;
 }
@@ -778,17 +918,24 @@ const unglow = () => { for (const b of app.querySelectorAll(".glow")) b.classLis
 function press(d) {
   if (!editing()) return;
   const g = game;
+  if (d === "T" && g.part === "trick") { g.part = "plan"; g.sel = -1; }   // the star only goes in the plan
+  const mine = listOf(g.part);
   if (g.sel >= 0) {
-    g.plan[g.sel] = { d, n: g.plan[g.sel]?.n || 1 };
+    mine[g.sel] = { d, n: mine[g.sel]?.n || 1 };
     g.sel = -1;
-  } else if (g.plan.length >= g.l.max) { paint(); return tell(tr("The plan is full. Click a step to change it.", "El plan está lleno. Toca un paso para cambiarlo.")); }
-  else g.plan.push({ d, n: 1 });
-  chime([{ U: 659, R: 587, L: 523, D: 440 }[d]], 0.08);
+  } else if (mine.length >= roomOf(g.part)) { paint(); return tell(tr("The plan is full. Click a step to change it.", "El plan está lleno. Toca un paso para cambiarlo.")); }
+  else {
+    mine.push({ d, n: 1 });
+    if (g.part === "trick" && mine.length === roomOf("trick")) g.part = "plan";   // the trick is ready: now the plan
+  }
+  chime([{ U: 659, R: 587, L: 523, D: 440, T: 880 }[d]], 0.08);
   paint();
 }
-function choose(k) {
+function choose(part, k) {
   if (!editing()) return;
-  game.sel = game.sel === k ? -1 : k;
+  const g = game;
+  g.sel = g.part === part && g.sel === k ? -1 : k;
+  g.part = part;
   paint();
 }
 function more(k) {
@@ -800,40 +947,43 @@ function more(k) {
 }
 /* Takes out the chosen step, or the last one. */
 function takeOut() {
-  if (!editing() || !game.plan.length) return;
-  game.plan.splice(game.sel, 1);   // -1 is the last step
+  if (!editing() || !listOf(game.part).length) return;
+  listOf(game.part).splice(game.sel, 1);   // -1 is the last step
   game.sel = -1;
   chime([330], 0.08);
   paint();
 }
 /* Makes an empty step before the chosen one. */
 function putIn() {
-  if (!editing() || game.sel < 0 || game.plan.length >= game.l.max) return;
-  game.plan.splice(game.sel, 0, null);
+  if (!editing() || game.sel < 0 || listOf(game.part).length >= roomOf(game.part)) return;
+  listOf(game.part).splice(game.sel, 0, null);
   paint();
-  tell(tr(`Pick an arrow for step ${game.sel + 1}.`, `Elige una flecha para el paso ${game.sel + 1}.`));
+  tell(tr(`${stepName(game.part, game.sel)}: pick an arrow.`, `${stepName(game.part, game.sel)}: elige una flecha.`));
 }
 
 function help() {
   if (!editing()) return;
   const g = game;
-  if (!g.plan.includes(null) && g.plan.length && run(g.l, g.plan).end === "home") { paint(); $("run").classList.add("glow"); return tell(tr("Your plan is good! Press Go!", "¡Tu plan está bien! ¡Pulsa Vamos!")); }
-  const { at, step, out } = hint(g.l, g.plan);
-  g.sel = at < g.plan.length ? at : -1;
+  if (![...g.plan, ...g.trick].includes(null) && g.plan.length && run(g.l, g.plan, g.l.start, g.trick).end === "home") { paint(); $("run").classList.add("glow"); return tell(tr("Your plan is good! Press Go!", "¡Tu plan está bien! ¡Pulsa Vamos!")); }
+  const { at, step, out, part = "plan" } = hint(g.l, g.plan, g.trick), mine = listOf(part), name = stepName(part, at);
+  g.part = part;
+  g.sel = at < mine.length ? at : -1;
   paint();
-  if (out) { $("back").classList.add("glow"); return tell(tr(`Take out step ${at + 1}.`, `Quita el paso ${at + 1}.`)); }
-  const same = g.plan[at]?.d === step.d;
+  if (out) { $("back").classList.add("glow"); return tell(tr(`Take out ${name.toLowerCase()}.`, `Quita el ${name.toLowerCase()}.`)); }
+  const same = mine[at]?.d === step.d;
   (same ? $("plan").querySelector(`[data-times="${at}"]`) : app.querySelector(`[data-way="${step.d}"]`)).classList.add("glow");
-  tell(tr(`Step ${at + 1}: go ${WORDS[step.d]}${g.rule === "times" ? `, ${step.n} ${step.n === 1 ? "time" : "times"}` : ""}.`, `Paso ${at + 1}: ve ${WORDS[step.d]}${g.rule === "times" ? `, ${step.n} ${step.n === 1 ? "vez" : "veces"}` : ""}.`));
+  if (step.d === "T") return tell(tr(`${name}: put the star.`, `${name}: pon la estrella.`));
+  tell(tr(`${name}: go ${WORDS[step.d]}${g.rule === "times" ? `, ${step.n} ${step.n === 1 ? "time" : "times"}` : ""}.`, `${name}: ve ${WORDS[step.d]}${g.rule === "times" ? `, ${step.n} ${step.n === 1 ? "vez" : "veces"}` : ""}.`));
 }
 
 /* ---------- the robot follows the plan ---------- */
 function go() {
   if (!editing()) return;
-  const g = game, empty = g.plan.indexOf(null);
-  if (!g.plan.length) { paint(); return tell(tr("Pick an arrow first.", "Primero elige una flecha.")); }
-  if (empty >= 0) { g.sel = empty; paint(); return tell(tr(`Pick an arrow for step ${empty + 1}.`, `Elige una flecha para el paso ${empty + 1}.`)); }
-  const result = run(g.l, g.plan);
+  const g = game, part = g.trick.includes(null) ? "trick" : "plan", empty = listOf(part).indexOf(null);
+  if (empty >= 0) { g.part = part; g.sel = empty; paint(); return tell(tr(`${stepName(part, empty)}: pick an arrow.`, `${stepName(part, empty)}: elige una flecha.`)); }
+  if (g.plan.some((s) => s.d === "T") && !g.trick.length) { g.part = "trick"; paint(); return tell(tr("The trick is empty. Pick arrows for the trick.", "El truco está vacío. Elige flechas para el truco.")); }
+  if (!g.plan.length) { g.part = "plan"; paint(); return tell(g.trick.length ? tr("Now make the plan. Use the star!", "Ahora haz el plan. ¡Usa la estrella!") : tr("Pick an arrow first.", "Primero elige una flecha.")); }
+  const result = run(g.l, g.plan, g.l.start, g.trick);
   g.state = "go"; g.sel = -1; g.trail = [];
   drawTrail();
   say(tr("Go, Waffle, go!", "¡Corre, Gofre, corre!"));
@@ -841,13 +991,20 @@ function go() {
   const todo = [];
   const slide = g.rule === "slide", quick = g.rule === "loop" || g.rule === "times" ? 0.75 : 1;
   for (const m of result.moves) {
-    todo.push([() => { g.now = m.step; g.round = m.round; paint(); look("happy", slide ? "" : "hop"); }, 60]);
+    todo.push([() => { g.now = m.step; g.nowSub = m.sub; g.round = m.round; paint(); look("happy", slide ? "" : "hop"); }, 60]);
     const stops = slide ? m.path.slice(-1) : m.path;
+    if (!stops.length && !m.end) todo.push([() => { look("happy", "shake"); chime([196, 262], 0.08); }, STEP_TIME]);   // jelly on the two sides
     for (const to of stops) {
+      if (to.jump) {   // down one hole and up the other
+        todo.push([() => { look("happy", "dive"); chime([523, 392, 294]); }, 260]);
+        todo.push([() => { place(to, 0); look("happy", "pop"); chime([294, 392, 523]); }, 280]);
+        continue;
+      }
       const time = slide ? 160 + 130 * m.path.length : STEP_TIME * quick;
       todo.push([() => {
         const got = g.at.got;
         g.trail.push([g.at, to]);
+        if (to.x2 !== undefined) g.trail.push([{ x: g.at.x2, y: g.at.y2 }, { x: to.x2, y: to.y2 }]);
         drawTrail();
         place({ ...to, got }, time);
         later(() => { if (to.got !== got) chime([784, 988, 1175]); place(to, 0); }, time - 20);
@@ -855,7 +1012,7 @@ function go() {
       }, time + 30]);
     }
     if (m.end === "bonk") {   // half a step into the thing, and back
-      const [dx, dy] = WAYS[g.plan[m.step].d];
+      const [dx, dy] = WAYS[m.d];
       todo.push([() => place({ ...g.at, x: g.at.x + dx * 0.35, y: g.at.y + dy * 0.35 }, 150), 170]);
       todo.push([() => place(result.at, 100), 40]);
     }
@@ -869,30 +1026,31 @@ function finish(result) {
   const g = game, { end } = result;
   if (end === "home") {
     look("happy", "hop");
-    return later(() => done(g.i, g.plan.length), 600);
+    return later(() => done(g.i, g.plan.length + g.trick.length), 600);
   }
-  g.state = "oops"; g.now = -1; g.fails++;
-  g.bad = result.step;
+  g.state = "oops"; g.now = g.nowSub = -1; g.fails++;
+  g.bad = result.step; g.badSub = result.sub;
   look({ bonk: "ouch", splash: "wet", dizzy: "ouch" }[end] || "think", { bonk: "shake", dizzy: "spin" }[end] || "");
   chime({ bonk: [196, 165], splash: [660, 440, 294, 220], dizzy: [440, 494, 440, 494, 440] }[end] || [440, 392], 0.12);
   paint();
   if (g.fails % 3 === 0) $("help").classList.add("glow");
-  const where = g.bad >= 0 ? tr(` Look at step ${g.bad + 1}.`, ` Mira el paso ${g.bad + 1}.`) : "";
+  const where = g.badSub >= 0 ? tr(` Look at step ${g.badSub + 1} of the trick.`, ` Mira el paso ${g.badSub + 1} del truco.`) : g.bad >= 0 ? tr(` Look at step ${g.bad + 1}.`, ` Mira el paso ${g.bad + 1}.`) : "";
   tell({
     bonk: g.c.bonk + where, splash: g.c.splash + where,
     dizzy: tr("Round and round! Waffle is dizzy!", "¡Vueltas y vueltas! ¡Gofre está mareado!"),
-    missing: tr(`Get all the ${g.c.things} first!`, `¡Primero coge ${g.c.things === "conchas" ? "todas las" : "todos los"} ${g.c.things}!`),
-    short: g.plan.length < g.l.max ? tr("Waffle stops here. More steps, please!", "Gofre se para aquí. ¡Hacen falta más pasos!") : tr("Waffle is not home. Change a step.", "Gofre no está en casa. Cambia un paso."),
+    missing: g.rule === "mirror" ? tr("The two robots must be home together!", "¡Los dos robots tienen que estar en casa a la vez!") : tr(`Get all the ${g.c.things} first!`, `¡Primero coge ${g.c.things.endsWith("as") ? "todas las" : "todos los"} ${g.c.things}!`),
+    short: g.rule === "mirror" ? tr("The robots are not home. Change the plan.", "Los robots no están en casa. Cambia el plan.") : g.plan.length < g.l.max ? tr("Waffle stops here. More steps, please!", "Gofre se para aquí. ¡Hacen falta más pasos!") : tr("Waffle is not home. Change a step.", "Gofre no está en casa. Cambia un paso."),
   }[end]);
   later(stop, 3200);
 }
 
-/* Arrow keys make the plan, Backspace takes a step out, 1 to 5 change the number, Enter is Go. */
+/* Arrow keys make the plan, S puts the star, Backspace takes a step out, 1 to 5 change the number, Enter is Go. */
 const ARROWS = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" };
 document.addEventListener("keydown", (e) => {
   if (!game || e.ctrlKey || e.metaKey || e.altKey) return;
   const free = document.activeElement === document.body, n = Number(e.key);
   if (ARROWS[e.key]) { e.preventDefault(); press(ARROWS[e.key]); }   // the arrows must not scroll the page
+  else if (game.l.trick && e.key.toLowerCase() === "s") press("T");
   else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); takeOut(); }
   else if (e.key === "Enter" && free && !e.repeat) { if (game.state !== "go") go(); }
   else if (game.rule === "times" && n >= 1 && n <= TIMES && game.plan.length && editing()) {

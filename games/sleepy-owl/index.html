@@ -15,6 +15,9 @@
   body.wind { background: linear-gradient(#b8e8c8, #eaf7a9 80%); background-attachment: fixed; }
   body.photos { background: linear-gradient(#f7bfc9, #fbe3d2 80%); background-attachment: fixed; }
   body.train { background: linear-gradient(#1d2350, #54478c); background-attachment: fixed; }
+  body.kitchen { background: linear-gradient(#ffb59e, #fff0b8 80%); background-attachment: fixed; }
+  body.naps { background: linear-gradient(#8fb4ee, #e6dcfa 80%); background-attachment: fixed; }
+  body.machine { background: linear-gradient(#12404f, #8a3f8f); background-attachment: fixed; }
   .panel { max-width: 1080px; margin: 0 auto; background: #fffdf6; border: 6px solid #6a4fb3; border-radius: 28px; padding: 10px 20px 14px; }
   h1 { font-size: 38px; margin: 0; color: #573a9e; }
   h2 { font-size: 26px; margin: 4px 0; }
@@ -35,13 +38,19 @@
   .pick { color: #2e2547; background: #fff; border: 5px solid #e3dbf3; padding: 6px; width: 112px; font-size: 16px; }
   .pick.on { border-color: #ffb400; background: #fff4d0; }
   .pick svg { display: block; width: 78px; height: 78px; margin: 0 auto; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
+  .panel.wide { max-width: 1240px; }
+  .hats { margin-top: 8px; }
+  .hats .pick { width: 128px; padding: 3px; font-size: 16px; line-height: 1.1; }
+  .hats .pick svg { width: 52px; height: 52px; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; margin: 8px 0; }
   .chapter { border-radius: 20px; padding: 6px 8px; background: #ffe9c6; }
   .chapter.bus { background: #d5f0f7; } .chapter.wind { background: #ddf3d3; } .chapter.photos { background: #fbdce0; } .chapter.train { background: #dcd8f5; }
-  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 24px; margin: 0; }
-  .chapter h2 svg { width: 50px; height: 50px; }
+  .chapter.kitchen { background: #ffe0d2; } .chapter.naps { background: #dde8fb; } .chapter.machine { background: #efd9f0; }
+  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 21px; line-height: 1.1; min-height: 52px; margin: 0; }
+  .chapter h2 svg { width: 50px; height: 50px; flex: none; }
+  .chapter .row { gap: 4px; flex-wrap: nowrap; }
   .chapter p { font-size: 17px; margin: 2px 0; }
-  .level { width: 62px; padding: 5px 0; margin: 3px; line-height: 1.1; background: #6a4fb3; }
+  .level { width: 56px; padding: 5px 0; margin: 3px 0; line-height: 1.1; background: #6a4fb3; }
   .play { background: rgba(255, 253, 246, .96); border-radius: 22px; padding: 6px 14px 10px; display: inline-block; max-width: 100%; }
   .play .bar { font-size: 22px; font-weight: bold; }
   .play .bar > * { min-width: 110px; }
@@ -50,6 +59,7 @@
   .sky { width: min(350px, calc(100dvh - 262px)); min-width: 250px; }
   .sky svg { display: block; width: 100%; border-radius: 18px; border: 4px solid #fff; box-shadow: 0 3px 10px rgba(30, 10, 60, .35); }
   .sign { display: flex; justify-content: center; align-items: center; min-height: 58px; margin-top: 8px; padding: 4px 8px; font-size: 27px; line-height: 1.1; font-weight: bold; color: #fff; background: #573a9e; border-radius: 14px; }
+  .sky.low { width: min(340px, calc(100dvh - 318px)); }   /* room for a long sign */
   .clock { display: block; }
   .big .clock { width: min(410px, calc(100dvh - 205px)); min-width: 280px; }
   .hand { transition: transform .35s ease-out; }
@@ -69,6 +79,11 @@
   #ring { font-size: 27px; width: 100%; margin: 0 0 9px; padding: 11px 0; }
   #help { margin: 0; }
 
+  /* The time in numbers, as on an oven. */
+  .led { display: inline-block; padding: 0 14px; border-radius: 10px; background: #14251d; color: #7dffab; font-family: "Courier New", monospace; font-size: 40px; letter-spacing: 2px; }
+  .nap { width: min(300px, calc(100dvh - 330px)); min-width: 200px; font-size: 21px; font-weight: bold; }
+  .nap .clock { width: 100%; }
+  .choice.long { min-width: 250px; padding: 14px 16px; }
   .choices { display: grid; gap: 10px; }
   .choices.clocks { grid-template-columns: 1fr 1fr; }
   .choice { margin: 0; padding: 4px 10px; background: #fff; color: #2e2547; border: 5px solid #d3cbe8; }
@@ -152,7 +167,9 @@ document.title = tr("Wake Up, Pillow!", "¡Despierta, Siesta!");
 
 /* ---------- levels ----------
    "mode": set (move the hands), bus (read the clock, pick a bus), clock (read a time, pick a clock),
-   order (put photos in order), train (move the hands to the time of a train), late (add minutes to the clock).
+   order (put photos in order), train (move the hands to the time of a train), late (add minutes to the clock),
+   digital (read the clock, pick the same time in numbers), cook (move the hands to a time in numbers; "day": 13 to 22 too),
+   nap (how long is it from one clock to the other; "inside" one hour or "over" the next one), jump (move the clock back or forward).
    "mins" are the minutes that can come up, "step" how far one press moves the long hand (60: only the short hand moves).
    "few": the clock shows only 12, 3, 6 and 9. "guide" 1 writes "past" and "to" on the clock, 2 adds the minutes.
    Times are made at random with these rules. After any change run: node games/sleepy-owl/clock.test.js */
@@ -177,6 +194,18 @@ const LEVELS = [
   { ch: 4, mode: "train", rounds: 4, mins: [35, 40, 50, 55], step: 5, guide: 2, say: tr("Now we count to the next hour.", "Ahora contamos hasta la próxima hora.") },
   { ch: 4, mode: "train", rounds: 5, mins: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], step: 5, guide: 1 },
   { ch: 4, mode: "late", rounds: 4, mins: [0, 5, 10, 15, 20, 30, 40, 50], add: [5, 10, 15, 20, 30], step: 5, guide: 2 },
+  { ch: 5, mode: "digital", rounds: 4, mins: [0, 30], picks: 3 },
+  { ch: 5, mode: "digital", rounds: 5, mins: [5, 10, 15, 20, 25, 35, 40, 45, 50, 55], picks: 3 },
+  { ch: 5, mode: "cook", rounds: 4, mins: [5, 10, 15, 20, 25, 35, 40, 45, 50, 55], step: 5, guide: 2 },
+  { ch: 5, mode: "cook", rounds: 5, mins: [0, 15, 30, 45], step: 15, day: true, say: tr("After 12 we count on: 13, 14, 15! 13 is one o'clock.", "¡Después de las 12 seguimos: 13, 14, 15! A las 13 decimos: la una.") },
+  { ch: 6, mode: "nap", rounds: 4, mins: [0, 30], picks: 3, spans: [60, 120, 180, 240, 300], near: [60, 120], show: true },
+  { ch: 6, mode: "nap", rounds: 4, mins: [0, 5, 10, 15, 20, 30], picks: 3, spans: [10, 15, 20, 25, 30, 40], near: [5, 10], guide: 2, inside: true, show: true },
+  { ch: 6, mode: "nap", rounds: 4, mins: [35, 40, 45, 50, 55], picks: 3, spans: [15, 20, 25, 30, 35, 40], near: [5, 10], guide: 2, over: true },
+  { ch: 6, mode: "nap", rounds: 4, mins: [0, 15, 30, 45], picks: 3, spans: [75, 90, 105, 135, 150], near: [15, 30, 60], say: tr("This is a long nap! First count the hours.", "¡Esta siesta es larga! Primero cuenta las horas.") },
+  { ch: 7, mode: "jump", rounds: 4, mins: [30, 35, 40, 45, 50, 55], jumps: [[-5], [-10], [-15], [-20], [-25], [-30]], step: 5, guide: 2 },
+  { ch: 7, mode: "jump", rounds: 4, mins: [40, 45, 50, 55], jumps: [[25], [30], [35], [40]], step: 5, guide: 2, say: tr("Now we go to the future!", "¡Ahora vamos al futuro!") },
+  { ch: 7, mode: "jump", rounds: 4, mins: [0, 5, 10, 15], jumps: [[-20], [-25], [-30], [-40]], step: 5, guide: 2, say: tr("Back, back, back! Into the hour before.", "¡Atrás, atrás! A la hora de antes.") },
+  { ch: 7, mode: "jump", rounds: 5, mins: [5, 10, 15, 20, 30, 40, 45, 50], jumps: [[60, 10], [60, -10], [-60, 15], [120, -5], [-120, 20]], step: 5, guide: 1, say: tr("Two jumps! One after the other.", "¡Dos saltos! Uno después del otro.") },
 ];
 /* end of levels */
 const LEVEL_COUNT = 4;   // levels in each chapter
@@ -199,6 +228,23 @@ const itIs = (t) => `${words(t).startsWith("las") ? "Son" : "Es"} ${words(t)}`;
 const toHour = (t) => `a ${words(t)}`;
 const HAND = { short: "corta", long: "larga" };
 const digits = (t) => `${mod(Math.floor(t / 60), 12) || 12}:${String(mod(t, 60)).padStart(2, "0")}`;
+const digits24 = (t) => `${mod(Math.floor(t / 60), 24)}:${String(mod(t, 60)).padStart(2, "0")}`;
+/* "a las 3:45" and "a la 1:30", for the Spanish lines. */
+const atNumbers = (text) => `${text.startsWith("1:") ? "a la" : "a las"} ${text}`;
+/* 90 minutes in words. */
+function long(m) {
+  const h = Math.floor(m / 60), rest = m % 60, hour = tr(`${h} ${h === 1 ? "hour" : "hours"}`, `${h} ${h === 1 ? "hora" : "horas"}`);
+  if (!h) return tr(`${rest} minutes`, `${rest} minutos`);
+  return !rest ? hour : rest === 30 ? tr(`${hour} and a half`, `${hour} y media`) : tr(`${hour} and ${rest} minutes`, `${hour} y ${rest} minutos`);
+}
+/* How to count from one time to another. */
+function countIt(from, m) {
+  const h = Math.floor(m / 60), rest = m % 60, left = 60 - mod(from, 60);
+  if (!rest) return tr(`Follow the short hand. One number is one hour: ${long(m)}.`, `Sigue la aguja corta. Un número es una hora: ${long(m)}.`);
+  if (h) return tr(`First ${long(h * 60)}. That is ${words(from + h * 60)}. Then ${rest} minutes more.`, `Primero ${long(h * 60)}. Ya ${itIs(from + h * 60).toLowerCase()}. Luego ${rest} minutos más.`);
+  if (m > left) return tr(`First ${left} minutes to ${words(from + left)}. Then ${m - left} minutes more.`, `Primero ${left} minutos hasta ${words(from + left)}. Luego ${m - left} minutos más.`);
+  return tr("Follow the long hand. One number is five minutes.", "Sigue la aguja larga. Un número son cinco minutos.");
+}
 /* Which hand to move, and which way: the long hand first. Nothing when the time is right. */
 function hint(now, want) {
   const m = near(want - now, 60), h = near(want - now, 720);
@@ -231,9 +277,21 @@ function makeRounds(l) {
     const acts = shuffle(Object.keys(ACTS)).slice(0, l.rounds).sort((a, b) => ACTS[a].hours[0] - ACTS[b].hours[0]);
     return acts.map((act, k) => ({ act, t: any(ACTS[act].hours) * 60 + mins[k] }));
   }
+  const foods = shuffle(Object.keys(FOODS)), places = shuffle(Object.keys(PLACES)), jumps = l.jumps && [...shuffle(l.jumps), ...shuffle(l.jumps)];
   const hours = shuffle(NUMBERS.map((n, h) => h)), cargo = shuffle(Object.keys(CARGO)), acts = shuffle(Object.keys(ACTS));
   return Array.from({ length: l.rounds }, (x, k) => {
     const t = hours[k] * 60 + mins[k];
+    if (l.mode === "cook") return { t: l.day ? (13 + hours[k] % 10) * 60 + mins[k] : t, food: foods[k % foods.length] };
+    if (l.mode === "jump") return { from: t, jumps: jumps[k], t: t + jumps[k].reduce((a, b) => a + b), place: places[k % places.length] };
+    if (l.mode === "nap") {
+      const add = any(l.spans.filter((s) => (!l.inside || mins[k] + s <= 60) && (!l.over || mins[k] + s > 60)));
+      return { from: t, add, t: t + add, spans: shuffle([add, ...shuffle(l.near.flatMap((n) => [add + n, add - n]).filter((s) => s > 0)).slice(0, l.picks - 1)]) };
+    }
+    if (l.mode === "digital") {   // the best trap: the two hands mixed up
+      const mixed = mod(Math.round(mins[k] / 5), 12) * 60 + mod(hours[k], 12) * 5, close = l.mins.length > 2 ? [t + 5, t - 5, t + 10, t - 10, t + 60, t - 60] : [t + 30, t - 30, t + 60, t - 60];
+      const wrong = [...(l.mins.length > 2 ? [mixed] : []), ...shuffle(close)].map((v) => mod(v, 720)).filter((v, i, all) => !same(v, t) && all.indexOf(v) === i);
+      return { t, picks: shuffle([t, ...wrong.slice(0, l.picks - 1)]) };
+    }
     if (l.mode === "train") return { t, cargo: cargo[k] };
     if (l.mode === "late") { const add = any(l.add); return { from: t, add, t: t + add, cargo: cargo[k] }; }
     if (l.mode === "order") {   // from one o'clock to before midnight
@@ -270,6 +328,9 @@ const WEAR = {
   mill: [tr("Windmill", "Molinillo"), `<path d="M34 28 Q34 12 60 12 Q86 12 86 28Z" fill="#ff8a5c"/><path d="M60 12 V-2" stroke-width="4"/><path d="M60 -4 Q46 -16 40 -4 Q48 2 60 -4 Q74 -16 80 -4 Q72 2 60 -4Z" fill="#ffd23f"/><circle cx="60" cy="-4" r="3" fill="#fff"/>`],
   glasses: [tr("Glasses", "Gafas"), `<g fill="#d6336c"><path d="M42 30 l6 13 14 1 -10 9 3 14 -13 -7 -13 7 3 -14 -10 -9 14 -1Z M78 30 l6 13 14 1 -10 9 3 14 -13 -7 -13 7 3 -14 -10 -9 14 -1Z"/></g><circle cx="42" cy="51" r="9" fill="#fff"/><circle cx="78" cy="51" r="9" fill="#fff"/><circle cx="43" cy="52" r="5" fill="${INK}"/><circle cx="77" cy="52" r="5" fill="${INK}"/>`],
   crown: [tr("Moon crown", "Corona de luna"), `<path d="M32 29 L28 8 L44 17 L60 0 L76 17 L92 8 L88 29Z" fill="#ffd23f"/><path d="M66 12 a8 8 0 1 0 0 12 a6.5 6.5 0 1 1 0 -12Z" fill="#fff" stroke-width="1.5"/>`],
+  chef: [tr("Chef hat", "Gorro de chef"), `<path d="M36 28 V16 Q20 14 26 0 Q34 -10 44 -5 Q54 -18 72 -8 Q94 -10 94 4 Q94 14 84 16 V28Z" fill="#fff"/><path d="M34 22 H86 V31 H34Z" fill="#ffd9cf"/><path d="M50 14 V4 M62 14 V2 M74 14 V4" fill="none"/>`],
+  mask: [tr("Sleep mask", "Antifaz"), `<path d="M14 26 Q60 14 106 26" fill="none" stroke="#2467c9" stroke-width="6"/><path d="M26 14 Q60 2 94 14 Q98 32 80 34 Q66 34 60 26 Q54 34 40 34 Q22 32 26 14Z" fill="#5b8def"/><path d="M36 20 q6 6 12 0 M72 20 q6 6 12 0" fill="none" stroke="#fff" stroke-width="3"/>`],
+  dino: [tr("Dino hat", "Gorro de dino"), `<path d="M26 30 Q24 2 60 0 Q96 2 94 30Z" fill="#6cc24a"/><path d="M38 6 L40 -10 L52 1 L60 -16 L68 1 L80 -10 L82 6" fill="#ff8c2e"/><circle cx="44" cy="15" r="5" fill="#fff"/><circle cx="76" cy="15" r="5" fill="#fff"/><circle cx="44" cy="15" r="2" fill="${INK}"/><circle cx="76" cy="15" r="2" fill="${INK}"/><path d="M30 28 l5 6 5 -6 M44 28 l5 6 5 -6 M66 28 l5 6 5 -6 M80 28 l5 6 5 -6" fill="#fff" stroke-width="1.5"/>`],
 };
 function eyes(face, lid) {
   const one = (x) => {
@@ -323,6 +384,22 @@ const ACTS = {
   bed: { hours: [22], say: tr("Time for bed!", "¡Hora de dormir!"), fun: tr("Good night, Pillow!", "¡Buenas noches, Siesta!"), at: [86, 172, 1.9], move: "snore", face: "asleep",
     art: outline(`<path d="M8 90 V34 M92 90 V46" stroke="#8a5a34" stroke-width="7"/><path d="M8 50 H92 V80 H8Z" fill="#5b6ee1"/><path d="M8 50 H92 V60 H8Z" fill="#fff"/><g fill="#ffd23f" stroke="none"><circle cx="24" cy="70" r="3.5"/><circle cx="42" cy="70" r="3.5"/><circle cx="60" cy="70" r="3.5"/><circle cx="78" cy="70" r="3.5"/></g>`, 1.8) },
 };
+/* What the robot oven makes. "es" is the name with its article and "ready", which must match it. */
+const FOODS = {
+  pizza: { en: "pizza", es: "La pizza está lista", fun: tr("Ping! The pizza has a face!", "¡Ping! ¡La pizza tiene cara!"), art: outline(`<circle cx="50" cy="50" r="42" fill="#d99a4e"/><circle cx="50" cy="50" r="34" fill="#ffd35c"/><circle cx="36" cy="40" r="8" fill="#e2473f"/><circle cx="64" cy="40" r="8" fill="#e2473f"/><path d="M32 60 Q50 80 68 60" fill="none" stroke="#e2473f" stroke-width="6"/>`) },
+  popcorn: { en: "popcorn", es: "Las palomitas están listas", fun: tr("Pop, pop! Popcorn on the owl!", "¡Pop, pop! ¡Palomitas por todas partes!"), art: outline(`<g fill="#fff6d0"><circle cx="24" cy="30" r="12"/><circle cx="44" cy="20" r="13"/><circle cx="66" cy="22" r="13"/><circle cx="80" cy="34" r="11"/><circle cx="10" cy="8" r="7"/><circle cx="92" cy="6" r="7"/></g><path d="M14 38 H86 L76 94 H24Z" fill="#fff"/><path d="M30 38 H42 L44 94 H35Z M58 38 H70 L65 94 H56Z" fill="#e2473f"/>`) },
+  cookie: { en: "giant cookie", es: "La galleta gigante está lista", fun: tr("Ping! It is bigger than Pillow!", "¡Ping! ¡Es más grande que Siesta!"), art: outline(`<path d="M50 6 A44 44 0 1 0 94 52 Q82 52 80 42 Q68 42 68 30 Q54 26 50 6Z" fill="#d9a05a"/><g fill="#6b3f22"><circle cx="34" cy="40" r="6"/><circle cx="54" cy="56" r="6"/><circle cx="34" cy="70" r="5"/><circle cx="66" cy="76" r="5"/></g>`) },
+  egg: { en: "square egg", es: "El huevo cuadrado está listo", fun: tr("Crack! Who made a square egg?", "¡Crac! ¿Quién ha hecho un huevo cuadrado?"), art: outline(`<path d="M16 22 Q50 8 82 18 Q94 50 84 82 Q50 94 18 84 Q6 50 16 22Z" fill="#fff"/><rect x="34" y="34" width="32" height="32" rx="6" fill="#ffc933"/>`) },
+  pie: { en: "sock pie", es: "El pastel de calcetín está listo", fun: tr("Oops! There is a sock in the pie!", "¡Uy! ¡Hay un calcetín en el pastel!"), art: outline(`<path d="M52 44 V16 H72 V30 Q72 40 62 44Z" fill="#5b8def"/><path d="M52 22 H72" stroke="#fff" stroke-width="4"/><path d="M8 54 Q12 38 50 38 Q88 38 92 54Z" fill="#e0a45c"/><path d="M4 54 H96 L84 84 H16Z" fill="#c2714a"/><path d="M28 46 l6 6 M46 44 l4 7 M72 46 l-5 6" fill="none"/>`) },
+};
+/* Where the time machine lands. */
+const PLACES = {
+  dino: { fun: tr("Hello, dinosaur! It has bad breath!", "¡Hola, dinosaurio! ¡Qué mal aliento!"), sky: ["#bfe8a8", "#6fae5a"], art: outline(`<path d="M6 82 Q18 58 34 56 Q38 40 52 40 V20 Q54 8 70 8 H88 Q96 12 94 26 H74 V32 H90 V38 H72 Q76 66 60 78 V92 H48 V80 H38 V92 H26 V78 Q16 84 6 82Z" fill="#4fae5a"/><path d="M52 40 L42 34 L50 28 L42 20 L53 16" fill="#ff8c2e"/><circle cx="70" cy="17" r="4" fill="#fff"/><circle cx="71" cy="17" r="1.5" fill="${INK}"/><path d="M76 26 l3 5 3 -5 M84 26 l3 5 3 -5" fill="#fff" stroke-width="1.5"/>`) },
+  pirate: { fun: tr("Arrr! The pirates are in pajamas!", "¡Arrr! ¡Los piratas están en pijama!"), sky: ["#9adcf0", "#2f86c4"], art: outline(`<path d="M50 60 V6" stroke-width="5"/><path d="M50 10 H84 L76 30 L84 48 H50Z" fill="${INK}"/><circle cx="66" cy="26" r="8" fill="#fff"/><path d="M58 40 L74 36 M58 36 L74 40" stroke="#fff" stroke-width="3"/><circle cx="63" cy="25" r="2" fill="${INK}"/><circle cx="69" cy="25" r="2" fill="${INK}"/><path d="M4 56 H96 L82 86 H20Z" fill="#a8703f"/><path d="M4 56 H96" stroke="#ffd23f" stroke-width="5"/><g fill="#ffe680"><circle cx="34" cy="70" r="5"/><circle cx="52" cy="70" r="5"/><circle cx="70" cy="70" r="5"/></g><path d="M0 90 q8 -8 17 0 t17 0 t17 0 t17 0 t17 0 t15 0" fill="none" stroke="#fff" stroke-width="5"/>`) },
+  castle: { fun: tr("Shh! The king is asleep on his horse!", "¡Chis! ¡El rey duerme en su caballo!"), sky: ["#ffd9a0", "#8fbf6a"], art: outline(`<path d="M8 92 V34 H16 V42 H24 V34 H32 V56 H40 V48 H48 V56 H54 V48 H62 V56 H68 V34 H76 V42 H84 V34 H92 V92Z" fill="#b9bfd0"/><path d="M40 92 V76 Q50 62 60 76 V92Z" fill="#7a4e30"/><path d="M20 34 V12 M80 34 V12"/><path d="M20 12 L38 18 L20 25Z M80 12 L98 18 L80 25Z" fill="#e2473f"/><path d="M16 56 h8 v12 h-8Z M76 56 h8 v12 h-8Z" fill="${INK}"/>`) },
+  mummy: { fun: tr("A mummy! It only wants a hug!", "¡Una momia! ¡Solo quiere un abrazo!"), sky: ["#ffe08a", "#e0b35a"], art: outline(`<path d="M2 90 L36 22 L70 90Z" fill="#e8b84a"/><path d="M14 66 H58 M25 44 H47" fill="none"/><path d="M62 92 V50 Q62 28 78 28 Q94 28 94 50 V92Z" fill="#fff"/><path d="M62 40 H94 M62 62 L94 56 M62 74 L94 70 M62 86 L94 82" fill="none" stroke="#a9a3bd"/><path d="M62 60 L46 54 M94 60 L99 48" stroke="#fff" stroke-width="7"/><circle cx="73" cy="49" r="4" fill="#ffd23f"/><circle cx="85" cy="49" r="4" fill="#ffd23f"/>`) },
+  future: { fun: tr("The future! Here the socks can fly!", "¡El futuro! ¡Aquí los calcetines vuelan!"), sky: ["#5a4fb8", "#e58ad0"], art: outline(`<path d="M10 92 V50 Q18 38 26 50 V92Z M40 92 V60 H56 V92Z M72 92 V44 L82 32 L92 44 V92Z" fill="#7fd6f0"/><path d="M18 40 V28 M82 32 V20" /><path d="M14 62 h8 M14 74 h8 M44 70 h8 M44 80 h8 M78 56 h8 M78 68 h8" stroke="#fff" stroke-width="4"/><path d="M38 8 H52 V24 L62 30 Q64 38 54 38 H46 Q38 36 38 30Z" fill="#ff7a59"/><path d="M38 20 Q24 8 22 20 Q26 30 38 28Z M52 14 Q66 2 68 14 Q64 24 53 22Z" fill="#fff"/>`) },
+};
 /* What the trains carry: 60 x 60 each. */
 const CARGO = {
   sock: `<path d="M20 6 H40 V32 L54 42 Q58 54 44 54 H30 Q20 52 20 40Z" fill="#ff7a59"/><path d="M20 14 H40 M20 22 H40" stroke="#fff" stroke-width="4"/>`,
@@ -342,6 +419,11 @@ function train(cargo) {
 }
 const BUS_COLORS = ["#ff7a59", "#46a578", "#5b8def"];
 const bus = (color, text) => `<svg class="bus" viewBox="0 0 300 108" aria-hidden="true">${outline(`<path d="M8 90 V26 Q8 6 28 6 H262 Q288 8 292 56 V90Z" fill="${color}"/><path d="M252 18 H266 Q280 22 282 52 H252Z" fill="#dff4ff"/><circle cx="264" cy="40" r="11" fill="#c79a6b"/><circle cx="261" cy="38" r="2" fill="${INK}"/><circle cx="270" cy="38" r="2" fill="${INK}"/><rect x="18" y="20" width="224" height="46" rx="10" fill="#fff"/><path d="M8 78 H292" fill="none" stroke="#fff" stroke-width="4"/><circle cx="66" cy="90" r="15" fill="${INK}"/><circle cx="234" cy="90" r="15" fill="${INK}"/><circle cx="66" cy="90" r="5" fill="#fff"/><circle cx="234" cy="90" r="5" fill="#fff"/>`)}<text x="130" y="51" text-anchor="middle" font-size="25" font-weight="bold" fill="${INK}">${text}</text></svg>`;
+
+const OVEN_COLORS = ["#e8607a", "#e59a2c", "#3f9fb5"];
+const ovenArt = (color, text) => `${outline(`<path d="M34 100 v6 M266 100 v6" stroke-width="8"/><rect x="6" y="6" width="288" height="95" rx="16" fill="${color}"/><rect x="20" y="20" width="104" height="66" rx="10" fill="#fff3b8"/><circle cx="54" cy="46" r="6" fill="${INK}"/><circle cx="90" cy="46" r="6" fill="${INK}"/><path d="M54 62 Q72 76 90 62" fill="none" stroke-width="4"/><rect x="136" y="24" width="144" height="58" rx="10" fill="#14251d"/>`)}<text x="208" y="67" text-anchor="middle" font-size="42" font-weight="bold" font-family="Courier New, monospace" fill="#7dffab">${text}</text>`;
+const oven = (color, text) => `<svg class="bus" viewBox="0 0 300 108" aria-hidden="true">${ovenArt(color, text)}</svg>`;
+const time = (text) => `<span class="led">${text}</span>`;
 
 /* ---------- the clock: 200 x 200, the middle is 0 0 ---------- */
 const HANDS = {
@@ -408,6 +490,31 @@ const CHAPTERS = [
       notes: [9, _, 12, _, 16, _, 12, _, 21, _, 16, _, 12, _, 16, _, 17, _, 12, _, 9, _, 12, _, 14, _, 11, _, 7, _, 11, _,
         16, _, _, 16, 12, _, 9, _, 17, _, _, 17, 14, _, 9, _, 19, _, 14, _, 11, _, 14, _, 9, _, 16, _, 9, _, _, _],
       bass: [9, 9, 5, 7, 9, 2, 7, 9] },
+  },
+  {
+    name: tr("Robot Kitchen", "La cocina robot"), body: "kitchen", prize: "chef", clocks: [225],
+    mark: outline(`<rect x="6" y="14" width="88" height="70" rx="10" fill="#e8607a"/><rect x="14" y="24" width="46" height="50" rx="6" fill="#fff3b8"/><circle cx="29" cy="44" r="4" fill="${INK}"/><circle cx="46" cy="44" r="4" fill="${INK}"/><path d="M28 56 Q37 66 47 56" fill="none"/><rect x="66" y="26" width="22" height="16" rx="3" fill="#14251d"/><circle cx="77" cy="60" r="7" fill="#fff"/>`),
+    story: tr("Pillow has a robot oven. It shows the time with numbers. First the hour, then the minutes. 3:45 is quarter to four.", "Siesta tiene un horno robot. Muestra la hora con números. Primero la hora, luego los minutos. Las 3:45 son las cuatro menos cuarto."),
+    tune: { beat: 0.17, bar: 8, volume: 0.26, voice: "wood", minor: [9, 4], low: [0, 4], chord: [2, 3, 6],
+      notes: [7, _, 11, _, 14, 11, 7, _, 16, _, 11, _, 7, _, 11, _, 12, _, 16, 12, _, 7, 16, _, 14, _, 18, _, 14, _, 9, _,
+        19, _, 14, 11, _, 14, 19, _, 16, _, 12, 9, _, 12, 16, _, 18, _, 14, 9, _, 6, 9, _, 7, _, 11, 14, 19, _, _, _],
+      bass: [7, 4, 0, 2, 7, 9, 2, 7] },
+  },
+  {
+    name: tr("Long, Long Naps", "La siesta larga"), body: "naps", prize: "mask", mark: ACTS.nap.art, clocks: [180, 210],
+    story: tr("Pillow sleeps a lot! One clock shows when Pillow falls asleep. The other clock shows when Pillow wakes up. How long is the nap? Here it is 30 minutes.", "¡Siesta duerme mucho! Un reloj dice cuándo se duerme. El otro reloj dice cuándo se despierta. ¿Cuánto dura la siesta? Aquí son 30 minutos."),
+    tune: { beat: 0.27, bar: 6, volume: 0.24, voice: "box", minor: [2, 7], low: [0], chord: [2, 4],
+      notes: [9, _, 5, 0, _, 5, 10, _, 14, 17, _, 14, 14, _, 10, 7, _, 10, 12, _, 16, 7, _, _,
+        17, _, 12, 9, _, 12, 14, _, 9, 5, _, 9, 16, _, 12, 7, _, 4, 5, _, 9, 5, _, _],
+      bass: [5, 10, 7, 0, 5, 2, 0, 5] },
+  },
+  {
+    name: tr("Time Machine", "La máquina del tiempo"), body: "machine", prize: "dino", mark: PLACES.dino.art, clocks: [230, 205],
+    story: tr("Pillow made a time machine! It can go back, and it can go to the future. Go back 25 minutes from ten to four, and it is twenty-five past three.", "¡Siesta ha hecho una máquina del tiempo! Puede ir atrás y puede ir al futuro. Si son las cuatro menos diez y vuelves 25 minutos atrás, son las tres y veinticinco."),
+    tune: { beat: 0.15, bar: 8, volume: 0.2, voice: "horn", minor: [2, 7], low: [0, 3, 6], chord: [2, 5],
+      notes: [2, _, 9, 14, _, 9, 5, _, 10, _, 14, 17, _, 14, 10, _, 7, _, 10, 14, _, 10, 19, _, 9, _, 13, 16, _, 13, 9, _,
+        14, _, 17, 21, _, 17, 14, _, 12, _, 9, 5, _, 9, 17, _, 13, _, 16, 21, _, 16, 13, _, 14, _, 9, 5, 2, _, _, _],
+      bass: [2, 10, 7, 9, 2, 5, 9, 2] },
   },
 ];
 /* end of chapters */
@@ -644,7 +751,7 @@ function home() {
     <h1>${tr("Wake Up, Pillow!", "¡Despierta, Siesta!")}</h1>
     <div class="table"><div>${picture(owl(), 230)}<br><button id="go">${tr("▶ Play", "▶ Jugar")}</button></div><div><h2>${tr("Pick a color and a hat.", "Elige un color y un gorro.")}</h2>
     <div class="row">${Object.entries(COLORS).map(([id, [name]]) => choice("color", id, name, picture(owl("sleepy", id, "none")), true)).join("")}</div>
-    <div class="row" style="margin-top:8px">${Object.entries(WEAR).map(([id, [name]]) => choice("wear", id, name, picture(owl("sleepy", save.color, id)), mine.includes(id))).join("")}</div></div></div></div>`);
+    <div class="row hats">${Object.entries(WEAR).map(([id, [name]]) => choice("wear", id, name, picture(owl("sleepy", save.color, id)), mine.includes(id))).join("")}</div></div></div></div>`);
   for (const kind of ["color", "wear"]) for (const b of app.querySelectorAll(`[data-${kind}]`)) {
     b.classList.toggle("on", b.dataset[kind] === save[kind]);
     b.addEventListener("click", () => {
@@ -658,7 +765,7 @@ function home() {
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
+  show("map", `<div class="panel wide"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${icon(c.mark)}${ch + 1}. ${c.name}</h2><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
       `<button class="level" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<br><small>${save.best.includes(levelId(i)) ? "🏆" : save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div>
       <p>${chapterDone(save, ch) ? tr(`You have a prize: ${WEAR[c.prize][0]}!`, `Tienes un premio: ${WEAR[c.prize][0]}.`) : tr("Finish all 4 to win a prize.", "Termina los 4 para ganar un premio.")}</p></div>`).join("")}</div></div>`);
@@ -672,7 +779,7 @@ function begin(i) {
   chapterNow = LEVELS[i].ch;
   playMusic();
   if (i % LEVEL_COUNT) return play(i);
-  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row">${picture(owl("asleep"), 210)}${c.clocks.map((t) => `<div style="width:200px">${clock(t, { guide })}<b style="font-size:21px">${words(t)}</b></div>`).join("")}</div>
+  show("story", `<div class="panel"><h1>${c.name}</h1><div class="row">${picture(owl("asleep"), 210)}${c.clocks.map((t) => `<div style="width:200px">${clock(t, { guide })}<b style="font-size:21px">${words(t)}${c.body === "kitchen" ? `<br>${time(digits(t))}` : ""}</b></div>`).join("")}</div>
     <p>${c.story}</p><button id="go">${tr("▶ Start", "▶ Empezar")}</button></div>`);
   on("go", () => play(i));
   $("go").focus();
@@ -712,6 +819,7 @@ function sky(t) {
 const GROUND = {
   0: outline(`<path d="M-10 -10 H52 Q40 120 62 330 H-10Z" fill="#9a6a45"/><path d="M12 40 q8 40 0 80 M30 150 q8 50 2 100" fill="none" stroke="#7a4e30"/><path d="M40 268 Q200 246 372 262 V292 Q200 284 40 306Z" fill="#9a6a45"/><g fill="#6bb85a"><path d="M-12 60 Q10 30 40 44 Q80 20 92 -12 H-12Z"/><ellipse cx="338" cy="292" rx="24" ry="12"/><ellipse cx="300" cy="304" rx="20" ry="11"/></g>`),
   2: outline(`<path d="M-10 290 Q90 246 200 262 Q300 272 372 250 V340 H-10Z" fill="#83c765"/><path d="M44 262 L36 196 H60 L56 262Z" fill="#fff"/><g fill="#ff8a5c" transform="translate(48 196) rotate(20)"><path d="M0 0 L-8 -50 H8Z M0 0 L-8 50 H8Z M0 0 L-50 -8 V8Z M0 0 L50 -8 V8Z"/><circle r="6" fill="#ffd23f"/></g><path d="M286 292 v-14 M320 300 v-14" stroke="#3f8f45" stroke-width="4"/><circle cx="286" cy="274" r="7" fill="#ff7fa8"/><circle cx="320" cy="282" r="7" fill="#fff"/>`),
+  5: outline(`<path d="M-10 -10 H372 V270 H-10Z" fill="#fff0dc"/><path d="M-10 60 H372 M-10 130 H372 M-10 200 H372 M50 -10 V270 M130 -10 V270 M210 -10 V270 M290 -10 V270" stroke="#f3cfb4" fill="none"/><path d="M-10 262 H372 V340 H-10Z" fill="#c2714a"/><path d="M-10 262 H372 V278 H-10Z" fill="#8a4a2c"/>`),
   4: outline(`<path d="M-4 318 H364" stroke="#c9b6e8" stroke-width="7"/><path d="M-10 196 H372 V212 H-10Z" fill="#8a7bb8"/><path d="M96 196 V168 H264 V196 M96 168 H264" fill="#b3794a" stroke-width="3"/><path d="M322 196 V74" stroke-width="7"/><path d="M302 74 L310 44 H334 L342 74Z" fill="#fff3b8"/>`),
 };
 const zzz = '<g fill="#fff" stroke="#2e2547" stroke-width="1.5" font-weight="bold" font-family="Trebuchet MS, Arial, sans-serif"><text x="236" y="150" font-size="26">z</text><text x="256" y="126" font-size="34">z</text><text x="282" y="98" font-size="44">Z</text></g>';
@@ -724,6 +832,19 @@ function drawScene(right) {
     const dream = `<g><circle cx="222" cy="142" r="6" fill="#fff"/><circle cx="238" cy="124" r="9" fill="#fff"/><ellipse cx="288" cy="72" rx="62" ry="50" fill="#fff"/>${place(252, 36, 0.72, a.art)}</g>`;
     body = place(112, 142, 1.12, owl(right ? a.face || "awake" : "asleep"), right ? a.move : "snore");
     more = right ? place(...a.at, a.art, a.move === "fly" ? "fly" : "") : dream;
+  } else if (r.food) {   // the oven, and what comes out of it
+    const f = FOODS[r.food];
+    body = place(20, 128, 1.12, owl(right ? "awake" : "asleep"), right ? "hop" : "snore");
+    more = `<g transform="translate(166 157) scale(.63 1.02)">${ovenArt(OVEN_COLORS[g.k % 3], g.l.day ? digits24(r.t) : digits(r.t))}</g>${right ? place(196, 24, 1.3, f.art, "hop") : place(214, 56, 0.9, zzz.replace("<g ", '<g transform="translate(-230 -70)" '))}`;
+  } else if (r.place) {   // first the inside of the time machine, then the place where it lands
+    const where = PLACES[r.place];
+    const capsule = outline(`<circle cx="60" cy="62" r="84" fill="#dff4ff" fill-opacity=".45" stroke-width="5"/><path d="M-20 118 H140 L126 156 H-6Z" fill="#e59a2c"/><circle cx="24" cy="137" r="8" fill="#e2473f"/><circle cx="60" cy="137" r="8" fill="#ffd23f"/><circle cx="96" cy="137" r="8" fill="#46a578"/>`);
+    body = right ? place(30, 190, 0.85, owl("awake"), "hop") : place(116, 92, 1.08, owl("asleep") + capsule, "snore");
+    more = right ? place(138, 72, 2.1, where.art) : "";
+    const back = right ? `<rect width="360" height="330" fill="${where.sky[0]}"/><path d="M0 250 Q180 220 360 254 V330 H0Z" fill="${where.sky[1]}"/>`
+      : `<rect width="360" height="330" fill="#3b2a78"/><g fill="none" stroke-width="13" stroke-linecap="round" opacity=".75">${[40, 80, 120, 160, 200].map((q, n) => `<circle cx="180" cy="165" r="${q}" stroke="${["#ff7fa8", "#ffd23f", "#7fd6f0", "#8fdcb4", "#b79cf0"][n]}" stroke-dasharray="${q * 2.2} ${q * 1.1}" transform="rotate(${n * 67} 180 165)"/>`).join("")}</g>`;
+    $("scene").innerHTML = `<svg viewBox="0 0 360 330" aria-hidden="true">${back}${more}${body}</svg>`;
+    return;
   } else {
     body = place(130, 78, 0.95, owl(right ? "awake" : "asleep"), right ? "hop" : "snore");
     more = right ? place(8, 160, 1, train(r.cargo), "arrive") : zzz.replace("<g ", '<g transform="translate(10 -50)" ');
@@ -733,7 +854,7 @@ function drawScene(right) {
 }
 
 /* ---------- playing ---------- */
-const KIND = { set: "hands", train: "hands", late: "hands", bus: "pick", clock: "pick", order: "order" };
+const KIND = { set: "hands", train: "hands", late: "hands", cook: "hands", jump: "hands", bus: "pick", clock: "pick", digital: "pick", nap: "nap", order: "order" };
 const turnArrow = (way) => `<svg viewBox="0 0 60 50" width="66" height="55" aria-hidden="true"><g ${way < 0 ? 'transform="translate(60 0) scale(-1 1)"' : ""}><path d="M10 40 A21 21 0 1 1 48 32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M36 28 H60 L47 46Z" fill="#fff"/></g></svg>`;
 const first = (text) => text[0].toUpperCase() + text.slice(1);
 
@@ -752,7 +873,7 @@ function nextRound() {
   timers.forEach(clearTimeout); timers = [];
   g.round = g.rounds[g.k]; g.state = "play"; g.wrong = 0; g.lit = 0;
   $("count").textContent = tr(`${g.k + 1} of ${g.rounds.length}`, `${g.k + 1} de ${g.rounds.length}`);
-  ({ hands: handsRound, pick: pickRound, order: orderRound })[g.kind]();
+  ({ hands: handsRound, pick: pickRound, nap: napRound, order: orderRound })[g.kind]();
   tell(`${g.k === 0 && g.l.say ? `${g.l.say} ` : ""}${g.ask}`);
 }
 /* Says a line and also writes it above the game, for when the subtitles are off. */
@@ -771,18 +892,31 @@ function win(text) {
 function oops() { game.clean = false; game.wrong++; chime([330, 262], 0.1); }
 
 /* ---------- moving the hands ---------- */
+/* What the player must do, what is written on the sign, and what happens when the clock is right. */
+const jumpWords = (m) => (m < 0 ? tr(`go back ${long(-m)}`, `vuelve ${long(-m)} atrás`) : tr(`go forward ${long(m)}`, `avanza ${long(m)}`));
+function task(l, r) {
+  if (r.food) { const n = l.day ? digits24(r.t) : digits(r.t); return tr(`The ${FOODS[r.food].en} is ready at ${n}. Set the clock.`, `${FOODS[r.food].es} ${atNumbers(n)}. Pon el reloj.`); }
+  if (r.jumps) return `${tr(`It is ${words(r.from)}.`, `${itIs(r.from)}.`)} ${r.jumps.map((m, k) => `${tr("", k ? "" : "¡")}${k ? `${tr("Then", "Luego")} ${jumpWords(m)}` : first(jumpWords(m))}${k ? "." : "!"}`).join(" ")}`;
+  if (l.mode === "late") return tr(`It is ${words(r.from)}. The ${r.cargo} train comes in ${r.add} minutes. Set the clock.`, `${itIs(r.from)}. El tren de ${CARGO_ES[r.cargo]} llega en ${r.add} minutos. Pon el reloj.`);
+  return tr(`The ${r.cargo} train comes at ${words(r.t)}.`, `El tren de ${CARGO_ES[r.cargo]} llega ${toHour(r.t)}.`);
+}
+function signOf(l, r) {
+  if (r.food) return time(l.day ? digits24(r.t) : digits(r.t));
+  if (r.jumps) return `${words(r.from)}<br>${r.jumps.map((m) => `<span style="white-space:nowrap${r.jumps[1] ? ";font-size:22px" : ""}">${m < 0 ? "−" : "+"} ${long(Math.abs(m))}</span>`).join(" ")}`;
+  return l.mode === "late" ? `${words(r.from)}<br>${tr(`+ ${r.add} minutes`, `+ ${r.add} minutos`)}` : words(r.t);
+}
+const funOf = (r) => (r.act ? ACTS[r.act].fun : r.food ? FOODS[r.food].fun : r.place ? PLACES[r.place].fun : tr(`Here comes the ${r.cargo} train!`, `¡Aquí llega el tren de ${CARGO_ES[r.cargo]}!`));
 function handsRound() {
   const g = game, { l, round: r } = g, two = l.step < 60;
   const turn = (hand) => `<div class="turn ${hand}">${tr(`${first(hand)} hand`, `Aguja ${HAND[hand]}`)}<div>${[-1, 1].map((w) => `<button data-turn="${hand}" data-way="${w}" aria-label="${tr(`${hand} hand ${w > 0 ? "forward" : "back"}`, `aguja ${HAND[hand]} ${w > 0 ? "hacia delante" : "hacia atrás"}`)}">${turnArrow(w)}</button>`).join("")}</div></div>`;
   /* The clock starts at the last time. On the hill the wind turns it, and for a late train it shows the time now. */
   let start = g.time;
-  if (l.mode === "late") start = r.from;
+  if (r.from !== undefined) start = r.from;
   else if (l.ch === 2 || start === null || same(start, r.t)) start = r.t - 60 * any([1, 2, 3]) + (two ? any([0, 1]) * l.step : 0);
   const teach = g.k === 0 && l.say;   // the first line of these levels is long enough
   g.ask = r.act ? tr(`${teach ? "" : `${ACTS[r.act].say} `}Set the clock to ${words(r.t)}.`, `${teach ? "" : `${ACTS[r.act].say} `}Pon el reloj ${toHour(r.t)}.`)
-    : l.mode === "late" ? tr(`It is ${words(r.from)}. The ${r.cargo} train comes in ${r.add} minutes. Set the clock.`, `${itIs(r.from)}. El tren de ${CARGO_ES[r.cargo]} llega en ${r.add} minutos. Pon el reloj.`)
-      : tr(`The ${r.cargo} train comes at ${words(r.t)}.`, `El tren de ${CARGO_ES[r.cargo]} llega ${toHour(r.t)}.`);
-  $("field").innerHTML = `<div class="table"><div class="sky"><div id="scene"></div><div class="sign" id="sign">${l.mode === "late" ? `${words(r.from)}<br>${tr(`+ ${r.add} minutes`, `+ ${r.add} minutos`)}` : words(r.t)}</div></div>
+    : task(l, r);
+  $("field").innerHTML = `<div class="table"><div class="sky ${r.jumps?.[1] ? "low" : ""}"><div id="scene"></div><div class="sign" id="sign"><div>${signOf(l, r)}</div></div></div>
     <div class="big moves" id="face">${clock(start, l, tr("The clock", "El reloj"))}</div>
     <div class="side" id="under">${turn("short")}${two ? turn("long") : ""}<button id="ring">${tr("🔔 Ring!", "🔔 ¡Ring!")}</button><button class="blue" id="help">${tr("💡 Help", "💡 Ayuda")}</button></div></div>`;
   g.time = start;
@@ -857,13 +991,15 @@ function ring() {
   if (same(g.time, r.t)) {
     unglow();
     $("face").querySelector(".ghost").innerHTML = "";
-    $("sign").innerHTML = `${words(r.t)}<br>${digits(r.t)}`;
-    win(tr(`Yes! It is ${words(r.t)}. ${r.act ? ACTS[r.act].fun : `Here comes the ${r.cargo} train!`}`, `¡Sí! ${itIs(r.t)}. ${r.act ? ACTS[r.act].fun : `¡Aquí llega el tren de ${CARGO_ES[r.cargo]}!`}`));
+    $("sign").innerHTML = `<div>${words(r.t)}<br>${r.food ? (g.l.day ? digits24 : digits)(r.t) : digits(r.t)}</div>`;
+    win(tr(`Yes! It is ${words(r.t)}. ${funOf(r)}`, `¡Sí! ${itIs(r.t)}. ${funOf(r)}`));
     return drawScene(true);
   }
   oops();
   $("scene").classList.remove("shake"); $("scene").getBoundingClientRect(); $("scene").classList.add("shake");
   if (g.wrong >= 2) return handsHelp();
+  if (r.jumps) return tell(`${tr("Not yet!", "¡Todavía no!")} ${task(g.l, r)}`);
+  if (r.food) return tell(`${tr(`Not yet! The clock says ${words(g.time)}.`, `¡Todavía no! En el reloj ${itIs(g.time).toLowerCase()}.`)} ${task(g.l, r)}`);
   tell(tr(`Not yet! The clock says ${words(g.time)}. ${g.l.mode === "late" ? `We want ${r.add} minutes after ${words(r.from)}.` : `We want ${words(r.t)}.`}`, `¡Todavía no! En el reloj ${itIs(g.time).toLowerCase()}. ${g.l.mode === "late" ? `Queremos ${r.add} minutos después de ${words(r.from)}.` : `Queremos ${words(r.t)}.`}`));
 }
 /* Shows a pale hand in the right place, and which button to press. */
@@ -876,37 +1012,72 @@ function handsHelp() {
   g.clean = false;
   $("face").querySelector(".ghost").innerHTML = `<g opacity=".3" transform="rotate(${h.hand === "short" ? r.t / 2 : r.t * 6})">${HANDS[h.hand]}</g>`;
   app.querySelector(`[data-turn="${h.hand}"][data-way="${h.way}"]`).classList.add("glow");
-  tell(where(h.hand, r.t));
+  /* For 15:00, how to get the 3. */
+  const hour = Math.floor(r.t / 60);
+  tell(`${g.l.day && h.hand === "short" ? tr(`${hour} take away 12 is ${hour - 12}. `, `${hour} menos 12 ${hour === 13 ? "es" : "son"} ${hour - 12}. `) : ""}${where(h.hand, r.t)}`);
 }
 
 /* ---------- reading the clock: pick a bus, or pick a clock ---------- */
 function pickRound() {
-  const g = game, { l, round: r } = g, buses = l.mode === "bus";
-  g.ask = buses ? tr("What time is it? Pick the right bus.", "¿Qué hora es? Elige el bus correcto.") : tr(`The bus comes at ${words(r.t)}. Pick the right clock.`, `El bus llega ${toHour(r.t)}. Elige el reloj correcto.`);
+  const g = game, { l, round: r } = g, ovens = l.mode === "digital", buses = l.mode === "bus" || ovens;
+  g.ask = ovens ? tr("What time is it? Pick the right oven.", "¿Qué hora es? Elige el horno correcto.") : buses ? tr("What time is it? Pick the right bus.", "¿Qué hora es? Elige el bus correcto.") : tr(`The bus comes at ${words(r.t)}. Pick the right clock.`, `El bus llega ${toHour(r.t)}. Elige el reloj correcto.`);
   $("field").innerHTML = `<div class="table"><div>${`<div id="owl">${picture(owl("asleep"), 200)}</div>`}<div id="under"><button class="blue" id="help">${tr("💡 Help", "💡 Ayuda")}</button></div></div>
     ${buses ? `<div class="big">${clock(r.t, l)}</div>` : `<div style="width:330px">${bus(BUS_COLORS[g.k % 3], words(r.t))}</div>`}
-    <div class="choices ${buses ? "" : "clocks"}">${r.picks.map((t, n) => `<button class="choice" data-pick="${t}" aria-label="${buses ? words(t) : tr(`Clock ${n + 1}`, `Reloj ${n + 1}`)}">${buses ? bus(BUS_COLORS[n], words(t)) : clock(t, l, tr(`Clock ${n + 1}`, `Reloj ${n + 1}`))}</button>`).join("")}</div></div>`;
+    <div class="choices ${buses ? "" : "clocks"}">${r.picks.map((t, n) => `<button class="choice" data-pick="${t}" aria-label="${ovens ? digits(t) : buses ? words(t) : tr(`Clock ${n + 1}`, `Reloj ${n + 1}`)}">${ovens ? oven(OVEN_COLORS[n], digits(t)) : buses ? bus(BUS_COLORS[n], words(t)) : clock(t, l, tr(`Clock ${n + 1}`, `Reloj ${n + 1}`))}</button>`).join("")}</div></div>`;
   for (const b of app.querySelectorAll("[data-pick]")) b.addEventListener("click", () => pickOne(b));
   on("help", () => {
     if (g.state !== "play") return;
     g.clean = false;
+    if (ovens && g.lit % 2 === 0) { g.lit++; return tell(tr(`The long hand is on ${mod(r.t, 60) / 5 || 12}. That is ${mod(r.t, 60)} minutes.`, `La aguja larga está en el ${mod(r.t, 60) / 5 || 12}. Son ${mod(r.t, 60)} minutos.`)); }
     /* First the long hand, then the short hand. */
     tell(`${g.lit++ % 2 ? tr(`The short hand is ${mod(r.t, 60) ? "after" : "on"} ${mod(Math.floor(r.t / 60), 12) || 12}.`, `La aguja corta está ${mod(r.t, 60) ? "después del" : "en el"} ${mod(Math.floor(r.t / 60), 12) || 12}.`) : mod(r.t, 60) ? tr("Half past: the long hand is on 6.", "Y media: la aguja larga está en el 6.") : tr("O'clock: the long hand is on 12.", "En punto: la aguja larga está en el 12.")}`);
   });
 }
 function pickOne(b) {
-  const g = game, { round: r } = g, t = Number(b.dataset.pick), buses = g.l.mode === "bus";
+  const g = game, { round: r } = g, t = Number(b.dataset.pick), buses = g.l.mode === "bus", ovens = g.l.mode === "digital";
   if (g.state !== "play") return;
   if (same(t, r.t)) {
     b.classList.add("yes");
     if (buses) b.classList.add("away");
     $("owl").innerHTML = `<span class="hop">${picture(owl("awake"), 200)}</span>`;
+    if (ovens) return win(tr(`Yes! ${digits(t)} is ${words(t)}. ${any(["Ping! Dinner!", "Beep! Hot, hot, hot!", "Ping! Who wants soup?"])}`, `¡Sí! ${first(atNumbers(digits(t)).slice(2))}: ${words(t)}. ${any(["¡Ping! ¡A cenar!", "¡Bip! ¡Quema, quema!", "¡Ping! ¿Quién quiere sopa?"])}`));
     return win(tr(`Yes! It is ${words(r.t)}. ${any(["Beep beep!", "Get on the bus, Pillow!", "Bye bye, bus stop!"])}`, `¡Sí! ${itIs(r.t)}. ${any(["¡Piii, piii!", "¡Sube al bus, Siesta!", "¡Adiós, parada!"])}`));
   }
   oops();
   b.disabled = true;
   b.classList.add("no");
+  if (ovens) return tell(tr(`This oven says ${digits(t)}. Try again!`, `En este horno pone ${digits(t)}. ¡Prueba otra vez!`));
   tell(tr(`${buses ? "This bus says" : "This clock says"} ${words(t)}. Try again!`, `${buses ? "En este bus pone" : "En este reloj pone"} ${words(t)}. ¡Prueba otra vez!`));
+}
+
+/* ---------- how long is the nap? ---------- */
+function napRound() {
+  const g = game, { l, round: r } = g, side = (t, name) => `<div class="nap">${name}${clock(t, l, name)}${l.show ? words(t) : ""}</div>`;
+  g.ask = l.show ? tr(`Pillow sleeps from ${words(r.from)} to ${words(r.t)}. How long is the nap?`, `Siesta duerme desde ${words(r.from)} hasta ${words(r.t)}. ¿Cuánto dura la siesta?`) : tr("Look at the two clocks. How long is the nap?", "Mira los dos relojes. ¿Cuánto dura la siesta?");
+  $("field").innerHTML = `<div class="table"><div><div id="owl">${picture(owl("asleep"), 170)}</div><div id="under"><button class="blue" id="help">${tr("💡 Help", "💡 Ayuda")}</button></div></div>
+    ${side(r.from, tr("🌙 Good night!", "🌙 ¡A dormir!"))}${side(r.t, tr("☀️ Wake up!", "☀️ ¡A despertar!"))}
+    <div class="choices">${r.spans.map((s) => `<button class="choice long" data-span="${s}">${long(s)}</button>`).join("")}</div></div>`;
+  for (const b of app.querySelectorAll("[data-span]")) b.addEventListener("click", () => pickSpan(b));
+  on("help", () => { if (g.state === "play") { g.clean = false; showWay(); tell(countIt(r.from, r.add)); } });
+}
+/* Colors the way of the hand on the second clock: the long hand for minutes, the short hand for hours. */
+function showWay() {
+  const r = game.round, by = r.add < 60 ? 6 : 0.5, at = (t) => `${Math.sin(t * by * Math.PI / 180) * 62} ${-Math.cos(t * by * Math.PI / 180) * 62}`;
+  app.querySelectorAll(".nap .ghost")[1].innerHTML = `<path d="M0 0 L${at(r.from)} A62 62 0 ${r.add * by > 180 ? 1 : 0} 1 ${at(r.t)}Z" fill="${r.add < 60 ? "#2467c9" : "#cf3a26"}" opacity=".35"/>`;
+}
+function pickSpan(b) {
+  const g = game, { round: r } = g, s = Number(b.dataset.span);
+  if (g.state !== "play") return;
+  if (s === r.add) {
+    b.classList.add("yes");
+    showWay();
+    $("owl").innerHTML = `<span class="hop">${picture(owl("awake"), 170)}</span>`;
+    return win(tr(`Yes! ${first(long(s))}! ${any(["What a loud snore!", "Pillow dreams of flying pancakes!", "Good morning! Or good night?"])}`, `¡Sí! ¡${first(long(s))}! ${any(["¡Qué ronquido tan fuerte!", "¡Siesta sueña con tortitas voladoras!", "¡Buenos días! ¿O buenas noches?"])}`));
+  }
+  oops();
+  b.disabled = true;
+  b.classList.add("no");
+  tell(`${s > r.add ? tr("That is too long.", "Eso es demasiado.") : tr("The nap is longer.", "La siesta es más larga.")} ${countIt(r.from, r.add)}`);
 }
 
 /* ---------- photos in order ---------- */
