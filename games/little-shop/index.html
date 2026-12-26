@@ -15,6 +15,9 @@
   body.machine { --a: #3b4a7a; --b: #7b86c9; --wall: #e3e8ff; --main: #3c4fa3; }
   body.till { --a: #ffe27a; --b: #ffc48a; --wall: #fff8d9; --main: #8f5a00; }
   body.sleepy { --a: #57407f; --b: #c28bbf; --wall: #f4e6fb; --main: #7a3a94; }
+  body.auction { --a: #a63a50; --b: #f0a58a; --wall: #ffe9e2; --main: #9a2740; }
+  body.party { --a: #8fdcf0; --b: #ffc2e2; --wall: #fff0f8; --main: #b8357e; }
+  body.sale { --a: #d8f07a; --b: #7ed6a5; --wall: #f7fcdc; --main: #4d7a12; }
   .panel { max-width: 1080px; margin: 0 auto; background: #fffdf6; border: 6px solid var(--main); border-radius: 28px; padding: 8px 20px 12px; }
   h1 { font-size: 36px; margin: 0; color: var(--main); }
   h2 { font-size: 24px; margin: 4px 0; }
@@ -34,20 +37,23 @@
   svg { display: block; }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .row, .show { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .pick { color: inherit; background: #fff; border: 5px solid #ecdccb; padding: 4px; margin: 2px; width: 122px; font-size: 17px; }
+  .pick { color: inherit; background: #fff; border: 5px solid #ecdccb; padding: 4px; margin: 2px 0; width: 105px; font-size: 16px; }
   .pick.on { border-color: #ffb400; background: #fff4d0; }
-  .pick svg { width: 84px; margin: 0 auto; }
-  .prizes { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin: 4px auto; padding: 5px; border-radius: 16px; background: #e9cfae; }
-  .prizes span { height: 50px; display: flex; justify-content: center; align-items: center; background: #fff6e8; border-radius: 10px; font-size: 24px; color: #8a6a48; }
-  .prizes svg { height: 44px; width: 44px; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
+  .pick svg { width: 76px; margin: 0 auto; }
+  .prizes { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; margin: 2px auto; padding: 4px; border-radius: 16px; background: #e9cfae; }
+  .prizes span { height: 35px; display: flex; justify-content: center; align-items: center; background: #fff6e8; border-radius: 10px; font-size: 24px; color: #8a6a48; }
+  .prizes svg { height: 33px; width: 33px; }
+  .panel.wide { max-width: 1240px; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; margin: 8px 0; }
   .chapter { border-radius: 20px; padding: 6px 8px; background: var(--wall); border: 3px solid var(--main); --wall: #fff1dc; --main: #b24a16; }
   .chapter.basket { --wall: #effbe6; --main: #2c7a3f; } .chapter.machine { --wall: #e3e8ff; --main: #3c4fa3; }
   .chapter.till { --wall: #fff8d9; --main: #8f5a00; } .chapter.sleepy { --wall: #f4e6fb; --main: #7a3a94; }
-  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; }
-  .chapter h2 svg { width: 54px; height: 54px; }
+  .chapter.auction { --wall: #ffe9e2; --main: #9a2740; } .chapter.party { --wall: #fff0f8; --main: #b8357e; } .chapter.sale { --wall: #f7fcdc; --main: #4d7a12; }
+  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 20px; line-height: 1.1; min-height: 54px; margin: 0; }
+  .chapter h2 svg { width: 50px; height: 50px; flex: none; }
+  .chapter .row { gap: 4px; flex-wrap: nowrap; }
   .chapter p { font-size: 17px; margin: 2px 0; }
-  .level { width: 62px; padding: 5px 0; margin: 3px; line-height: 1.1; background: var(--main); }
+  .level { width: 56px; padding: 5px 0; margin: 3px 0; line-height: 1.1; background: var(--main); }
 
   /* The shop: who talks, the things to buy, the desk where the money goes, and the wallet below. */
   .play { max-width: 1240px; margin: 0 auto; }
@@ -64,6 +70,21 @@
   .thing { color: inherit; font-weight: bold; font-size: 17px; line-height: 1.15; }
   .goods .thing svg { height: clamp(80px, 18dvh, 150px); width: auto; margin: 0 auto; }
   .tag { display: inline-block; margin-top: 3px; padding: 1px 14px; border: 3px solid #2c2540; border-radius: 6px 16px 16px 6px; background: #ffe14d; font-size: 25px; color: #2c2540; }
+  /* Some of the same thing, and the prices of the sale. */
+  .copies { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; max-width: 150px; margin: 0 auto; }
+  .stage:last-child { border-radius: 20px; }
+  .goods .copies svg { height: clamp(52px, 10.5dvh, 70px); margin: 0; }
+  .goods .copies .free { opacity: .55; }
+  .tag s { color: #8a6a48; font-size: 21px; }
+  .offer { display: inline-block; margin: 3px 0 0 6px; padding: 1px 12px; border: 3px solid #2c2540; border-radius: 14px; background: #d6295e; color: #fff; font-size: 24px; transform: rotate(-4deg); }
+  /* The auction: everybody shows how much they pay. */
+  .bidders { display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
+  .bidder { width: 158px; margin: 0; padding: 6px 4px; background: #fffdf6; color: #2c2540; border: 4px solid var(--main); font-size: 17px; line-height: 1.2; }
+  .bidders.four .bidder { width: 148px; }
+  .bidder svg { height: clamp(90px, 20dvh, 138px); width: auto; margin: 0 auto; }
+  .bidder .pile { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px; min-height: 96px; margin-bottom: 4px; padding: 4px; border-radius: 12px; background: #3f8f6b; }
+  .bidder .pile svg { width: calc(var(--w) * 1em); height: auto; font-size: clamp(31px, 5.6dvh, 42px); margin: 0; }
+  .bidder.yes { border-color: #2b8a3e; background: #e0f7dd; }
   .paid { width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 19px; font-weight: bold; }
   .desk { width: min(400px, 34vw); flex: none; }
   .sum { min-height: 42px; line-height: 38px; font-size: 27px; font-weight: bold; }
@@ -165,10 +186,22 @@ const THINGS = {
   jelly: [tr("jelly bell", "campana de gelatina"), `<path d="M44 14 Q44 4 52 4 Q60 4 58 14" fill="none" stroke-width="5"/><path d="M50 14 Q80 16 80 52 Q82 66 92 74 H10 Q20 66 20 52 Q20 16 50 14Z" fill="#ff6fa5"/><path d="M34 28 Q28 38 30 50" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/><circle cx="50" cy="82" r="9" fill="#ffd23a"/><path d="M4 50 q-4 8 0 16 M96 50 q4 8 0 16" fill="none"/>${eye(43, 46)}${eye(62, 46)}${smile(52, 59, 7)}`],
   drum: [tr("egg drum", "tambor huevo"), `<path d="M20 38 L10 8 M80 38 L90 8" stroke-width="5"/><circle cx="10" cy="8" r="6" fill="#ffd23a"/><circle cx="90" cy="8" r="6" fill="#ffd23a"/><path d="M16 40 V78 Q50 98 84 78 V40Z" fill="#d6455d"/><path d="M16 46 L32 84 L50 52 L68 84 L84 46" fill="none" stroke="#ffd23a" stroke-width="4"/><ellipse cx="50" cy="40" rx="34" ry="14" fill="#fff"/><circle cx="50" cy="39" r="9" fill="#ffc933"/>`],
   bootcar: [tr("boot car", "coche bota"), `<path d="M18 14 H46 V46 Q58 50 78 50 Q94 52 94 78 H12Z" fill="#5fb85a"/><path d="M14 8 H50 V20 H14Z" fill="#fff"/><path d="M24 28 H40 V44 H24Z" fill="#bff0ff"/><path d="M54 48 L60 40 M66 50 L72 42" stroke-width="4"/><circle cx="30" cy="82" r="13" fill="#3b3b4a"/><circle cx="30" cy="82" r="5" fill="#fff"/><circle cx="76" cy="82" r="13" fill="#3b3b4a"/><circle cx="76" cy="82" r="5" fill="#fff"/><circle cx="90" cy="62" r="5" fill="#ffe14d"/>`],
+  shellphone: [tr("snail phone", "teléfono caracol"), `<path d="M22 60 Q22 44 36 44 H64 Q78 44 78 60 L88 88 H12Z" fill="#e8433f"/><circle cx="50" cy="66" r="15" fill="#fff"/><path d="M50 67 q-5 0 -4 -5 q2 -5 8 -3 q6 4 2 10 q-6 6 -13 1" fill="none"/><path d="M8 34 Q10 14 50 14 Q90 14 92 34 L88 42 H70 L68 30 H32 L30 42 H12Z" fill="#ff9f5a"/><path d="M36 14 L32 -1 M62 14 L66 -1" stroke-width="4"/>${eye(32, -1, 6)}${eye(66, -1, 6)}`],
+  icerocket: [tr("ice cream rocket", "cohete helado"), `<path d="M30 46 L16 66 L34 66Z M70 46 L84 66 L66 66Z" fill="#3f7fe0"/><path d="M28 40 H72 L56 86 H44Z" fill="#e0a45c"/><path d="M34 44 L58 76 M66 44 L44 76" stroke="#a8713d" stroke-width="2"/><path d="M26 42 Q22 22 38 20 Q42 0 56 4 Q66 8 64 20 Q80 24 74 42 Q64 50 56 42 Q48 52 40 42 Q32 48 26 42Z" fill="#ffb3d1"/><circle cx="50" cy="26" r="9" fill="#bff0ff"/><path d="M44 86 Q40 98 50 103 Q60 98 56 86Z" fill="#ff8c2e"/>`],
+  mushchair: [tr("mushroom chair", "silla seta"), `<path d="M22 64 V94 M78 64 V94" stroke-width="7"/><path d="M18 58 H82 V72 H18Z" fill="#f3d9b5"/><path d="M30 58 V38 H70 V58Z" fill="#fff"/><path d="M8 40 Q10 2 50 2 Q90 2 92 40 Q50 50 8 40Z" fill="#e8433f"/><g fill="#fff"><circle cx="30" cy="24" r="7"/><circle cx="55" cy="14" r="6"/><circle cx="72" cy="29" r="7"/></g>${eye(42, 50, 5)}${eye(58, 50, 5)}`],
+  toasttv: [tr("toast TV", "tele tostada"), `<path d="M50 14 L32 -3 M50 14 L70 -3" stroke-width="4"/><path d="M30 84 L24 95 M70 84 L76 95" stroke-width="6"/><path d="M12 38 Q2 14 28 13 H72 Q98 14 88 38 V86 H12Z" fill="#d99a4e"/><path d="M22 40 Q16 24 32 23 H68 Q84 24 78 40 V76 H22Z" fill="#fff0c9"/><rect x="28" y="34" width="44" height="34" rx="8" fill="#7fd6f0"/>${eye(42, 47, 6)}${eye(58, 47, 6)}${smile(50, 57, 7)}`],
+  carrotpencil: [tr("carrot pencil", "lápiz zanahoria"), `<path d="M70 26 Q74 4 84 6 Q86 14 80 22 Q96 12 97 22 Q94 32 78 32" fill="#5fb85a"/><path d="M62 18 Q80 20 84 40 L36 82 L20 66Z" fill="#ff8c2e"/><path d="M20 66 L36 82 L6 95Z" fill="#f3d9b5"/><path d="M12 82 L19 90 L6 95Z" fill="${INK}"/><path d="M58 32 l10 9 M46 44 l10 9 M34 56 l10 9" stroke="#c9600e"/>`],
+  melonboard: [tr("melon skateboard", "monopatín sandía"), `<path d="M2 40 Q6 30 14 44 H86 Q94 30 98 40 Q96 74 50 76 Q4 74 2 40Z" fill="#3c9a50"/><path d="M14 46 H86 Q82 66 50 67 Q18 66 14 46Z" fill="#ff6b6b"/><path d="M30 53 v4 M43 57 v4 M57 57 v4 M70 53 v4" stroke-width="4"/><circle cx="28" cy="82" r="10" fill="#ffd23a"/><circle cx="72" cy="82" r="10" fill="#ffd23a"/><circle cx="28" cy="82" r="3" fill="#fff"/><circle cx="72" cy="82" r="3" fill="#fff"/>`],
+  catbag: [tr("cat backpack", "mochila gato"), `<path d="M20 44 Q4 60 14 84 M80 44 Q96 60 86 84" fill="none" stroke="#7a3a94" stroke-width="7"/><path d="M22 34 L20 4 L42 18Z M78 34 L80 4 L58 18Z" fill="#a06be0"/><rect x="16" y="16" width="68" height="78" rx="24" fill="#a06be0"/><rect x="27" y="62" width="46" height="25" rx="8" fill="#c9a6f0"/><path d="M27 70 H73"/><circle cx="50" cy="73" r="3" fill="#ffd23a"/>${eye(38, 38)}${eye(62, 38)}<path d="M46 47 H54 L50 52Z" fill="#ff7fa8"/><path d="M10 44 L26 47 M10 56 L26 53 M90 44 L74 47 M90 56 L74 53" stroke-width="2"/>`],
+  picklesub: [tr("pickle submarine", "submarino pepinillo"), `<path d="M46 28 V6 H64 V13 H54 V28" fill="#ffd23a"/><path d="M36 40 V26 H66 V40Z" fill="#3f8f45"/><path d="M88 58 L100 40 V80Z" fill="#ffd23a"/><rect x="4" y="36" width="88" height="46" rx="23" fill="#6dbb4e"/><g fill="#3f8f45" stroke="none"><circle cx="24" cy="46" r="3"/><circle cx="52" cy="43" r="3"/><circle cx="78" cy="48" r="3"/><circle cx="40" cy="76" r="3"/><circle cx="70" cy="75" r="3"/></g><circle cx="28" cy="61" r="9" fill="#bff0ff"/><circle cx="51" cy="61" r="9" fill="#bff0ff"/><circle cx="74" cy="61" r="9" fill="#bff0ff"/>`],
+  donutbike: [tr("donut bike", "bici de dónuts"), `<path d="M24 70 L38 38 H66 L78 70 M38 38 L52 70 L66 38 M24 70 H52" fill="none" stroke="#3f7fe0" stroke-width="5"/><path d="M28 32 H46" stroke-width="7"/><path d="M66 38 L62 22 H76" fill="none" stroke-width="5"/><circle cx="22" cy="72" r="20" fill="#ff7fa8"/><circle cx="22" cy="72" r="7" fill="#fffdf6"/><circle cx="78" cy="72" r="20" fill="#8a5432"/><circle cx="78" cy="72" r="7" fill="#fffdf6"/><path d="M12 62 l4 3 M30 60 l-3 4 M10 78 l5 -1 M33 80 l-4 -2" stroke="#ffd23a" stroke-width="4"/><path d="M68 62 l4 3 M87 60 l-3 4 M66 78 l5 -1 M90 80 l-4 -2" stroke="#fff" stroke-width="4"/>`],
+  nosehorn: [tr("nose trumpet", "trompeta nariz"), `<path d="M8 40 H44 Q58 40 66 22 L90 6 V84 L66 66 Q58 54 44 54 H8Z" fill="#ffd23a"/><path d="M22 54 V72 Q22 80 32 80 H48 Q58 80 58 70 V52" fill="none" stroke-width="5"/><path d="M26 40 V30 M36 40 V30 M46 40 V30" stroke-width="5"/><path d="M76 34 Q100 40 96 56 Q92 64 84 58 Q76 64 72 54Z" fill="#f3b08a"/><circle cx="80" cy="55" r="2.5" fill="${INK}"/><circle cx="90" cy="54" r="2.5" fill="${INK}"/><path d="M2 40 V54" stroke-width="7"/>`],
+  whalebus: [tr("whale bus", "autobús ballena"), `<path d="M40 24 Q34 10 26 10 M40 24 Q42 8 52 6" fill="none" stroke="#4db3e6" stroke-width="5"/><path d="M80 46 Q82 26 96 24 Q92 34 98 42 Q90 50 88 62Z" fill="#3f7fe0"/><path d="M4 56 Q4 26 42 26 Q74 26 92 52 Q92 82 70 84 H20 Q4 82 4 56Z" fill="#5b9bf0"/><path d="M6 66 Q30 76 60 74 Q58 84 46 84 H20 Q8 82 6 66Z" fill="#fff"/><rect x="34" y="38" width="16" height="15" rx="3" fill="#ffe680"/><rect x="55" y="40" width="16" height="15" rx="3" fill="#ffe680"/>${eye(19, 52, 7, -1)}<circle cx="28" cy="87" r="9" fill="#3b3b4a"/><circle cx="68" cy="87" r="9" fill="#3b3b4a"/>`],
+  sausageboat: [tr("hot dog boat", "barco perrito"), `<path d="M50 48 V4" stroke-width="5"/><path d="M54 6 Q82 18 80 42 H54Z" fill="#fff"/><path d="M46 14 Q28 24 26 42 H46Z" fill="#ffd23a"/><path d="M6 56 Q8 46 20 48 H80 Q92 46 94 56Z" fill="#c2502e"/><path d="M2 58 H98 Q92 88 66 88 H34 Q8 88 2 58Z" fill="#e0a45c"/><path d="M12 54 q7 -8 14 0 t14 0 t14 0 t14 0 t14 0" fill="none" stroke="#ffd23a" stroke-width="5"/><path d="M-2 94 q9 -8 17 0 t17 0 t17 0 t17 0 t17 0 t17 0" fill="none" stroke="#3f7fe0" stroke-width="5"/>${eye(40, 70, 5)}${eye(58, 70, 5)}${smile(49, 77, 6)}`],
 };
 const ids = Object.keys(THINGS);
 /* "la taza corredora": the thing with its article, for the Spanish lines. */
-const the = (id) => { const word = THINGS[id][0]; return `${/^gafas/.test(word) ? "las" : /^(taza|lámpara|pelota|tetera|guitarra|sartén|almohada|cometa|planta|caja|campana)/.test(word) ? "la" : "el"} ${word}`; };
+const the = (id) => { const word = THINGS[id][0]; return `${/^gafas/.test(word) ? "las" : /^(taza|lámpara|pelota|tetera|guitarra|sartén|almohada|cometa|planta|caja|campana|silla|tele|mochila|bici|trompeta) /.test(word) ? "la" : "el"} ${word}`; };
 const The = (id) => the(id).replace(/^./, (c) => c.toUpperCase());
 const picture = (id) => drawing("-4 -6 108 108", THINGS[id][1]);
 
@@ -180,6 +213,9 @@ const SHELLS = {
   robot: [tr("Robot", "Robot"), "#a9b6d6", `<g fill="#ffd23a"><circle cx="44" cy="66" r="5"/><circle cx="112" cy="66" r="5"/><circle cx="78" cy="44" r="5"/></g><path d="M44 71 V90 H34 M112 71 V90 H122" fill="none"/>`],
   gold: [tr("Gold", "Oro"), "#ffd23a", `<g stroke="#fff" stroke-width="5" fill="none"><path d="M44 70 Q50 50 68 44 M108 62 l8 -8 M116 76 h9"/></g>`],
   rainbow: [tr("Rainbow", "Arcoíris"), "#8b7bea", `<g fill="none" stroke-width="7"><path d="M36 100 A42 42 0 0 1 120 100" stroke="#ff5c5c"/><path d="M44 100 A34 34 0 0 1 112 100" stroke="#ffd23a"/><path d="M52 100 A26 26 0 0 1 104 100" stroke="#5fd07a"/></g>`],
+  night: [tr("Night", "Noche"), "#3b4a8f", `<path d="M62 44 a15 15 0 1 0 14 20 a12 12 0 1 1 -14 -20Z" fill="#ffe680"/><g fill="#fff" stroke="none"><circle cx="96" cy="48" r="4"/><circle cx="112" cy="70" r="4"/><circle cx="40" cy="86" r="4"/><circle cx="116" cy="92" r="4"/><circle cx="84" cy="42" r="3"/></g>`],
+  confetti: [tr("Confetti", "Confeti"), "#fff6e0", `<g stroke-width="6"><path d="M46 60 l7 5 M60 44 l-2 8" stroke="#e8433f"/><path d="M82 40 l7 4 M112 78 l6 -6" stroke="#3f7fe0"/><path d="M102 52 l-3 8 M38 80 l4 7" stroke="#5fb85a"/><path d="M66 58 l8 -2 M118 94 l-6 -4 M40 98 l7 -2" stroke="#ffb627"/></g>`],
+  melon: [tr("Watermelon", "Sandía"), "#ff6b6b", `<circle cx="78" cy="84" r="46" fill="none" stroke="#3c9a50" stroke-width="7"/><g stroke-width="5"><path d="M52 62 v5 M78 48 v5 M104 62 v5 M46 88 v5 M110 88 v5"/></g>`],
 };
 const FACES = {
   smile: (x) => `${eye(142, 24, 12, 2)}${eye(174, 24, 12, 2)}<path d="M148 80 Q160 92 172 80" fill="none"/>`,
@@ -297,10 +333,55 @@ const MAKE = {
     const given = right ? need : near[0];
     return { things: priced([price]), paid: paid * 100, need, given, choices: shuffle([need, near[1], near[2]]) };
   },
+  /* Some customers want the same thing: "bids" is what each one pays, and "need" the most. With "pile" the money must be counted. */
+  auction(level) {
+    let values;
+    if (level === 0) {   // 38 and 83
+      const a = rnd(2, 8), b = rnd(a + 1, 9);
+      values = euros(a * 10 + b, b * 10 + a, pick([a * 10 + b + 1, b * 10 + a - 1]));
+      if (new Set(values).size < 3) values[2] = (b * 10 + a + 1) * 100;
+    } else if (level === 1) values = shuffle(Array.from({ length: 27 }, (x, i) => (i + 7) * 100)).slice(0, 3);
+    else if (level === 2) { const e = rnd(2, 8) * 100, c = rnd(2, 9); values = [e + c * 10, e + 5, e - 5]; }   // €4.50, €4.05 and €3.95
+    else { const e = rnd(4, 11) * 100; values = shuffle(Array.from({ length: 14 }, (x, i) => e + i * 10)).slice(0, 4); }
+    const need = Math.max(...values), pile = level % 2 === 1, set = level === 3 ? [10, 20, 50, 100, 200, 500] : euros(1, 2, 5, 10, 20);
+    const bids = shuffle(values).map((value) => {
+      const pieces = pile ? split(value, set) : null;
+      /* The one who pays least has many small pieces: more coins is not always more money. */
+      if (pile && value === Math.min(...values)) {
+        const n = pieces.findIndex((v) => v >= 500);
+        if (n >= 0) pieces.splice(n, 1, ...{ 500: [200, 200, 100], 1000: [500, 200, 200, 100], 2000: [1000, 500, 200, 200, 100] }[pieces[n]]);
+      }
+      return { value, pieces };
+    });
+    return { things: priced([need]), need, bids, pile };
+  },
+  /* "n" of the same thing; "price" is for one. */
+  many(level) {
+    const lots = level === 0 ? [[rnd(2, 3), rnd(2, 5) * 100]] : level === 1 ? [[rnd(3, 5), pick([2, 3, 4, 5, 6, 10]) * 100]]
+      : level === 2 ? [[rnd(2, 3), rnd(2, 6) * 100], [rnd(2, 3), rnd(2, 6) * 100]] : [[rnd(3, 6), pick([20, 50, 150, 250, 120])]];
+    const things = priced(lots.map(([, price]) => price)).map((t, i) => ({ ...t, n: lots[i][0] }));
+    return { things, need: add(things.map((t) => t.n * t.price)), set: level === 3 ? [10, 20, 50, 100, 200, 500, 1000] : euros(1, 2, 5, 10, 20) };
+  },
+  /* "was" is the old price, "price" what it costs in the end, and "offer" what is special today. */
+  sale(level, round) {
+    const less = () => { const was = rnd(6, 20), off = rnd(2, Math.min(9, was - 2)); return { offer: "less", was: was * 100, off: off * 100, price: (was - off) * 100 }; };
+    const half = (was) => ({ offer: "half", was, price: was / 2 }), three = (one) => ({ offer: "three", was: one, price: one * 2, n: 3 });
+    const list = level === 0 ? [less()] : level === 1 ? [half(round < 2 ? rnd(2, 10) * 200 : pick([20, 24, 26, 30, 40, 50, 60]) * 100)]
+      : level === 2 ? [half(rnd(2, 10) * 200), { price: rnd(2, 12) * 100 }] : [round % 2 ? half((rnd(1, 6) * 2 + 1) * 100) : three(round ? rnd(2, 8) * 100 + 50 : rnd(3, 9) * 100)];
+    const things = priced(list.map((t) => t.price)).map((t, i) => ({ ...list[i], id: t.id }));
+    return { things, need: add(list.map((t) => t.price)), set: level === 3 ? [50, 100, 200, 500, 1000] : euros(1, 2, 5, 10, 20) };
+  },
 };
 /* What the shop says at the start of a round. */
 function lineOf(way, r) {
   const name = (t) => THINGS[t.id][0], [a, b] = r.things;
+  if (way === "auction") return tr(`Who pays the most for the ${name(a)}?`, `¿Quién paga más por ${the(a.id)}?`);
+  if (way === "many") return `${r.things.map((t) => tr(`The ${name(t)} is ${amount(t.price)}. You want ${t.n}.`, `${The(t.id)}: ${amount(t.price)}. Quieres ${t.n}.`)).join(" ")} ${tr("How much is it?", "¿Cuánto es todo?")}`;
+  if (way === "sale") {
+    const special = { less: tr(`Today it is ${amount(a.off)} less!`, `¡Hoy, ${amount(a.off)} menos!`), half: tr("Today it is half price!", "¡Hoy, a mitad de precio!"), three: tr("Take 3, and pay only 2!", "¡Llévate 3 y paga solo 2!") }[a.offer];
+    const old = a.offer === "three" ? tr(`One ${name(a)} is ${amount(a.was)}.`, `${The(a.id)}: ${amount(a.was)}.`) : tr(`The ${name(a)} was ${amount(a.was)}.`, `${The(a.id)}: antes, ${amount(a.was)}.`);
+    return `${old} ${special}${b ? tr(` The ${name(b)} is ${amount(b.price)}. How much is it?`, ` ${The(b.id)}: ${amount(b.price)}. ¿Cuánto es todo?`) : ""}`;
+  }
   if (way === "spend") return tr(`You have ${amount(r.need)}. Pick ${r.count} things. Spend it all!`, `Tienes ${amount(r.need)}. Elige ${r.count} cosas. ¡Gástalo todo!`);
   if (way === "machine") return b ? tr(`Beep! ${amount(a.price)}, and ${amount(b.price)}, please.`, `¡Bip! ${amount(a.price)}, y ${amount(b.price)}, por favor.`) : tr(`Beep! ${amount(a.price)}, please.`, `¡Bip! ${amount(a.price)}, por favor.`);
   if (way === "change") return tr(`I want the ${name(a)}. Here is ${amount(r.paid)}. Can I have my change?`, `Quiero ${the(a.id)}. Toma ${amount(r.paid)}. ¿Me das el cambio?`);
@@ -311,8 +392,20 @@ function lineOf(way, r) {
 function sumOf(way, r, answer) {
   const end = answer ? tag(r.need) : "?";
   if (way === "change" || way === "check") return `${tag(r.paid)} − ${tag(r.things[0].price)} = ${end}`;
-  if (way === "spend") return "";
+  if (way === "spend" || way === "auction") return "";
+  if (way === "many") return `${r.things.flatMap((t) => Array(t.n).fill(tag(t.price))).join(" + ")} = ${end}`;
+  if (way === "sale") return `${r.things.map((t) => ({ less: `${tag(t.was)} − ${tag(t.off)}`, half: tr(`half of ${tag(t.was)}`, `la mitad de ${tag(t.was)}`), three: `${tag(t.was)} + ${tag(t.was)}` })[t.offer] || tag(t.price)).join(" + ")} = ${end}`;
   return r.things.length > 1 ? `${r.things.map((t) => tag(t.price)).join(" + ")} = ${end}` : answer ? tr(`You need ${end}`, `Necesitas ${end}`) : "";
+}
+
+/* The first help in the party and in the sale. */
+function howTo(way, r) {
+  const [a, b] = r.things, then = b ? tr(` Then add ${amount(b.price)}.`, ` Luego suma ${amount(b.price)}.`) : "";
+  if (way === "many") return b ? tr(`First ${a.n} times ${amount(a.price)}. Then ${b.n} times ${amount(b.price)}. Add them.`, `Primero ${a.n} veces ${amount(a.price)}. Luego ${b.n} veces ${amount(b.price)}. Súmalo todo.`)
+    : tr(`Count ${a.n} times: ${amount(a.price)}, ${amount(a.price * 2)}... What is next?`, `Cuenta ${a.n} veces: ${amount(a.price)}, ${amount(a.price * 2)}... ¿Qué viene después?`);
+  return { less: tr(`Start at ${amount(a.was)}. Go back ${amount(a.off)}.`, `Empieza en ${amount(a.was)}. Quita ${amount(a.off)}.`),
+    half: tr(`Make two equal parts of ${amount(a.was)}. Pay one part.`, `Haz dos partes iguales de ${amount(a.was)}. Paga una parte.`),
+    three: tr(`One is free! Pay ${amount(a.was)}, two times.`, `¡Uno es gratis! Paga ${amount(a.was)}, dos veces.`) }[a.offer] + then;
 }
 
 /* ---------- chapters ----------
@@ -322,6 +415,9 @@ function sumOf(way, r, answer) {
      machine  pay a machine in cents, with only the coins in your pocket
      change   be the shopkeeper and give change
      check    Penny gives change: is it right?
+     auction  who pays the most?
+     many     buy some of the same thing
+     sale     the prices are lower today
    Every chapter has 4 levels; "rounds" is how many customers each one has.
    A tune has parts A, B and C, played A B A C. Each bar is a chord and one place per short note:
    steps from middle C, or a dot for a rest. "m" is a minor chord. */
@@ -371,7 +467,34 @@ const CHAPTERS = [
       B: ["7m: 10 . 14 . 19 . 14 .", "2m: 17 . 14 . 9 . . .", "9: 13 . 16 . 13 . 9 .", "2m: 14 . . . 2 . . ."],
       C: ["10: 17 . 14 . 10 . 14 .", "5: 12 . 9 . 5 . 9 .", "9: 16 . 13 . 9 . 8 .", "2m: 9 . 5 . 2 . . ."] }),
   },
+  {
+    name: tr("Penny's Auction", "La subasta de Perla"), body: "auction", way: "auction", prize: "night", rounds: [4, 4, 4, 4], art: () => HAMMER,
+    story: tr("Bang, bang! Everybody wants the same thing. Give it to the one who pays the most money!", "¡Pum, pum! Todos quieren la misma cosa. ¡Dásela a quien paga más dinero!"),
+    tune: song({ beat: 0.18, bar: 8, volume: 0.24, voice: "pluck", low: [0, 4], chord: [2, 6] }, {
+      A: ["4m: 4 . 7 11 . 7 16 .", "9m: 12 . 16 . 9 . 12 .", "11: 11 . 15 18 . 15 11 .", "4m: 7 . 4 . 11 . . ."],
+      B: ["0: 12 . 16 . 19 . 16 .", "7: 14 . 19 . 11 . 14 .", "9m: 21 . 16 . 12 . 9 .", "11: 18 . 15 . 11 . . ."],
+      C: ["0: 19 16 . 12 16 . 7 .", "9m: 16 12 . 9 12 . 4 .", "11: 15 . 18 . 15 11 . 6", "4m: 4 . 11 . 16 . . ."] }),
+  },
+  {
+    name: tr("The Big Party", "La gran fiesta"), body: "party", way: "many", prize: "confetti", rounds: [4, 4, 3, 4], art: () => CAKE,
+    story: tr("It is party time! All your friends want the same silly thing. Buy some, and pay for all of them.", "¡Es hora de la fiesta! Todos tus amigos quieren la misma cosa rara. Compra varias y paga por todas."),
+    tune: song({ beat: 0.15, bar: 6, volume: 0.27, voice: "box", low: [0, 3], chord: [1, 2, 4, 5] }, {
+      A: ["0: 12 . 16 19 . 16", "5: 17 . 21 17 . 12", "7: 14 . 19 23 . 19", "0: 16 . . 12 . ."],
+      B: ["9m: 21 . 16 12 . 16", "2m: 17 . 14 9 . 14", "7: 19 . 14 11 . 14", "0: 16 . 19 24 . ."],
+      C: ["5: 21 . 17 21 . 24", "0: 19 . 16 19 . 24", "7: 23 . 19 14 . 11", "0: 12 . . . . ."] }),
+  },
+  {
+    name: tr("Crazy Sale", "Rebajas locas"), body: "sale", way: "sale", prize: "melon", rounds: [4, 4, 4, 4], art: () => LABEL,
+    story: tr("Sale, sale, sale! Penny made the prices small. Look at the red label and find the new price.", "¡Rebajas, rebajas! Perla ha bajado los precios. Mira la etiqueta roja y busca el precio nuevo."),
+    tune: song({ beat: 0.16, bar: 8, volume: 0.28, voice: "beep", low: [0, 3, 6], chord: [2, 5] }, {
+      A: ["2: 14 . 18 14 . 9 18 .", "7: 19 . 14 . 11 . 14 .", "9: 16 . 13 16 . 21 13 .", "2: 14 . . 18 . 14 . ."],
+      B: ["11m: 11 . 14 18 . 14 11 .", "7: 14 . 19 23 . 19 14 .", "4m: 16 . 19 . 23 . 19 .", "9: 21 . 16 . 13 . . ."],
+      C: ["7: 23 . 19 . 14 19 . 11", "2: 21 . 18 . 14 18 . 9", "9: 16 19 . 13 16 . 9 .", "2: 14 . . . 14 . . ."] }),
+  },
 ];
+const HAMMER = drawing("0 0 100 100", `<path d="M48 46 L88 86" stroke-width="13"/><path d="M48 46 L88 86" stroke="#c98a4a" stroke-width="7"/><g transform="rotate(-45 38 36)"><rect x="12" y="18" width="52" height="34" rx="6" fill="#a8703f"/><rect x="6" y="14" width="12" height="42" rx="5" fill="#ffd23a"/><rect x="58" y="14" width="12" height="42" rx="5" fill="#ffd23a"/></g><path d="M8 84 H52 V94 H8Z" fill="#a8703f"/>`);
+const CAKE = drawing("0 0 100 100", `<path d="M50 34 V16" stroke="#3f7fe0" stroke-width="6"/><path d="M50 2 q8 9 0 14 q-8 -5 0 -14Z" fill="#ffb02e"/><rect x="26" y="34" width="48" height="26" rx="5" fill="#fff0c9"/><rect x="10" y="58" width="80" height="34" rx="6" fill="#ff86b3"/><path d="M10 64 Q18 78 26 66 Q34 80 42 66 Q50 80 58 66 Q66 80 74 66 Q82 78 90 64 V58 H10Z" fill="#fff"/><circle cx="38" cy="46" r="4" fill="#e8433f"/><circle cx="62" cy="46" r="4" fill="#e8433f"/>`);
+const LABEL = drawing("0 0 100 100", `<path d="M8 50 L38 14 H88 Q94 14 94 20 V80 Q94 86 88 86 H38Z" fill="#d6295e"/><circle cx="32" cy="50" r="7" fill="#fff"/><path d="M50 50 H82 M66 34 V34.5 M66 66 V66.5" stroke="#fff" stroke-width="11"/>`);
 const PIG = drawing("0 0 120 110", `<path d="M30 88 V102 H42 V92 M78 92 V102 H90 V86" fill="#ff9fc0"/><ellipse cx="60" cy="62" rx="46" ry="34" fill="#ff9fc0"/><path d="M34 34 L30 14 L52 28Z" fill="#ff86ad"/><path d="M106 60 q10 -4 6 -12 q-6 -4 -6 4" fill="none"/><ellipse cx="26" cy="66" rx="13" ry="11" fill="#ff86ad"/><path d="M22 63 v6 M30 63 v6"/>${eye(44, 50, 7)}<path d="M62 30 H84" stroke-width="6"/><path d="M36 82 Q44 88 52 82" fill="none"/>`);
 const LEVEL_COUNT = 4;   // levels in each chapter
 const prizeOf = (ch, lv) => ids[ch * LEVEL_COUNT + lv];
@@ -612,8 +735,8 @@ function home() {
     <div class="show">${customer("hop", true, 'width="100"')}${picture("runcup").replace("<svg", '<svg width="80"')}${penny(save.shell, "happy", 'width="196"')}${picture("cactus").replace("<svg", '<svg width="80"')}${customer("inky", true, 'width="100"')}</div>
     <h2>${tr("Pick a shell for Penny.", "Elige una concha para Perla.")}</h2>
     <div class="row">${Object.entries(SHELLS).map(([id, [name]]) => `<button class="pick ${save.shell === id ? "on" : ""}" data-shell="${id}" aria-pressed="${save.shell === id}" ${mine.includes(id) ? "" : "disabled"}>${penny(id)}${mine.includes(id) ? name : "🔒"}</button>`).join("")}</div>
-    <button id="go">${tr("▶ Play", "▶ Jugar")}</button>
-    <h2 style="margin-top:0">${tr(`My silly things: ${save.done.length} of ${ids.length}`, `Mis cosas raras: ${save.done.length} de ${ids.length}`)}</h2>
+    <button id="go" style="margin:2px">${tr("▶ Play", "▶ Jugar")}</button>
+    <h2 style="margin:2px 0 0">${tr(`My silly things: ${save.done.length} of ${ids.length}`, `Mis cosas raras: ${save.done.length} de ${ids.length}`)}</h2>
     <div class="prizes">${ids.map((id, i) => `<span title="${isDone(Math.floor(i / LEVEL_COUNT), i % LEVEL_COUNT) ? THINGS[id][0] : "?"}">${isDone(Math.floor(i / LEVEL_COUNT), i % LEVEL_COUNT) ? picture(id) : "?"}</span>`).join("")}</div></div>`);
   all("[data-shell]", (b) => b.addEventListener("click", () => { save.shell = b.dataset.shell; store(); home(); say(tr(`${SHELLS[save.shell][0]} shell!`, `¡${SHELLS[save.shell][0]}!`)); }));
   on("grown", grownUps);
@@ -621,7 +744,7 @@ function home() {
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}`, `⭐ ${save.done.length} de ${CHAPTERS.length * LEVEL_COUNT}`)}</b></div>
+  show("map", `<div class="panel wide"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}`, `⭐ ${save.done.length} de ${CHAPTERS.length * LEVEL_COUNT}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${c.art()}${ch + 1}. ${c.name}</h2><div class="row">${[0, 1, 2, 3].map((lv) =>
       `<button class="level" data-ch="${ch}" data-lv="${lv}" ${isOpen(ch, lv) ? "" : "disabled"}>${lv + 1}<br><small>${isDone(ch, lv) ? "⭐" : isOpen(ch, lv) ? "▶" : "🔒"}</small></button>`).join("")}</div>
       <p>${chapterDone(save, ch) ? tr("You have a new shell!", "¡Tienes una concha nueva!") : tr("Finish all 4 to win a shell.", "Termina los 4 para ganar una concha.")}</p></div>`).join("")}</div></div>`);
@@ -636,7 +759,9 @@ function begin(ch, lv) {
   playMusic();
   if (lv) return play(ch, lv);
   const scene = { pay: penny(save.shell, "happy", 'width="260"'), spend: PIG.replace("<svg", '<svg width="230"'), machine: machine("jelly", true, 'width="180"'),
-    change: customer("goat", true, 'width="170"') + customer("bear", true, 'width="170"'), check: penny(save.shell, "sleepy", 'width="260"') }[c.way];
+    change: customer("goat", true, 'width="170"') + customer("bear", true, 'width="170"'), check: penny(save.shell, "sleepy", 'width="260"'),
+    auction: HAMMER.replace("<svg", '<svg width="150"') + penny(save.shell, "happy", 'width="240"') + customer("inky", true, 'width="140"') + customer("spike", true, 'width="140"'),
+    many: customer("bear", true, 'width="160"') + CAKE.replace("<svg", '<svg width="170"') + customer("hop", true, 'width="160"'), sale: penny(save.shell, "happy", 'width="260"') + LABEL.replace("<svg", '<svg width="170"') }[c.way];
   const coins = { pay: [100, 200, 500], machine: [10, 20, 50, 100] }[c.way] || [];
   show("story", `<div class="panel"><h1>${c.name}</h1><div class="show">${scene}</div><div class="show">${coins.map((v) => `<span class="money">${moneyArt(v)}</span>`).join("")}</div>
     <p>${c.story}</p><button id="go">${tr("▶ Go!", "▶ ¡Vamos!")}</button></div>`);
@@ -672,6 +797,13 @@ function play(ch, lv) {
 }
 
 const DONE = { pay: tr("💶 Pay", "💶 Pagar"), spend: tr("🛒 Buy", "🛒 Comprar"), machine: tr("🔘 Push", "🔘 Pulsar"), change: tr("🤝 Give", "🤝 Dar") };
+DONE.many = DONE.sale = DONE.pay;
+/* One of the things on the table, with its price. */
+function good(t) {
+  const name = THINGS[t.id][0], copies = t.n ? `<div class="copies">${picture(t.id).repeat(t.offer ? 2 : t.n)}${t.offer ? picture(t.id).replace("<svg", '<svg class="free"') : ""}</div>` : picture(t.id);
+  if (t.offer) return `<div class="thing">${copies}${name}<br><span class="tag">${t.offer === "three" ? tag(t.was) : `<s>${tag(t.was)}</s>`}</span><span class="offer">${{ less: `−${tag(t.off || 0)}`, half: "½", three: tr("3 for 2", "3 x 2") }[t.offer]}</span></div>`;
+  return `<div class="thing">${copies}${name}<br><span class="tag">${t.n ? `${t.n} × ` : ""}${tag(t.price)}</span></div>`;
+}
 /* A round is one sale. "tray" holds the pieces of money (or things) on the desk: v is the value, i the place in the wallet. */
 function nextRound() {
   const g = game;
@@ -686,17 +818,39 @@ function nextRound() {
       <span role="img" aria-label="${tr(`Number ${g.round + 1} of ${count}`, `Número ${g.round + 1} de ${count}`)}">${"⭐".repeat(g.round)}${"🛍️".repeat(count - g.round)}</span><button class="small" id="help">${tr("💡 Help", "💡 Ayuda")}</button></div>
     <div class="stage"><div class="who talk" id="who"><button class="bubble" id="bubble" aria-label="${tr("Hear it again", "Escuchar otra vez")}"></button><div id="face"></div></div>
       <div class="goods">${g.way === "spend" ? `<div class="thing">${PIG.replace("<svg", '<svg id="pig"')}<span class="tag">${tag(r.need)}</span></div>`
-        : r.things.map((t) => `<div class="thing">${picture(t.id)}${THINGS[t.id][0]}<br><span class="tag">${tag(t.price)}</span></div>`).join("")}
+        : g.way === "auction" ? `<div class="thing">${picture(r.things[0].id)}${THINGS[r.things[0].id][0]}</div>` : r.things.map(good).join("")}
         ${r.paid ? `<div class="paid">${g.way === "check" ? tr("You give", "Tú das") : tr("I give", "Yo doy")} <span class="money">${moneyArt(r.paid)}</span></div>` : ""}</div>
-      <div class="desk"><div class="sum" id="sum"></div><div class="tray" id="tray"></div>
+      ${g.way === "auction" ? `<div class="bidders ${r.bids.length > 3 ? "four" : ""}" id="bidders"></div></div></div>` : `<div class="desk"><div class="sum" id="sum"></div><div class="tray" id="tray"></div>
         <div class="under"><button id="total"></button>${DONE[g.way] ? `<button id="done">${DONE[g.way]}</button>` : ""}</div></div></div>
-    <div class="wallet" id="wallet"></div></div>`);
+    <div class="wallet" id="wallet"></div></div>`}`);
   on("help", help);
   on("bubble", () => say(g.said));
+  face("smile");
+  if (g.way === "auction") { bidders(); draw(); return say(g.said); }
   on("total", () => { g.shown = true; draw(); say(g.way === "spend" ? tr(`That is ${amount(total())}. You have ${amount(r.need)}.`, `Ahí hay ${amount(total())}. Tienes ${amount(r.need)}.`) : tr(`That is ${amount(total())}.`, `Ahí hay ${amount(total())}.`)); });
   if (DONE[g.way]) on("done", check);
-  face("smile"); wallet(); draw();
+  wallet(); draw();
   say(g.said);
+}
+/* The customers of the auction, each with a price or with a pile of money. */
+function bidders() {
+  const g = game, r = g.r;
+  r.bids.forEach((b, i) => { b.who = g.line[(g.round + i) % g.line.length]; });
+  $("bidders").innerHTML = r.bids.map((b, i) => `<button class="bidder" data-bid="${i}" aria-label="${CUSTOMERS[b.who][0]}">${r.pile ? `<span class="pile money">${b.pieces.map(moneyArt).join("")}</span>` : ""}<span class="tag">${r.pile ? "?" : tag(b.value)}</span><span class="body">${customer(b.who)}</span>${CUSTOMERS[b.who][0]}</button>`).join("");
+  all("[data-bid]", (el) => el.addEventListener("click", () => {
+    const b = r.bids[Number(el.dataset.bid)], name = CUSTOMERS[b.who][0];
+    if (g.busy) return;
+    el.querySelector(".tag").textContent = tag(b.value);
+    if (b.value !== r.need) {
+      el.disabled = true;
+      oops();
+      return say(tr(`${name} pays ${amount(b.value)}. Who pays more?`, `${name} paga ${amount(b.value)}. ¿Quién paga más?`));
+    }
+    el.classList.remove("glow");
+    el.classList.add("yes");
+    el.querySelector(".body").innerHTML = customer(b.who, true, 'class="hop"');
+    win(tr(`Going, going, gone! ${amount(r.need)}! It goes to ${name}!`, `¡A la una, a las dos y a las tres! ¡${amount(r.need)}! ¡Para ${name}!`));
+  }));
 }
 const total = () => add(game.tray.map((p) => p.v));
 
@@ -721,8 +875,9 @@ function wallet() {
 }
 
 function draw() {
-  const g = game, r = g.r, tray = $("tray"), empty = { pay: tr("Click the money to pay.", "Toca el dinero para pagar."), spend: tr("Click the things you want.", "Toca las cosas que quieres."), machine: tr("Click your coins.", "Toca tus monedas."), change: tr("Click the money to give back.", "Toca el dinero para dar el cambio.") }[g.way];
+  const g = game, r = g.r, tray = $("tray"), empty = { pay: tr("Click the money to pay.", "Toca el dinero para pagar."), spend: tr("Click the things you want.", "Toca las cosas que quieres."), machine: tr("Click your coins.", "Toca tus monedas."), change: tr("Click the money to give back.", "Toca el dinero para dar el cambio.") }[DONE[g.way] === DONE.pay ? "pay" : g.way];
   $("bubble").textContent = g.said;
+  if (g.way === "auction") return;
   $("sum").textContent = g.hint || ((g.way === "change") && g.lv === 0) ? sumOf(g.way, r, g.hint > 1) : "";
   tray.classList.toggle("lots", g.tray.length > 8);
   tray.innerHTML = g.tray.map((p, n) => (g.way === "check" ? `<span class="money">${moneyArt(p.v)}</span>`
@@ -804,13 +959,18 @@ function help() {
   if (g.busy) return;
   g.hint = Math.min(g.hint + 1, 2);
   g.shown = true;
+  if (g.way === "auction") {   // first the amounts, then the one who pays the most
+    all("[data-bid]", (el, i) => { if (r.pile) el.querySelector(".tag").textContent = tag(r.bids[i].value); if (g.hint > 1) el.classList.toggle("glow", r.bids[i].value === r.need); });
+    return say(g.hint > 1 ? tr(`${amount(r.need)} is the biggest number.`, `${amount(r.need)} es el número más grande.`) : tr("Look at the euros first. The biggest number pays the most.", "Mira primero los euros. El número más grande es el que paga más."));
+  }
   if (g.hint > 1 && g.way !== "check") glow();
   draw();
   const left = r.need - total();
   if (g.way === "check") return say(g.hint > 1 ? tr(`The right change is ${amount(r.need)}.`, `El cambio correcto es ${amount(r.need)}.`) : tr(`Count from ${amount(r.things[0].price)} up to ${amount(r.paid)}.`, `Cuenta desde ${amount(r.things[0].price)} hasta ${amount(r.paid)}.`));
-  if (g.hint > 1) return say(left ? tr("Click the yellow light.", "Toca la luz amarilla.") : `It is right! Push the button.`);
+  if (g.hint > 1) return say(left ? tr("Click the yellow light.", "Toca la luz amarilla.") : tr("It is right! Push the button.", "¡Está bien! Pulsa el botón."));
+  if ((g.way === "many" || g.way === "sale") && !g.tray.length) return say(howTo(g.way, r));
   if (g.way === "change") return say(tr(`Count from ${amount(r.things[0].price)} up to ${amount(r.paid)}.`, `Cuenta desde ${amount(r.things[0].price)} hasta ${amount(r.paid)}.`));
-  if (g.way !== "spend" && r.things.length > 1) return say(tr(`${amount(r.things[0].price)} and ${amount(r.things[1].price)}. Add them.`, `${amount(r.things[0].price)} y ${amount(r.things[1].price)}. Súmalos.`));
+  if (["pay", "machine"].includes(g.way) && r.things.length > 1) return say(tr(`${amount(r.things[0].price)} and ${amount(r.things[1].price)}. Add them.`, `${amount(r.things[0].price)} y ${amount(r.things[1].price)}. Súmalos.`));
   say(left > 0 ? tr(`You need ${amount(left)} more.`, `Necesitas ${amount(left)} más.`) : left < 0 ? tr(`Take back ${amount(-left)}.`, `Quita ${amount(-left)}.`) : tr("It is right! Push the button.", "¡Está bien! Pulsa el botón."));
 }
 
