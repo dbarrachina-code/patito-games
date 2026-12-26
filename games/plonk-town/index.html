@@ -25,6 +25,8 @@
     radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 28% 8%, #fff 0 2px, transparent 3px), radial-gradient(circle at 41% 21%, #ffeebb 0 1.5px, transparent 2.5px),
     radial-gradient(circle at 55% 6%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 78% 24%, #fff 0 2px, transparent 3px), radial-gradient(circle at 91% 14%, #ffeebb 0 2px, transparent 3px),
     radial-gradient(circle at 6% 46%, #fff 0 2px, transparent 3px), radial-gradient(circle at 95% 44%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 20% 34%, #fff 0 1.5px, transparent 2.5px), linear-gradient(#1c2258, #4a4796 60%, #8d6bb0); }
+  #grey { position: fixed; inset: 0; z-index: -2; opacity: 0; background: linear-gradient(#8fa6b8, #c3d0d8 60%, #e2e4e0); }
+  #sun .veil { opacity: 0; } #sun.veiled .veil { opacity: 1; }
   #sun { position: fixed; z-index: -1; left: 66%; top: 12px; width: 104px; height: 104px; stroke-width: 3; animation: nod 5s ease-in-out infinite; }
   @keyframes nod { 0%, 80%, 100% { transform: rotate(0); } 85%, 95% { transform: rotate(-9deg); } 90% { transform: rotate(9deg); } }
   #sun .moon { opacity: 0; } #sun.night .day { opacity: 0; } #sun.night .moon { opacity: 1; } #sun g { transition: opacity .6s; }
@@ -66,13 +68,13 @@
   #goal-list .good { background: #cdeec2; } #goal-list img { width: 38px; height: 33px; object-fit: contain; } #goal-list small { font-size: 15px; }
   #help { background: #ffd23f; flex: none; } #help i { font-style: normal; } #again { flex: none; font-size: 24px !important; }
   #won { left: 14px; right: 14px; bottom: 12px; height: 120px; display: flex; align-items: center; justify-content: center; gap: 26px; background: #fffdf7; border-radius: 22px; box-shadow: 0 5px 0 rgba(40, 36, 80, .22); font-size: 34px; }
-  #won b { font-size: 64px; } #won button { height: 86px; padding: 0 34px; font-size: 28px; background: #2f9e5f; color: #fff; animation: ready 1.4s ease-in-out infinite; }
+  #won b { font-size: 64px; } #won img { width: 126px; height: 108px; object-fit: contain; } #won small { display: block; font-size: 20px; } #won #use-prize { animation: none; background: #7d52cf; padding: 0 24px; } #won button { height: 86px; padding: 0 34px; font-size: 28px; background: #2f9e5f; color: #fff; animation: ready 1.4s ease-in-out infinite; }
   .piece { position: relative; } .piece u { position: absolute; right: 4px; top: 3px; min-width: 26px; background: #f0761f; color: #fff; border-radius: 13px; font: bold 17px/26px sans-serif; text-decoration: none; }
   .playing #count, .playing #topleft, .playing #tabs { display: none !important; } .playing #sweep { top: 88px; }
   #missions { margin: auto auto 0; width: min(1040px, calc(100vw - 372px)); background: rgba(255, 253, 247, .94); border-radius: 28px; padding: 8px 18px 14px; display: grid; gap: 7px; }
   #missions h2 { margin: 0; text-align: center; font-size: 34px; line-height: 1.25; } #missions h2 span { font-size: 26px; }
-  #missions section { display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)) 58px; gap: 9px; align-items: center; }
-  #missions h3 { margin: 0; font-size: 21px; line-height: 1.1; } #missions em { font-style: normal; font-size: 40px; line-height: 1; text-align: center; } #missions .no { filter: grayscale(1); opacity: .25; }
+  #missions section { display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)) 62px 62px; gap: 9px; align-items: center; }
+  #missions h3 { margin: 0; font-size: 21px; line-height: 1.1; } #missions .won { position: relative; height: 50px; padding: 0; background: none; box-shadow: none; } #missions .won img { width: 60px; height: 50px; object-fit: contain; } #missions .won.no img { opacity: .5; filter: grayscale(.4); } #missions .won.no { filter: none; opacity: 1; } #missions em { position: absolute; right: -8px; bottom: -3px; font-style: normal; font-size: 23px; line-height: 1; } #missions .no { filter: grayscale(1); opacity: .25; }
   .mission { height: clamp(48px, calc((100dvh - 160px) / 8 - 8px), 84px); padding: 0; position: relative; background: #ece7da; box-shadow: 0 4px 0 rgba(40, 36, 80, .18); border-radius: 18px; }
   .mission img { height: 84%; width: 78px; margin-top: 4px; object-fit: contain; } .mission i { position: absolute; left: 11px; top: 7px; font: bold 23px sans-serif; } .mission b { position: absolute; right: 7px; top: 5px; font-size: 26px; }
   .mission.done { background: #ffe9a8; } .mission:disabled img { opacity: .3; } .mission:disabled { color: #a9a394; }
@@ -86,11 +88,14 @@
   @keyframes drop { from { transform: translateY(-160px); } } #news i { font: 34px/1 sans-serif; } #news .gift { background: #ffe9a8; width: 84px; height: 76px; } #news .gift img { width: 76px; height: 66px; object-fit: contain; }
   .sticker { position: relative; width: 84px; height: 76px; border-radius: 22px; background: #ece7da; box-shadow: none; } .sticker img { width: 62px; height: 54px; object-fit: contain; pointer-events: none; } .sticker img + img { margin-left: -26px; } .sticker img { filter: brightness(0); opacity: .2; }
   .sticker.got { background: radial-gradient(circle at 50% 40%, #fff6d2, #ffd978); box-shadow: 0 0 0 5px #fff, 0 3px 8px 5px rgba(40, 36, 80, .25); } .sticker.got img { filter: none; opacity: 1; }
+  #weather-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 6px; } #panel #weather-list button { flex-direction: column; gap: 6px; height: 140px; margin: 0; padding: 6px; font-size: 21px; line-height: 1.05; } #weather-list i { font: 62px/1 sans-serif; } #panel #weather-list .on { box-shadow: 0 0 0 5px #f0761f; background: #ffe9d6; }
   #lesson-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 6px; } #panel #lesson-list button { flex-direction: column; gap: 6px; height: 124px; margin: 0; padding: 6px; font-size: 18px; line-height: 1.05; } #lesson-list i { height: 62px; display: grid; place-items: center; font: 50px/1 sans-serif; color: #f0761f; } #lesson-list i > * { width: 58px; height: 54px; object-fit: contain; }
   #panel.wide > div { width: min(960px, 96vw); } #panel h2 small { font-size: 22px; }
   #stickers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 6px; } #panel #stickers button { display: grid; grid-template: 74px 28px / auto auto; justify-content: center; align-items: center; width: auto; min-width: 0; height: 112px; margin: 0; padding: 4px; font-size: 17px; line-height: 1; } #stickers img { width: 62px; height: 68px; } #stickers b { grid-column: 1 / -1; text-align: center; } #stickers .on { outline: 5px solid #f0761f; }
   #hint { font-size: 22px; font-weight: bold; text-align: center; min-height: 28px; }
   #needs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 60px; } #panel #needs button { flex-direction: column; gap: 0; width: 118px; font-size: 24px; } #needs img { width: 88px; height: 72px; object-fit: contain; } #panel #needs .good { background: #cdeec2; }
+  .piece.prize.locked img { filter: grayscale(.35); opacity: .5; } .piece.prize.locked { background: #fff2cf; }
+  #prize { display: flex; align-items: center; gap: 22px; padding: 4px 10px 10px; } #prize img { width: 236px; height: 206px; object-fit: contain; background: #e3f4fd; border-radius: 22px; } #prize h3 { margin: 0; font-size: 27px; } #prize .stars { font-size: 46px; margin: 8px 0 14px; line-height: 1; } #prize i { font-style: normal; } #prize .no { filter: grayscale(1); opacity: .28; } #panel #win-it { height: 74px; padding: 0 28px; font-size: 25px; background: #2f9e5f; color: #fff; }
   .piece.locked img { filter: brightness(0); opacity: .22; } .piece.locked::after { content: "🔒"; position: absolute; font-size: 26px; }
   .playing #news, .playing #wish { display: none !important; }
 
@@ -192,10 +197,11 @@
 </head>
 <body>
 <button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
-<div id="night"></div>
+<div id="grey"></div><div id="night"></div>
 <svg id="sun" viewBox="0 0 104 104" color="#5a3a1c">
   <g class="day"><g fill="#ffb52e" stroke="none"><rect x="20" y="20" width="64" height="64" rx="12"/><rect x="20" y="20" width="64" height="64" rx="12" transform="rotate(45 52 52)"/></g><rect x="27" y="27" width="50" height="50" rx="16" fill="#ffd94a" stroke="none"/><circle cx="43" cy="48" r="3.5" fill="#5a3a1c"/><circle cx="61" cy="48" r="3.5" fill="#5a3a1c"/><path d="M42 59q10 10 20 0"/></g>
   <g class="moon"><rect x="22" y="22" width="60" height="60" rx="20" fill="#fdf3c8" stroke="none"/><g fill="#eadfa8" stroke="none"><rect x="30" y="62" width="12" height="10" rx="4"/><rect x="62" y="30" width="13" height="11" rx="4"/></g><path d="M37 49q5 5 10 0M57 49q5 5 10 0M46 62q6 5 12 0"/></g>
+  <g class="veil" fill="#f4f7fa" stroke="none"><circle cx="30" cy="76" r="15"/><circle cx="52" cy="70" r="19"/><circle cx="76" cy="77" r="14"/><rect x="18" y="76" width="70" height="16" rx="8"/></g>
 </svg>
 <canvas id="view" aria-label="Your town" data-es="Tu ciudad"></canvas>
 <div id="hud" hidden>
@@ -203,6 +209,7 @@
     <button id="life"></button>
     <button id="album" aria-label="Stickers" data-es="Pegatinas" hidden></button>
     <button id="lessons" aria-label="How to play" data-es="Cómo se juega" hidden>❓</button>
+    <button id="weather" aria-label="Weather" data-es="El tiempo" hidden></button>
   </div>
   <button class="hud" id="sweep" data-es="🧹 Barrer" hidden>🧹 Sweep up</button>
   <div class="hud" id="count" hidden></div>
@@ -276,6 +283,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["8.0", "2026-12-26", tr("Missions give prizes for the towns: 16 special things, such as a giant robot, a happy whale, a flying saucer and a garage with silly cars. And weather: rain, snow, wind and rainbows that come by themselves, or the one that you choose.", "Las misiones dan premios para las ciudades: 16 cosas especiales, como un robot gigante, una ballena feliz, un platillo volante y un taller de coches locos. Y el tiempo: lluvia, nieve, viento y arcoíris que vienen solos, o el que tú elijas.")],
   ["7.0", "2026-12-26", tr("Draw with your finger! Roads, fast roads, train tracks, tram roads, rivers, lava, forests and new paths for the Bips. They turn, cross, go over water and through mountains by themselves. Putting them one by one is still there.", "¡Dibuja con el dedo! Carreteras, autopistas, vías de tren y de tranvía, ríos, lava, bosques y caminos nuevos para los Bips. Giran, se cruzan, pasan sobre el agua y atraviesan montañas ellos solos. También se pueden poner uno a uno, como antes.")],
   ["6.2", "2026-12-26", tr("Fire engines and police cars drive out of their station to the road and come home again. Buildings have a way to the street, also to a fast road. A road over a train track gets a crossing with gates by itself. Lava can go two ways, with a gate that you tap, and a cold wall stops it.", "Los camiones de bomberos y los coches de policía salen de su edificio a la carretera y vuelven. Los edificios tienen un camino hasta la calle, también a la autopista. Una carretera que cruza una vía de tren tiene un paso a nivel ella sola. La lava puede ir por dos caminos, con una compuerta que se toca, y un muro frío la para.")],
   ["6.1", "2026-12-26", tr("One button for complete silence: no music, no voice and no sounds.", "Un botón para el silencio total: sin música, sin voz y sin sonidos.")],
@@ -515,6 +523,23 @@ const MORE = {
   /* A path for the Bips (kind p), and half a fast road, so that a drawn road can have any length. */
   path: [{ name: "Path", w: 3, d: 3, h: 1, kind: "p", bare: () => true, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] }, "Camino"],
   fasthalf: [{ ...SHAPES.fast, name: "Short fast road", d: 3 }, "Autopista corta"],
+  /* The prizes of the missions, for the towns: see PRIZES. */
+  balloons: [{ name: "Balloons", w: 3, d: 3, h: 12, bare: () => true, first: 0, empty: (x, y, z) => y > 0 && y < 7 && !(x === 1 && z === 1), solid: [[0, 0.4, 0, 1.2, 0.8, 1.2], [0, 4.4, 0, 2.6, 2.2, 2.6]] }, "Globos"],
+  beanstalk: [{ name: "Magic beanstalk", w: 9, d: 9, h: 32, bare: () => true, first: 2, seats: 3, empty: (x, y, z) => y > 0 && y < 21 && (x < 3 || x > 5 || z < 3 || z > 5), solid: [[0, 5.5, 0, 1.6, 11, 1.6], [0, 12, 0, 7.4, 1.8, 6.4]] }, "Planta de judías mágicas"],
+  rainbowroad: [{ name: "Rainbow road", w: 7, d: 3, h: 10, twin: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0]], empty: (x, y) => x > 1 && x < 5 && y > 0 && y < 7, clear: (x) => x < 2 || x > 4 }, "Carretera del arcoíris"],
+  garage: [{ name: "Silly car garage", w: 8, d: 7, h: 13, bare: () => true, first: 6, empty: (x, y, z) => z > 4 && y > 0, solid: [[0, 0.1, 0, 7.9, 0.2, 6.9], [0, 1.9, -0.9, 7, 3.6, 4.6], [0, 4.7, -0.9, 3.4, 2, 1.8]] }, "Taller de coches locos"],
+  lighthouse: [{ name: "Lighthouse", w: 5, d: 5, h: 21, bare: () => true, first: 0, empty: (x, y, z) => y > 2 && (x < 1 || x > 3 || z < 1 || z > 3), solid: [[0, 0.6, 0, 4.4, 1.2, 4.4], [0, 4.6, 0, 2.1, 7, 2.1], [0, 9, 0, 1.8, 2, 1.8]] }, "Faro"],
+  whale: [{ name: "Happy whale", w: 12, d: 9, h: 8, bare: () => true, first: 5, seats: 2, empty: (x, y, z) => y > 0 && (x < 2 || x > 9 || z < 2 || z > 6), solid: [[0, 0.3, 0, 11.8, 0.6, 8.8], [0, 1.6, 0, 5, 2, 3]] }, "Ballena feliz"],
+  cannon: [{ name: "Party cannon", w: 3, d: 5, h: 6, bare: () => true, first: 6, empty: (x, y, z) => y > 2 && z < 1, solid: [[0, 0.5, -0.3, 2, 1, 3], [0, 1.7, 0.4, 1.2, 1.4, 2.6]] }, "Cañón de confeti"],
+  jelly: [{ name: "Giant jelly", w: 9, d: 9, h: 9, bare: () => true, first: 7, seats: 4, empty: (x, y, z) => y > 0 && Math.hypot(x - 4, z - 4) > 4, solid: [[0, 0.2, 0, 8.4, 0.4, 8.4], [0, 2, 0, 6, 3.2, 6]] }, "Gelatina gigante"],
+  statue: [{ name: "Golden Bip", w: 3, d: 3, h: 10, bare: () => true, first: 8, solid: [[0, 0.7, 0, 2.6, 1.4, 2.6], [0, 2.8, 0, 1.6, 2.8, 1.6]] }, "Bip de oro"],
+  robot: [{ name: "Giant robot", w: 9, d: 5, h: 23, bare: () => true, first: 5, seats: 2, empty: (x, y) => y > 0 && (y < 6 ? x < 2 || x > 6 : y > 15 && (x < 2 || x > 6)), solid: [[0, 1.5, 0, 3.6, 3, 2], [0, 5, 0, 4.4, 4, 2.6], [0, 8.6, 0, 3, 2.4, 2.4]] }, "Robot gigante"],
+  gumball: [{ name: "Sweets machine", w: 3, d: 3, h: 11, bare: () => true, first: 0, solid: [[0, 1.1, 0, 2.2, 2.2, 2.2], [0, 3.6, 0, 2.6, 2.8, 2.6]] }, "Máquina de chuches"],
+  cake: [{ name: "Giant cake", w: 9, d: 9, h: 13, bare: () => true, first: 7, seats: 4, empty: (x, y, z) => Math.hypot(x - 4, z - 4) > (y < 4 ? 5 : y < 7 ? 3.7 : 2.4), solid: [[0, 1, 0, 7, 2, 7], [0, 2.6, 0, 5, 1.4, 5], [0, 4.2, 0, 3, 2, 3]] }, "Tarta gigante"],
+  mushroom: [{ name: "Mushroom house", w: 6, d: 6, h: 11, bare: () => true, first: 0, seats: 2, empty: (x, y, z) => y < 4 && y > 0 && (x < 1 || x > 4 || z < 1 || z > 4), solid: [[0, 1.2, 0, 3, 2.4, 3], [0, 3.6, 0, 5, 2.4, 5]] }, "Casa seta"],
+  ufo: [{ name: "Flying saucer", w: 7, d: 7, h: 18, bare: () => true, first: 6, seats: 2, empty: (x, y, z) => y > 0 && y < 11 && Math.hypot(x - 3, z - 3) > 1.6, solid: [[0, 0.2, 0, 5.4, 0.4, 5.4], [0, 6.9, 0, 5.4, 1.4, 5.4]] }, "Platillo volante"],
+  penguins: [{ name: "Penguins", w: 6, d: 6, h: 4, bare: () => true, first: 5, solid: [[0, 0.3, 0, 5.4, 0.6, 5.4]] }, "Pingüinos"],
+  iceslide: [{ name: "Ice slide", w: 11, d: 10, h: 17, bare: () => true, first: 5, seats: 3, empty: (x, y, z) => y > 1 && (z > 4 || (x < 3 && y > 11)), solid: [[0, 0.2, 0, 10.8, 0.4, 9.8], [0.6, 2.8, -2.8, 6, 5, 3.6]] }, "Tobogán de hielo"],
 };
 for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
 const TREES = ["tree", "pine"], WOODS = [["tree", 0, 0], ["pine", 4, 0], ["tree", 7, 1], ["pine", 2, 2], ["tree", 5, 3], ["pine", 0, 4], ["tree", 3, 5], ["pine", 7, 4], ["tree", 1, 7], ["pine", 4, 7], ["tree", 7, 7]];
@@ -829,6 +854,10 @@ function findFalling(blocks, near, added) {
   }
   return falling;
 }
+/* What a finished group of missions gives to the towns: a little thing after three missions, and a big one after all five. */
+const PRIZES = { a: ["balloons", "beanstalk"], b: ["rainbowroad", "garage"], c: ["lighthouse", "whale"], d: ["cannon", "jelly"], e: ["statue", "robot"], f: ["gumball", "cake"], g: ["mushroom", "ufo"], h: ["penguins", "iceslide"] };
+const PRIZE_LIST = Object.values(PRIZES).flat(), needFor = (s) => (PRIZE_LIST.indexOf(s) % 2 ? 5 : 3);
+
 /* ---------- end of pieces and rules ---------- */
 
 /* ---------- places: what belongs together (no drawing here, town.test.js runs it) ---------- */
@@ -1016,7 +1045,7 @@ function driveway(b, grid, kerbs, most = 14) {
   return null;
 }
 /* A wide path straight from the front of a big building to its street: how many squares it is long, how wide, and the road. */
-const PAVED = { shop: 4, mall: 8, market: 6, school: 4, townhall: 4, site: 4, castle: 2, stable: 2, station: 0, playground: 2, airport: 6, disco: 4, football: 2, coaster: 4, pool: 2 };
+const PAVED = { shop: 4, mall: 8, market: 6, school: 4, townhall: 4, site: 4, castle: 2, stable: 2, garage: 6, station: 0, playground: 2, airport: 6, disco: 4, football: 2, coaster: 4, pool: 2 };
 function forecourt(b, grid, squares, most = 5) {
   const wide = PAVED[b.s], [w, d] = size(b.s, b.r), [dx, dz] = DOOR[b.r], across = dx ? d : w, from = (across - wide - ((across - wide) % 2)) / 2, n = across - from * 2;
   const row = (k) => Array.from({ length: n }, (_, i) => (dx ? [dx > 0 ? b.x + w + k : b.x - 1 - k, b.z + from + i] : [b.x + from + i, dz > 0 ? b.z + d + k : b.z - 1 - k]));
@@ -1035,7 +1064,7 @@ const KEY = "plonk-town-v1", TOWNS = 3;
    A town is { blocks, loose, before, pic, grown, land }. land: the shape of the land. grown: how many times the player made the island bigger. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
 const LEARNED = 6;   // after this many first steps, the pointing hand stays away
 const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0, land: "", cities: [], past: [], next: [] });
-const fresh = () => ({ musicOff: false, quiet: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null }, album: [], lessons: [] });
+const fresh = () => ({ musicOff: false, quiet: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null }, album: [], weather: "surprise", lessons: [] });
 /* Blocks are kept as short lists of numbers. */
 const packBlock = (b) => [SHAPE_IDS.indexOf(b.s), b.x, b.y, b.z, b.r, b.c, b.m];
 const packLoose = (b) => [SHAPE_IDS.indexOf(b.s), b.c, b.m, ...b.p.map((n) => Math.round(n * 100) / 100), ...b.q.map((n) => Math.round(n * 1000) / 1000)];
@@ -1110,6 +1139,7 @@ function clean(data) {
   const m = s.missions && typeof s.missions === "object" ? s.missions : {}, id = (n) => typeof n === "string" && /^[a-z]\d{1,2}$/.test(n);
   s.missions = { done: Array.isArray(m.done) ? [...new Set(m.done.filter(id))] : [], now: m.now && id(m.now.id) ? { id: m.now.id, blocks: openBlocks(m.now.blocks).map(packBlock), land: packLand(openLand(m.now.land)) } : null };
   s.album = Array.isArray(s.album) ? [...new Set(s.album.filter((k) => typeof k === "string" && /^[a-z]{2,16}$/.test(k)))] : [];   // the stickers he has
+  s.weather = ["sun", "cloud", "rain", "snow", "wind", "rainbow"].includes(s.weather) ? s.weather : "surprise";
   s.lessons = Array.isArray(s.lessons) ? [...new Set(s.lessons.filter((k) => typeof k === "string" && /^[a-z]{2,16}$/.test(k)))] : [];   // what the hand has already shown
   const list = Array.isArray(s.towns) ? s.towns : [];
   s.towns = Array.from({ length: TOWNS }, (_, i) => {
@@ -1613,6 +1643,17 @@ const LOOKS = [
   new L.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.46, depthWrite: false, shininess: 120, specular: "#ffffff" }),
   new L.MeshLambertMaterial({ vertexColors: true, map: grassPicture }),
 ];
+/* Snow lies on everything that looks up, but hardly on dark things, so that the roads stay clear. snowNow: from 0 to 1. */
+const snowNow = { value: 0 };
+function snowy(look) {
+  look.onBeforeCompile = (shader) => {
+    shader.uniforms.snowNow = snowNow;
+    shader.fragmentShader = `uniform float snowNow;\n${shader.fragmentShader}`.replace("#include <color_fragment>", `#include <color_fragment>
+      if (snowNow > 0.0) { float up = smoothstep(0.55, 0.9, inverseTransformDirection(normalize(vNormal), viewMatrix).y), light = smoothstep(0.1, 0.3, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.69, 0.79) + 0.16 * diffuseColor.g, snowNow * up * (0.1 + 0.78 * light)); }`);
+  };
+  return look;
+}
+snowy(LOOKS[0]); snowy(LOOKS[2]);
 const TINTS = COLOURS.map(([, c]) => new L.Color(c)), WHITE = new L.Color("#ffffff");
 const burnt = new Set(), SOOT = new L.Color("#85767d"), dark1 = new L.Color();   // burnt: pieces that lava touched, dark while they lie around
 const sooty = (b, c) => (b && b.p && burnt.has(b.id) ? dark1.copy(c).multiply(SOOT) : c);
@@ -1728,7 +1769,7 @@ function landY(x, z) {
   const W = WIDE + edge * 2 + 1, k = x + edge + (z + edge) * W;
   return (corner[k] + corner[k + 1] + corner[k + W] + corner[k + W + 1]) * HALF / 4;
 }
-const lawnLook = new L.MeshLambertMaterial({ map: lawnPicture, vertexColors: true }), lakeLook = new L.MeshPhongMaterial({ color: "#4db9ee", transparent: true, opacity: 0.74, shininess: 90, specular: "#ffffff", depthWrite: false });
+const lawnLook = snowy(new L.MeshLambertMaterial({ map: lawnPicture, vertexColors: true })), lakeLook = new L.MeshPhongMaterial({ color: "#4db9ee", transparent: true, opacity: 0.74, shininess: 90, specular: "#ffffff", depthWrite: false });
 const lawnMesh = new L.Mesh(new L.BufferGeometry(), lawnLook), hillMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), lakeMesh = new L.Mesh(new L.BufferGeometry(), lakeLook);
 for (const m of [lawnMesh, hillMesh]) { m.castShadow = m.receiveShadow = true; }
 for (const m of [lawnMesh, hillMesh, lakeMesh]) m.frustumCulled = false;
@@ -1761,7 +1802,7 @@ function moveClouds(dt) {
   camera.getWorldDirection(ahead);
   for (const c of clouds) {
     const u = c.userData;
-    u.angle += dt * 0.4 / Math.max(40, u.out);
+    u.angle += dt * (0.4 + sky.wind * 2.4) / Math.max(40, u.out);
     c.position.set(Math.cos(u.angle) * u.out, u.y, Math.sin(u.angle) * u.out);
     if (u.y < -9) continue;   // below the island, so never in front of the town
     const near = c.getWorldPosition(P).sub(camera.position).dot(ahead) < view.far + 14 * around.scale.x;
@@ -1772,6 +1813,8 @@ function moveClouds(dt) {
 
 /* ---------- day and night ---------- */
 /* A tap on the sun makes it night, and a tap on the moon makes it day. night: 0 is day, 1 is night. */
+/* How much there is now of each kind of weather, from 0 to 1. cover: the snow that lies, puddles: how wet the land is. */
+const sky = { grey: 0, rain: 0, snow: 0, wind: 0, bow: 0, cover: 0, puddles: 0 };
 let night = 0, dark = false, nextRocket = 0, rockets = 0;
 const DAY_AIR = new L.Color("#ffffff"), NIGHT_AIR = new L.Color("#7f8fe0"), DAY_SUN = new L.Color("#fff0d4"), NIGHT_SUN = new L.Color("#9fb4ff"), DAY_PANE = new L.Color("#9fdcf5"), NIGHT_PANE = new L.Color("#ffd76a");
 function setDark(on, atOnce) {
@@ -1782,12 +1825,13 @@ function setDark(on, atOnce) {
   if (atOnce) { night = on ? 1 : 0; showNight(); }
 }
 function showNight() {
-  air.color.lerpColors(DAY_AIR, NIGHT_AIR, night); air.intensity = 2.3 - night * 0.95;
-  sun.color.lerpColors(DAY_SUN, NIGHT_SUN, night); sun.intensity = 2.5 - night * 1.75;
+  air.color.lerpColors(DAY_AIR, NIGHT_AIR, night); air.intensity = 2.3 - night * 0.95 - sky.grey * 0.25;
+  sun.color.lerpColors(DAY_SUN, NIGHT_SUN, night); sun.intensity = (2.5 - night * 1.75) * (1 - sky.grey * 0.5);
   PART_LOOKS.window.color.lerpColors(DAY_PANE, NIGHT_PANE, night); PART_LOOKS.glow.emissiveIntensity = 0.12 + night * 0.75;
   PART_LOOKS.light.opacity = night * 0.8; PART_LOOKS.light.visible = night > 0.03; PART_LOOKS.beam.opacity = 0.2 + night * 0.06;
   LOOKS[1].emissive.set("#ffb84d"); LOOKS[1].emissiveIntensity = night * 0.42;
-  for (const c of clouds) c.material.emissiveIntensity = 0.5 - night * 0.42;
+  for (const c of clouds) c.material.emissiveIntensity = (0.5 - night * 0.42) * (1 - sky.grey * 0.7);
+  $("grey").style.opacity = sky.grey; PART_LOOKS.ray.opacity = 0.05 + night * 0.2 + sky.grey * 0.06;
   $("night").style.opacity = night;
   renderer.shadowMap.needsUpdate = true; dirty = true;
 }
@@ -3370,6 +3414,244 @@ Object.assign(THINGS, {
 const FLOWER = (t, i, n) => { const a = i * 1.257 + 0.4, k = i ? 0.58 : 0; return at(Math.cos(a) * k, 0.1 + rnd3(i + 3) * 0.12, Math.sin(a) * k, AZ, sway(t, n + i, 0.09)); };
 const wave = paint(64, 64, (g) => { g.fillStyle = "#e4f7ff"; g.fillRect(0, 0, 64, 64); g.strokeStyle = "#ffffff"; g.lineWidth = 7; for (const y of [10, 42]) { g.beginPath(); for (let x = -4; x <= 68; x += 4) g.lineTo(x, y + Math.sin((x / 64) * Math.PI * 4) * 5); g.stroke(); } });
 const melted = paint(96, 96, (g) => { g.fillStyle = "#ff7420"; g.fillRect(0, 0, 96, 96); for (const [x, y, r, c] of [[20, 18, 15, "#ff9a2c"], [66, 40, 19, "#ff9a2c"], [24, 70, 17, "#ffb52e"], [72, 84, 12, "#ffb52e"], [66, 38, 9, "#ffdf62"], [20, 72, 8, "#ffdf62"], [44, 6, 7, "#ea4b16"], [44, 52, 8, "#ea4b16"], [88, 64, 7, "#ea4b16"]]) for (const a of [-96, 0, 96]) for (const b of [-96, 0, 96]) { g.fillStyle = c; g.beginPath(); g.ellipse(x + a, y + b, r, r * 0.7, 0.5, 0, 7); g.fill(); } });
+/* ---------- the prizes ---------- */
+const turnZ = (a) => local.multiply(M4.makeRotationZ(a)), turnX = (a) => local.multiply(M4.makeRotationX(a)), stretch = (x, y, z) => local.scale(LS.set(x, y, z));
+const RAINBOW = ["#ff7a7a", "#ffab57", "#ffe066", "#63d3a0", "#6aa8f5", "#b48cf0"], SWEETS = [...RAINBOW, "#ffffff"].map((c) => new L.Color(c)), SCARVES = ["#ea4f5c", "#ffd23f", "#57bf66", "#8c69d6"].map((c) => new L.Color(c));
+const penguin = (m) => {
+  m.add(new L.SphereGeometry(0.42, 14, 10).scale(1, 1.32, 0.95), "#33415f", [0, 0.6, 0]).add(new L.SphereGeometry(0.34, 12, 10).scale(0.95, 1.25, 0.8), "#ffffff", [0, 0.52, 0.16]).add(new L.CylinderGeometry(0.01, 0.1, 0.22, 7).rotateX(Math.PI / 2), "#ff9636", [0, 0.86, 0.46]);
+  for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.075, 8, 6), "#ffffff", [e * 0.14, 0.97, 0.33]).add(new L.SphereGeometry(0.042, 6, 5), "#22202e", [e * 0.14, 0.975, 0.395]).box(e * 0.15, 0.05, 0.16, 0.2, 0.08, 0.32, "#ff9636", 0.03).add(new L.SphereGeometry(0.2, 8, 6).scale(0.4, 1.4, 0.8).rotateZ(e * 0.35), "#2a3650", [e * 0.42, 0.62, 0]);
+  return m;
+};
+const collar = (m) => m.add(new L.CylinderGeometry(0.385, 0.415, 0.13, 14), "#ffffff", [0, 0.72, 0.02]);
+/* The whale swims, and now and then it jumps out of its pool. All from the clock, so that the Bips on its back go with it. */
+const WHALE = { total: 16, jump: 12.5, long: 1.9 };
+const whaleAt = (t) => { const now = t % WHALE.total, u = (now - WHALE.jump) / WHALE.long, up = u > 0 && u < 1; at(Math.sin(t * 0.5) * 0.7, up ? 0.35 + Math.sin(u * Math.PI) * 3.4 : 0.35 + Math.sin(t * 1.4) * 0.12, Math.cos(t * 0.4) * 0.4, UP, Math.sin(t * 0.3) * 0.22); return up ? turnZ(Math.cos(u * Math.PI) * 0.6) : turnZ(Math.sin(t * 1.4 + 0.6) * 0.05); };
+/* The jelly wobbles, and everything on it goes up and down. */
+const wobble = (t) => 1 + Math.sin(t * 5.2) * 0.07 + Math.sin(t * 2.1) * 0.03;
+/* Up the stairs, a look around, and down the ice on the tummy. */
+const ICE = { total: 11 };
+function iceAt(t, n) {
+  const u = (((t + n * 2.75) % ICE.total) + ICE.total) % ICE.total;
+  if (u < 5) { const k = u / 5; return [-4.4 + k * 4.1, 0.35 + Math.floor(k * 8 + 0.3) * 0.62 + Math.abs(Math.sin(k * 8 * Math.PI)) * 0.18, -3.1, Math.PI / 2, 0]; }
+  if (u < 6) { const k = u - 5; return [-0.3 + k * 1.1, 5.35, -3.1 + k * 0.9, Math.PI / 2 - k * 1.57, 0]; }
+  if (u < 7.3) { const k = (u - 6) / 1.3, d = k * k; return [0.8, 5.35 - d * 4.85, -2.2 + d * 5.2, 0, 1]; }
+  if (u < 8.3) { const k = u - 7.3; return [0.8 - k * k * 0.6, 0.38, 3 + k * 1.2 - k * k * 0.5, -k * 1.4, 1 - k]; }
+  const k = (u - 8.3) / 2.7; return [0.2 - k * 4.9, 0.35 + Math.abs(Math.sin(k * 18)) * 0.16, 3.7 - Math.max(0, k - 0.35) * 10.4, k < 0.35 ? -Math.PI / 2 : k > 0.95 ? Math.PI / 2 : -Math.PI * 0.8, 0];
+}
+Object.assign(THINGS, {
+  balloons: {
+    body: (m) => m.box(0, 0.4, 0, 1.1, 0.8, 1.1, WOOD, 0.12).box(0, 0.8, 0, 1.24, 0.14, 1.24, "#d9a066", 0.05).box(0, 0.84, 0.0, 0.8, 0.1, 0.8, "#fff8ea", 0.03),
+    parts: [{ many: 9, make: (m) => m.box(0, 1.5, 0, 0.03, 3, 0.03, "#fff8ea", 0.001).add(new L.SphereGeometry(0.62, 16, 12).scale(1, 1.2, 1), "#ffffff", [0, 3.65, 0]).add(new L.CylinderGeometry(0.02, 0.12, 0.14, 7), "#ffffff", [0, 2.9, 0]).add(new L.SphereGeometry(0.14, 8, 6).scale(1, 1.5, 0.5), "#ffffff", [0.22, 3.95, 0.5]),
+      tint: (b, i) => (i % 3 === 0 && b ? TINTS[b.c] : SWEETS[i % 6]), move: (t, i, n, b) => { const wild = b && rush.has(b.id) ? 0.2 : 0.04, out = i ? 0.16 + (i % 3) * 0.14 : 0; at(0, 0.8 + (i % 4) * 0.42, 0, UP, i * 2.4); return turnZ(out + Math.sin(t * 1.5 + i * 1.3 + n) * wild); } }],
+  },
+  beanstalk: {
+    body(m) {
+      m.add(new L.CylinderGeometry(1.7, 2, 0.4, 18), "#a87048", [0, 0.2, 0]);
+      for (let i = 0; i < 46; i++) for (const e of [0, Math.PI]) { const a = i * 0.34 + e, fat = 0.42 - i * 0.004; m.add(new L.SphereGeometry(fat, 9, 7), e ? "#4fae5c" : "#6cc56a", [Math.cos(a) * 0.42, 0.4 + i * 0.235, Math.sin(a) * 0.42]); }
+      for (let i = 0; i < 9; i++) { const a = i * 1.25, k = 1.25; m.add(new L.SphereGeometry(0.8, 12, 8).scale(1.15, 0.16, 0.72).rotateZ(0.12).rotateY(-a), i % 2 ? "#7fd36f" : "#5dbb63", [Math.cos(a) * k, 1.1 + i * 1.08, Math.sin(a) * k]); }
+      return m;
+    },
+    parts: [{ make(m) {
+      for (const [x, y, z, big] of [[0, 0, 0, 1.9], [-2, -0.05, 0.3, 1.45], [2, -0.05, -0.2, 1.5], [0.4, 0, 1.6, 1.35], [-0.6, 0, -1.6, 1.4], [2.7, -0.2, 0.8, 0.9], [-2.9, -0.15, -0.5, 0.9]]) m.add(new L.SphereGeometry(big, 16, 10).scale(1, 0.5, 1), "#ffffff", [x, 11.9 + y, z]);
+      m.box(-0.9, 13.5, -0.4, 1.5, 1.6, 1.4, "#fff3c9", 0.1).box(-0.9, 13.2, 0.32, 0.5, 0.9, 0.08, "#a87048", 0.04).add(new L.SphereGeometry(0.1, 8, 6), GOLD, [-0.75, 13.2, 0.4]);
+      for (const [x, z] of [[-1.7, 0.2], [-0.1, 0.2]]) m.add(new L.CylinderGeometry(0.32, 0.34, 2.3, 12), "#fff3c9", [x, 13.8, z]).add(new L.CylinderGeometry(0.02, 0.46, 0.8, 12), GOLD, [x, 15.35, z]);
+      return m.add(new L.SphereGeometry(0.34, 12, 9).scale(1, 1.25, 1), GOLD, [1.7, 13.15, 0.9]).add(new L.CylinderGeometry(0.42, 0.3, 0.24, 12), "#a87048", [1.7, 12.85, 0.9]);
+    }, move: (t, i, n) => at(Math.sin(t * 0.6 + n) * 0.12, Math.sin(t * 0.9 + n) * 0.1, 0) },
+    { make: (m) => m.box(0, 0, 0, 0.05, 1.2, 0.05, "#fff8ea", 0.01).box(0.45, 0.35, 0, 0.85, 0.5, 0.05, "#ffffff", 0.02), tint: true, move: (t, i, n) => at(-0.9, 14.9, -0.4, UP, Math.sin(t * 2 + n) * 0.4) }],
+    seat: (t, i) => [[0.6, 0.6, 1.9][i] + Math.sin(t * 0.6) * 0.12, 12.75 + Math.abs(Math.sin(t * 3 + i)) * 0.4, [1.4, -0.9, 0.0][i], Math.sin(t + i) * 0.8],
+  },
+  rainbowroad: {
+    body(m) {
+      m.box(0, 0.25, 0, 2.985, 0.5, 2.985, KERB, 0.02); stripe(m, -1.25, -1.5, 1.25, 1.5, 0.512, ROAD); dashes(m, "rainbowroad", 0);
+      RAINBOW.forEach((c, k) => { const far = 3.1 - k * 0.2; for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI, b = ((i + 1.1) / 18) * Math.PI; bar(m, Math.cos(a) * far, 0.9 + Math.sin(a) * far * 1.12, Math.cos(b) * far, 0.9 + Math.sin(b) * far * 1.12, 0, 1.3 - k * 0.06, c); } });
+      for (const e of [-1, 1]) for (const [x, y, z, big] of [[2.6, 0.55, 0, 0.72], [2.9, 0.45, 0.75, 0.5], [2.5, 0.45, -0.8, 0.55], [2.35, 0.95, 0.35, 0.42]]) m.add(new L.SphereGeometry(big, 14, 10), "#ffffff", [e * Math.min(x, 3.45 - big), y, Math.max(-0.95, Math.min(0.95, z))]);
+      return m;
+    },
+    parts: [{ many: 6, make: (m) => m.add(new L.SphereGeometry(0.11, 6, 4), "#ffffff"), look: "lit", tint: (b, i) => SWEETS[(i * 2) % 6], move: (t, i, n) => { const a = ((t * 0.28 + i / 6 + n) % 1) * Math.PI, k = 0.5 + Math.abs(Math.sin(t * 5 + i)) * 0.9; at(Math.cos(a) * 3.35, 0.9 + Math.sin(a) * 3.7, 0.3); return stretch(k, k, k); } }],
+  },
+  /* Its cars look like a shoe, a bathtub and a cheese: see VEHICLES. */
+  garage: {
+    body(m) {
+      m.box(0, 0.08, 0, 7.94, 0.16, 6.94, STONE, 0.05).box(0, 1.85, -0.9, 7, 3.4, 4.6, CREAM, 0.12);
+      for (const x of [-1.75, 1.75]) { m.box(x, 1.35, 1.42, 2.7, 2.4, 0.1, "#4b4e66", 0.03); for (let i = 0; i < 3; i++) m.box(x, 2.3 - i * 0.28, 1.5, 2.6, 0.2, 0.08, "#dfe5ef", 0.03); }
+      return m.box(0, 2.95, 1.5, 6.6, 0.36, 0.16, "#ffd23f", 0.05).box(-3, 0.6, 2.4, 0.7, 0.24, 0.7, "#33354a", 0.1).box(-3, 0.84, 2.4, 0.7, 0.24, 0.7, "#33354a", 0.1).box(-3, 0.36, 2.4, 0.7, 0.24, 0.7, "#33354a", 0.1).box(3, 0.6, 2.2, 0.9, 0.9, 0.7, "#ea4f5c", 0.06).box(3, 0.75, 2.58, 0.7, 0.06, 0.04, "#fff8ea", 0.01).box(3, 0.45, 2.58, 0.7, 0.06, 0.04, "#fff8ea", 0.01);
+    },
+    parts: [
+      { make: (m) => m.box(0, 3.72, -0.9, 7.3, 0.34, 4.9, "#ffffff", 0.08), tint: true },
+      { make: (m) => { m.add(new L.CylinderGeometry(0.16, 0.2, 0.7, 10), "#8b8fa3", [0, 0, 0]); for (const [x, y, w, h, c] of [[0, 0.62, 2.9, 0.26, "#ffffff"], [0.15, 0.98, 2.6, 0.6, "#ea4f5c"], [-0.72, 1.55, 1.1, 0.7, "#ea4f5c"], [-0.72, 1.98, 1.2, 0.2, "#ffffff"]]) m.box(x, y, 0, w, h, 1.1, c, 0.12); for (let i = 0; i < 3; i++) m.box(0.05 + i * 0.32, 1.34 - i * 0.02, 0, 0.1, 0.1, 0.8, "#ffffff", 0.03); return m; }, move: (t, i, n) => at(0, 4.1, -0.9, UP, t * 0.5 + n) },
+      { many: 2, make: (m) => m.add(new L.SphereGeometry(0.3, 10, 8), "#ffffff"), move: (t, i, n) => { const u = (t * 0.35 + i * 0.5) % 1; at(3, 4 + u * 1.8, -2.4); return stretch(0.4 + u, 0.4 + u, 0.4 + u); } },
+    ],
+  },
+  lighthouse: {
+    body(m) {
+      for (const [x, y, z, w] of [[0, 0.35, 0, 3.6], [-1.3, 0.3, 1.2, 1.5], [1.4, 0.3, 0.9, 1.4], [1.1, 0.3, -1.4, 1.6], [-1.3, 0.35, -1.1, 1.5]]) m.box(x, y, z, w, y * 2, w, x ? "#8f93a8" : "#a4a8ba", 0.2);
+      m.add(new L.CylinderGeometry(0.95, 1.45, 7.6, 20), "#ffffff", [0, 4.4, 0]).box(0, 1.4, 1.32, 0.8, 1.4, 0.4, WOOD, 0.1).add(new L.CylinderGeometry(1.45, 1.3, 0.24, 20), "#5b5e78", [0, 8.25, 0]).add(new L.CylinderGeometry(0.75, 0.75, 1.2, 10), "#b9ecfb", [0, 8.9, 0]);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; m.box(Math.cos(a) * 1.32, 8.6, Math.sin(a) * 1.32, 0.07, 0.6, 0.07, "#fff8ea", 0.01); }
+      return m.box(0, 4, 1.2, 0.5, 0.6, 0.2, "#9fdcf5", 0.05).box(0, 6.2, 1.04, 0.45, 0.55, 0.2, "#9fdcf5", 0.05);
+    },
+    parts: [
+      { make: (m) => { for (const y of [2.3, 4.9, 7.4]) { const wide = 1.47 - (y - 0.6) * 0.066; m.add(new L.CylinderGeometry(wide - 0.045, wide + 0.045, 1.25, 20), "#ffffff", [0, y, 0]); } return m.add(new L.CylinderGeometry(0.02, 1, 0.75, 16), "#ffffff", [0, 9.88, 0]); }, tint: true },
+      { make: (m) => m.add(new L.SphereGeometry(0.4, 12, 9), "#fff3a6", [0, 8.95, 0]), look: "lit" },
+      { many: 2, make: () => ({ done: () => new L.CylinderGeometry(0.25, 1.5, 9, 14, 1, true).rotateZ(Math.PI / 2).translate(4.9, 0, 0) }), look: "ray", move: (t, i) => at(0, 8.95, 0, UP, t * 0.7 + i * Math.PI) },
+    ],
+  },
+  whale: {
+    body(m) {
+      m.box(0, 0.2, 0, 11.9, 0.4, 8.9, "#e9dcb8", 0.12);
+      for (const e of [-1, 1]) m.box(0, 0.4, e * 4.15, 11.6, 0.5, 0.6, "#fffdf4", 0.16).box(e * 5.6, 0.4, 0, 0.6, 0.5, 8, "#fffdf4", 0.16);
+      for (const [x, z, c] of [[-5.3, 3.9, "#ea4f5c"], [5.3, -3.9, "#ffd23f"], [5.3, 3.9, "#57bf66"], [-5.3, -3.9, "#8c69d6"]]) m.add(new L.SphereGeometry(0.42, 12, 9), c, [x, 0.95, z]).add(new L.SphereGeometry(0.2, 10, 8), "#ffffff", [x, 1.28, z]);
+      return m.box(0, 0.44, 0, 10.7, 0.06, 7.8, "#4db9ee", 0.01);
+    },
+    parts: [
+      { make(m) {
+        m.add(new L.SphereGeometry(1.7, 22, 16).scale(1.45, 0.98, 1), "#ffffff", [0.4, 0.5, 0]).add(new L.SphereGeometry(0.9, 14, 10).scale(1.5, 0.72, 0.8), "#ffffff", [-2.1, 0.75, 0]);
+        for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.8, 12, 8).scale(0.62, 0.2, 1).rotateY(e * 0.5), "#ffffff", [-3.45, 1.35, e * 0.62]).add(new L.SphereGeometry(0.75, 12, 8).scale(0.6, 0.18, 1.1).rotateX(e * 0.4), "#ffffff", [0.6, 0.2, e * 1.75]);
+        return m;
+      }, tint: true, move: (t) => whaleAt(t) },
+      { make(m) {
+        m.add(new L.SphereGeometry(1.62, 20, 14).scale(1.42, 0.82, 0.93), "#f4fbff", [0.55, 0.2, 0]);
+        for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.26, 12, 9), "#ffffff", [2.0, 1.0, e * 0.98]).add(new L.SphereGeometry(0.15, 10, 8), "#22202e", [2.15, 1.03, e * 1.1]).add(new L.SphereGeometry(0.2, 10, 8).scale(1, 0.6, 0.6), "#ff9fb8", [2.2, 0.55, e * 1.15]);
+        for (let i = -4; i <= 4; i++) m.add(new L.SphereGeometry(0.085, 8, 6), "#33415f", [2.72 - Math.abs(i) * 0.1, 0.32 + Math.abs(i) * 0.05, i * 0.2]);
+        return m.add(new L.CylinderGeometry(0.16, 0.2, 0.16, 10), "#33415f", [0.5, 2.12, 0]);
+      }, move: (t) => whaleAt(t) },
+      { many: 14, make: (m) => m.add(new L.SphereGeometry(0.17, 8, 6), "#dff5ff"), look: "drop", move: (t, i) => {
+        const now = t % WHALE.total, spout = now > 4 && now < 8, splash = now > WHALE.jump + WHALE.long && now < WHALE.jump + WHALE.long + 1.1, a = i * 2.4;
+        if (spout) { const u = (t * 0.9 + i / 14) % 1; at(0.6 + Math.sin(t * 0.5) * 0.7 + Math.cos(a) * u * 1.1, 2.4 + Math.sin(u * Math.PI) * 2.4 - u * 0.6, Math.sin(a) * u * 1.1); return stretch(1, 1, 1); }
+        if (splash) { const u = (now - WHALE.jump - WHALE.long) / 1.1; at(Math.cos(a) * (1.4 + u * 2.6), 0.5 + Math.sin(u * Math.PI) * (1.6 + (i % 3) * 0.5), Math.sin(a) * (1.2 + u * 2)); return stretch(1.6, 1.6, 1.6); }
+        at(0, 0.3, 0); return stretch(0.01, 0.01, 0.01);
+      } },
+    ],
+    seat: (t, i) => { whaleAt(t); const e = local.elements, x = i ? -0.9 : 0.75, y = 2.1; return [e[12] + e[0] * x + e[4] * y, e[13] + e[1] * x + e[5] * y, e[14] + e[2] * x + e[6] * y, Math.PI / 2 + Math.sin(t * 0.3) * 0.22]; },
+  },
+  cannon: {
+    body(m) {
+      m.box(0, 0.62, -0.7, 0.9, 0.36, 2.6, WOOD, 0.08);
+      for (const e of [-1, 1]) { m.add(new L.CylinderGeometry(0.85, 0.85, 0.24, 18).rotateZ(Math.PI / 2), "#a87048", [e * 0.86, 0.86, 0.3]).add(new L.CylinderGeometry(0.62, 0.62, 0.27, 18).rotateZ(Math.PI / 2), "#ffd23f", [e * 0.86, 0.86, 0.3]).add(new L.CylinderGeometry(0.2, 0.2, 0.36, 12).rotateZ(Math.PI / 2), "#a87048", [e * 0.88, 0.86, 0.3]); }
+      for (let i = 0; i < 4; i++) m.add(new L.SphereGeometry(0.24, 10, 8), RAINBOW[i], [i < 3 ? -0.45 + i * 0.45 : 0, i < 3 ? 0.24 : 0.62, -2.2]);
+      return m;
+    },
+    parts: [
+      { make: (m) => { m.add(new L.CylinderGeometry(0.62, 0.52, 2.5, 18), "#ffffff", [0, 0.75, 0]).add(new L.SphereGeometry(0.56, 14, 10), "#ffffff", [0, -0.55, 0]); return m; }, tint: true, move: (t, i, n) => { const u = (t + n * 2) % 11, kick = u < 0.5 ? Math.sin((u / 0.5) * Math.PI) * 0.4 : 0; at(0, 1.45, 0.3 - kick, new V(1, 0, 0), 0.62); } },
+      { make: (m) => { m.add(new L.CylinderGeometry(0.74, 0.74, 0.3, 18), GOLD, [0, 2.0, 0]).add(new L.CylinderGeometry(0.46, 0.46, 0.04, 16), "#33354a", [0, 2.16, 0]).add(new L.SphereGeometry(0.16, 8, 6), GOLD, [0, -1.12, 0]); for (let i = 0; i < 5; i++) { const a = i * 1.257; m.add(new L.SphereGeometry(0.14, 8, 6), "#ffffff", [Math.cos(a) * 0.6, 0.8, Math.sin(a) * 0.6]); } return m; }, move: (t, i, n) => { const u = (t + n * 2) % 11, kick = u < 0.5 ? Math.sin((u / 0.5) * Math.PI) * 0.4 : 0; at(0, 1.45, 0.3 - kick, new V(1, 0, 0), 0.62); } },
+      { many: 26, make: (m) => m.box(0, 0, 0, 0.26, 0.05, 0.18, "#ffffff", 0.01), look: "lit", tint: (b, i) => SWEETS[i % 6], move: (t, i, n) => { const u = (t + n * 2) % 11 - 0.08 - (i % 5) * 0.02, a = i * 2.4, out = 0.3 + (i % 7) * 0.32; if (u < 0 || u > 3.4) { at(0, 1.4, 0); return stretch(0.01, 0.01, 0.01); } const up = Math.min(u, 1.1), y = 3 + up * (5 - up * 2.2) - Math.max(0, u - 1.1) * 1.75; at(Math.cos(a) * out * Math.min(1.6, u * 1.6) + Math.sin(t * 3 + i) * 0.2, Math.max(0.1, y - (i % 4) * 0.3), 1.6 + Math.min(1.5, u * 2) * 1.6 + Math.sin(a) * out * Math.min(1.4, u * 1.4), UP, t * 4 + i); return turnX(t * 5 + i); } },
+    ],
+  },
+  jelly: {
+    body: (m) => m.add(new L.CylinderGeometry(4.3, 3.6, 0.4, 36), "#ffffff", [0, 0.2, 0]).add(new L.CylinderGeometry(3.7, 3.7, 0.06, 36), "#dfe9f2", [0, 0.41, 0]),
+    parts: [
+      { make(m) { for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; m.add(new L.CylinderGeometry(0.62, 0.95, 2.5, 10).translate(0, 1.25, 0).rotateX(Math.sin(a) * -0.16).rotateZ(Math.cos(a) * 0.16), "#ffffff", [Math.cos(a) * 2.2, 0, Math.sin(a) * 2.2]); } return m.add(new L.CylinderGeometry(2.2, 2.7, 2.7, 26), "#ffffff", [0, 1.35, 0]); }, tint: true, look: "jelly", move: (t) => { const k = wobble(t); at(0, 0.42, 0, UP, Math.sin(t * 2.6) * 0.03); return stretch(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); } },
+      { make(m) { for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.34, 14, 10), "#ffffff", [e * 0.75, 1.55, 3.05]).add(new L.SphereGeometry(0.19, 10, 8), "#22202e", [e * 0.72, 1.57, 3.3]); for (let i = -4; i <= 4; i++) m.add(new L.SphereGeometry(0.09, 8, 6), "#8c2f45", [i * 0.13, 0.85 + i * i * 0.018, 3.28]); return m; }, move: (t) => { const k = wobble(t); at(0, 0.42, 0, UP, Math.sin(t * 2.6) * 0.03); return stretch(1, k, 1 / Math.sqrt(k)); } },
+      { make: (m) => { for (let i = 0; i < 7; i++) m.add(new L.SphereGeometry(0.62, 12, 8).scale(1, 0.62, 1), "#fffaf2", i ? [Math.cos(i * 1.047) * 0.85, 0.12, Math.sin(i * 1.047) * 0.85] : [0, 0.5, 0]); return m.add(new L.SphereGeometry(0.4, 12, 9), "#e02f44", [0, 1.12, 0]).box(0.1, 1.6, 0, 0.05, 0.5, 0.05, "#57a044", 0.01); }, move: (t) => at(0, 0.42 + 2.7 * wobble(t), 0) },
+    ],
+    seat: (t, i) => { const a = i * 1.571 + 0.78 + Math.sin(t * 0.3) * 0.3, jump = Math.abs(Math.sin(t * 2.6 + i * 0.8)); return [Math.cos(a) * 2, 0.42 + 2.7 * wobble(t) + jump * 1.9, Math.sin(a) * 2, t * 2 + i]; },
+  },
+  statue: {
+    body: (m) => m.box(0, 0.2, 0, 2.9, 0.4, 2.9, STONE, 0.06).box(0, 0.9, 0, 2.1, 1.1, 2.1, "#fffdf4", 0.08).box(0, 1.5, 0, 2.4, 0.2, 2.4, STONE, 0.05).box(0, 0.95, 1.07, 1.3, 0.5, 0.06, GOLD, 0.02),
+    parts: [
+      { make(m) { m.add(new L.SphereGeometry(0.95, 18, 14).scale(1, 1.18, 0.95), "#ffcf3a", [0, 2.75, 0]); for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.28, 10, 8), "#ffe894", [e * 0.36, 3.05, 0.78]).add(new L.SphereGeometry(0.13, 8, 6), "#a8741a", [e * 0.36, 3.07, 1.02]).add(new L.SphereGeometry(0.3, 10, 8).scale(1, 0.6, 1.2), "#e8b022", [e * 0.42, 1.75, 0.3]); bar(m, -0.8, 2.7, -1.25, 3.7, 0, 0.26, "#ffcf3a"); bar(m, 0.8, 2.7, 1.15, 2.2, 0, 0.26, "#ffcf3a"); return m.add(new L.SphereGeometry(0.22, 8, 6).scale(1.5, 0.7, 0.5), "#a8741a", [0, 2.6, 0.92]).add(new L.CylinderGeometry(0.62, 0.55, 0.36, 14), "#ffe27a", [0, 3.95, 0]).box(0, 4.3, 0.5, 0.2, 0.36, 0.1, "#ffe27a", 0.03).box(-0.45, 4.3, 0.3, 0.2, 0.36, 0.1, "#ffe27a", 0.03).box(0.45, 4.3, 0.3, 0.2, 0.36, 0.1, "#ffe27a", 0.03); }, move: (t, i, n, b) => at(0, 0, 0, UP, b && rush.has(b.id) ? t * 1.2 : 0) },
+      { many: 5, make: (m) => m.box(0, 0, 0, 0.34, 0.07, 0.05, "#fffbe0", 0.01).box(0, 0, 0, 0.07, 0.34, 0.05, "#fffbe0", 0.01), look: "lit", move: (t, i, n) => { const u = (t * 0.5 + i * 0.2 + n) % 1, a = i * 2.5 + Math.floor(t * 0.5 + i * 0.2) * 1.7, k = Math.sin(u * Math.PI) * 1.2; at(Math.cos(a) * 1.25, 2 + ((i * 0.77) % 2), Math.sin(a) * 1.25, UP, -a + Math.PI / 2); return stretch(k, k, k); } },
+    ],
+  },
+  robot: {
+    body(m) {
+      m.box(0, 0.12, 0, 6, 0.24, 4.6, STONE, 0.06);
+      for (const e of [-1, 1]) m.box(e * 1.05, 0.55, 0.25, 1.4, 0.7, 2.2, "#5b5e78", 0.16).box(e * 1.05, 1.9, 0, 0.8, 2.2, 0.8, "#a4a8ba", 0.12).box(e * 1.05, 1.9, 0, 0.95, 0.5, 0.95, "#5b5e78", 0.08);
+      return m;
+    },
+    parts: [
+      { make: (m) => m.box(0, 4.9, 0, 4.2, 3.8, 2.6, "#ffffff", 0.3), tint: true, move: (t, i, n, b) => danced(t, b) },
+      { make(m) { m.box(0, 3.0, 0, 3.2, 0.5, 2.1, "#5b5e78", 0.1).box(0, 5, 1.32, 2.7, 2.1, 0.1, "#33354a", 0.05).box(0, 7.05, 0, 1.2, 0.6, 1.2, "#5b5e78", 0.08); for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.62, 14, 10), "#5b5e78", [e * 2.3, 6.2, 0]); return m; }, move: (t, i, n, b) => danced(t, b) },
+      { many: 6, make: (m) => m.box(0, 0, 0, 0.5, 0.5, 0.1, "#ffffff", 0.08), look: "lit", tint: (b, i) => SWEETS[i % 6], move: (t, i, n, b) => { danced(t, b); const k = 0.6 + Math.max(0, Math.sin(t * 3 - i * 1.05)) * 0.6; local.multiply(M4.makeTranslation(-0.85 + (i % 3) * 0.85, 5.5 - Math.floor(i / 3) * 0.95, 1.42)); return stretch(k, k, 1); } },
+      { many: 2, make: (m) => m.box(0, -1.3, 0, 0.7, 2.4, 0.7, "#a4a8ba", 0.1).box(0, -1.3, 0, 0.84, 0.6, 0.84, "#5b5e78", 0.08).box(0, -2.75, 0, 0.95, 0.8, 0.95, "#5b5e78", 0.16).box(-0.3, -3.3, 0, 0.24, 0.6, 0.6, "#5b5e78", 0.06).box(0.3, -3.3, 0, 0.24, 0.6, 0.6, "#5b5e78", 0.06), move: (t, i, n, b) => { danced(t, b); const e = i ? 1 : -1, wild = b && rush.has(b.id), wave1 = i && t % 14 > 10 && !wild; local.multiply(M4.makeTranslation(e * 2.62, 6.2, 0)); return wild ? turnZ(e * (1.6 + Math.sin(t * 2.4 + i * 1.6) * 0.9)) : wave1 ? turnZ(2.5 + Math.sin(t * 6) * 0.35) : turnX(Math.sin(t * 1.3 + i * Math.PI) * 0.4); } },
+      { make: (m) => m.box(0, 8.6, 0, 3.1, 2.4, 2.5, "#ffffff", 0.3).box(1.7, 8.6, 0, 0.4, 0.8, 0.8, "#ffd23f", 0.1).box(-1.7, 8.6, 0, 0.4, 0.8, 0.8, "#ffd23f", 0.1).box(0, 10.1, 0, 0.14, 0.7, 0.14, "#5b5e78", 0.02), tint: true, move: (t, i, n, b) => { danced(t, b); return local.multiply(M4.makeRotationY(Math.sin(t * 0.6 + n) * 0.35)); } },
+      { make: (m) => { m.box(0, 8.65, 1.24, 2.5, 1.6, 0.1, "#28304a", 0.08); for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.34, 14, 10).scale(1, 1, 0.4), "#7ff0e0", [e * 0.62, 8.9, 1.32]); for (let i = -3; i <= 3; i++) m.box(i * 0.2, 8.15 + i * i * 0.025, 1.32, 0.15, 0.13, 0.06, "#7ff0e0", 0.02); return m; }, look: "lit", move: (t, i, n, b) => { danced(t, b); return local.multiply(M4.makeRotationY(Math.sin(t * 0.6 + n) * 0.35)); } },
+      { make: (m) => m.add(new L.SphereGeometry(0.28, 12, 9), "#ff5f6d"), look: "lit", move: (t, i, n, b) => { danced(t, b); local.multiply(M4.makeTranslation(0, 10.6, 0)); const k = 0.8 + Math.max(0, Math.sin(t * 4)) * 0.6; return stretch(k, k, k); } },
+    ],
+    seat: (t, i) => { danced(t); const e = local.elements, x = i ? 1.7 : -1.7; return [e[12] + e[0] * x + e[4] * 6.85, e[13] + e[1] * x + e[5] * 6.85, 0, Math.sin(t + i) * 0.3]; },   // on its shoulders
+  },
+  gumball: {
+    body: (m) => m.add(new L.CylinderGeometry(0.9, 0.95, 0.5, 20), GOLD, [0, 2.35, 0]).add(new L.CylinderGeometry(1.0, 1.05, 0.16, 20), GOLD, [0, 0.1, 0]).add(new L.SphereGeometry(0.24, 10, 8), GOLD, [0, 5.3, 0]).add(new L.CylinderGeometry(0.3, 0.3, 0.12, 14).rotateX(Math.PI / 2), "#dfe5ef", [0, 1.65, 0.98]).box(0, 1.65, 1.08, 0.5, 0.12, 0.08, "#8b8fa3", 0.03).box(0, 0.75, 0.98, 0.6, 0.5, 0.1, "#33354a", 0.04).box(0, 0.42, 1.15, 0.8, 0.14, 0.5, "#dfe5ef", 0.05),
+    parts: [
+      { make: (m) => m.add(new L.CylinderGeometry(0.8, 1, 2.1, 20), "#ffffff", [0, 1.15, 0]).add(new L.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1), "#ffffff", [0, 4.8, 0]), tint: true },
+      { many: 26, make: (m) => m.add(new L.SphereGeometry(0.27, 10, 8), "#ffffff"), tint: (b, i) => SWEETS[i % 7], move: (t, i, n, b) => { const a = i * 2.4, layer = Math.floor(i / 7), out = [0.72, 0.86, 0.68, 0.36][layer] * (i % 7 ? 1 : 0.1), hop = b && rush.has(b.id) ? Math.abs(Math.sin(performance.now() * 0.01 + i * 1.7)) * (1.1 - layer * 0.25) : 0; return at(Math.cos(a) * out, 2.85 + layer * 0.42 + hop, Math.sin(a) * out); } },
+      { make: (m) => m.add(new L.SphereGeometry(1.3, 22, 16), "#dff4ff", [0, 3.65, 0]), look: "glass" },
+      { make: (m) => m.add(new L.SphereGeometry(0.27, 10, 8), "#ff7a7a"), move: (t, i, n) => { const u = ((t + n * 3) % 6) / 1.6; return u < 1 ? at(0, 0.75 - u * 0.06, 0.9 + u * 0.35) : u < 1.8 ? at(0, Math.max(0.27, 0.7 - (u - 1) * 1.2), 1.25 + (u - 1) * 0.2) : (at(0, 1, 0), stretch(0.01, 0.01, 0.01)); } },
+    ],
+  },
+  cake: {
+    body(m) {
+      m.add(new L.CylinderGeometry(4.4, 4.2, 0.24, 40), "#ffffff", [0, 0.12, 0]);
+      for (const [y, wide, high, c] of [[1.05, 3.8, 1.6, "#f3cf9a"], [2.6, 2.75, 1.4, "#c98a5a"], [4.0, 1.75, 1.3, "#f3cf9a"]]) m.add(new L.CylinderGeometry(wide, wide, high, 36), c, [0, y, 0]).add(new L.CylinderGeometry(wide + 0.03, wide + 0.03, 0.16, 36), "#ff8fa6", [0, y, 0]);
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; m.add(new L.SphereGeometry(0.28, 10, 8), "#fffaf2", [Math.cos(a) * 3.75, 0.36, Math.sin(a) * 3.75]); if (i % 2) m.add(new L.SphereGeometry(0.26, 10, 8), "#e02f44", [Math.cos(a) * 2.3, 3.62, Math.sin(a) * 2.3]); }
+      for (let i = 0; i < 26; i++) { const a = i * 2.4, k = 2.95 + (i % 4) * 0.18; m.box(Math.cos(a) * k, 2.08, Math.sin(a) * k, 0.26, 0.09, 0.1, RAINBOW[i % 6], 0.02); }
+      for (let i = 0; i < 5; i++) { const a = i * 1.257; m.add(new L.CylinderGeometry(0.12, 0.12, 0.9, 10), RAINBOW[i], [Math.cos(a) * 1.05, 5.3, Math.sin(a) * 1.05]); }
+      return m;
+    },
+    parts: [
+      { make(m) { for (const [y, wide, drops] of [[1.9, 3.86, 15], [3.36, 2.8, 11], [4.72, 1.8, 8]]) { m.add(new L.CylinderGeometry(wide, wide, 0.24, 36), "#ffffff", [0, y, 0]); for (let i = 0; i < drops; i++) { const a = (i / drops) * Math.PI * 2; m.add(new L.SphereGeometry(0.3, 10, 8).scale(1, 1 + (i % 3) * 0.4, 0.6).rotateY(Math.PI / 2 - a), "#ffffff", [Math.cos(a) * wide * 0.98, y - 0.16, Math.sin(a) * wide * 0.98]); } } return m; }, tint: true },
+      { many: 5, make: (m) => m.add(new L.SphereGeometry(0.17, 10, 8).scale(1, 1.8, 1), "#ffb52e", [0, 0.2, 0]).add(new L.SphereGeometry(0.09, 8, 6).scale(1, 1.7, 1), "#fff3a6", [0, 0.16, 0.1]), look: "lit", move: (t, i, n) => { const a = i * 1.257, k = 0.85 + Math.sin(t * 9 + i * 2) * 0.18; at(Math.cos(a) * 1.05, 5.8, Math.sin(a) * 1.05, AZ, Math.sin(t * 5 + i) * 0.14); return stretch(k, k, k); } },
+    ],
+    seat: (t, i) => { const a = t * 0.45 + i * 1.571; return [Math.cos(a) * 3.2, 2.05 + Math.abs(Math.sin(t * 4 + i)) * 0.5, Math.sin(a) * 3.2, -a]; },
+  },
+  mushroom: {
+    body(m) {
+      m.add(new L.CylinderGeometry(2.6, 2.8, 0.16, 26), "#8fd46a", [0, 0.08, 0]).add(new L.CylinderGeometry(1.25, 1.6, 2.6, 22), "#fff3dc", [0, 1.4, 0]).add(new L.CylinderGeometry(2.3, 1.3, 0.5, 26), "#f3dcb8", [0, 2.75, 0]);
+      m.add(new L.CylinderGeometry(0.55, 0.55, 0.16, 16).rotateX(Math.PI / 2), WOOD, [0, 1.0, 1.5]).box(0, 0.65, 1.5, 1.1, 1.0, 0.16, WOOD, 0.04).add(new L.SphereGeometry(0.09, 8, 6), GOLD, [0.32, 0.85, 1.62]).box(0, 0.16, 2.1, 1.3, 0.14, 0.9, STONE, 0.05);
+      for (const [x, z, c] of [[-1.9, 1.4, "#ff8bb0"], [1.9, 1.5, "#ffd23f"], [2.2, -0.6, "#ffffff"]]) m.box(x, 0.35, z, 0.07, 0.5, 0.07, "#57a044", 0.01).add(new L.SphereGeometry(0.2, 8, 6).scale(1, 0.6, 1), c, [x, 0.65, z]);
+      return m.add(new L.CylinderGeometry(0.28, 0.28, 1.2, 12), "#a87048", [1.2, 4.6, -0.6]);
+    },
+    parts: [
+      { make: (m) => m.add(new L.SphereGeometry(2.75, 26, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.78, 1), "#ffffff", [0, 2.95, 0]).add(new L.CylinderGeometry(2.75, 2.4, 0.2, 26), "#ffffff", [0, 2.92, 0]), tint: true },
+      { make: (m) => { for (const [a, up, big] of [[0.3, 0.5, 0.5], [1.5, 0.75, 0.42], [2.6, 0.45, 0.55], [3.9, 0.7, 0.46], [5.1, 0.42, 0.5], [0.9, 1.15, 0.36], [3.2, 1.2, 0.4]]) m.add(new L.SphereGeometry(big, 12, 9).scale(1, 0.5, 1), "#fffaf2", [Math.cos(a) * Math.cos(up) * 2.68, 2.95 + Math.sin(up) * 2.1, Math.sin(a) * Math.cos(up) * 2.68]); return m; } },
+      { make: (m) => m.add(new L.CylinderGeometry(0.32, 0.32, 0.12, 14).rotateX(Math.PI / 2).rotateY(0.95), "#ffffff", [1.1, 1.65, 0.86]).add(new L.CylinderGeometry(0.32, 0.32, 0.12, 14).rotateX(Math.PI / 2).rotateY(-0.95), "#ffffff", [-1.1, 1.65, 0.86]), look: "window" },
+      { many: 3, make: (m) => m.add(new L.SphereGeometry(0.26, 10, 8), "#ffffff"), move: (t, i) => { const u = (t * 0.22 + i / 3) % 1; at(1.2 + Math.sin(u * 5) * 0.2, 5.2 + u * 1.6, -0.6); const k = 0.4 + u; return stretch(k, k, k); } },
+    ],
+  },
+  ufo: {
+    body(m) { m.add(new L.CylinderGeometry(3.1, 3.3, 0.3, 32), "#6a6d85", [0, 0.15, 0]).add(new L.CylinderGeometry(2.6, 2.6, 0.06, 32), "#b7e8c8", [0, 0.32, 0]).add(new L.CylinderGeometry(1.5, 1.5, 0.08, 28), "#7fd39a", [0, 0.34, 0]); for (let i = 0; i < 8; i++) { const a = i * 0.785; m.add(new L.SphereGeometry(0.16, 8, 6), i % 2 ? "#ffd23f" : "#ff8bb0", [Math.cos(a) * 2.85, 0.36, Math.sin(a) * 2.85]); } return m; },
+    parts: [
+      { make: (m) => m.add(new L.CylinderGeometry(1.5, 3, 0.62, 32), "#ffffff", [0, 0.3, 0]).add(new L.CylinderGeometry(3, 1.6, 0.6, 32), "#ffffff", [0, -0.3, 0]), tint: true, move: (t, i, n) => saucer(t, n) },
+      { make: (m) => { m.add(new L.CylinderGeometry(3.05, 3.05, 0.14, 32), "#dfe5ef").add(new L.CylinderGeometry(1.0, 0.8, 0.24, 20), "#fff3a6", [0, -0.66, 0]).add(new L.CylinderGeometry(1.45, 1.5, 0.14, 26), "#dfe5ef", [0, 0.66, 0]); m.add(new L.SphereGeometry(0.62, 14, 10).scale(1, 1.05, 0.95), "#8ee08a", [0, 1.15, 0]).add(new L.SphereGeometry(0.28, 12, 9), "#ffffff", [0, 1.4, 0.42]).add(new L.SphereGeometry(0.15, 8, 6), "#22202e", [0, 1.42, 0.62]).add(new L.SphereGeometry(0.1, 8, 6).scale(1.8, 0.7, 0.6), "#3b8a4a", [0, 1.02, 0.58]); return m.box(0, 1.95, 0, 0.05, 0.4, 0.05, "#5bb468", 0.01).add(new L.SphereGeometry(0.11, 8, 6), "#ffd23f", [0, 2.16, 0]); }, move: (t, i, n) => { saucer(t, n); return local; } },
+      { many: 10, make: (m) => m.add(new L.SphereGeometry(0.2, 10, 8), "#ffffff"), look: "lit", tint: (b, i) => SWEETS[i % 6], move: (t, i, n) => { saucer(t, n); const a = i * 0.628 + t * 0.5, k = 0.7 + Math.max(0, Math.sin(t * 5 + i * 2)) * 0.6; local.multiply(M4.makeTranslation(Math.cos(a) * 2.4, 0.42, Math.sin(a) * 2.4)); return stretch(k, k, k); } },
+      { make: (m) => m.add(new L.SphereGeometry(1.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.15, 1), "#dff4ff", [0, 0.68, 0]), look: "glass", move: (t, i, n) => saucer(t, n) },
+      { make: () => ({ done: () => new L.CylinderGeometry(0.8, 2.3, 5.6, 26, 1, true).translate(0, 3.2, 0) }), look: "beam" },
+      /* a surprised sheep */
+      { make: (m) => { for (const [x, y, z, big] of [[0, 0.6, 0, 0.52], [0, 0.66, 0.4, 0.4], [0, 0.66, -0.42, 0.42], [0.3, 0.7, 0, 0.36], [-0.3, 0.7, 0, 0.36]]) m.add(new L.SphereGeometry(big, 12, 9), "#fffdf7", [x, y, z]); m.add(new L.SphereGeometry(0.28, 12, 9).scale(0.9, 1.1, 1), "#4b4458", [0, 0.86, 0.82]); for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.09, 8, 6), "#ffffff", [e * 0.12, 0.96, 1.05]).add(new L.SphereGeometry(0.045, 6, 5), "#22202e", [e * 0.12, 0.97, 1.13]).box(e * 0.24, 0.16, 0.34, 0.13, 0.36, 0.13, "#4b4458", 0.03).box(e * 0.24, 0.16, -0.34, 0.13, 0.36, 0.13, "#4b4458", 0.03); return m; }, move: (t, i, n) => { at(0, liftOff(t), 0, UP, t * 0.9 + n); return turnZ(Math.sin(t * 1.7) * 0.25 * Math.min(1, liftOff(t))); } },
+    ],
+    seat: (t, i) => { const a = -t * 0.8 + i * Math.PI; return [Math.cos(a) * 1.25, 0.6 + (1 + Math.sin(t * 0.7 + i * 2.2)) * 1.7, Math.sin(a) * 1.25, a + t]; },
+  },
+  penguins: {
+    body: (m) => { m.box(0, 0.2, 0, 5.9, 0.4, 5.9, "#9fd4f2", 0.16).box(0, 0.42, 0, 5.4, 0.3, 5.4, "#f7fcff", 0.14).add(new L.CylinderGeometry(0.85, 0.85, 0.05, 20), "#3f9fd8", [1.2, 0.57, 0.9]).add(new L.CylinderGeometry(1.0, 1.0, 0.03, 20), "#c9e9f9", [1.2, 0.565, 0.9]); return m.box(-2, 0.95, -1.9, 1.1, 0.9, 1.1, "#ffffff", 0.2).box(-1.3, 0.8, -2.2, 0.9, 0.6, 0.9, "#e6f4fc", 0.16).box(2.2, 1.1, -2, 0.08, 1.3, 0.08, "#a87048", 0.02).box(1.9, 1.55, -2, 0.9, 0.42, 0.08, "#ffd23f", 0.03); },
+    parts: [
+      { many: 4, make: penguin, move: (t, i, n) => iceWalk(t, i, n) },
+      { many: 4, make: collar, tint: (b, i) => (i === 0 && b ? TINTS[b.c] : SCARVES[i]), move: (t, i, n) => iceWalk(t, i, n) },
+      { make: (m) => m.add(new L.SphereGeometry(0.24, 10, 8).scale(0.5, 0.8, 1.4), "#ff9636").box(0, 0, -0.4, 0.05, 0.3, 0.2, "#ff9636", 0.02), move: (t, i, n) => { const u = ((t + n * 3) % 7) / 1.3; return u < 1 ? (at(1.2 + (u - 0.5) * 0.5, 0.5 + Math.sin(u * Math.PI) * 1.5, 0.9, UP, Math.PI / 2), turnX((u - 0.5) * 2.4)) : at(1.2, 0.2, 0.9); } },
+    ],
+  },
+  iceslide: {
+    body(m) {
+      m.box(0, 0.15, 0, 10.9, 0.3, 9.9, "#eef8fd", 0.1);
+      for (let i = 0; i < 8; i++) m.box(-4.1 + i * 0.5, 0.3 + (i + 1) * 0.31, -3.1, 0.52, (i + 1) * 0.62, 1.7, i % 2 ? "#cfeafa" : "#e6f5fd", 0.05);
+      m.box(0.9, 2.75, -3.1, 3.6, 5, 2.4, "#bfe3f7", 0.2).box(3.1, 1.7, -2.9, 1.8, 3.2, 2.4, "#d8effb", 0.2).box(4.3, 0.9, -2.6, 1.2, 1.4, 1.8, "#bfe3f7", 0.18).box(-0.6, 5.5, -4, 0.7, 1.7, 0.7, "#e9f7ff", 0.12);
+      for (const [x, z] of [[-0.7, -2.1], [2.5, -2.1], [2.5, -4.0]]) m.add(new L.CylinderGeometry(0.02, 0.36, 2.2, 6), "#e9f7ff", [x, 6.2, z]);
+      m.add(new L.BoxGeometry(2.1, 0.24, 7.2).rotateX(0.75), "#8fd2f5", [0.8, 2.75, 0.6]);
+      for (const e of [-1, 1]) m.add(new L.BoxGeometry(0.26, 0.66, 7.2).rotateX(0.75), "#ffffff", [0.8 + e * 1.12, 2.95, 0.65]);
+      return m.box(0.8, 0.32, 3.6, 2.4, 0.08, 1.7, "#8fd2f5", 0.03).add(new L.SphereGeometry(0.7, 14, 9).scale(1, 0.7, 1), "#ffffff", [-3.6, 0.5, 2.9]).add(new L.SphereGeometry(0.5, 14, 9).scale(1, 0.7, 1), "#ffffff", [3.9, 0.45, 3.4]);
+    },
+    parts: [
+      { many: 3, make: penguin, move: (t, i, n) => slides(t, i + 0.5, n) },
+      { many: 3, make: collar, tint: (b, i) => SCARVES[i], move: (t, i, n) => slides(t, i + 0.5, n) },
+      { make: (m) => m.box(0, 0.6, 0, 0.08, 1.4, 0.08, "#8b8fa3", 0.01).box(0.5, 1.05, 0, 0.95, 0.5, 0.05, "#ffffff", 0.02), tint: true, move: (t, i, n) => at(-0.6, 6.2, -4, UP, Math.sin(t * 2 + n) * 0.4) },
+    ],
+    seat: (t, i) => { const [x, y, z, yaw] = iceAt(t, i + 1); return [x, y, z, yaw]; },
+  },
+});
+/* The robot rocks from one foot to the other, more when it dances. */
+function danced(t, b) { const wild = b && rush.has(b.id); at(0, wild ? Math.abs(Math.sin(t * 2.4)) * 0.3 : 0, 0); return turnZ(Math.sin(t * (wild ? 2.4 : 1.3)) * (wild ? 0.09 : 0.03)); }
+function saucer(t, n) { at(Math.sin(t * 0.5 + n) * 0.25, 6.7 + Math.sin(t * 1.1 + n) * 0.2, 0, UP, t * 0.8); return turnZ(Math.sin(t * 0.9) * 0.05); }
+const liftOff = (t) => { const u = (t * 0.09) % 1; return 0.36 + (u < 0.35 ? 0 : u < 0.6 ? (u - 0.35) * 11 : u < 0.75 ? 2.75 : (1 - u) * 11); };
+function iceWalk(t, i, n) { const a = t * 0.35 + i * 1.571 + n, k = 1.75 + Math.sin(t * 0.5 + i * 2) * 0.35; at(Math.cos(a) * k - 0.2, 0.57 + Math.abs(Math.sin(t * 5 + i)) * 0.07, Math.sin(a) * k - 0.1, UP, -a); return turnZ(Math.sin(t * 5 + i) * 0.16); }
+function slides(t, i, n) { const [x, y, z, yaw, lie] = iceAt(t, i); at(x, y + lie * 0.35, z, UP, yaw); return lie ? turnX(lie * 1.45) : turnZ(Math.sin(t * 9 + i) * 0.12); }
 const PART_LOOKS = {
   lava: new L.MeshBasicMaterial({ vertexColors: true, map: melted, side: L.DoubleSide }),
   water: new L.MeshPhongMaterial({ vertexColors: true, map: wave, transparent: true, opacity: 0.88, shininess: 60, specular: "#3a4a55", side: L.DoubleSide }),
@@ -3379,6 +3661,9 @@ const PART_LOOKS = {
   drop: new L.MeshBasicMaterial({ vertexColors: true, color: "#ffffff" }),
   lit: new L.MeshBasicMaterial({ vertexColors: true }),   // bright by day and by night
   beam: new L.MeshBasicMaterial({ transparent: true, opacity: 0.2, blending: 2, depthWrite: false, side: L.DoubleSide }),
+  ray: new L.MeshBasicMaterial({ transparent: true, opacity: 0.05, blending: 2, depthWrite: false, side: L.DoubleSide }),   // the lighthouse, much brighter at night
+  jelly: new L.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.74, shininess: 110, specular: "#ffffff", depthWrite: false }),
+  glass: new L.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.32, shininess: 130, specular: "#ffffff", depthWrite: false }),
   /* A round spot of light on the ground, only at night. 2 is additive blending. */
   light: new L.MeshBasicMaterial({ map: paint(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, "#ffd98a"); r.addColorStop(0.5, "#7a5a2c"); r.addColorStop(1, "#000000"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), transparent: true, opacity: 0, blending: 2, depthWrite: false }),
 };
@@ -3397,7 +3682,7 @@ function wholeThing(s, c) {
     }
   };
   at(0, 0, 0); put(THINGS[s].body(new Maker()).done(), WHITE);
-  for (const part of THINGS[s].parts) for (let i = 0; i < (part.many || 1) && part.look !== "light" && part.look !== "beam"; i++) {
+  for (const part of THINGS[s].parts) for (let i = 0; i < (part.many || 1) && !["light", "beam", "ray"].includes(part.look); i++) {
     const one = { id: 0, s, c, r: 0, y: 0 };
     if (part.only && !part.only(one)) continue;
     if (part.move) part.move(0.6, i, 0, one); else at(0, 0, 0);
@@ -3417,7 +3702,7 @@ function sortParts() {
   for (const list of [town.blocks, town.loose]) for (const b of list) if (THINGS[b.s] && THINGS[b.s].parts.length) { if (!kinds.has(b.s)) kinds.set(b.s, []); kinds.get(b.s).push(b); }
   movers = []; rides.clear();
   for (const b of town.blocks) if (SHAPES[b.s].seats) rides.set(b.id, b);
-  wheels = town.blocks.filter((b) => SHAPES[b.s].seats || b.s === "windmill" || b.s === "fountain" || ["duckcircle", "horse", "keep", "castlegate"].includes(b.s)).length;
+  wheels = town.blocks.filter((b) => SHAPES[b.s].seats || b.s === "windmill" || b.s === "fountain" || ["duckcircle", "horse", "keep", "castlegate", "balloons", "rainbowroad", "garage", "lighthouse", "cannon", "statue", "gumball", "penguins"].includes(b.s)).length;
   for (const s of Object.keys(THINGS)) for (const part of THINGS[s].parts) {
     const list = kinds.get(s) || [], many = part.many || 1;
     if (part.crowd) part.crowd.count = 0;
@@ -5145,6 +5430,24 @@ const VEHICLES = {
     ["#ff8b94", "#7fe0a0", "#8fd8ff", "#c5a8ff", "#ffd23f", "#ff8b94", "#8fd8ff"].forEach((c, i) => rest.add(new L.SphereGeometry(0.27, 10, 8), c, [((i % 2) - 0.5) * 0.44, 0.98 + (i % 3) * 0.07, 0.05 - i * 0.18]));
     return [body.done(), lampsOn(wheelsOn(rest, 0.5, [-0.95, -0.35, 0.92]), 0.36, 0.5, 1.34, -1.4).done()];
   } },
+  /* The cars of the silly garage. */
+  shoe: { long: 2.3, base: 1.3, draw() {
+    const body = new Maker().box(0, 0.62, -0.55, 1.0, 0.95, 1.1, "#ffffff", 0.2).box(0, 0.5, 0.5, 1.0, 0.62, 1.2, "#ffffff", 0.22), rest = new Maker().box(0, 0.26, 0, 1.1, 0.16, 2.36, "#fffdf4", 0.06);
+    for (let i = 0; i < 3; i++) rest.box(0, 0.86 - i * 0.03, 0.1 + i * 0.26, 0.76, 0.08, 0.1, "#ffffff", 0.02);
+    return [body.done(), lampsOn(wheelsOn(driver(rest, 1.25, -0.5), 0.5, [-0.68, 0.72]), 0.34, 0.5, 1.12, -1.12).done()];
+  } },
+  tub: { long: 2.2, base: 1.2, draw() {
+    const body = new Maker().box(0, 0.6, 0, 1.12, 0.6, 2.1, "#ffffff", 0.24), rest = new Maker().box(0, 0.9, 0, 1.2, 0.1, 2.2, "#fffdf4", 0.05).box(0, 1.05, -0.95, 0.12, 0.4, 0.12, "#cfd6e4", 0.03).box(0, 1.25, -0.82, 0.12, 0.12, 0.34, "#cfd6e4", 0.03);
+    for (let i = 0; i < 13; i++) rest.add(new L.SphereGeometry(0.17 + (i % 3) * 0.05, 9, 7), i % 4 ? "#ffffff" : "#dff3ff", [((i * 0.37) % 0.8) - 0.4, 0.98, -0.75 + ((i * 0.53) % 1.6)]);
+    rest.add(new L.SphereGeometry(0.17, 9, 7), "#ffd23f", [0.32, 1.14, 0.62]).add(new L.SphereGeometry(0.11, 8, 6), "#ffd23f", [0.32, 1.33, 0.7]).box(0.32, 1.32, 0.82, 0.08, 0.05, 0.1, "#ff9636", 0.02);
+    return [body.done(), lampsOn(wheelsOn(driver(rest, 1.2, -0.25, "#7fc8ff"), 0.52, [-0.66, 0.66]), 0.36, 0.55, 1.03, -1.03).done()];
+  } },
+  cheese: { long: 2.1, base: 1.2, draw() {   // it stays yellow, only its bow takes a colour
+    const body = new Maker().box(0, 1.32, -0.86, 0.5, 0.26, 0.1, "#ffffff", 0.05).box(0, 0.42, 1.0, 1.04, 0.14, 0.1, "#ffffff", 0.03), rest = new Maker(), back = [[-0.52, 0.2, -1], [0.52, 0.2, -1], [0.52, 1.2, -1], [-0.52, 1.2, -1]], front = [[-0.52, 0.2, 1], [0.52, 0.2, 1], [0.52, 0.56, 1], [-0.52, 0.56, 1]], mid = [0, 0.5, 0], C = "#ffd04a";
+    rest.face(back, mid, C).face(front, mid, C).face([back[0], back[3], front[3], front[0]], mid, C).face([back[1], back[2], front[2], front[1]], mid, C).face([back[3], back[2], front[2], front[3]], mid, "#ffdf7a").face([back[0], back[1], front[1], front[0]], mid, C);
+    for (const [x, y, z, big] of [[0.5, 0.62, -0.6, 0.2], [0.5, 0.5, 0.1, 0.15], [-0.5, 0.7, -0.5, 0.17], [-0.5, 0.44, 0.2, 0.18], [0.25, 0.72, 0.5, 0.15], [-0.22, 0.62, 0.72, 0.12]]) rest.add(new L.SphereGeometry(big, 10, 8), "#eeb32c", [x, y, z]);
+    return [body.done(), lampsOn(wheelsOn(driver(rest, 1.22, -0.2, "#c9a0ff"), 0.5, [-0.62, 0.62]), 0.34, 0.4, 1.02, -1.02).done()];
+  } },
   coach: { long: 3.4, base: 2.2, draw() {   // a horse pulls a golden coach. Only in a town with a stable
     const body = new Maker().add(new L.SphereGeometry(0.72, 18, 12).scale(0.86, 0.86, 1), "#ffffff", [0, 1.02, -0.85]), rest = new Maker(), white = new Maker();
     rest.add(new L.CylinderGeometry(0.5, 0.62, 0.12, 18), GOLD, [0, 1.6, -0.85]).add(new L.SphereGeometry(0.12, 8, 6), GOLD, [0, 1.74, -0.85]).box(0, 0.5, -0.85, 0.7, 0.12, 1.5, GOLD, 0.03);
@@ -5433,6 +5736,15 @@ function newCar(kind) {
 const KINDS = ["car", "car", "van", "fire", "car", "truck", "tow", "police", "car", "ice"];
 let nextKind = 0;
 const nextOf = (engines) => { const kind = KINDS[nextKind++ % KINDS.length]; return kind === "fire" && engines ? "van" : kind; };   // the fire engine of a town lives in its station
+/* With a silly garage in the town, some of the cars change into silly ones, with a puff. */
+const SILLY = ["shoe", "tub", "cheese"];
+let nextSilly = 0;
+const garages = () => (town.blocks.some((b) => b.s === "garage") ? 1 : 0);
+function sillyCars(all) {
+  const plainCars = cars.filter((c) => ["car", "van", "truck", "ice"].includes(c.kind) && !c.home), have = cars.filter((c) => SILLY.includes(c.kind)).length, want = Math.min(plainCars.length, (all ? 12 : Math.ceil((have + plainCars.length) * 0.4)) - have);
+  for (let i = 0; i < want; i++) { burst(plainCars[i].p.clone().setY(plainCars[i].p.y + 0.8), 12, PARTY, 3, 0.26); dropCar(plainCars[i]); }
+  if (want > 0) fillCars();
+}
 function fillCars() {
   const open = roadList.filter((b) => !blocked.has(b) && !SHAPES[b.s].noway), free = open.filter((b) => roadPorts(b).length), wet = open.filter((b) => roadPorts(b, "w").length), hot = open.filter((b) => roadPorts(b, "v").length), ok = new Set([...free, ...wet, ...hot]);
   for (const c of [...cars]) if (!ok.has(c.b) || (c.home && (c.plan || !drives.has(c.home)) && (drives.get(c.home) || {}).sign !== c.sign)) dropCar(c);
@@ -5445,7 +5757,7 @@ function fillCars() {
     if (!b || (!tram && !boat && !pan && cars.length - own - count("tram") - count("boat") - count("pan") >= want)) break;
     const at = middle(b);
     if (b.s === "parking" || cars.some((c) => c.p.distanceTo(at) < 3.6)) continue;
-    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(tram ? "tram" : boat ? "boat" : pan ? "pan" : buses < Math.min(4, stops) ? "bus" : count("police") < stations * 2 ? "police" : count("coach") < stables ? "coach" : nextOf(engines));
+    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(tram ? "tram" : boat ? "boat" : pan ? "pan" : buses < Math.min(4, stops) ? "bus" : count("police") < stations * 2 ? "police" : count("coach") < stables ? "coach" : garages() && cars.filter((c) => SILLY.includes(c.kind)).length < Math.ceil(want * 0.4) ? SILLY[nextSilly++ % 3] : nextOf(engines));
     drive(car, b, pick(roadPorts(b, VEHICLES[car.kind].net)));
     car.at = car.path.long * 0.5;
     addCar(car);
@@ -5807,6 +6119,9 @@ const PLANS = {
     if (hasCastle()) { steps[0].helmet = true; steps[3].helmet = true; }
     return steps;
   },
+  mushroom: () => goIn([0, 0.2, 2.2], [0, 0.2, 0.8], 0.8),
+  /* Round and round up the leaves, a dance on the cloud, and a long way down. */
+  beanstalk: (thing, i) => { const leaf = (k) => [Math.cos(k * 1.25) * 1.5, 1.25 + k * 1.08, Math.sin(k * 1.25) * 1.5, -k * 1.25], seat = (t) => THINGS.beanstalk.seat(t, i); return [...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ to: leaf(k), jump: k ? 0.7 : 1.4, long: 0.75, size: 0.8 })), { to: [2.6, 12.6, 1.2, 0], jump: 1.4, long: 0.9, size: 0.8 }, { seat, long: 9 + Math.random() * 6, stay: true }, { to: [3.4, 12.4, 1.4, 1], long: 0.8, hop: 2, size: 0.8 }, { to: [5, 0, 2.4, 1], jump: 2.4, long: 1.8 }]; },
   school: () => goIn([0, 0.1, 2.4], [0, 0.1, 1], 0.85),
   police: () => goIn([0, 0.1, 2.2], [0, 0.1, 0], 0.8),
   cabin: () => goIn([0, 0.1, 2.2], [0, 0.1, 1], 0.85),
@@ -5822,7 +6137,7 @@ const PLANS = {
     { seat: (t) => [0.1, 9.32 + Math.abs(Math.sin(t * 5)) * 0.6, 0.1, t * 3], long: 5, stay: true }, { to: [3.4, 2.4, 1.2, 1.2], long: 1, jump: 0.4 }, { to: [5.6, 0, 1.6, 1.2], long: 0.6, jump: 0.6 }],
   any: (thing, i) => { const seat = (t) => THINGS[thing.s].seat(t, i); return [{ seat, jump: 2.4, long: 0.8 }, { seat, long: 14 + Math.random() * 12, stay: true }]; },
 };
-const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85, coaster: 0.74, ship: 0.85, airport: 0.62, helipad: 0.7, dino: 0.8, castle: 0.85, dragon: 0.8, stable: 0.72 };
+const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85, coaster: 0.74, ship: 0.85, airport: 0.62, helipad: 0.7, dino: 0.8, castle: 0.85, dragon: 0.8, stable: 0.72, beanstalk: 0.8, whale: 0.72, robot: 0.8, cake: 0.75, ufo: 0.75, iceslide: 0.75, jelly: 0.8, mushroom: 0.8 };
 function getOn(b, thing) {
   const used = new Set(bips.filter((o) => o !== b && o.ride && o.ride.id === thing.id).map((o) => o.ride.i));
   let i = 0;
@@ -5913,7 +6228,7 @@ function wish(b) {
   return pick(free).id;
 }
 /* The day of a Bip: at home, at work or at school, to the shop, and then something nice. */
-const DAY = [["house", "flats", "skyscraper", "tent", "caravan", "camper", "cabin"], ["school", "firestation", "police", "townhall", "market"], ["shop", "market", "icecream", "mall"], ["playground", "fountain", "football", "campfire", "skilift", "wheel", "carousel", "pool", "slide", "trampoline", "ship", "banana", "coaster", "lavapool", "castle", "dragon", "stable"]];
+const DAY = [["house", "flats", "skyscraper", "tent", "caravan", "camper", "cabin"], ["school", "firestation", "police", "townhall", "market"], ["shop", "market", "icecream", "mall"], ["playground", "fountain", "football", "campfire", "skilift", "wheel", "carousel", "pool", "slide", "trampoline", "ship", "banana", "coaster", "lavapool", "castle", "dragon", "stable", "beanstalk", "whale", "jelly", "robot", "cake", "ufo", "iceslide"]];
 /* What it carries afterwards: a bag from the shop until it is home, and a school bag on the way to school. */
 function afterVisit(b, s) {
   const now = DAY.findIndex((l) => l.includes(s));
@@ -5922,6 +6237,9 @@ function afterVisit(b, s) {
 }
 /* ---------- chair lifts, skis, the funfair and fireflies ---------- */
 const CARRIED = {   // what Bips carry, drawn on top of them
+  umbrella: crowdOf((() => { const m = new Maker().box(0.5, 1.35, 0.1, 0.07, 1.5, 0.07, "#fff8ea", 0.01); return m.add(new L.CylinderGeometry(0.1, 0.62, 0.22, 10), "#ffffff", [0.3, 2.2, 0.06]).add(new L.CylinderGeometry(0.62, 0.98, 0.26, 10), "#f2f2f2", [0.3, 1.97, 0.06]).box(0.3, 2.38, 0.06, 0.08, 0.2, 0.08, "#fff8ea", 0.01).done(); })(), 34 + 2),
+  scarf: crowdOf(new Maker().add(new L.CylinderGeometry(0.44, 0.47, 0.17, 16), "#ffffff", [0, 0.42, 0]).box(0.2, 0.24, 0.42, 0.16, 0.36, 0.08, "#f0f0f0", 0.02).done(), 34 + 2),
+  kite: crowdOf((() => { const m = new Maker(); for (let i = 0; i < 6; i++) m.box(0.55, 1 + i * 0.62, -0.25 - i * 0.36, 0.025, 0.72, 0.025, "#fff8ea", 0.001); m.face([[0.55, 5.3, -2.5], [1.15, 4.6, -2.3], [0.55, 3.9, -2.1], [-0.05, 4.6, -2.3]], [0.55, 4.4, 2], "#ffffff").face([[0.55, 5.3, -2.5], [1.15, 4.6, -2.3], [0.55, 3.9, -2.1], [-0.05, 4.6, -2.3]], [0.55, 4.4, -6], "#ffffff"); for (let i = 0; i < 4; i++) m.box(0.55 + (i % 2) * 0.12, 3.7 - i * 0.26, -2.2 - i * 0.1, 0.26, 0.1, 0.05, i % 2 ? "#ffd23f" : "#ea4f5c", 0.01); return m.done(); })(), 34 + 2),
   skis: crowdOf(new Maker().box(-0.24, -0.02, 0.12, 0.17, 0.07, 1.7, "#ffffff", 0.02).box(0.24, -0.02, 0.12, 0.17, 0.07, 1.7, "#ffffff", 0.02).box(-0.24, 0.06, 0.98, 0.17, 0.16, 0.07, "#ffffff", 0.02).box(0.24, 0.06, 0.98, 0.17, 0.16, 0.07, "#ffffff", 0.02).done(), MOST_BIPS + 2),
   bag: crowdOf(new Maker().box(0.62, 0.24, 0.16, 0.3, 0.36, 0.36, "#d9a566", 0.03).box(0.62, 0.48, 0.08, 0.1, 0.2, 0.1, "#6cc257", 0.03).box(0.62, 0.46, 0.24, 0.14, 0.14, 0.12, "#ea4f5c", 0.04).done(), MOST_BIPS + 2),
   pack: crowdOf(new Maker().box(0, 0.5, -0.52, 0.52, 0.56, 0.28, "#ffffff", 0.08).box(0, 0.4, -0.68, 0.34, 0.24, 0.08, "#ffd23f", 0.03).done(), MOST_BIPS + 2),
@@ -6216,6 +6534,7 @@ function moveBips(dt) {
     const big = b.home ? 0 : 1.12 * (b.size || 1);
     M.compose(P, Q, S3.set(big / squash, big * squash, big / squash));
     bipCrowds.forEach((crowd) => crowd.setMatrixAt(i, M));
+    b.umbrella = sky.rain > 0.4 && !b.ride && !b.hero ? CAR_COLOURS[i % 8] : null; b.scarf = sky.cover > 0.25 ? CAR_COLOURS[(i * 3 + 1) % 8] : null; b.kite = sky.wind > 0.5 && !b.ride && !b.hero && i % 3 === 0 ? CAR_COLOURS[(i + 2) % 8] : null;
     if (!b.home && !b.sky) for (const [name, crowd] of Object.entries(CARRIED)) if (b[name]) { crowd.setMatrixAt(crowd.count, M); crowd.setColorAt(crowd.count++, b[name] === true ? WHITE : b[name]); }
     if (hatsWon.length) { const hat = hatsWon[i % (hatsWon.length + (hatsWon.length < 3 ? 1 : 0))]; if (hat !== undefined) { hatCrowds[hat].setMatrixAt(hatCrowds[hat].count++, M); hatCrowds[hat].instanceMatrix.needsUpdate = true; } }
     bipCrowds[0].setColorAt(i, b.heat ? hotSkin.copy(b.c).lerp(RED_HOT, b.heat * 0.85) : b.c); bipCrowds[1].setColorAt(i, WHITE);
@@ -6230,6 +6549,158 @@ function moveBips(dt) {
   for (const crowd of Object.values(CARRIED)) if (crowd.count) crowd.instanceMatrix.needsUpdate = crowd.instanceColor.needsUpdate = true;
   for (const crowd of bipCrowds) { crowd.count = count; crowd.instanceMatrix.needsUpdate = true; crowd.instanceColor.needsUpdate = true; }
   dirty = true;
+}
+
+/* ---------- what the prizes do when they are tapped ---------- */
+const PRIZE_LINES = {
+  beanstalk: [["Who lives up there? Is it you?", "¿Quién vive ahí arriba? ¿Eres tú?"], ["Fee, fi, fo, fun!", "¡Pim, pam, pum, qué alto!"]],
+  garage: [["A shoe with wheels! Beep beep!", "¡Un zapato con ruedas! ¡Piii!"], ["Get in the bathtub! We go to the beach!", "¡Sube a la bañera! ¡Nos vamos a la playa!"]],
+  whale: [["Splash! Did you get wet?", "¡Chof! ¿Te has mojado?"], ["The whale says hello!", "¡La ballena te saluda!"]],
+  jelly: [["Wibble, wobble! Don't eat the floor!", "¡Tiembla, tiembla! ¡No te comas el suelo!"], ["Boing, boing, boing!", "¡Boing, boing, boing!"]],
+  robot: [["Beep boop! I can dance!", "¡Bip bup! ¡Sé bailar!"], ["Robot hungry. Robot wants socks.", "Robot con hambre. Robot quiere calcetines."]],
+  cake: [["Cake for everybody!", "¡Tarta para todo el mundo!"], ["Whose birthday is it? Everybody's!", "¿De quién es el cumpleaños? ¡De todos!"]],
+  ufo: [["Beep! We only want the sheep!", "¡Bip! ¡Solo queremos la oveja!"], ["Baa! I can fly!", "¡Beee! ¡Puedo volar!"]],
+  iceslide: [["Penguins first!", "¡Primero los pingüinos!"], ["On your tummy! Wheee!", "¡De barriga! ¡Yujuuu!"]],
+};
+function prizeTap(b, at) {
+  const tune = (list, step, type = "triangle", long = 0.22, loud = 0.09) => list.forEach((k, i) => sound(noteAt(k), noteAt(k), long, loud, type, i * step)), to = (total, when) => { rush.delete(b.id); extra.set(b.id, (extra.get(b.id) || 0) + ((when - (clockOf(b) % total) + total) % total)); };
+  if (PRIZE_LINES[b.s]) say(tr(...pick(PRIZE_LINES[b.s])));
+  if (b.s === "balloons") { tune([7, 9, 12, 14], 0.08, "sine"); burst(at(5), 20, PARTY, 4, 0.26, 3); }
+  else if (b.s === "beanstalk") { tune([0, 2, 4, 7, 9, 12, 14, 16], 0.09); burst(at(13), 26, ["#ffe27a", "#ffffff", "#7fd36f"], 5, 0.3); }
+  else if (b.s === "rainbowroad") { tune([0, 2, 4, 5, 7, 9, 11, 12], 0.07, "sine"); burst(at(5), 30, RAINBOW, 5, 0.26, 3); }
+  else if (b.s === "garage") { honk(); sound(120, 420, 0.7, 0.1, "sawtooth", 0.25); burst(at(5), 24, PARTY, 4, 0.3); sillyCars(true); }
+  else if (b.s === "lighthouse") { sound(98, 98, 1.2, 0.16, "triangle"); sound(147, 147, 1.2, 0.08, "sine"); burst(at(9), 14, ["#fff3a6", "#ffffff"], 4, 0.24); }
+  else if (b.s === "whale") { to(WHALE.total, WHALE.jump); sound(180, 520, 0.8, 0.12, "sine"); sound(500, 160, 0.9, 0.1, "sine", 0.8); setTimeout(() => burst(at(1), 34, SPLASH, 6, 0.3), WHALE.long * 1000); }
+  else if (b.s === "cannon") { to(11, (11 - ((b.id % 7) * 2) % 11) % 11); sound(160, 40, 0.5, 0.22, "triangle"); tune([12, 16, 19, 24], 0.06, "sine"); bipsCheer(null); }
+  else if (b.s === "jelly") { [0, 0.18, 0.36].forEach((d, i) => sound(160 + i * 40, 420 + i * 60, 0.22, 0.12, "sine", d)); burst(at(4.4), 16, [COLOURS[b.c][1], "#ffffff"], 4, 0.24); }
+  else if (b.s === "statue") { tune([0, 4, 7, 12, 7, 12], 0.13, "triangle", 0.3); burst(at(4), 26, ["#ffcf3a", "#fffbe0"], 4, 0.26); bipsCheer(null); }
+  else if (b.s === "robot") { for (let i = 0; i < 12; i++) { const k = [0, 7, 3, 10, 0, 12, 7, 3][i % 8]; sound(noteAt(k + 5), noteAt(k + 5), 0.1, 0.05, "square", i * 0.2); if (i % 2 === 0) sound(95, 45, 0.1, 0.14, "triangle", i * 0.2); } bipsCheer(null); }
+  else if (b.s === "gumball") { [0, 1, 2, 3, 4, 5].forEach((i) => sound(900 - i * 70 + (i % 2) * 160, 700, 0.07, 0.07, "sine", i * 0.08)); burst(new V(0, 1, 1.4).applyMatrix4(base), 22, RAINBOW, 3.4, 0.3); }
+  else if (b.s === "cake") { tune([7, 9, 7, 12, 11, 7, 12, 14], 0.15); burst(at(6), 34, PARTY, 6, 0.3); setTimeout(firework, 500); setTimeout(firework, 1200); bipsCheer(null); }
+  else if (b.s === "mushroom") { sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); burst(at(5), 14, [COLOURS[b.c][1], "#ffffff"], 3, 0.24); }
+  else if (b.s === "ufo") { for (let i = 0; i < 5; i++) sound(300 + i * 90, 700 + i * 90, 0.16, 0.06, "sine", i * 0.13); burst(at(6.6), 22, ["#b7ffcf", "#ffffff", "#ffd23f"], 5, 0.24, 2); }
+  else { giggle(); [0, 0.14, 0.3].forEach((d) => sound(720, 480, 0.1, 0.06, "square", d)); burst(at(1.6), 18, ["#ffffff", "#c9e9f9"], 3.4, 0.26); }   // penguins
+}
+
+/* ---------- the weather ---------- */
+/* It changes by itself now and then, always slowly, or it stays as the player chose it (save.weather). Never in a mission. Nothing of it changes the town:
+   the snow melts and the puddles dry. While he builds, there are fewer drops in front of the picture. */
+const WEATHER = {
+  surprise: { icon: "🎲", name: ["Surprise!", "¡Sorpresa!"], line: ["The weather changes by itself!", "¡El tiempo cambia solo!"] },
+  sun: { icon: "☀️", name: ["Sun", "Sol"], line: ["Here comes the sun!", "¡Sale el sol!"] },
+  cloud: { icon: "☁️", name: ["Clouds", "Nubes"], grey: 0.55, line: ["Lots of clouds today!", "¡Hoy hay muchas nubes!"] },
+  rain: { icon: "🌧️", name: ["Rain", "Lluvia"], grey: 0.85, rain: 1, line: ["It is raining! Jump in the puddles!", "¡Está lloviendo! ¡A saltar en los charcos!"] },
+  snow: { icon: "❄️", name: ["Snow", "Nieve"], grey: 0.5, snow: 1, line: ["Snow! Everything is white!", "¡Nieve! ¡Todo está blanco!"] },
+  wind: { icon: "🪁", name: ["Wind", "Viento"], grey: 0.15, wind: 1, line: ["So much wind! Fly the kites!", "¡Cuánto viento! ¡A volar las cometas!"] },
+  rainbow: { icon: "🌈", name: ["Rainbow", "Arcoíris"], bow: 1, line: ["Look! A rainbow!", "¡Mira! ¡Un arcoíris!"] },
+};
+let weather = "sun", weatherLeft = 50;
+const DROPS = 260, dropLook = new L.MeshBasicMaterial({ color: "#dff1ff", transparent: true, opacity: 0.5, depthWrite: false }), flakeLook = new L.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.95 });
+const skyCrowd = (geometry, look, n) => { const c = new L.InstancedMesh(geometry, look, n); c.frustumCulled = false; c.count = 0; scene.add(c); return c; };
+const drops = skyCrowd(new L.BoxGeometry(0.045, 1.1, 0.045), dropLook, DROPS), flakes = skyCrowd(new L.SphereGeometry(0.13, 6, 4), flakeLook, DROPS), leaves = skyCrowd(new L.BoxGeometry(0.34, 0.05, 0.22), new L.MeshLambertMaterial({ color: "#ffffff" }), 40);
+const puddleCrowd = skyCrowd(new L.CylinderGeometry(1, 1, 0.02, 16), new L.MeshPhongMaterial({ color: "#8fcdf0", transparent: true, opacity: 0.72, shininess: 120, specular: "#ffffff", depthWrite: false }), 14);
+const snowmanShape = new Maker().add(new L.SphereGeometry(0.5, 14, 10), "#ffffff", [0, 0.42, 0]).add(new L.SphereGeometry(0.34, 14, 10), "#ffffff", [0, 1.08, 0]).add(new L.CylinderGeometry(0.02, 0.07, 0.3, 8).rotateX(Math.PI / 2), "#ff9636", [0, 1.08, 0.42]).box(0.12, 1.18, 0.3, 0.07, 0.08, 0.06, "#33304a", 0.01).box(-0.12, 1.18, 0.3, 0.07, 0.08, 0.06, "#33304a", 0.01).add(new L.CylinderGeometry(0.24, 0.26, 0.26, 12), "#5b5e78", [0, 1.46, 0]).add(new L.CylinderGeometry(0.4, 0.4, 0.05, 14), "#5b5e78", [0, 1.35, 0]).done(), snowmen = crowdOf(snowmanShape, 6);
+const bowLook = new L.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: L.DoubleSide }), bow = new L.Mesh((() => {
+  const at = [], colours = [], g = new L.BufferGeometry();
+  ["#8f6be0", "#4a94f0", "#3fc588", "#ffd92e", "#ff9636", "#f5535f"].forEach((c, k) => {
+    const C = new L.Color(c), point = (i, edge) => { const a = (i / 48) * Math.PI, far = 0.76 + (k + edge) * 0.04; at.push(Math.cos(a) * far, Math.sin(a) * far, 0); colours.push(C.r, C.g, C.b); };
+    for (let i = 0; i < 48; i++) { point(i, 0); point(i, 1); point(i + 1, 1); point(i, 0); point(i + 1, 1); point(i + 1, 0); }
+  });
+  g.setAttribute("position", new L.Float32BufferAttribute(at, 3)); g.setAttribute("color", new L.Float32BufferAttribute(colours, 3));
+  return g;
+})(), bowLook);
+bow.frustumCulled = false; bow.visible = false; scene.add(bow);
+const LEAVES = ["#ff9636", "#ffd23f", "#57bf66", "#ea4f5c"].map((c) => new L.Color(c));
+for (let i = 0; i < 40; i++) leaves.setColorAt(i, LEAVES[i % 4]);
+let wetSpots = [], snowSpots = [], fall = 0;
+const weatherNow = () => (mission || townNow < 0 ? "sun" : weather);
+function setWeather(id, tell) {
+  if (id !== weather) {
+    weather = id;
+    /* Puddles and little snowmen come where the Bips are, on free grass. */
+    const free = (n, apart) => { const list = []; for (let i = 0; i < 120 && list.length < n; i++) { const b = bips.length && i % 3 ? pick(bips) : { x: Math.random() * WIDE, z: Math.random() * DEEP }, at = freeSquare(Math.floor(b.x), Math.floor(b.z), 7); if (at && !gridOf(town.blocks).has(key(at[0], groundAt(...at), at[1])) && !list.some(([x, z]) => Math.hypot(x - at[0], z - at[1]) < apart)) list.push(at); } return list; };
+    if (id === "rain") wetSpots = free(14, 4); else if (id === "snow") snowSpots = free(6, 6);
+  }
+  labelWeather();
+  if (tell && !named.has(`weather ${id}`)) { named.add(`weather ${id}`); say(tr(...WEATHER[id].line)); }
+}
+function labelWeather() { $("weather").hidden = save.step < LEARNED || !!mission || townNow < 0; $("weather").textContent = WEATHER[weather].icon; }
+/* A town opens with what was chosen, or with the sun. Then the first surprise doesn't take long. */
+function openWeather() { weather = "sun"; weatherLeft = 40 + Math.random() * 30; setWeather(save.weather === "surprise" ? "sun" : save.weather); }
+function nextWeather() {
+  const was = weather, sunny = was === "sun" || was === "rainbow";
+  setWeather(was === "rain" && Math.random() < 0.7 ? "rainbow" : sunny ? pick(["cloud", "rain", "rain", "snow", "snow", "wind", "wind"]) : Math.random() < 0.75 ? "sun" : pick(["cloud", "wind", "sun"]), !ghost && !stroke && performance.now() - quietSince > 4000);
+  weatherLeft = weather === "sun" ? 70 + Math.random() * 60 : weather === "rainbow" ? 35 : 45 + Math.random() * 30;
+}
+function chooseWeather() {
+  setGhost(null); endLesson();
+  panel(`<h2>${WEATHER[weather].icon} ${tr("What weather do you want?", "¿Qué tiempo quieres?")}</h2><div id="weather-list">${Object.entries(WEATHER).map(([id, w]) => `<button data-weather="${id}" class="${save.weather === id ? "on" : ""}"><i>${w.icon}</i>${tr(...w.name)}</button>`).join("")}</div>`);
+  $("weather-list").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => {
+    const id = el.dataset.weather;
+    save.weather = id; store(); $("panel").hidden = true;
+    named.delete(`weather ${id}`);
+    if (id === "surprise") { weatherLeft = 1.5; say(tr(...WEATHER.surprise.line)); } else setWeather(id, true);
+    sound(520, 880, 0.18, 0.1, "triangle");
+  }));
+}
+/* The sound of rain and wind: soft noise. */
+let hush = null;
+function weatherSound() {
+  const loud = alive || sky.rain + sky.wind > 0.05 ? sky.rain * 0.045 + sky.wind * (0.035 + Math.sin(rideTime * 0.9) * 0.018) : 0;
+  if (!hush && loud > 0.002 && audio && speaker && audio.state === "running") {
+    const long = audio.sampleRate * 2, data = audio.createBuffer(1, long, audio.sampleRate), wave = data.getChannelData(0), from = audio.createBufferSource(), soft = audio.createBiquadFilter(), out = audio.createGain();
+    for (let i = 0; i < long; i++) wave[i] = Math.random() * 2 - 1;
+    from.buffer = data; from.loop = true; soft.type = "lowpass"; out.gain.value = 0;
+    from.connect(soft).connect(out).connect(speaker); from.start();
+    hush = { soft, out };
+  }
+  if (hush) { hush.out.gain.value = loud; hush.soft.frequency.value = sky.wind > sky.rain ? 420 + Math.sin(rideTime * 0.7) * 160 : 2600; }
+}
+function moveWeather(dt) {
+  const now = weatherNow(), W = WEATHER[now], towards = (k, to, speed) => { sky[k] = sky[k] < to ? Math.min(to, sky[k] + dt * speed) : Math.max(to, sky[k] - dt * speed); }, grey = sky.grey;
+  if (townNow >= 0 && !mission && save.weather === "surprise" && save.step >= LEARNED && alive && $("panel").hidden && (weatherLeft -= dt) < 0) nextWeather();
+  towards("grey", W.grey || 0, 0.25); towards("rain", W.rain || 0, 0.3); towards("snow", W.snow || 0, 0.3); towards("wind", W.wind || 0, 0.35); towards("bow", W.bow || 0, 0.2);
+  towards("cover", W.snow || 0, W.snow ? 0.07 : 0.09); towards("puddles", W.rain || 0, W.rain ? 0.1 : 0.045);
+  if (grey !== sky.grey) { showNight(); $("sun").classList.toggle("veiled", sky.grey > 0.4); }
+  /* The rainbow stands behind the place that he looks at, wherever he looks from, and one can see through it. */
+  bow.visible = sky.bow > 0.01;
+  if (bow.visible) {
+    const away = view.far * 0.2, size = view.far * 0.31, there = ghost || stroke || brush ? 0.14 : 0.5;
+    bowLook.opacity += (Math.min(there, sky.bow * 0.5) * (1 - night * 0.6) - bowLook.opacity) * Math.min(1, dt * 3);
+    bow.rotation.y = view.turn; bow.scale.set(size, size, size);
+    bow.position.set(view.x - Math.sin(view.turn) * away, 0, view.z - Math.cos(view.turn) * away);
+    dirty = true;
+  }
+  snowNow.value = sky.cover;
+  weatherSound();
+  fall += dt;
+  const calm = (slow ? 0.6 : 1) * (ghost || stroke || brush ? 0.45 : 1), wide = Math.max(16, view.far * 0.62), high = Math.max(12, view.far * 0.4), big = Math.max(0.8, view.far / 42), round = (n, all) => ((n % all) + all) % all;
+  /* The drops keep their place in the world while the map moves, and the ones that leave on one side come back on the other. */
+  const put = (crowd, n, speed, sway, shape) => {
+    for (let i = 0; i < n; i++) {
+      const a = rnd3(i * 7.13), b = rnd3(i * 3.71 + 5), c = rnd3(i * 1.93 + 9), x = view.x - wide + round(a * wide * 2 + sway(i) - view.x + wide, wide * 2), z = view.z - wide + round(b * wide * 2 - view.z + wide, wide * 2), y = round(c * high - fall * speed * (0.85 + a * 0.3), high);
+      crowd.setMatrixAt(i, shape(i, x, y, z));
+    }
+    if (n || crowd.count) dirty = true;
+    crowd.count = n; crowd.instanceMatrix.needsUpdate = true;
+  };
+  put(drops, Math.round(DROPS * sky.rain * calm), 24, () => 0, (i, x, y, z) => M.compose(P.set(x, y, z), Q.identity(), S3.set(big, big, big)));
+  put(flakes, Math.round(DROPS * sky.snow * calm), 2.6, (i) => Math.sin(fall * 0.8 + i) * 1.2, (i, x, y, z) => M.compose(P.set(x, y, z), Q.identity(), S3.setScalar(big)));
+  put(leaves, Math.round(40 * sky.wind * calm), 0.9, (i) => fall * (9 + (i % 5) * 1.4), (i, x, y, z) => M.compose(P.set(x, y * 0.5 + 0.4 + Math.sin(fall * 2.4 + i) * 0.7, z + Math.sin(fall * 1.3 + i * 2) * 1.5), Q.setFromAxisAngle(LP.set(0.4, 1, 0.3).normalize(), fall * 5 + i), S3.setScalar(big)));
+  /* Puddles, and Bips that jump in them. */
+  let n = 0;
+  if (sky.puddles > 0.02) wetSpots.forEach(([x, z], i) => {
+    if (gridOf(town.blocks).has(key(x, groundAt(x, z), z))) return;
+    const size = Math.max(0.001, Math.min(1, sky.puddles * 1.5 - i * 0.03)) * (0.7 + (i % 4) * 0.16), at = P.set(x + 0.5 - WIDE / 2, landY(x, z) + 0.03, z + 0.5 - DEEP / 2).clone();
+    puddleCrowd.setMatrixAt(n++, M.compose(P, Q.identity(), S3.set(size, 1, size * 0.8)));
+    for (const b of bips) if (!b.ride && !b.sky && !b.home && !(b.joy > 0) && Math.hypot(b.p.x - at.x, b.p.z - at.z) < 1.1 && Math.random() < dt * 1.4) { b.joy = 1.3; burst(at.clone().setY(at.y + 0.2), 9, ["#bfe9ff", "#ffffff", "#8fcdf0"], 2.6, 0.2); sound(700, 260, 0.1, 0.05); }
+  });
+  if (n || puddleCrowd.count) dirty = true;
+  puddleCrowd.count = n; puddleCrowd.instanceMatrix.needsUpdate = true;
+  /* Little snowmen grow while the snow lies. */
+  n = 0;
+  if (sky.cover > 0.3) snowSpots.forEach(([x, z], i) => { const size = Math.min(1, Math.max(0, (sky.cover - 0.3) * 2.2 - i * 0.12)); if (size > 0.02 && !gridOf(town.blocks).has(key(x, groundAt(x, z), z))) snowmen.setMatrixAt(n++, M.compose(P.set(x + 0.5 - WIDE / 2, landY(x, z), z + 0.5 - DEEP / 2), Q.setFromAxisAngle(UP, i * 1.7), S3.setScalar(size * 1.15))); });
+  snowmen.count = n; snowmen.instanceMatrix.needsUpdate = true;
 }
 
 /* ---------- the volcano ---------- */
@@ -6329,6 +6800,7 @@ function burnUp(e, volcano, hit) {
     [0, 1, 2].forEach((i) => sound(500 + Math.random() * 500, 900, 0.05, 0.06, "triangle", i * 0.07));
     burnt.add(b.id); fires.set(b.id, 5 + Math.random() * 3);
     if (!TREES.includes(b.s)) continue;
+    if (sky.rain > 0.5) { if (!e.wet) { e.wet = true; setTimeout(() => say(tr("The rain stops the fire!", "¡La lluvia apaga el fuego!")), 2500); } continue; }
     const next = town.blocks.filter((o) => TREES.includes(o.s) && !hit.has(o) && !e.caught.has(o.id) && spread(b, o) <= 2);
     if (next.length && town.blocks.some((o) => o.s === "firestation")) { if (!e.saved) town.blocks.forEach((o) => { if (o.s === "firestation" && callOut(o)) siren(); }); e.saved = true; continue; }
     for (const o of next) if (e.caught.size < MOST_BURNT) { e.caught.add(o.id); e.queue.push([o, e.t + 0.5 + Math.random() * 0.5]); }
@@ -6401,7 +6873,7 @@ function play(x, y, hit) {
     [0, 0.16, 0.42, 0.56].forEach((t, i) => sound(430 - (i % 2) * 40, 290, 0.13, 0.08, "sawtooth", t)); burst(middle(b).setY(b.y * HALF + 1.4), 20, SPLASH, 4, 0.24);
     return true;
   }
-  if (!b || b.p || !(ready(b.s) || b.s === "castlegate")) return false;
+  if (!b || b.p || !(ready(b.s) || ["castlegate", "rainbowroad"].includes(b.s))) return false;
   baseOf(b);
   const at = (h) => new V(0, h, 0).applyMatrix4(base), colour = COLOURS[b.c][1];
   rush.set(b.id, performance.now() + (TREES.includes(b.s) || b.s === "flowers" ? 1300 : 4500));
@@ -6434,6 +6906,7 @@ function play(x, y, hit) {
     [7, 4, 0].forEach((k, i) => sound(noteAt(k * 2 + 6), noteAt(k * 2 + 6), 0.4, 0.09, "sine", i * 0.22)); burst(at(8), 26, PARTY, 5, 0.3);
     say(pick([tr("Socks! Buy one, get a hundred!", "¡Calcetines! ¡Compra uno y llévate cien!"), tr("Who lost a banana? It is on the roof!", "¿Quién ha perdido un plátano? ¡Está en el tejado!"), tr("Free hugs on floor two!", "¡Abrazos gratis en la planta dos!")]));
   }
+  else if (PRIZE_LIST.includes(b.s)) prizeTap(b, at);
   else if (["castle", "keep", "castlewall", "castlegate"].includes(b.s)) {   // trumpets
     [[0, 0], [0, 0.16], [0, 0.3], [4, 0.46], [2, 0.76], [4, 0.92], [7, 1.1]].forEach(([k, late]) => { sound(noteAt(k + 7), noteAt(k + 7), late > 1 ? 0.5 : 0.13, 0.05, "sawtooth", late); sound(noteAt(k), noteAt(k), late > 1 ? 0.5 : 0.13, 0.07, "triangle", late); });
     burst(at(b.s === "castle" ? 8 : 4), b.s === "castle" ? 34 : 14, PARTY, 5, 0.3);
@@ -6631,7 +7104,7 @@ function lookOnly(quiet) {
 on("stop", () => lookOnly());
 /* The piece in the hand goes away. One that he was moving stays where it was. */
 on("drop", () => { if (carry) { const was = [...carry.from]; choosePieces([], true); chosen = was; drawChosen(); showPieces(); trayLabels(); } else setGhost(null); sound(420, 260, 0.1, 0.08, "triangle"); });
-on("go-build", () => { choose(PAGES[page][2].includes(lastPiece) || SHAPES[lastPiece].sized ? lastPiece : PAGES[page][2].find((s) => !lockedBy(s))); });
+on("go-build", () => { choose(PAGES[page][2].includes(lastPiece) || SHAPES[lastPiece].sized ? lastPiece : PAGES[page][2].find((s) => !lockedBy(s)) || "short"); });
 on("go-hills", chooseLand);
 on("go-draw", chooseLine);
 on("go-take", () => { tool = "take"; setGhost(null); showPieces(); trayLabels(); sound(500, 300, 0.1, 0.09); say(tr("Tap what you want to take away!", "¡Toca lo que quieres quitar!")); });
@@ -6655,6 +7128,7 @@ const PAGES = {
   castle: [tr("Castles, dragons and horses", "Castillos, dragones y caballos"), "castle", ["castle", "dragon", "stable", "horse", "keep", "castlewall", "castlegate"]],
   mission: ["", "", []],   // the pieces of the mission that is open
   nature: [tr("Water, trees and fire", "Agua, árboles y fuego"), "mountain", ["tree", "pine", "woods", "flowers", "river", "riverbend6", "lake", "waterfall", "volcano", "lava", "lavabend", "lavafork", "lavagate", "lavawall", "lavapool", "skilift", "cabin", "snowman"]],
+  prizes: [tr("Prizes of the missions", "Premios de las misiones"), "robot", PRIZE_LIST],
 };
 const noColours = () => page === "roads" || page === "tracks" || (page === "mission" && PAGES.mission[2].every((s) => SHAPES[s].ports || !SHAPES[s].name || s === "rocket"));
 const ownColour = {};   // each ready-made thing keeps the colour he chose for it
@@ -6684,10 +7158,16 @@ function choose(s) {
   if (oneLook(s) && save.step >= LEARNED && !named.has(s)) { named.add(s); say(tr(`${SHAPES[s].name}!`, `¡${SPANISH_NAMES[s]}!`)); }
   trayLabels();
 }
+/* The page with the prizes: takes the first one that he has, or tells how to win one. */
+function openPrizes() {
+  const mine = PRIZE_LIST.filter((s) => !lockedBy(s));
+  setGhost(null); tool = "long"; colour = blockColour;
+  if (mine.length) choose(mine[0]); else { trayLabels(); say(tr("Win missions to get these! Tap one.", "¡Gana misiones para conseguirlos! Toca uno.")); }
+}
 const named = new Set();   // says what a piece is, the first time he takes it
 function buildTray() {
   $("tabs").innerHTML = Object.entries(PAGES).filter(([id]) => id !== "mission").map(([id, [name, s]]) => `<button data-page="${id}" aria-label="${name}"><img alt="" src="${pieceUrl(s)}"></button>`).join("");
-  $("tabs").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { stopChoosing(); page = el.dataset.page; showPieces(); choose(PAGES[page][2][page === "blocks" ? 1 : 0]); el.blur(); }));
+  $("tabs").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { stopChoosing(); page = el.dataset.page; showPieces(); const first = PAGES[page][2][page === "blocks" ? 1 : 0]; if (page === "prizes") openPrizes(); else choose(first); el.blur(); }));
   $("colours").innerHTML = COLOURS.map(([name, c, es], i) => `<button data-c="${i}" aria-label="${tr(name, es)}" style="background:${c}"></button>`).join("");
   $("colours").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { if (tool === "pick") { paintChosen({ c: Number(el.dataset.c) }); el.blur(); return; } colour = Number(el.dataset.c); if (ready(tool)) ownColour[tool] = colour; else blockColour = colour; recolour(); el.blur(); }));
   $("materials").innerHTML = MATERIALS.map((m, i) => `<button data-m="${i}" class="${m}">${tr(["Plain", "Glass", "Grass"], ["Liso", "Cristal", "Hierba"])[i]}</button>`).join("");
@@ -6748,10 +7228,10 @@ function showPieces() {
   
   if (list.includes(tool) && !turnedPage) shelf[page] = Math.floor(list.indexOf(tool) / many);
   turnedPage = false;
-  const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many} ${save.step >= LEARNED}${mission ? `${mission.M.id} ${mission.M.most ? leftOf(list[0]) : ""}` : GIFTS.filter(lockedBy).length}`;
+  const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many} ${save.step >= LEARNED}${mission ? `${mission.M.id} ${mission.M.most ? leftOf(list[0]) : ""}` : [...GIFTS, ...PRIZE_LIST].filter(lockedBy).length}`;
   if (box.dataset.page !== now) {
     box.dataset.page = now;
-    box.innerHTML = list.slice(from, from + many).map((s) => `<button class="piece${lockedBy(s) ? " locked" : ""}" data-s="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="">${mission && (mission.M.most || {})[s] ? `<u>${leftOf(s)}</u>` : ""}</button>`).join("") +
+    box.innerHTML = list.slice(from, from + many).map((s) => `<button class="piece${lockedBy(s) ? " locked" : ""}${page === "prizes" ? " prize" : ""}" data-s="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="">${mission && (mission.M.most || {})[s] ? `<u>${leftOf(s)}</u>` : ""}</button>`).join("") +
       (sets > 1 ? `<button class="piece" id="more" aria-label="${tr("More pieces", "Más piezas")}"><svg width="40" height="40" stroke-width="6"><path d="M14 7l13 13-13 13"/></svg><i>${Array.from({ length: sets }, (_, i) => (i === from / many ? "●" : "○")).join("")}</i></button>` : "");
     if (page === "blocks" && !mission && save.step >= LEARNED) {   // any size, after the first four blocks
       const el = document.createElement("button");
@@ -6785,6 +7265,7 @@ function trayLabels() {
     const now = chosen[0];
     mark($("colours"), (el) => now && Number(el.dataset.c) === now.c); mark($("materials"), (el) => now && Number(el.dataset.m) === now.m);
   }
+  $("tabs").querySelector('[data-page="prizes"]').hidden = save.step < LEARNED;
   for (const id of ["tracks", "city", "fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
 }
 function labels() {
@@ -6803,7 +7284,7 @@ function labels() {
   $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>' + tr("Pause", "Pausa") : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>' + tr("Bring it to life!", "¡Dale vida!");
   $("life").classList.toggle("on", alive);
   $("album").hidden = !save.album.length; $("album").textContent = `📖 ${save.album.length}`;
-  $("lessons").hidden = save.step < LEARNED || !!mission || townNow < 0;
+  $("lessons").hidden = save.step < LEARNED || !!mission || townNow < 0; labelWeather();
   checkGoals();
 }
 
@@ -7075,13 +7556,13 @@ function checkGoals() {
   if (good && !M.won) M.waiting = setTimeout(() => { if (mission === M && !falling && showGoals()) win(); }, 700);
 }
 function win() {
-  const { M } = mission, group = groupOf(M), was = groupDone(group);
+  const { M } = mission, group = groupOf(M), was = groupDone(group), had = PRIZES[group.id].filter(hasPrize);
   mission.won = true;
   if (!save.missions.done.includes(M.id)) save.missions.done.push(M.id);
   save.missions.now = null; store(); countHats();
   setGhost(null); clearHelp();
   tool = "none"; trayLabels();
-  const next = group.missions[group.missions.indexOf(M) + 1], hat = !was && groupDone(group);
+  const next = group.missions[group.missions.indexOf(M) + 1], hat = !was && groupDone(group), prize = PRIZES[group.id].find((s) => !had.includes(s) && hasPrize(s));
   if (M.car) nextKind = KINDS.includes(M.car) ? KINDS.indexOf(M.car) : 0;
   setAlive(true, true); showAll();
   if (hero && stars.length && M.goals[0][0] === "walk") {
@@ -7092,9 +7573,11 @@ function win() {
   for (let i = 0; i < 5; i++) setTimeout(() => { if (mission && mission.M === M) burst(new V(goal.x + (i - 2) * 5, 5, goal.z), 34, PARTY, 7, 0.32); }, i * 260);
   [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => sound(noteAt(n), noteAt(n), 0.35, 0.13, "triangle", i * 0.13));
   bipsCheer(null);
-  say(hat ? tr("Hooray! All five! The Bips have a new hat!", "¡Hurra! ¡Las cinco! ¡Los Bips tienen un gorro nuevo!") : pick([tr("You did it!", "¡Lo has conseguido!"), tr("Hooray! Well done!", "¡Hurra! ¡Muy bien!"), tr("Wow! Great work!", "¡Hala! ¡Qué bien!")]));
+  say(prize ? tr(`Hooray! You won a prize! ${SHAPES[prize].name}!`, `¡Hurra! ¡Has ganado un premio! ¡${SPANISH_NAMES[prize]}!`) : hat ? tr("Hooray! All five! The Bips have a new hat!", "¡Hurra! ¡Las cinco! ¡Los Bips tienen un gorro nuevo!") : pick([tr("You did it!", "¡Lo has conseguido!"), tr("Hooray! Well done!", "¡Hurra! ¡Muy bien!"), tr("Wow! Great work!", "¡Hala! ¡Qué bien!")]));
   $("tray").hidden = $("build").hidden = $("help").hidden = true; $("won").hidden = false;
-  $("won").innerHTML = `<b>${hat ? group.hat : "⭐"}</b><strong>${hat ? tr("A new hat!", "¡Un gorro nuevo!") : tr("You did it!", "¡Muy bien!")}</strong><button id="next">${next ? tr("Next mission", "Otra misión") : tr("All missions", "Las misiones")} ▶</button>`;
+  if (prize) $("won").innerHTML = `<img alt="" src="${pieceUrl(prize)}"><strong>🎁 ${tr(SHAPES[prize].name, SPANISH_NAMES[prize])}${hat ? ` <small>${tr("and a new hat", "y un gorro nuevo")} ${group.hat}</small>` : ""}</strong>${save.step >= LEARNED ? `<button id="use-prize">${tr("Put it in my town", "Ponlo en mi ciudad")}</button>` : ""}<button id="next">${next ? tr("Next", "Otra") : tr("Missions", "Misiones")} ▶</button>`;
+  else $("won").innerHTML = `<b>${hat ? group.hat : "⭐"}</b><strong>${hat ? tr("A new hat!", "¡Un gorro nuevo!") : tr("You did it!", "¡Muy bien!")}</strong><button id="next">${next ? tr("Next mission", "Otra misión") : tr("All missions", "Las misiones")} ▶</button>`;
+  if (prize) { sharp(); if ($("use-prize")) on("use-prize", () => { openTown(lastTown); page = "prizes"; showPieces(); choose(prize); }); }
   on("next", () => { if (next) openMission(next); else missionScreen(); });
 }
 /* ---------- the Bip of the mission ---------- */
@@ -7193,8 +7676,9 @@ function missionScreen() {
   $("home").innerHTML = `<div id="missions"><h2>${tr("Missions", "Misiones")} <span>⭐ ${missionsDone()}/${MISSIONS.length}</span></h2>${GROUPS.map((g) => `<section><h3>${tr(...g.name)}</h3>${g.missions.map((M, i) => {
     /* The first two are open. The others open when enough of the group is done. */
     const open = i < 2 || done.has(M.id) || g.missions.slice(0, i).filter((o) => done.has(o.id)).length >= i - 1;
-    return `<button class="mission${done.has(M.id) ? " done" : ""}" data-mission="${M.id}" ${open ? "" : "disabled"} aria-label="${tr(...M.say)}"><i>${i + 1}</i><img alt="" src="${pieceUrl(M.icon)}"><b>${done.has(M.id) ? "⭐" : open ? "" : "🔒"}</b></button>`; }).join("")}<em class="${groupDone(g) ? "" : "no"}">${g.hat}</em></section>`).join("")}</div>`;
+    return `<button class="mission${done.has(M.id) ? " done" : ""}" data-mission="${M.id}" ${open ? "" : "disabled"} aria-label="${tr(...M.say)}"><i>${i + 1}</i><img alt="" src="${pieceUrl(M.icon)}"><b>${done.has(M.id) ? "⭐" : open ? "" : "🔒"}</b></button>`; }).join("")}${PRIZES[g.id].map((s, i) => `<button class="won${hasPrize(s) ? "" : " no"}" data-prize="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="" src="${pieceUrl(s)}">${i ? `<em class="${groupDone(g) ? "" : "no"}">${g.hat}</em>` : ""}</button>`).join("")}</section>`).join("")}</div>`;
   sharp();
+  $("home").querySelectorAll("[data-prize]").forEach((el) => el.addEventListener("click", () => { const s = el.dataset.prize; if (hasPrize(s)) { say(tr(`${SHAPES[s].name}! It is in your towns.`, `¡${SPANISH_NAMES[s]}! Está en tus ciudades.`)); giggle(); } else openPrize(s); }));
   $("home").querySelectorAll("[data-mission]").forEach((el) => el.addEventListener("click", () => openMission(MISSIONS.find((M) => M.id === el.dataset.mission))));
 }
 /* The hats that the Bips won. They wear them in every town. */
@@ -7231,7 +7715,19 @@ const WISHES = {
 };
 WISHES.road[0] = "road";
 /* A gift can be used after the step that brings it, in all the towns. */
-const lockedBy = (s) => { const step = STEPS.find((t) => t.gifts.includes(s)); return step && !save.album.includes(step.id) && !mission ? step.id : null; };
+const lockedBy = (s) => { const step = STEPS.find((t) => t.gifts.includes(s)); return mission ? null : step && !save.album.includes(step.id) ? step.id : PRIZE_LIST.includes(s) && !hasPrize(s) ? "prize" : null; };
+/* The prizes come from the missions that are done, so old saves have theirs at once. What stands in a town stays there. */
+const prizeGroup = (s) => GROUPS.find((g) => PRIZES[g.id].includes(s)), starsOf = (g) => g.missions.filter((M) => save.missions.done.includes(M.id)).length, hasPrize = (s) => starsOf(prizeGroup(s)) >= needFor(s);
+const openIn = (g) => g.missions.find((M, i) => !save.missions.done.includes(M.id) && (i < 2 || g.missions.slice(0, i).filter((o) => save.missions.done.includes(o.id)).length >= i - 1));
+/* A prize that he hasn't won yet: what it is, how many stars are missing, and a button to the next mission. */
+function openPrize(s) {
+  const g = prizeGroup(s), need = needFor(s), stars = starsOf(g), next = openIn(g), name = tr(SHAPES[s].name, SPANISH_NAMES[s]);
+  panel(`<h2>🎁 ${name}</h2><div id="prize"><img alt="" src="${pieceUrl(s)}"><div><h3>${tr(...g.name)}</h3><p class="stars">${Array.from({ length: need }, (_, i) => `<i class="${i < stars ? "" : "no"}">⭐</i>`).join("")}</p><button id="win-it">${tr("Play and win it!", "¡Juega y gánalo!")} ▶</button></div></div>`);
+  sharp();
+  on("win-it", () => { $("panel").hidden = true; openMission(next); });
+  say(need - stars === 1 ? tr("One more mission, and it is for your town!", "¡Una misión más y es para tu ciudad!") : tr(`Win ${need - stars} missions, and it is for your town!`, `¡Gana ${need - stars} misiones y es para tu ciudad!`));
+  sound(520, 780, 0.2, 0.1, "triangle");
+}
 let places = { list: [], street: new Map(), squares: new Map() }, demoCities = [], lookedAt = null;
 const cities = () => (mission ? (mission.cities ||= []) : townNow >= 0 ? save.towns[townNow].cities : demoCities);
 
@@ -7555,7 +8051,7 @@ function spotByStreet(s, n, home) {
   }
   return best;
 }
-const FRONT = new Set(["house", "flats", "shop", "mall", "school", "market", "firestation", "townhall", "skyscraper", "icecream", "police", "site", "castle", "stable"]);   // these have a door or a window for the street
+const FRONT = new Set(["house", "flats", "shop", "mall", "school", "market", "firestation", "townhall", "skyscraper", "icecream", "police", "site", "castle", "stable", "garage", "mushroom"]);   // these have a door or a window for the street
 let turnedByHand = false;
 /* The turn that brings the front of a piece to the nearest street, or null. */
 function faceStreet(s, x, z) {
@@ -7565,7 +8061,7 @@ function faceStreet(s, x, z) {
   if (!best) return null;
   return Math.abs(best[0]) > Math.abs(best[1]) ? (best[0] > 0 ? 3 : 1) : best[1] > 0 ? 0 : 2;
 }
-const sayLocked = (s) => { say({ village: tr("First make a village! Three homes on one street.", "¡Primero haz un pueblo! Tres casas en una calle."), town: tr("First make a town! Listen to the Bips.", "¡Primero haz una villa! Escucha a los Bips."), city: tr("First make a city! Listen to the Bips.", "¡Primero haz una ciudad! Escucha a los Bips.") }[lockedBy(s)]); sound(240, 180, 0.15, 0.12, "triangle"); };
+const sayLocked = (s) => { if (lockedBy(s) === "prize") { openPrize(s); return; } say({ village: tr("First make a village! Three homes on one street.", "¡Primero haz un pueblo! Tres casas en una calle."), town: tr("First make a town! Listen to the Bips.", "¡Primero haz una villa! Escucha a los Bips."), city: tr("First make a city! Listen to the Bips.", "¡Primero haz una ciudad! Escucha a los Bips.") }[lockedBy(s)]); sound(240, 180, 0.15, 0.12, "triangle"); };
 
 /* ---------- the first steps ---------- */
 /* Later, each new thing has a very short lesson: the hand points at it once and the voice says what it does. Any tap ends it.
@@ -7583,6 +8079,8 @@ const LESSONS = [
   { id: "pick", icon: $("pick").querySelector("svg").outerHTML, name: ["Change", "Cambiar"], at: () => $("pick"), when: () => town.blocks.length > 8, go: () => lookOnly(true), line: ["Tap here. Then you can move or copy a thing!", "Toca aquí. ¡Así puedes mover o copiar una cosa!"], more: ["First build something!", "¡Primero construye algo!"] },
   { id: "size", icon: "📏", name: ["Any size", "Cualquier tamaño"], at: () => $("any-size"), when: () => page === "blocks" && town.blocks.length > 22, go: () => tab("blocks"), line: ["Make a big block or a small one here!", "¡Haz aquí un bloque grande o pequeño!"] },
   { id: "sun", icon: "☀️", name: ["Day and night", "Día y noche"], at: () => $("sun"), when: () => town.blocks.length > 30, line: ["Tap the sun. Good night!", "Toca el sol. ¡Buenas noches!"] },
+  { id: "prizes", icon: "🎁", name: ["Prizes", "Premios"], at: () => $("tabs").querySelector('[data-page="prizes"]'), when: () => modeNow() === "build" && town.blocks.length > 24, go: () => tab("blocks"), line: ["Win missions, and get a giant robot!", "¡Gana misiones y consigue un robot gigante!"] },
+  { id: "weather", icon: "🌦️", name: ["Weather", "El tiempo"], at: () => $("weather"), when: () => town.blocks.length > 16, line: ["Do you want rain or snow? Tap here!", "¿Quieres lluvia o nieve? ¡Toca aquí!"] },
   { id: "grow", icon: $("grow").querySelector("svg").outerHTML.replace("<svg", '<svg viewBox="0 0 26 26"'), name: ["More land", "Más tierra"], at: () => $("grow"), when: () => town.blocks.length > 80, line: ["Do you need more room? Tap here!", "¿Necesitas más sitio? ¡Toca aquí!"] },
   { id: "boom", icon: "🌋", name: ["Volcano", "Volcán"], at: () => $("go-boom"), when: () => true, go: () => lookOnly(true), line: ["Press here and the volcano wakes up!", "¡Pulsa aquí y el volcán se despierta!"], more: ["Put a volcano in your town. It is next to the trees!", "Pon un volcán en tu ciudad. ¡Está junto a los árboles!"] },
   { id: "gate", icon: "🔀", name: ["Lava gate", "Compuerta de lava"], at: () => { const b = town.blocks.find((o) => SHAPES[o.s].turns); return b ? middle(b).setY(b.y * HALF + 1.4) : null; }, when: () => modeNow() === "look", go: () => lookOnly(true), line: ["Tap the gate. The lava goes the other way!", "Toca la compuerta. ¡La lava va por el otro lado!"], more: ["Put a lava gate after your volcano!", "¡Pon una compuerta de lava después de tu volcán!"] },
@@ -7625,6 +8123,7 @@ function openLessons() {
   }));
 }
 on("lessons", openLessons);
+on("weather", chooseWeather);
 document.addEventListener("pointerdown", (e) => {
   if (townNow < 0 || mission) return;
   for (const l of LESSONS) { const at = l.at(); if (at && !(at instanceof V) && at.contains(e.target)) lessonSeen(l.id); }
@@ -7695,7 +8194,9 @@ function takePicture() {
   resize(); draw();
   store();
 }
+let lastTown = 0;   // a prize goes to the town where he was before the missions
 function openTown(i) {
+  if (i < TOWNS) lastTown = i;
   const t = save.towns[i];
   leaveMission();
   townNow = i;
@@ -7711,6 +8212,7 @@ function enterTown(t) {
   past = t.past;
   future = t.future || []; falling = null; beforeFall = null; clearTimeout(fallTimer);
   cars = []; carOwner.clear(); bips = []; alive = false; page = "blocks"; extra.clear(); rush.clear(); eruptions.clear(); fires.clear(); burnt.clear(); happyThings.clear(); for (const b of town.blocks) happyThings.add(b.s); setDark(false, true); balloon.visible = town.blocks.length >= 30; turnNow = 0; shownCity = null;
+  openWeather();
   tool = townNow < TOWNS && save.step >= LEARNED && town.blocks.length ? "look" : "long";   // first he looks at his town
   if (physics) newPhysics();
   $("home").replaceChildren(); $("home").hidden = true; $("panel").hidden = true; $("hud").hidden = false;
@@ -7942,7 +8444,7 @@ function lightShadows(on) {
 function frame(now) {
   requestAnimationFrame(frame);
   if (testing || document.hidden) return;
-  const busy = falling || stroke || cars.length || trains.length || gesture || brush || push || landing.size || eruptions.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
+  const busy = falling || stroke || sky.rain + sky.snow + sky.wind > 0 || cars.length || trains.length || gesture || brush || push || landing.size || eruptions.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
   /* When only the Bips walk around, or nobody touches anything for a minute, half the pictures are enough. That keeps the laptop cool. */
   if (!busy && !skipped) { skipped = true; return; }
   skipped = false;
@@ -7953,7 +8455,7 @@ function frame(now) {
   movePad(dt); moveLand(dt); moveCamera(dt); aimSun(view);
   movePhysics(dt);
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
-  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveLake(dt); moveForest(dt); moveLifts(dt); moveFair(dt); moveVolcano(dt); moveFireflies(now); moveMission(dt); moveBits(dt);
+  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveLake(dt); moveForest(dt); moveLifts(dt); moveFair(dt); moveVolcano(dt); moveWeather(dt); moveFireflies(now); moveMission(dt); moveBits(dt);
   dirty = true;   // the clouds always drift
   placeWish(now);
   if (ghost) { ghostBox.children[0].position.y = 0.16 + Math.sin(now / 260) * 0.1; dirty = true; }
