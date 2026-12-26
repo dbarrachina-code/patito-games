@@ -37,8 +37,8 @@
   #topleft button { height: 56px; padding: 0 18px; font-size: 19px; }
   #life { background: #7a5bd0; color: #fff; font-size: 22px !important; }
   #life.on { background: #cf3f63; }
-  #switches { right: 14px; top: 14px; display: flex; gap: 10px; }
-  #switches button { height: 56px; min-width: 64px; padding: 0 12px; font-size: 19px; }
+  #switches { right: 14px; top: 14px; display: flex; gap: 6px; }
+  #switches button { height: 56px; min-width: 60px; padding: 0 7px; font-size: 18px; }
   #sweep { left: 50%; top: 14px; transform: translateX(-50%); height: 56px; padding: 0 20px; font-size: 19px; background: #ffd23f; }
 
   #camera { left: 14px; bottom: 146px; display: grid; grid-template-columns: 66px 66px; gap: 9px; }
@@ -57,8 +57,8 @@
   #go-up { grid-area: up; } #go-down { grid-area: down; } #go-left { grid-area: left; } #go-right { grid-area: right; } #whole { grid-area: whole; font-size: 28px !important; }
 
   /* A mission: what to do, at the top. The bar at the end takes the place of the tray. */
-  .playing #sun { left: calc(100% - 298px); }
-  #goal { left: 84px; right: 300px; top: 10px; display: flex; gap: 8px; justify-content: center; }
+  .playing #sun { left: calc(100% - 124px); top: 78px; }
+  #goal { left: 84px; right: 306px; top: 10px; display: flex; gap: 8px; justify-content: center; }
   #goal button { height: 66px; padding: 0 14px; font-size: 19px; }
   #goal-say { min-width: 0; gap: 12px !important; line-height: 1.12; text-align: left; }
   #goal-list { display: flex; gap: 6px; flex: none; }
@@ -260,7 +260,7 @@
 <div id="panel" hidden></div>
 <div id="hand" hidden><span>👆</span></div>
 <div id="subtitles"></div>
-<div class="hud" id="switches"><button id="music"></button><button id="subtitles-button"></button><button id="voice-button"></button></div>
+<div class="hud" id="switches"><button id="music"></button><button id="subtitles-button"></button><button id="voice-button"></button><button id="quiet"></button></div>
 <script src="lib/3d-and-physics.js"></script>
 <script>
 "use strict";
@@ -275,6 +275,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["6.1", "2026-12-26", tr("One button for complete silence: no music, no voice and no sounds.", "Un botón para el silencio total: sin música, sin voz y sin sonidos.")],
   ["6.0", "2026-12-26", tr("Castles, dragons and horses. A castle with a bridge, and towers, walls and a gate to build your own. A friendly dragon that takes the Bips for a flight. A stable with horses to ride.", "Castillos, dragones y caballos. Un castillo con puente, y torres, muros y una puerta para construir el tuyo. Un dragón simpático que lleva a los Bips a volar. Un establo con caballos para montar.")],
   ["5.3", "2026-12-26", tr("Roundabouts: a little one, a big one with room to build in the middle, and one with a giant duck. Tap a crossing to change it into a roundabout.", "Rotondas: una pequeña, una grande con sitio para construir en el centro y una con un pato gigante. Toca un cruce para cambiarlo por una rotonda.")],
   ["5.2", "2026-12-26", tr("Roads and tracks go smoothly over a lake and come down again on the other side. Over a river they make a bridge by themselves.", "Las carreteras y las vías pasan suavemente por encima de un lago y bajan otra vez al otro lado. Sobre un río hacen un puente ellas solas.")],
@@ -969,7 +970,7 @@ const KEY = "plonk-town-v1", TOWNS = 3;
    A town is { blocks, loose, before, pic, grown, land }. land: the shape of the land. grown: how many times the player made the island bigger. loose: fallen blocks. before: the town as it was before the last fall, for Undo. */
 const LEARNED = 6;   // after this many first steps, the pointing hand stays away
 const emptyTown = () => ({ blocks: [], loose: [], before: null, pic: "", grown: 0, land: "", cities: [], past: [], next: [] });
-const fresh = () => ({ musicOff: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null }, album: [], lessons: [] });
+const fresh = () => ({ musicOff: false, quiet: false, oneTap: false, step: 0, wide: WIDE, deep: DEEP, towns: Array.from({ length: TOWNS }, emptyTown), missions: { done: [], now: null }, album: [], lessons: [] });
 /* Blocks are kept as short lists of numbers. */
 const packBlock = (b) => [SHAPE_IDS.indexOf(b.s), b.x, b.y, b.z, b.r, b.c, b.m];
 const packLoose = (b) => [SHAPE_IDS.indexOf(b.s), b.c, b.m, ...b.p.map((n) => Math.round(n * 100) / 100), ...b.q.map((n) => Math.round(n * 1000) / 1000)];
@@ -1035,7 +1036,7 @@ function openLoose(list) {
 /* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  s.musicOff = s.musicOff === true; s.oneTap = s.oneTap === true; s.step = whole(s.step, LEARNED + 1) ? s.step : 0;
+  s.musicOff = s.musicOff === true; s.quiet = s.quiet === true; s.oneTap = s.oneTap === true; s.step = whole(s.step, LEARNED + 1) ? s.step : 0;
   /* The middle of the floor stays the middle, so an old town looks the same with more grass around it. Fallen blocks are measured from the middle. */
   const was = (n, old, now) => (Number.isInteger(n) && n > 0 && n <= now ? n : old), old = data || {};
   const inX = Math.floor((WIDE - was(old.wide, OLD.wide, WIDE)) / 2), inZ = Math.floor((DEEP - was(old.deep, OLD.deep, DEEP)) / 2);
@@ -1165,7 +1166,7 @@ let voiceUntil = 0, voice = null;   // when the voice should be finished, at the
 function say(text) {
   const words = subtitle(text);
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn || save.quiet) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices(), lang = tr("en-GB", "es-ES");
@@ -1187,10 +1188,10 @@ function say(text) {
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 /* ---------- sounds ---------- */
-let audio;
+let audio, speaker;   // all sounds and the music go through the speaker, so one button can silence them
 /* One soft note that slides from one pitch to another. */
 function sound(from, to, length, volume, type = "sine", wait = 0) {
-  if (!audio || audio.state !== "running") return;
+  if (save.quiet || !audio || audio.state !== "running") return;
   const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait;
   o.type = type;
   o.frequency.setValueAtTime(from, t);
@@ -1198,7 +1199,7 @@ function sound(from, to, length, volume, type = "sine", wait = 0) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(volume, t + 0.006);
   g.gain.exponentialRampToValueAtTime(0.0001, t + length);
-  o.connect(g).connect(audio.destination);
+  o.connect(g).connect(speaker);
   o.start(t); o.stop(t + length + 0.02);
 }
 /* Higher blocks give higher notes, so a tower plays a little tune. */
@@ -1244,8 +1245,9 @@ function bell(step, t, volume, length) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
+  if (save.quiet) { audio.suspend(); return; }   // the web copy starts it again when the page comes back
   /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
-  const talking = voiceOn && performance.now() < voiceUntil;
+  const talking = voiceOn && !save.quiet && performance.now() < voiceUntil;
   musicOut.gain.setTargetAtTime(save.musicOff || document.hidden ? 0 : talking ? 0.16 : 0.4, audio.currentTime, 0.15);
   if (save.musicOff || document.hidden) return;
   if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
@@ -1262,12 +1264,15 @@ function playMusic() {
 }
 /* Browsers only allow sound after the first tap, click or key. */
 function wakeMusic() {
+  if (save.quiet) return;
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
     audio = audio || new AudioContext();
+    speaker = audio.createGain();
+    speaker.connect(audio.destination);
     musicOut = audio.createGain();
     musicOut.gain.value = 0;
-    musicOut.connect(audio.destination);
+    musicOut.connect(speaker);
     audio.resume();
     setInterval(playMusic, 200);
   } catch (e) { /* no music */ }
@@ -1275,10 +1280,25 @@ function wakeMusic() {
 for (const type of ["pointerup", "click", "keydown"]) document.addEventListener(type, wakeMusic);
 const musicButton = $("music");
 function labelMusic() {
-  musicButton.textContent = save.musicOff ? tr("🔇 off", "🔇 no") : tr("🎵 on", "🎵 sí");
+  musicButton.textContent = `🎵 ${save.musicOff ? tr("off", "no") : tr("on", "sí")}`;
   musicButton.setAttribute("aria-label", tr(`Music ${save.musicOff ? "off" : "on"}`, `Música: ${save.musicOff ? "no" : "sí"}`));
+  labelQuiet();
 }
 musicButton.addEventListener("click", () => { save.musicOff = !save.musicOff; store(); labelMusic(); musicButton.blur(); });
+/* One button for complete silence: music, voice and every other sound. The music and voice buttons go away until the sound is back, as they were. */
+const quietButton = $("quiet");
+function labelQuiet() {
+  quietButton.textContent = save.quiet ? tr("🔇 off", "🔇 no") : tr("🔊 on", "🔊 sí");
+  quietButton.setAttribute("aria-label", save.quiet ? tr("All sound off", "Todo el sonido: no") : tr("All sound on", "Todo el sonido: sí"));
+  musicButton.hidden = voiceButton.hidden = save.quiet;
+  if (speaker) { speaker.gain.value = save.quiet ? 0 : 1; if (save.quiet) audio.suspend(); }
+  if (save.quiet && "speechSynthesis" in window) speechSynthesis.cancel();
+}
+quietButton.addEventListener("click", () => {   // the same click wakes the sound again: wakeMusic()
+  save.quiet = !save.quiet; store(); labelQuiet();
+  if (save.quiet && voiceOn) { if (subtitlesOn) newSubtitle(subtitles.textContent); else subtitlesButton.click(); }   // as when the voice is turned off
+  quietButton.blur();
+});
 labelMusic();
 
 /* ---------- drawing shapes ---------- */
@@ -7235,7 +7255,7 @@ function grownUps() {
   /* Says why the music can or can't be heard. */
   setTimeout(() => {
     if (!$("sound-note")) return;
-    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? `${tr("blocked", "bloqueada")} (${audio.state})` : `${tr("volume", "volumen")} ${Math.round(musicOut.gain.value * 100)}%`;
+    const state = save.quiet ? tr("all sound is off", "todo el sonido está apagado") : !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? `${tr("blocked", "bloqueada")} (${audio.state})` : `${tr("volume", "volumen")} ${Math.round(musicOut.gain.value * 100)}%`;
     $("sound-note").textContent = `${tr("Music", "Música")}: ${save.musicOff ? tr("off", "no") : tr("on", "sí")}, ${state}.`;
   }, 1500);
 }
