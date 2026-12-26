@@ -144,7 +144,6 @@
     body { padding-bottom: 140px; }
     .stage { height: calc(100dvh - 210px); }
     #subtitles { left: 8px; right: 8px; bottom: 62px; font-size: 20px; }
-    #subtitles-button span { display: none; }
   }
   @media (max-width: 760px) {
     .play .bar { font-size: 16px; } h1 { font-size: 26px; }
@@ -154,17 +153,20 @@
     .group { gap: 2px; padding: 0; } .choice { min-width: 0; padding: 2px 5px; font-size: 20px; margin: 2px; }
   }
   @media (prefers-reduced-motion: reduce) { .singer svg, .egg svg, .maker svg, .tomtom svg, .notehead { animation: none !important; } .notehead.tip { box-shadow: 0 0 0 10px #ffc93c; } }
+  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
   /* The way back: the same button, in the same corner, on every screen of every game. */
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
   .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
+  .changes li { margin: 0 0 9px; }
 </style>
 </head>
 <body>
 <button id="go-back"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M29 17H6M15 7 5 17l10 10"/></svg></button>
 <main id="app"></main>
 <div id="subtitles"></div>
-<div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button></div>
+<div id="switches"><button class="blue small" id="music"></button><button class="blue small" id="subtitles-button"></button><button class="blue small" id="voice-button"></button></div>
 <button class="blue small" id="again">🔊 Say again</button>
 <script>
 "use strict";
@@ -176,6 +178,16 @@ try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) span
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("The Puddle Band", "La banda del charco");
+
+/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
+const CHANGES = [
+  ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
+  ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
+  ["2.0", "2026-12-26", tr("Three new chapters: rain drums, find the wrong note, and sing together.", "Tres capítulos nuevos: tambores de lluvia, busca la nota que está mal y cantamos juntos.")],
+  ["1.2", "2026-12-26", tr("A Back button on every screen, always in the same corner.", "Un botón para volver en todas las pantallas, siempre en la misma esquina.")],
+  ["1.1", "2026-12-26", tr("The game is also in Spanish.", "El juego también está en español.")],
+  ["1.0", "2026-12-24", tr("First version: five chapters of songs to sing back, and a place to make songs.", "Primera versión: cinco capítulos de canciones para repetir y un sitio para crear canciones.")],
+];
 
 /* ---------- the band (all original) ---------- */
 const INK = "#1f2a44";
@@ -537,7 +549,8 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.innerHTML = `💬 <span>${tr("Subtitles", "Subtítulos")} </span>${on ? tr("on", "sí") : tr("off", "no")}`;
+  subtitlesButton.textContent = on ? tr("💬 on", "💬 sí") : tr("💬 off", "💬 no");
+  subtitlesButton.setAttribute("aria-label", on ? tr("Subtitles on", "Subtítulos: sí") : tr("Subtitles off", "Subtítulos: no"));
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -552,6 +565,33 @@ window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
+/* ---------- voice: on or off ---------- */
+/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
+   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
+const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
+let voiceOn = true;
+const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
+function setVoice(on) {
+  if (!on && voiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
+  voiceOn = on;
+  voiceButton.textContent = on ? tr("🗣️ on", "🗣️ sí") : tr("🤫 off", "🤫 no");
+  voiceButton.setAttribute("aria-label", on ? tr("Voice on", "Voz: sí") : tr("Voice off", "Voz: no"));
+  labelAgain();
+}
+function readVoice() {
+  try { setVoice(localStorage.getItem(VOICE_KEY) !== "off"); } catch (e) { setVoice(voiceOn); }
+}
+voiceButton.addEventListener("click", () => {
+  setVoice(!voiceOn);
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
+  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  voiceButton.blur();
+});
+window.addEventListener("storage", readVoice);
+window.addEventListener("focus", readVoice);
+readVoice();
+
 let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
 function say(text) {
   lastLine = text;
@@ -563,6 +603,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -583,7 +624,6 @@ function say(text) {
   voiceUntil = performance.now() + 1500 + text.length * 120;
   speechSynthesis.speak(u);
 }
-$("again").textContent = tr("🔊 Say again", "🔊 Repetir");
 $("again").addEventListener("click", (e) => { if (lastLine) say(lastLine); e.currentTarget.blur(); });
 
 let audio;
@@ -635,7 +675,7 @@ function playMusic() {
   }
   /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden || bandBusy || performance.now() < quietUntil;
-  musicOut.gain.setTargetAtTime(quiet ? 0 : performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, quiet ? 0.08 : 0.15);
+  musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, quiet ? 0.08 : 0.15);
   if (quiet) return;
   if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
   const { notes, bass, bar, beat, volume, minor, low, chord } = CHAPTERS[tuneNow].tune;
@@ -664,7 +704,10 @@ function wakeMusic() {
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); playMusic(); });
-const labelMusic = () => { $("music").textContent = !save.musicOff ? tr("🎵 Music on", "🎵 Música: sí") : tr("🔇 Music off", "🔇 Música: no"); };
+const labelMusic = () => {
+  $("music").textContent = save.musicOff ? tr("🔇 off", "🔇 no") : tr("🎵 on", "🎵 sí");
+  $("music").setAttribute("aria-label", save.musicOff ? tr("Music off", "Música: no") : tr("Music on", "Música: sí"));
+};
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
@@ -765,6 +808,7 @@ document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
   else if (["story", "play", "done"].includes(screenNow)) map();
+  else if (screenNow === "changes") grownUps();
   else home();
 });
 const on = (id, fn) => $(id).addEventListener("click", fn);
@@ -1341,14 +1385,20 @@ async function loadBackup(file) {
   });
   note.append(use);
 }
+function whatsNew() {
+  const date = (day) => new Date(`${day}T12:00`).toLocaleDateString(tr("en-GB", "es-ES"), { day: "numeric", month: "long", year: "numeric" });
+  show("changes", `<div class="panel"><h1>${tr("What's new", "Novedades")}</h1><ul class="changes">${CHANGES.map(([number, day, text]) => `<li><b>${number}</b> · ${date(day)}<br>${text}</li>`).join("")}</ul><button class="blue" id="close">${tr("Back", "Volver")}</button></div>`);
+  on("close", grownUps);
+}
 function grownUps() {
   show("grown", `<div class="panel"><h1>${tr("Grown-ups", "Para mayores")}</h1>
     <p>${tr(`Progress: ${summary(save)}. There are ${CHAPTERS.length * LEVEL_COUNT} levels. It stays in this browser. Save a backup file to keep a copy.`, `Progreso: ${summary(save)}. Hay ${CHAPTERS.length * LEVEL_COUNT} niveles. Se queda en este navegador. Guarda una copia para no perderlo.`)}</p>
     <p><button class="small" id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button><button class="small" id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button><input type="file" id="file" accept=".json" hidden></p>
-    <p id="backup-note" role="status"></p><p id="sound-note"></p>
+    <p id="backup-note" role="status"></p><p id="sound-note"></p><p><button class="grey small" id="version">${tr("Version", "Versión")} ${CHANGES[0][0]} · ${tr("What's new", "Novedades")}</button></p>
     <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button><button class="blue" id="open">${tr("🔓 Open all levels", "🔓 Abrir todos los niveles")}</button><button class="grey small" id="reset">${tr("Erase progress", "Borrar el progreso")}</button></div>`);
   on("home", home);
   on("open", () => { save.open = true; store(); map(); });
+  on("version", whatsNew);
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
