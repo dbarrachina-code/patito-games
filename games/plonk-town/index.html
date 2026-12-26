@@ -275,6 +275,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["5.2", "2026-12-26", tr("Roads and tracks go smoothly over a lake and come down again on the other side. Over a river they make a bridge by themselves.", "Las carreteras y las vías pasan suavemente por encima de un lago y bajan otra vez al otro lado. Sobre un río hacen un puente ellas solas.")],
   ["5.1", "2026-12-26", tr("A shopping mall with an escalator, a cinema and a slide.", "Un centro comercial con escalera mecánica, cine y tobogán.")],
   ["5.0", "2026-12-26", tr("A volcano that sleeps until you wake it, with paths and a bath for its lava. Without a path, the lava burns what it touches, and Undo brings it back. Also forests, pine trees and five volcano missions.", "Un volcán que duerme hasta que lo despiertas, con caminos y un baño para su lava. Sin camino, la lava quema lo que toca, y Deshacer lo arregla. También bosques, pinos y cinco misiones del volcán.")],
   ["4.6", "2026-12-26", tr("A town opens with nothing in the hand: tap to play, and see what your village needs. A Stop button leaves building, changing, hills and taking away.", "La ciudad se abre sin nada en la mano: toca para jugar y mira lo que necesita tu pueblo. Un botón Parar sale de construir, cambiar, hacer montañas y quitar.")],
@@ -338,7 +339,7 @@ const SHAPES = {
   road: { name: "Road", w: 3, d: 3, h: 1, ports: [[0, -1, 0], [0, 1, 0]] },
   curve: { name: "Curve", w: 3, d: 3, h: 1, ports: [[0, -1, 0], [1, 0, 0]] },
   cross: { name: "Crossing", w: 3, d: 3, h: 1, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] },
-  hill: { name: "Road hill", w: 3, d: 3, h: 3, bare: () => true, empty: (x, y, z) => z === 0 && y === 2, ports: [[0, -1, 0], [0, 1, 2]], deck: (t) => 2 * t },
+  hill: { name: "Road hill", w: 3, d: 3, h: 3, bare: () => true, empty: (x, y, z) => z === 0 && y === 2, ports: [[0, -1, 0], [0, 1, 2]], deck: (t) => 2 * smooth(t) },
   /* Ready-made things that move. first: the colour they start with. solid: boxes for the physics, as [x, y, z, w, h, d] from the middle of the floor. */
   tree: { name: "Tree", w: 2, d: 2, h: 8, bare: () => true, first: 3, solid: [[0, 0.7, 0, 0.5, 1.4, 0.5], [0, 2.7, 0, 1.9, 2.6, 1.9]] },
   flowers: { name: "Flowers", w: 2, d: 2, h: 2, bare: () => true, first: 7, solid: [[0, 0.1, 0, 1.9, 0.2, 1.9], [0, 0.5, 0, 1.4, 0.8, 1.4]] },
@@ -453,6 +454,7 @@ const overIt = { d: 15, empty: (x, y, z) => { const up = bridgeUp((z + 0.5) / 15
 const beside = (k) => ({ w: 6, d: 6, h: 1, bare: () => true, fork: true, ports: [[0, -1, 0, -1.5 * k, -3], [0, 1, 0, -1.5 * k, 3], [0, 1, 0, 1.5 * k, 3]] });
 /* Is a square on one of the ways of a fork? */
 const onFork = (s) => (x, y, z) => { const { w, d, ports: [a, ...outs] } = SHAPES[s], q = z + 0.5, t = q / d; return !outs.some((b) => Math.abs(x + 0.5 - w / 2 - a[3] - (b[3] - a[3]) * t * t * (3 - 2 * t)) < 1.9); };
+const slopeOf = (w, d, up) => ({ w, d, h: up + 1, bare: () => true, empty: (x, y, z) => y > Math.ceil(((z + 1) * up) / d), ports: [[0, -1, 0], [0, 1, up]], deck: (t) => up * smooth(t) });
 const MORE = {
   bridge15: [{ ...SHAPES.bridge, ...overIt }], railbridge15: [{ ...SHAPES.railbridge, ...overIt }],
   spiral6: [{ ...SHAPES.spiral, ...bend(6), ports: [[0, -1, 0, -1.5, -3], [1, 0, 4, 3, 1.5]], empty: (x, y, z) => { const up = 4 * arcAt(x + 0.5, z + 0.5, 6); return !ringSquare(6, 3)(x, z) || y > Math.ceil(up) || y < Math.floor(up) - 1; } }],
@@ -482,6 +484,10 @@ const MORE = {
   woods: [{ name: "Forest", w: 9, d: 9, h: 10, bare: () => true, first: 3, solid: [[0, 2, 0, 8.6, 4, 8.6]] }, "Bosque"],
   /* Open at the front like a doll's house, so that the Bips can be seen inside. */
   mall: [{ name: "Shopping mall", w: 14, d: 9, h: 18, bare: () => true, first: 7, seats: 8, empty: (x, y, z) => (z > 6 && y > 0) || (y > 12 && (x < 8 || x > 11 || z > 3)), solid: [[0, 0.1, 0, 13.9, 0.2, 8.9], [0, 3, -2.7, 13.8, 5.8, 3.4], [0, 6.1, -2.3, 13.8, 0.5, 4.2], [3, 7.6, -2.5, 2.8, 2.6, 2]] }, "Centro comercial"],
+  /* Smaller ramps, for a road that comes down to the land. They are not in the tray: roadOn() takes them. */
+  step: [{ name: "Little ramp", ...slopeOf(3, 3, 1) }, "Rampa pequeña"],
+  railhill: [{ name: "Track hill", ...slopeOf(3, 6, 2), kind: "r" }, "Colina de tren"], railstep: [{ name: "Little track ramp", ...slopeOf(3, 3, 1), kind: "r" }, "Rampa pequeña de tren"],
+  fasthill: [{ name: "Fast hill", ...slopeOf(5, 6, 2), wide: true }, "Colina de autopista"], faststep: [{ name: "Little fast ramp", ...slopeOf(5, 6, 1), wide: true }, "Rampa pequeña de autopista"],
 };
 for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
 const TREES = ["tree", "pine"], WOODS = [["tree", 0, 0], ["pine", 4, 0], ["tree", 7, 1], ["pine", 2, 2], ["tree", 5, 3], ["pine", 0, 4], ["tree", 3, 5], ["pine", 7, 4], ["tree", 1, 7], ["pine", 4, 7], ["tree", 7, 7]];
@@ -674,6 +680,7 @@ function legsOf(b, grid) {
     if (hills && y < low && hills[landAt(x, z)] < 0) { legs.push({ x: x + 0.5, z: z + 0.5, from, to: hills[landAt(x, z)], under: null }); continue; }   // in a lake
     if (y === from - 1) continue;   // it stands on something already
     const under = y < low ? null : grid.get(key(x, y, z));
+    if (under && under.s === "lake" && Math.abs(x - under.x - 4) < 2 && Math.abs(z - under.z - 4) < 2) { legs.push({ x: x + 0.5, z: z + 0.5, from, to: y, under }); continue; }   // in the middle of the water, where no boat goes
     if (under && (under === b || SHAPES[under.s].ports || !holdsAt(under, x, y, z))) continue;
     legs.push({ x: x + 0.5, z: z + 0.5, from, to: y + 1, under });
   }
@@ -1411,12 +1418,7 @@ function drawShape(s, grass) {
   } else if (s === "column") {
     m.add(new L.CylinderGeometry(0.36, 0.36, h - 0.5, 14)).box(0, top - 0.14, 0, 0.96, 0.25, 0.96).box(0, 0.14 - top, 0, 0.96, 0.25, 0.96);
   } else if (s === "hill") {
-    const x = 1.5 - GAP / 2, a = -top + 0.5, b = top, low = -top, z = 1.5, o = [0, -0.7, 0.5];
-    const slope = (x0, x1, up, colour, z0 = -z, z1 = z) => { const at = (q) => a + ((q + z) / 3) * (b - a) + up; m.face([[x0, at(z0), z0], [x1, at(z0), z0], [x1, at(z1), z1], [x0, at(z1), z1]], [0, -9, 0], colour); };
-    slope(-x, x, 0, KERB); slope(-1.25, 1.25, 0.015, ROAD);
-    for (const q of [-1.1, 0, 1.1]) slope(-0.07, 0.07, 0.03, LINE, q - 0.3, q + 0.3);
-    for (const q of [-x, x]) m.face([[q, a, -z], [q, b, z], [q, low, z], [q, low, -z]], o, "#b9b4a8");
-    m.face([[-x, a, -z], [x, a, -z], [x, low, -z], [-x, low, -z]], o, "#b9b4a8").face([[-x, b, z], [x, b, z], [x, low, z], [-x, low, z]], o, "#b9b4a8").face([[-x, low, -z], [x, low, -z], [x, low, z], [-x, low, z]], o, "#b9b4a8");
+    return roadway(m, s, 0).done().translate(0, -top, 0);
   } else if (SHAPES[s].ports) {
     m.box(0, 0, 0, 3 - GAP / 2, h, 3 - GAP / 2, KERB, 0.04);
     const y = top + 0.012, y2 = top + 0.026;
@@ -2199,6 +2201,7 @@ const POLES = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 Object.assign(THINGS, {
   tee: { body: (m) => crossing(m, [[0, -1], [1, 0], [0, 1]]), parts: [] },
   climb: { body: (m) => roadway(m, "climb", 0), parts: [] },
+  step: { body: (m) => roadway(m, "step", 0), parts: [] },
   spiral: { body: (m) => curlyRoad(m, "spiral"), parts: [] },
   bridge: {
     body: (m) => overRoad(m, "bridge", 0.35), parts: [],
@@ -2258,6 +2261,8 @@ Object.assign(THINGS, {
   rail: { body: (m) => railway(m, "rail"), parts: [] },
   railcurve: { body: (m) => railway(m, "railcurve"), parts: [] },
   railclimb: { body: (m) => railway(m, "railclimb"), parts: [] },
+  railhill: { body: (m) => railway(m, "railhill"), parts: [] },
+  railstep: { body: (m) => railway(m, "railstep"), parts: [] },
   railbridge: {
     body: (m) => overRails(m, "railbridge", 0.35), parts: [],
   },
@@ -2835,6 +2840,8 @@ Object.assign(THINGS, {
   fast: { body: (m) => fastway(m, "fast", 0), parts: [] },
   fastcurve: { body: (m) => fastway(m, "fastcurve", 0), parts: [] },
   fastclimb: { body: (m) => fastway(m, "fastclimb", 0), parts: [] },
+  fasthill: { body: (m) => fastway(m, "fasthill", 0), parts: [] },
+  faststep: { body: (m) => fastway(m, "faststep", 0), parts: [] },
   /* The same pieces on the road grid. */
   bridge15: { body: (m) => overRoad(m, "bridge15", 0.4), parts: [] }, railbridge15: { body: (m) => overRails(m, "railbridge15", 0.4), parts: [] },
   spiral6: { body: (m) => curlyRoad(m, "spiral6"), parts: [] }, railcurve6: { body: (m) => railway(m, "railcurve6"), parts: [] },
@@ -3380,7 +3387,7 @@ function afterPut(b) {
   }
   if (SHAPES[b.s].ports) {
     /* He chose a road and the land made it a ramp: it goes on as a road. */
-    if (hills && tool === wayOf(b.s)) for (const end of ports(b).reverse()) { const next = roadOn(end, tool, turnNow); if (next) { setGhost(next); return; } }
+    if ((hills || !mission) && RAMPS[tool] && tool === wayOf(b.s)) for (const end of ports(b).reverse()) { const next = roadOn(end, tool, turnNow); if (next) { setGhost(next); return; } }
     if (hills && (b.s === "river" || b.s === "lava")) { setGhost(null); return; }
     for (const end of ports(b).reverse()) {
       /* A ramp that went up goes on up, and a ramp that went down goes on down. */
@@ -3411,8 +3418,8 @@ function follow() {
 }
 /* What a road does where the land goes up or down: it climbs with a ramp, and into a steep mountain it goes on as a tunnel.
    A river, and lava, goes on where the land is, and its water falls down to there. */
-const RAMPS = { road: { big: "climb", small: "hill", most: 14 }, rail: { big: "railclimb", most: 7 }, fast: { big: "fastclimb", most: 12 } };
-const wayOf = (s) => Object.keys(RAMPS).find((k) => k === s || RAMPS[k].big === s || RAMPS[k].small === s) || s;
+const RAMPS = { road: { big: "climb", small: "hill", step: "step", bridge: "bridge15", most: 14 }, rail: { big: "railclimb", small: "railhill", step: "railstep", bridge: "railbridge15", most: 7 }, fast: { big: "fastclimb", small: "fasthill", step: "faststep", most: 12 } };
+const wayOf = (s) => Object.keys(RAMPS).find((k) => k === s || Object.values(RAMPS[k]).includes(s)) || s;
 /* How high the land is, n squares after the end of a road: the middle of three squares side by side. */
 function landAhead(end, n) {
   let sum = 0;
@@ -3421,12 +3428,81 @@ function landAhead(end, n) {
 }
 function roadOn(end, s, first) {
   if (hills && (s === "river" || s === "lava")) { const y = Math.round(landAhead(end, 2)); return roadAt(Math.abs(y - end.y) > 1 ? { ...end, y } : end, s, first); }
-  const ramps = RAMPS[s], behind = hills && landAhead(end, 0);
-  if (!hills || !ramps || behind < end.y - (behind > 0.5 ? 3 : 1) || behind >= end.y + TUNNEL) return roadAt(end, s, first);
-  const rise = landAhead(end, 6) - end.y, soon = landAhead(end, 3) - end.y, up = Math.sign(rise), goes = (piece) => ports(piece).some((p) => Math.sign(p.y - end.y) === up);
-  if (Math.abs(rise) > 3 && rise <= ramps.most) { const piece = roadAt(end, ramps.big, first, goes); if (piece) return piece; }
-  if (ramps.small && Math.abs(rise) > 1.5 && Math.abs(soon) > 0.9 && rise <= ramps.most) { const piece = roadAt(end, ramps.small, first, goes); if (piece) return piece; }
-  return roadAt(end, s, first);
+  const ramps = RAMPS[s], goes = (up) => (piece) => ports(piece).some((p) => Math.sign(p.y - end.y) === up), flat = () => roadAt(end, s, first);
+  if (!ramps) return flat();
+  if (hills || !mission) {
+    const over = overWater(end, ramps, first) || comeDown(end, ramps).reduce((found, piece) => found || roadAt(end, piece, first, goes(-1)), null);
+    if (over) return over;
+  }
+  const behind = hills && landAhead(end, 0);
+  if (!hills || behind < end.y - (behind > 0.5 ? 3 : 1) || behind >= end.y + TUNNEL) return flat();
+  const rise = landAhead(end, 6) - end.y, soon = landAhead(end, 3) - end.y, up = Math.sign(rise);
+  if (rise < -1.5 && wetAhead(end, 6) === "lake" && highShore(end)) return flat();
+  if (Math.abs(rise) > 3 && rise <= ramps.most) { const piece = roadAt(end, ramps.big, first, goes(up)); if (piece) return piece; }
+  if (Math.abs(rise) > 1.5 && Math.abs(soon) > 0.9 && rise <= ramps.most) { const piece = roadAt(end, ramps.small, first, goes(up)); if (piece) return piece; }
+  return flat();
+}
+/* What is n squares after the end of a road: "off" the island, a "lake" in the land, a "river" (or a ready-made lake), or "" for land. */
+function wetAhead(end, n) {
+  const x = Math.floor(end.x + end.dx * (n - 0.5)), z = Math.floor(end.z + end.dz * (n - 0.5));
+  if (x < -edge || z < -edge || x >= WIDE + edge || z >= DEEP + edge) return "off";
+  if (hills && hills[landAt(x, z)] < 0) return "lake";
+  const b = gridOf(others()).get(key(x, groundAt(x, z), z));
+  return b && SHAPES[b.s].kind === "w" ? "river" : "";
+}
+/* Is there land as high as the road on the other side of a lake? */
+function highShore(end) {
+  let n = 1;
+  while (n < 7 && !wetAhead(end, n)) n++;
+  while (n <= 30 && wetAhead(end, n) === "lake") n++;
+  return !wetAhead(end, n) && [n, n + 1, n + 2, n + 3].some((k) => landAhead(end, k) >= end.y - 0.7);
+}
+/* A road goes over a river with a bridge, and over a ready-made lake with a ramp up. comeDown() brings it down after it. Not in the missions: there he finds it out. */
+function overWater(end, ramps, first) {
+  if (mission || Math.abs(landAhead(end, 1) - end.y) > 0.5) return null;
+  let from = 1, to;
+  while (from < 13 && !wetAhead(end, from)) from++;
+  if (from < 7 || from > (ramps.bridge ? 9 : 12) || wetAhead(end, from) !== "river") return null;
+  for (to = from; wetAhead(end, to) === "river"; to++);
+  if (to - from < 5 && ramps.bridge) { const piece = roadAt(end, ramps.bridge, first); if (piece) return piece; }
+  return roadAt(end, ramps.big, first, (piece) => ports(piece).some((p) => p.y > end.y));
+}
+/* Did a road in the air come from high land, or did it only go up to cross the water? Then it has to come down again. When he built it up himself, it stays up. */
+function cameHigh(end) {
+  const at = new Map(), seen = new Set();
+  for (const b of others()) for (const p of ports(b)) { const k = portKey(p); at.set(k, [...(at.get(k) || []), b]); }
+  let here = end, wet = false, b;
+  while ((b = (at.get(portKey(here)) || []).find((o) => !seen.has(o)))) {
+    seen.add(b);
+    const back = ports(b).filter((p) => portKey(p) !== portKey(here));
+    if (back.length !== 1) return false;
+    /* On the land where this piece ends, or where it starts? A ramp that the land made comes down again too. */
+    if (!wetAhead(here, 0) && landAhead(here, 0) >= here.y - 1) return true;
+    if (landAhead(back[0], 0) >= back[0].y - 1 && !wetAhead(back[0], 0)) return back[0].y >= end.y || landAhead(here, 0) > back[0].y + 0.9 || (wet && [1, 2, 3, 4, 5, 6].some((n) => wetAhead(here, n)));
+    wet = wet || !!wetAhead(here, 0) || !!wetAhead(here, 1);
+    here = { ...back[0], dx: -back[0].dx, dz: -back[0].dz };
+  }
+  return false;
+}
+/* The ramps that a road in the air can take now to come down, the best one first. Over a lake it waits until the other side is near,
+   and when there is land as high as the road on the other side, it stays level, like a bridge. */
+function comeDown(end, ramps) {
+  const none = [];
+  if (landAhead(end, 0) >= end.y - 0.4 || !end.y || wetAhead(end, 1) === "river") return none;
+  let shore = 0;
+  for (let n = 1; n <= 30; n++) {
+    const wet = wetAhead(end, n);
+    if (wet === "off") break;
+    if (!wet && landAhead(end, n) >= end.y - 0.7) return none;
+    if (!wet && !shore) shore = n;
+  }
+  if (!shore || !cameHigh(end)) return none;
+  const drop = (n) => end.y - Math.round(landAhead(end, Math.max(shore + 1, n))), all = [[ramps.big, 4], [ramps.small, 2], [ramps.step, 1]];
+  /* how many squares it needs to come down to the shore */
+  let left = drop(0), long = 0;
+  for (const [s, up] of all) while (left >= up) { left -= up; long += SHAPES[s].d; }
+  if (shore - 1 >= long + 3) return none;
+  return all.filter(([s, up]) => drop(SHAPES[s].d) >= up).map(([s]) => s);
 }
 /* A road piece that goes on from an open road end. Tries the turn the player chose first. good: says no to pieces that fit but aren't wanted. */
 function roadAt(end, s, first, good = () => true) {
@@ -3976,7 +4052,12 @@ function setGhost(next) {
    one piece uses its own shape, and many pieces make the shape "chosen", which only lives here and is never in a town or a save. */
 const MOST_CHOSEN = 400;
 let chosen = [], carry = null, one = null, partsOf = 0, many = false;
-const others = () => (carry && carry.move ? town.blocks.filter((b) => !carry.from.has(b)) : town.blocks);
+let rest = {};   // the last answer of others(), so that it is the same list each time
+const others = () => {
+  if (!carry || !carry.move) return town.blocks;
+  if (rest.blocks !== town.blocks || rest.from !== carry.from) rest = { blocks: town.blocks, from: carry.from, list: town.blocks.filter((b) => !carry.from.has(b)) };
+  return rest.list;
+};
 const held = () => (carry ? carry.s : tool);
 const chosenBox = new L.Group(), chosenLook = new L.MeshBasicMaterial({ color: "#ffb03a", transparent: true, opacity: 0.22, depthWrite: false }), chosenLine = new L.MeshBasicMaterial({ color: "#f0761f" });
 chosenBox.add(new L.Mesh(new L.BoxGeometry(1, 1, 1), chosenLook), ...Array.from({ length: 12 }, () => new L.Mesh(new L.BoxGeometry(1, 1, 1), chosenLine)));
