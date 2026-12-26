@@ -111,6 +111,9 @@
   #panel .main { background: #2f9e5f; color: #fff; }
   #speed-result { font: 15px/1.45 Consolas, monospace; white-space: pre-wrap; user-select: text; -webkit-user-select: text; background: #f1ede2; border-radius: 12px; padding: 10px; margin: 8px 0; }
 
+  /* Spanish words are longer. */
+  :lang(es) #shrink { font-size: 15px !important; gap: 5px; } :lang(es) #undo { font-size: 18px; } :lang(es) #put span { max-width: 80px; }
+
   @media (max-width: 1150px) { #colours { grid-template-columns: repeat(5, 36px); } #colours button { height: 46px; } #materials button { width: 66px; font-size: 13px; } .piece { flex-basis: 64px; } }
   @media (max-width: 900px) { #tabs button { width: 62px; font-size: 13px; } #colours { grid-template-columns: repeat(5, 28px); } h1 { font-size: 52px; } .world { width: 200px; } .world .pic { width: 182px; height: 96px; } #life { font-size: 17px !important; } }
   @media (max-height: 560px) { #whole { display: none; } #put { height: 66px; } #turn { height: 50px; } #undo { height: 58px; } }
@@ -122,33 +125,33 @@
   <g class="day"><g fill="#ffb52e" stroke="none"><rect x="20" y="20" width="64" height="64" rx="12"/><rect x="20" y="20" width="64" height="64" rx="12" transform="rotate(45 52 52)"/></g><rect x="27" y="27" width="50" height="50" rx="16" fill="#ffd94a" stroke="none"/><circle cx="43" cy="48" r="3.5" fill="#5a3a1c"/><circle cx="61" cy="48" r="3.5" fill="#5a3a1c"/><path d="M42 59q10 10 20 0"/></g>
   <g class="moon"><rect x="22" y="22" width="60" height="60" rx="20" fill="#fdf3c8" stroke="none"/><g fill="#eadfa8" stroke="none"><rect x="30" y="62" width="12" height="10" rx="4"/><rect x="62" y="30" width="13" height="11" rx="4"/></g><path d="M37 49q5 5 10 0M57 49q5 5 10 0M46 62q6 5 12 0"/></g>
 </svg>
-<canvas id="view" aria-label="Your town"></canvas>
+<canvas id="view" aria-label="Your town" data-es="Tu ciudad"></canvas>
 <div id="hud" hidden>
   <div class="hud" id="topleft">
-    <button id="towns"><svg width="24" height="24"><path d="M3 12 12 4l9 8M6 10v10h12V10"/></svg>My towns</button>
+    <button id="towns" data-es="Mis ciudades"><svg width="24" height="24"><path d="M3 12 12 4l9 8M6 10v10h12V10"/></svg>My towns</button>
     <button id="life"></button>
   </div>
-  <button class="hud" id="sweep" hidden>🧹 Sweep up</button>
+  <button class="hud" id="sweep" data-es="🧹 Barrer" hidden>🧹 Sweep up</button>
   <div class="hud" id="count" hidden></div>
   <div class="hud" id="camera">
-    <button id="grow"><svg width="26" height="26"><path d="M10 16 3 23M3 16v7h7M16 10l7-7M16 3h7v7"/></svg>More land</button>
-    <button id="shrink" hidden><svg width="26" height="26"><path d="M3 23l7-7M10 23v-7H3M23 3l-7 7M16 3v7h7"/></svg>Less land</button>
-    <button id="whole">🏝️ Whole town</button>
-    <button id="nearer" aria-label="Closer">+</button><button id="further" aria-label="Further">−</button>
-    <button id="spin-left" aria-label="Turn the town left"><svg width="34" height="34"><path d="M7 21a11 11 0 1 0 0-9M6 4v9h9"/></svg></button>
-    <button id="spin-right" aria-label="Turn the town right"><svg width="34" height="34"><path d="M27 21a11 11 0 1 1 0-9M28 4v9h-9"/></svg></button>
+    <button id="grow" data-es="Más tierra"><svg width="26" height="26"><path d="M10 16 3 23M3 16v7h7M16 10l7-7M16 3h7v7"/></svg>More land</button>
+    <button id="shrink" data-es="Menos tierra" hidden><svg width="26" height="26"><path d="M3 23l7-7M10 23v-7H3M23 3l-7 7M16 3v7h7"/></svg>Less land</button>
+    <button id="whole" data-es="🏝️ Ver todo">🏝️ Whole town</button>
+    <button id="nearer" aria-label="Closer" data-es="Más cerca">+</button><button id="further" aria-label="Further" data-es="Más lejos">−</button>
+    <button id="spin-left" aria-label="Turn the town left" data-es="Girar la ciudad a la izquierda"><svg width="34" height="34"><path d="M7 21a11 11 0 1 0 0-9M6 4v9h9"/></svg></button>
+    <button id="spin-right" aria-label="Turn the town right" data-es="Girar la ciudad a la derecha"><svg width="34" height="34"><path d="M27 21a11 11 0 1 1 0-9M28 4v9h-9"/></svg></button>
   </div>
   <div class="hud" id="build">
-    <button id="put" hidden><svg width="38" height="34" stroke-width="6.5"><path d="M5 18l10 9L33 6"/></svg><span>Put it<br>here!</span></button>
-    <button id="turn"><svg width="30" height="30"><path d="M24 19a10 10 0 1 1 0-8M25 3v8h-8"/></svg>Turn it</button>
+    <button id="put" data-es="¡Ponlo aquí!" hidden><svg width="38" height="34" stroke-width="6.5"><path d="M5 18l10 9L33 6"/></svg><span>Put it<br>here!</span></button>
+    <button id="turn" data-es="Girar"><svg width="30" height="30"><path d="M24 19a10 10 0 1 1 0-8M25 3v8h-8"/></svg>Turn it</button>
     <div class="pair">
-      <button id="undo"><svg width="28" height="28" stroke-width="4.5"><path d="M10 4 4 10l6 6M5 10h11a7 7 0 0 1 0 14h-5"/></svg>Undo</button>
-      <button id="redo" aria-label="Redo"><svg width="28" height="28"><path d="M18 4l6 6-6 6M23 10H12a7 7 0 0 0 0 14h5"/></svg></button>
+      <button id="undo" data-es="Deshacer"><svg width="28" height="28" stroke-width="4.5"><path d="M10 4 4 10l6 6M5 10h11a7 7 0 0 1 0 14h-5"/></svg>Undo</button>
+      <button id="redo" aria-label="Redo" data-es="Rehacer"><svg width="28" height="28"><path d="M18 4l6 6-6 6M23 10H12a7 7 0 0 0 0 14h5"/></svg></button>
     </div>
   </div>
   <div id="arrows" hidden></div>
   <div class="hud" id="tray">
-    <button id="take"><svg width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg>Take<br>away</button>
+    <button id="take" data-es="Quitar"><svg width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg><span>Take<br>away</span></button>
     <div id="tabs"></div>
     <div id="pieces"></div>
     <div id="colours"></div>
@@ -164,6 +167,16 @@
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
+
+/* ---------- language: chosen on the main page, one setting for all the games ---------- */
+/* Every text is written in both languages: tr("Hello!", "¡Hola!"), or data-es in the page. The main page also puts the language in the link, for when the browser gives the page an empty storage. */
+let spanish = new URLSearchParams(location.search).get("lang") === "es";
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+const tr = (en, es) => (spanish ? es : en);
+document.documentElement.lang = tr("en", "es");
+if (spanish) for (const el of document.querySelectorAll("[data-es]")) {
+  if (el.ariaLabel) el.ariaLabel = el.dataset.es; else (el.querySelector("span") || el.lastChild).textContent = el.dataset.es;
+}
 
 /* ---------- pieces and rules (no drawing here, town.test.js runs this part alone) ---------- */
 /* A new island is WIDE x DEEP squares. Heights are counted in half blocks: a normal block is 2 high, a flat one is 1. */
@@ -277,10 +290,24 @@ const SHAPES = {
 const ready = (s) => !!(SHAPES[s] && SHAPES[s].solid);   // a ready-made thing, not a block, a road or the hand that takes away
 const isRide = (s) => !!SHAPES[s].seats && !SHAPES[s].ports;   // these count for MOST_RIDES
 const oneLook = (s) => ready(s) || !!(SHAPES[s] && SHAPES[s].ports);   // these have no materials
+const SPANISH_NAMES = {
+  cube: "Cubo", short: "Bloque corto", long: "Bloque largo", flat: "Bloque plano", ramp: "Rampa", arch: "Arco", round: "Bloque redondo",
+  column: "Columna", road: "Carretera", curve: "Curva", cross: "Cruce", hill: "Colina", tree: "Árbol", flowers: "Flores", house: "Casa de Bips",
+  windmill: "Molino", lamp: "Farola", wheel: "Noria", carousel: "Tiovivo de nubes", banana: "Columpio plátano", slide: "Tobogán de agua",
+  pool: "Piscina", fountain: "Fuente", tee: "Cruce de tres", climb: "Rampa grande", spiral: "Rampa en espiral", bridge: "Puente", tunnel: "Túnel",
+  lights: "Semáforo", circle: "Rotonda", zebra: "Paso de peatones", parking: "Aparcamiento", busstop: "Parada de autobús", fast: "Autopista",
+  fastcurve: "Curva de autopista", fastclimb: "Rampa de autopista", exit: "Salida", sign: "Señal", rail: "Vía de tren", railcurve: "Curva de tren",
+  railclimb: "Rampa de tren", railbridge: "Puente de tren", railtunnel: "Túnel de tren", railcross: "Paso a nivel", station: "Estación de tren",
+  tram: "Vía de tranvía", tramcurve: "Curva de tranvía", tramstop: "Parada de tranvía", river: "Río", riverbend: "Curva de río", lake: "Lago",
+  waterfall: "Cascada", mountain: "Montaña", flats: "Pisos", shop: "Supermercado", disco: "Discoteca", spots: "Luces de discoteca",
+  tent: "Tienda de campaña", campfire: "Hoguera", caravan: "Caravana", camper: "Autocaravana", wall: "Muro", window: "Ventana", fence: "Valla",
+  trampoline: "Cama elástica", football: "Fútbol", airport: "Aeropuerto", helipad: "Helicóptero", rocket: "Cohete", coaster: "Montaña rusa",
+  ship: "Barco columpio", icecream: "Helados", dino: "Dinosaurio",
+};
 const SHAPE_IDS = Object.keys(SHAPES);
 const COLOURS = [
-  ["Red", "#ea4f5c"], ["Orange", "#ff9636"], ["Yellow", "#ffd23f"], ["Green", "#57bf66"], ["Brown", "#a87048"],
-  ["Blue", "#3b86dd"], ["Purple", "#8c69d6"], ["Pink", "#f78dba"], ["White", "#fbf6ea"], ["Grey", "#6a6d85"],
+  ["Red", "#ea4f5c", "Rojo"], ["Orange", "#ff9636", "Naranja"], ["Yellow", "#ffd23f", "Amarillo"], ["Green", "#57bf66", "Verde"], ["Brown", "#a87048", "Marrón"],
+  ["Blue", "#3b86dd", "Azul"], ["Purple", "#8c69d6", "Morado"], ["Pink", "#f78dba", "Rosa"], ["White", "#fbf6ea", "Blanco"], ["Grey", "#6a6d85", "Gris"],
 ];
 const MATERIALS = ["plain", "glass", "grass"];
 
@@ -595,8 +622,8 @@ function newSubtitle(text) { subtitleUntil = 0; keepSubtitle(subtitleTime(text))
 function setSubtitles(on) {
   subtitlesOn = on;
   subtitles.classList.toggle("off", !on);
-  subtitlesButton.textContent = `💬 ${on ? "on" : "off"}`;
-  subtitlesButton.setAttribute("aria-label", `Subtitles ${on ? "on" : "off"}`);
+  subtitlesButton.textContent = `💬 ${on ? tr("on", "sí") : tr("off", "no")}`;
+  subtitlesButton.setAttribute("aria-label", tr(`Subtitles ${on ? "on" : "off"}`, `Subtítulos: ${on ? "sí" : "no"}`));
 }
 function readSubtitles() {
   try { setSubtitles(localStorage.getItem(SUBTITLES_KEY) !== "off"); } catch (e) { setSubtitles(subtitlesOn); }
@@ -617,9 +644,9 @@ function say(text) {
   newSubtitle(text);
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
-  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang.startsWith("en")) || null;
-  u.lang = u.voice ? u.voice.lang : "en-GB";
+  const u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices(), lang = tr("en-GB", "es-ES");
+  u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
+  u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
   /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
@@ -723,8 +750,8 @@ function wakeMusic() {
 for (const type of ["pointerup", "click", "keydown"]) document.addEventListener(type, wakeMusic);
 const musicButton = $("music");
 function labelMusic() {
-  musicButton.textContent = save.musicOff ? "🔇 off" : "🎵 on";
-  musicButton.setAttribute("aria-label", `Music ${save.musicOff ? "off" : "on"}`);
+  musicButton.textContent = save.musicOff ? tr("🔇 off", "🔇 no") : tr("🎵 on", "🎵 sí");
+  musicButton.setAttribute("aria-label", tr(`Music ${save.musicOff ? "off" : "on"}`, `Música: ${save.musicOff ? "no" : "sí"}`));
 }
 musicButton.addEventListener("click", () => { save.musicOff = !save.musicOff; store(); labelMusic(); musicButton.blur(); });
 labelMusic();
@@ -2205,12 +2232,12 @@ function change(blocks, loose) {
   refresh();
   persist();
   pictureSoon();
-  if (town.blocks.length >= 30 && !balloon.visible) { balloon.visible = true; Object.assign(balloon.userData, { x: -0.55, turn: view.turn }); if (!testing) say("Look up! A balloon!"); }
+  if (town.blocks.length >= 30 && !balloon.visible) { balloon.visible = true; Object.assign(balloon.userData, { x: -0.55, turn: view.turn }); if (!testing) say(tr("Look up! A balloon!", "¡Mira arriba! ¡Un globo!")); }
 }
 function put() {
   if (!ghost || !fits(gridOf(town.blocks), ghost.s, ghost.r, ghost.x, ghost.y, ghost.z)) return;
-  if (town.blocks.length >= MOST_BLOCKS) { say("Your town is full. Take something away first."); return; }
-  if (isRide(ghost.s) && rideCount() >= MOST_RIDES) { say("So many rides! Take one away first."); return; }
+  if (town.blocks.length >= MOST_BLOCKS) { say(tr("Your town is full. Take something away first.", "Tu ciudad está llena. Primero quita algo.")); return; }
+  if (isRide(ghost.s) && rideCount() >= MOST_RIDES) { say(tr("So many rides! Take one away first.", "¡Cuántas atracciones! Primero quita una.")); return; }
   const b = { id: ++lastId, s: ghost.s, x: ghost.x, y: ghost.y, z: ghost.z, r: ghost.r, c: ghost.c, m: ghost.m };
   landing.set(b.id, performance.now());
   change([...town.blocks, b]);
@@ -2351,13 +2378,13 @@ function setLand(grown) {
 /* Only the new grass is added, so this needs no Undo. */
 function growIsland() {
   const t = save.towns[townNow];
-  if (t.grown >= MOST_GROWN) { say("This is the biggest island!"); return; }
+  if (t.grown >= MOST_GROWN) { say(tr("This is the biggest island!", "¡Esta es la isla más grande!")); return; }
   setLand(t.grown + 1);
   persist(); pictureSoon();
   const w = WIDE / 2 + edge, d = DEEP / 2 + edge;
   setTimeout(() => { for (const [x, z] of [[-w, -d], [w, -d], [-w, d], [w, d]]) burst(new V(x * 0.94, 1, z * 0.94), 12, ["#c9e8b4", "#ffffff", ...PARTY], 9, 0.9); }, 350);
   sound(180, 520, 0.7, 0.16, "triangle"); [0, 1, 2].forEach((i) => sound(noteAt(4 + i * 4), noteAt(4 + i * 4), 0.35, 0.12, "sine", 0.4 + i * 0.1));
-  say(t.grown === MOST_GROWN ? "Wow! This is the biggest island!" : pick(["Your island is bigger!", "More room to build!"]));
+  say(t.grown === MOST_GROWN ? tr("Wow! This is the biggest island!", "¡Hala! ¡Esta es la isla más grande!") : pick([tr("Your island is bigger!", "¡Tu isla es más grande!"), tr("More room to build!", "¡Más sitio para construir!")]));
 }
 /* How many squares a piece sticks out of the first island. */
 const outBy = (b) => { const [w, d] = size(b.s, b.r); return Math.max(0, -b.x, -b.z, b.x + w - WIDE, b.z + d - DEEP); };
@@ -2367,12 +2394,12 @@ function shrinkIsland() {
   const grown = save.towns[townNow].grown - 1, now = withLoose();
   if (grown < 0) return;
   const lost = now.blocks.filter((b) => outBy(b) > grown * GROW), count = lost.length + now.loose.filter((b) => looseOut(b) > grown * GROW).length;
-  if (!count) { setLand(grown); persist(); pictureSoon(); sound(520, 180, 0.6, 0.14, "triangle"); say("Your island is smaller."); return; }
-  const things = count === 1 ? "1 thing" : `${count} things`;
+  if (!count) { setLand(grown); persist(); pictureSoon(); sound(520, 180, 0.6, 0.14, "triangle"); say(tr("Your island is smaller.", "Tu isla es más pequeña.")); return; }
+  const one = count === 1, things = tr(one ? "1 thing" : `${count} things`, one ? "1 cosa" : `${count} cosas`);
   setGhost(null);
-  panel(`<div class="ask"><h2>⚠️ Less land?</h2><p>There ${count === 1 ? "is" : "are"} <b>${things}</b> on that land.<br>${count === 1 ? "It" : "They"} will fall off the island and be gone.</p>
-    <button class="main" id="keep">Keep my things</button><button id="drop">Let ${count === 1 ? "it" : "them"} fall!</button></div>`);
-  say(`Be careful! ${things} will fall off the island.`);
+  panel(`<div class="ask"><h2>⚠️ ${tr("Less land?", "¿Menos tierra?")}</h2><p>${tr(`There ${one ? "is" : "are"} <b>${things}</b> on that land.<br>${one ? "It" : "They"} will fall off the island and be gone.`, `Hay <b>${things}</b> en esa tierra.<br>Se ${one ? "caerá" : "caerán"} de la isla y se ${one ? "perderá" : "perderán"}.`)}</p>
+    <button class="main" id="keep">${tr("Keep my things", "No, lo dejo así")}</button><button id="drop">${tr(`Let ${one ? "it" : "them"} fall!`, one ? "¡Sí, que caiga!" : "¡Sí, que caigan!")}</button></div>`);
+  say(tr(`Be careful! ${things} will fall off the island.`, `¡Cuidado! ${one ? "Se caerá" : "Se caerán"} ${things} de la isla.`));
   on("keep", () => { $("panel").hidden = true; });
   on("drop", () => {
     $("panel").hidden = true;
@@ -2382,7 +2409,7 @@ function shrinkIsland() {
     for (const body of bodies.values()) body.wakeUp();
     if (lost.length) startFall(new Set([...lost, ...findFalling(stay)]), false, new Set(lost.map((b) => b.id)));
     else { falling = { from: new Map(), time: 0, speed: new Map() }; persist(); }
-    say("Whee! Down they go!");
+    say(tr("Whee! Down they go!", "¡Yupi! ¡Allá van!"));
   });
 }
 /* Undo can bring back things from grass that is gone. Then the grass comes back too. */
@@ -2393,16 +2420,16 @@ function fitLand() {
 const SOON = 150;   // the counter turns orange when only this many blocks are left
 const rideCount = () => town.blocks.filter((b) => isRide(b.s)).length;
 function showCount() {
-  const n = town.blocks.length, r = rideCount(), number = (k) => k.toLocaleString("en-GB");
+  const n = town.blocks.length, r = rideCount(), number = (k) => k.toLocaleString(tr("en-GB", "es-ES"), { useGrouping: "always" });
   $("count").hidden = townNow < 0 || !n || save.step < LEARNED;
   $("count").innerHTML = `<span class="${MOST_BLOCKS - n <= SOON ? "near" : ""}">🧱 ${number(n)} / ${number(MOST_BLOCKS)}</span>${r ? `<span class="${MOST_RIDES - r <= 3 ? "near" : ""}">🎡 ${r} / ${MOST_RIDES}</span>` : ""}`;
 }
 /* Said when a new piece reaches one of these numbers. */
 function warnFull(b) {
   const left = MOST_BLOCKS - town.blocks.length, rideLeft = MOST_RIDES - rideCount();
-  if (left === SOON || left === 50 || left === 10) say(`Only ${left} more blocks!`);
-  else if (!left) say("Wow! Your town is full.");
-  else if (isRide(b.s) && rideLeft === 3) say("Only 3 more rides!");
+  if (left === SOON || left === 50 || left === 10) say(tr(`Only ${left} more blocks!`, `¡Solo quedan ${left} bloques!`));
+  else if (!left) say(tr("Wow! Your town is full.", "¡Hala! Tu ciudad está llena."));
+  else if (isRide(b.s) && rideLeft === 3) say(tr("Only 3 more rides!", "¡Solo quedan 3 atracciones!"));
 }
 
 /* ---------- falling ---------- */
@@ -2441,7 +2468,7 @@ function startFall(group, heavy, lost) {
   sound(900, 180, 0.5, 0.12);   // a falling whistle
   const middleOfFall = middle(list[0]);
   bipsCheer(middleOfFall);
-  if (townNow >= 0 && !lost) say(`${pick(["Whoops! It fell down.", "Crash! That was funny.", heavy ? "Oh no! Too heavy on one side." : "Oh no! Nothing holds it up.", "Boom! Down it goes."])} Press Undo to fix it.`);
+  if (townNow >= 0 && !lost) say(`${pick([tr("Whoops! It fell down.", "¡Uy! Se ha caído."), tr("Crash! That was funny.", "¡Cataplum! Qué divertido."), heavy ? tr("Oh no! Too heavy on one side.", "¡Oh, no! Pesa mucho por un lado.") : tr("Oh no! Nothing holds it up.", "¡Oh, no! Nada lo sujeta."), tr("Boom! Down it goes.", "¡Bum! Se ha caído.")])} ${tr("Press Undo to fix it.", "Pulsa Deshacer para arreglarlo.")}`);
 }
 /* Blocks that did not really move clip on again. */
 function settle() {
@@ -2507,7 +2534,7 @@ function undo() {
   const fallen = town.loose.length;
   if (!stepBack(past, future)) return;
   sound(300, 620, 0.16, 0.18, "triangle");
-  if (fallen && !town.loose.length) { say("All fixed!"); [0, 1, 2].forEach((i) => sound(noteAt(4 + i * 4), noteAt(4 + i * 4), 0.3, 0.14, "sine", i * 0.08)); }
+  if (fallen && !town.loose.length) { say(tr("All fixed!", "¡Arreglado!")); [0, 1, 2].forEach((i) => sound(noteAt(4 + i * 4), noteAt(4 + i * 4), 0.3, 0.14, "sine", i * 0.08)); }
 }
 function redo() { if (stepBack(future, past)) sound(620, 300, 0.16, 0.18, "triangle"); }
 function sweep() {
@@ -2561,7 +2588,7 @@ function setGhost(next) {
 const arrows = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => {
   const el = document.createElement("button");
   el.className = "hud arrow";
-  el.setAttribute("aria-label", "Move the piece");
+  el.setAttribute("aria-label", tr("Move the piece", "Mover la pieza"));
   el.innerHTML = '<svg width="32" height="32"><path d="M5 16h21M17 7l9 9-9 9"/></svg>';
   el.addEventListener("click", () => { nudge(dx, dz); el.blur(); });
   $("arrows").append(el);
@@ -3086,10 +3113,10 @@ function setAlive(on, quiet) {
 function toggleLife() {
   if (alive) { setAlive(false); return; }
   setAlive(true);
-  if (trains.length && Math.random() < 0.6) { toot(); say(pick(["Choo choo! Here comes the train!", "All aboard!"])); }
-  else if (cars.length) { honk(); say(pick(["Beep beep! Here come the cars!", "Your town is alive!", "Beep beep! Look at them go!"])); }
-  else if (rides.size) { honk(); say(pick(["Your town is alive!", "Round and round! Up and down!"])); }
-  else say("The cars need a road. Can you build one?");
+  if (trains.length && Math.random() < 0.6) { toot(); say(pick([tr("Choo choo! Here comes the train!", "¡Chu, chu! ¡Ya viene el tren!"), tr("All aboard!", "¡Todos al tren!")])); }
+  else if (cars.length) { honk(); say(pick([tr("Beep beep! Here come the cars!", "¡Pi, pi! ¡Ya vienen los coches!"), tr("Your town is alive!", "¡Tu ciudad está viva!"), tr("Beep beep! Look at them go!", "¡Pi, pi! ¡Mira cómo van!")])); }
+  else if (rides.size) { honk(); say(pick([tr("Your town is alive!", "¡Tu ciudad está viva!"), tr("Round and round! Up and down!", "¡Vueltas y más vueltas! ¡Arriba y abajo!")])); }
+  else say(tr("The cars need a road. Can you build one?", "Los coches necesitan una carretera. ¿Haces una?"));
 }
 
 /* ---------- the Bips, who live in the town ---------- */
@@ -3120,8 +3147,8 @@ function bipsArrive(quiet) {
     const first = !bips.length;
     bips.push({ x: spot[0], z: spot[1], p: new V(), from: null, t: 0, wait: Math.random() * 2, turn: Math.random() * 6, joy: 0, sky: quiet ? 0 : 1, c: BIP_COLOURS[bips.length % BIP_COLOURS.length], seed: Math.random() * 9 });
     if (!quiet) {
-      if (first) say("Look! A Bip wants to live here!");
-      else if (save.step >= LEARNED && Math.random() < 0.5) say(pick(["A new Bip is here!", "Hello, little Bip!", "One more Bip!"]));
+      if (first) say(tr("Look! A Bip wants to live here!", "¡Mira! ¡Un Bip quiere vivir aquí!"));
+      else if (save.step >= LEARNED && Math.random() < 0.5) say(pick([tr("A new Bip is here!", "¡Ha llegado un Bip nuevo!"), tr("Hello, little Bip!", "¡Hola, pequeño Bip!"), tr("One more Bip!", "¡Otro Bip más!")]));
       giggle();
     }
   }
@@ -3243,7 +3270,7 @@ function climb(block) {
   const at = middle(block);
   at.y = (block.y + SHAPES[block.s].h) * HALF;
   b.top = { at, t: 0, from: b.p.clone(), block }; b.from = null; b.x = b.z = -999;
-  say(pick(["Wow! So tall!", "Look! A Bip on the very top!"]));
+  say(pick([tr("Wow! So tall!", "¡Hala! ¡Qué alto!"), tr("Look! A Bip on the very top!", "¡Mira! ¡Un Bip arriba del todo!")]));
 }
 const place = (x, z) => new V(x + 0.5 - WIDE / 2, bipFloor(x, z) || 0, z + 0.5 - DEEP / 2);
 function moveBips(dt) {
@@ -3350,7 +3377,7 @@ function play(x, y, hit) {
   if (!hit) {
     const box = $("sun").getBoundingClientRect();
     if (x < box.left - 8 || x > box.right + 8 || y > box.bottom + 8) return false;
-    setDark(!dark); say(dark ? "Good night, sun!" : "Good morning, sun!");
+    setDark(!dark); say(dark ? tr("Good night, sun!", "¡Buenas noches, sol!") : tr("Good morning, sun!", "¡Buenos días, sol!"));
     [0, 1, 2].forEach((i) => sound(dark ? 660 - i * 110 : 440 + i * 110, dark ? 600 - i * 110 : 480 + i * 110, 0.35, 0.09, "sine", i * 0.16));
     return true;
   }
@@ -3370,14 +3397,14 @@ function play(x, y, hit) {
   else if (b.s === "rocket") {
     const wait = ROCKET.rest - (((clockOf(b) % ROCKET_ALL) + ROCKET_ALL) % ROCKET_ALL);
     rush.delete(b.id);
-    if (wait > 0) { extra.set(b.id, (extra.get(b.id) || 0) + wait); say("Three, two, one, go!"); bipsCheer(null); [0, 1, 2].forEach((i) => sound(520, 520, 0.2, 0.1, "triangle", i * 0.95)); sound(70, 240, 3, 0.16, "triangle", 2.8); }
+    if (wait > 0) { extra.set(b.id, (extra.get(b.id) || 0) + wait); say(tr("Three, two, one, go!", "¡Tres, dos, uno, ya!")); bipsCheer(null); [0, 1, 2].forEach((i) => sound(520, 520, 0.2, 0.1, "triangle", i * 0.95)); sound(70, 240, 3, 0.16, "triangle", 2.8); }
     else { giggle(); burst(at(2), 20, PARTY, 4, 0.26); }
   }
   else if (b.s === "airport" || b.s === "helipad" || b.s === "coaster") {   // if it is waiting, it starts now
     const way = { airport: FLIGHT, helipad: HOVER, coaster: COASTER }[b.s], now = clockOf(b) % way.total;
     rush.delete(b.id);
     if (now < way.rest) extra.set(b.id, (extra.get(b.id) || 0) + way.rest - now);
-    say(pick(["Here we go!", "Hold on!", "Up, up, up!"])); sound(240, 520, 0.9, 0.09, "triangle"); burst(at(1), 14, PARTY, 4, 0.24);
+    say(pick([tr("Here we go!", "¡Allá vamos!"), tr("Hold on!", "¡Agárrate!"), tr("Up, up, up!", "¡Arriba, arriba, arriba!")])); sound(240, 520, 0.9, 0.09, "triangle"); burst(at(1), 14, PARTY, 4, 0.24);
   }
   else if (b.s === "dino") { sound(130, 55, 0.9, 0.2, "sawtooth"); sound(190, 80, 0.7, 0.1, "triangle", 0.1); burst(at(4.6), 14, ["#ff8bb0", "#ffd23f"], 3, 0.26, 3); bipsCheer(null); }
   else if (b.s === "icecream") { burst(at(4), 22, ["#ff8bb0", "#fff8ea", "#8fd8ff"], 4, 0.28); [0, 4, 7, 12].forEach((k, i) => sound(noteAt(k + 12), noteAt(k + 12), 0.2, 0.08, "sine", i * 0.12)); }
@@ -3478,11 +3505,12 @@ on("towns", () => { takePicture(); townNow = -1; home(); });
 on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
-  blocks: ["Blocks", "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]], roads: ["Roads", "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
-  tracks: ["Trains and planes", "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop", "airport", "helipad", "rocket"]],
-  city: ["Town", "house", ["house", "flats", "shop", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
-  fun: ["Fun", "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
-  nature: ["Water and trees", "mountain", ["tree", "flowers", "river", "riverbend", "lake", "waterfall", "mountain"]],
+  blocks: [tr("Blocks", "Bloques"), "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]],
+  roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
+  tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop", "airport", "helipad", "rocket"]],
+  city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
+  fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
+  nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend", "lake", "waterfall", "mountain"]],
 };
 const noColours = () => page === "roads" || page === "tracks";
 const ownColour = {};   // each ready-made thing keeps the colour he chose for it
@@ -3506,16 +3534,16 @@ function choose(s) {
     aim(old.x + w / 2, old.z + d / 2, old.y);
   } else if (!ghost && !falling) showPiece();
   sound(600, 700, 0.06, 0.07);
-  if (oneLook(s) && save.step >= LEARNED && !named.has(s)) { named.add(s); say(`${SHAPES[s].name}!`); }
+  if (oneLook(s) && save.step >= LEARNED && !named.has(s)) { named.add(s); say(tr(`${SHAPES[s].name}!`, `¡${SPANISH_NAMES[s]}!`)); }
   trayLabels();
 }
 const named = new Set();   // says what a piece is, the first time he takes it
 function buildTray() {
   $("tabs").innerHTML = Object.entries(PAGES).map(([id, [name, s]]) => `<button data-page="${id}" aria-label="${name}"><img alt="" src="${pieceUrl(s)}"></button>`).join("");
   $("tabs").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { page = el.dataset.page; showPieces(); choose(PAGES[page][2][page === "blocks" ? 1 : 0]); el.blur(); }));
-  $("colours").innerHTML = COLOURS.map(([name, c], i) => `<button data-c="${i}" aria-label="${name}" style="background:${c}"></button>`).join("");
+  $("colours").innerHTML = COLOURS.map(([name, c, es], i) => `<button data-c="${i}" aria-label="${tr(name, es)}" style="background:${c}"></button>`).join("");
   $("colours").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => { colour = Number(el.dataset.c); if (ready(tool)) ownColour[tool] = colour; else blockColour = colour; recolour(); el.blur(); }));
-  $("materials").innerHTML = MATERIALS.map((m, i) => `<button data-m="${i}" class="${m}">${m[0].toUpperCase()}${m.slice(1)}</button>`).join("");
+  $("materials").innerHTML = MATERIALS.map((m, i) => `<button data-m="${i}" class="${m}">${tr(["Plain", "Glass", "Grass"], ["Liso", "Cristal", "Hierba"])[i]}</button>`).join("");
   $("materials").querySelectorAll("button").forEach((el) => el.addEventListener("click", () => {
     material = Number(el.dataset.m);
     if (material === 2) colour = blockColour = 3;   // grass starts green, but it can be pink too
@@ -3564,8 +3592,8 @@ function showPieces() {
   const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many}`;
   if (box.dataset.page !== now) {
     box.dataset.page = now;
-    box.innerHTML = list.slice(from, from + many).map((s) => `<button class="piece" data-s="${s}" aria-label="${SHAPES[s].name}"><img alt=""></button>`).join("") +
-      (sets > 1 ? `<button class="piece" id="more" aria-label="More pieces"><svg width="40" height="40" stroke-width="6"><path d="M14 7l13 13-13 13"/></svg><i>${Array.from({ length: sets }, (_, i) => (i === from / many ? "●" : "○")).join("")}</i></button>` : "");
+    box.innerHTML = list.slice(from, from + many).map((s) => `<button class="piece" data-s="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt=""></button>`).join("") +
+      (sets > 1 ? `<button class="piece" id="more" aria-label="${tr("More pieces", "Más piezas")}"><svg width="40" height="40" stroke-width="6"><path d="M14 7l13 13-13 13"/></svg><i>${Array.from({ length: sets }, (_, i) => (i === from / many ? "●" : "○")).join("")}</i></button>` : "");
     box.querySelectorAll("[data-s]").forEach((el) => el.addEventListener("click", () => { choose(el.dataset.s); el.blur(); }));
     if (sets > 1) on("more", () => { shelf[page] = (from / many + 1) % sets; turnedPage = true; sound(520, 700, 0.07, 0.07); showPieces(); trayLabels(); });
   }
@@ -3593,7 +3621,7 @@ function labels() {
   $("take").disabled = !town.blocks.length && !town.loose.length;
   $("life").hidden = !alive && !roadList.length && !rides.size;
   $("sweep").hidden = !town.loose.length || !!falling || townNow < 0;
-  $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 4h12v12H4z"/></svg>Stop' : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>Bring it to life!';
+  $("life").innerHTML = alive ? '<svg width="20" height="20" style="fill:currentColor"><path d="M4 4h12v12H4z"/></svg>' + tr("Stop", "Parar") : '<svg width="20" height="22" style="fill:currentColor"><path d="M4 3v16l13-8z"/></svg>' + tr("Bring it to life!", "¡Dale vida!");
   $("life").classList.toggle("on", alive);
 }
 
@@ -3606,14 +3634,14 @@ function nextStep() {
   const roads = roadList.length, blocks = town.blocks.length - roads;
   if (falling || town.loose.length) return { step: save.step, at: $("undo") };
   if (page === "fun" && save.step >= 5 || town.blocks.some((b) => ready(b.s))) return { step: LEARNED };
-  if (save.step >= 5 || (alive && roads)) return { step: 5, at: $("tabs").querySelector('[data-page="fun"]'), line: "Look, new things! Let's make a ride!" };
-  if (roads >= 4) return { step: 4, at: $("life"), line: "Press here! Bring it to life!" };
+  if (save.step >= 5 || (alive && roads)) return { step: 5, at: $("tabs").querySelector('[data-page="fun"]'), line: tr("Look, new things! Let's make a ride!", "¡Mira, cosas nuevas! ¡Vamos a poner una atracción!") };
+  if (roads >= 4) return { step: 4, at: $("life"), line: tr("Press here! Bring it to life!", "¡Pulsa aquí! ¡Dale vida!") };
   if (blocks >= 3 || roads) {
-    if (page !== "roads") return { step: 3, at: $("tabs").querySelector('[data-page="roads"]'), line: roads ? "" : "Now let's make a road!" };
-    return { step: 3, at: ghost ? $("put") : $("pieces").firstChild, line: roads ? "" : "Press the green button!" };
+    if (page !== "roads") return { step: 3, at: $("tabs").querySelector('[data-page="roads"]'), line: roads ? "" : tr("Now let's make a road!", "¡Ahora vamos a hacer una carretera!") };
+    return { step: 3, at: ghost ? $("put") : $("pieces").firstChild, line: roads ? "" : tr("Press the green button!", "¡Pulsa el botón verde!") };
   }
-  if (blocks) return { step: 2, at: ghost ? $("put") : null, line: blocks === 1 ? "Can you make it taller?" : "" };
-  return ghost ? { step: 1, at: $("put"), line: "Press the green button!" } : { step: 0, at: "grass", line: "Tap the grass!" };
+  if (blocks) return { step: 2, at: ghost ? $("put") : null, line: blocks === 1 ? tr("Can you make it taller?", "¿Puedes hacerlo más alto?") : "" };
+  return ghost ? { step: 1, at: $("put"), line: tr("Press the green button!", "¡Pulsa el botón verde!") } : { step: 0, at: "grass", line: tr("Tap the grass!", "¡Toca la hierba!") };
 }
 setInterval(() => {
   const hand = $("hand");
@@ -3694,9 +3722,9 @@ function home() {
   resize();
   refresh(); bipsArrive(true); setAlive(true, true);
   Object.assign(goal, HOME_VIEW, { far: 47, lift: 0.42, y: 2 }); Object.assign(view, goal);
-  $("home").innerHTML = `<button class="corner" id="games">🎮 All games</button><h1 aria-label="Plonk Town">${TITLE}</h1>
-    <div id="worlds">${save.towns.map((t, i) => `<button class="world" data-t="${i}"><span class="pic">${t.pic ? `<img alt="" src="${t.pic}">` : '<svg width="60" height="60" stroke-width="7"><path d="M30 8v44M8 30h44"/></svg>'}</span>${t.blocks.length || t.loose.length ? `Town ${i + 1}` : "New town"}</button>`).join("")}</div>
-    <button id="grown">Grown-ups</button>`;
+  $("home").innerHTML = `<button class="corner" id="games">🎮 ${tr("All games", "Todos los juegos")}</button><h1 aria-label="Plonk Town">${TITLE}</h1>
+    <div id="worlds">${save.towns.map((t, i) => `<button class="world" data-t="${i}"><span class="pic">${t.pic ? `<img alt="" src="${t.pic}">` : '<svg width="60" height="60" stroke-width="7"><path d="M30 8v44M8 30h44"/></svg>'}</span>${t.blocks.length || t.loose.length ? `${tr("Town", "Ciudad")} ${i + 1}` : tr("New town", "Ciudad nueva")}</button>`).join("")}</div>
+    <button id="grown">${tr("Grown-ups", "Para mayores")}</button>`;
   $("home").querySelectorAll("[data-t]").forEach((el) => el.addEventListener("click", () => openTown(Number(el.dataset.t))));
   on("games", () => { location.href = "../../"; });
   on("grown", grownUps);
@@ -3730,35 +3758,35 @@ function exampleTown() {
 }
 
 /* ---------- for grown-ups ---------- */
-const plural = (n) => `${n} block${n === 1 ? "" : "s"}`;
-const summary = (s) => s.towns.map((t, i) => `town ${i + 1}: ${plural(t.blocks.length + t.loose.length)}`).join(", ");
+const plural = (n) => tr(`${n} block`, `${n} bloque`) + (n === 1 ? "" : "s");
+const summary = (s) => s.towns.map((t, i) => `${tr("town", "ciudad")} ${i + 1}: ${plural(t.blocks.length + t.loose.length)}`).join(", ");
 function panel(html) { $("panel").innerHTML = `<div>${html}</div>`; $("panel").hidden = false; }
 function grownUps() {
-  panel(`<h2>Grown-ups</h2>
-    <p>The towns stay in this browser (${summary(save)}). Save a backup file to keep a copy.</p>
-    <p><button id="backup">💾 Save backup</button><button id="load">📂 Load backup</button><input type="file" id="file" accept=".json" hidden></p>
+  panel(`<h2>${tr("Grown-ups", "Para mayores")}</h2>
+    <p>${tr(`The towns stay in this browser (${summary(save)}). Save a backup file to keep a copy.`, `Las ciudades se guardan en este navegador (${summary(save)}). Guarda una copia en un archivo para no perderlas.`)}</p>
+    <p><button id="backup">${tr("💾 Save backup", "💾 Guardar copia")}</button><button id="load">${tr("📂 Load backup", "📂 Cargar copia")}</button><input type="file" id="file" accept=".json" hidden></p>
     <p id="backup-note" role="status"></p>
-    <p>Each town has room for ${MOST_BLOCKS} blocks (roads, trees and rides count too), and ${MOST_RIDES} of them can be rides, pools or houses. More land makes the island bigger, not these numbers.</p>
-    <p>Placing a block: <button id="taps"></button></p>
-    <p>Mouse and keys: click to choose a place, arrow keys to move, R to turn, Enter to put it there, Ctrl+Z to undo.</p>
-    <p>Start again: ${save.towns.map((t, i) => `<button data-erase="${i}">Erase town ${i + 1}</button>`).join("")}</p>
-    <p>Is it slow? <button id="speed">⏱️ Speed test</button> It takes about a minute and doesn't change the towns.</p>
+    <p>${tr(`Each town has room for ${MOST_BLOCKS} blocks (roads, trees and rides count too), and ${MOST_RIDES} of them can be rides, pools or houses. More land makes the island bigger, not these numbers.`, `En cada ciudad caben ${MOST_BLOCKS} bloques (carreteras, árboles y atracciones también cuentan), y ${MOST_RIDES} pueden ser atracciones, piscinas o casas. Con más tierra la isla crece, pero estos números no.`)}</p>
+    <p>${tr("Placing a block:", "Poner un bloque:")} <button id="taps"></button></p>
+    <p>${tr("Mouse and keys: click to choose a place, arrow keys to move, R to turn, Enter to put it there, Ctrl+Z to undo.", "Ratón y teclado: clic para elegir el sitio, flechas para mover, R para girar, Intro para ponerlo, Ctrl+Z para deshacer.")}</p>
+    <p>${tr("Start again:", "Empezar de nuevo:")} ${save.towns.map((t, i) => `<button data-erase="${i}">${tr("Erase town", "Borrar ciudad")} ${i + 1}</button>`).join("")}</p>
+    <p>${tr("Is it slow?", "¿Va lento?")} <button id="speed">${tr("⏱️ Speed test", "⏱️ Prueba de velocidad")}</button> ${tr("It takes about a minute and doesn't change the towns.", "Tarda un minuto más o menos y no cambia las ciudades.")}</p>
     <p id="sound-note"></p>
-    <button class="main" id="close">🏠 Back</button>`);
-  const label = () => { $("taps").textContent = save.oneTap ? "One tap puts it there" : "Tap, look, then press the green button"; };
+    <button class="main" id="close">${tr("🏠 Back", "🏠 Volver")}</button>`);
+  const label = () => { $("taps").textContent = save.oneTap ? tr("One tap puts it there", "Un toque lo pone") : tr("Tap, look, then press the green button", "Tocar, mirar y pulsar el botón verde"); };
   label();
   on("taps", () => { save.oneTap = !save.oneTap; store(); label(); });
   on("close", home); on("speed", speedTest); on("backup", saveBackup); on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
   $("panel").querySelectorAll("[data-erase]").forEach((el) => el.addEventListener("click", () => {
-    if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = "Click again to erase"; return; }
+    if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = tr("Click again to erase", "Pulsa otra vez para borrar"); return; }
     save.towns[Number(el.dataset.erase)] = emptyTown(); store(); grownUps();
   }));
   /* Says why the music can or can't be heard. */
   setTimeout(() => {
     if (!$("sound-note")) return;
-    const state = !musicOut ? "waiting for a click" : audio.state !== "running" ? `blocked (${audio.state})` : `volume ${Math.round(musicOut.gain.value * 100)}%`;
-    $("sound-note").textContent = `Music: ${save.musicOff ? "off" : "on"}, ${state}.`;
+    const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? `${tr("blocked", "bloqueada")} (${audio.state})` : `${tr("volume", "volumen")} ${Math.round(musicOut.gain.value * 100)}%`;
+    $("sound-note").textContent = `${tr("Music", "Música")}: ${save.musicOff ? tr("off", "no") : tr("on", "sí")}, ${state}.`;
   }, 1500);
 }
 function saveBackup() {
@@ -3767,7 +3795,7 @@ function saveBackup() {
   link.download = `plonk-town-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-  $("backup-note").textContent = `Backup file made: ${link.download}`;
+  $("backup-note").textContent = `${tr("Backup file made", "Copia guardada")}: ${link.download}`;
 }
 async function loadBackup(file) {
   if (!file) return;
@@ -3777,11 +3805,11 @@ async function loadBackup(file) {
     const data = JSON.parse(await file.text());
     if (data.game !== KEY || !data.save) throw new Error("not a backup");
     loaded = clean(data.save);
-  } catch (e) { note.textContent = "This file is not a backup of this game."; return; }
-  note.textContent = `The backup has ${summary(loaded)}. The game now has ${summary(save)}. `;
+  } catch (e) { note.textContent = tr("This file is not a backup of this game.", "Este archivo no es una copia de este juego."); return; }
+  note.textContent = tr(`The backup has ${summary(loaded)}. The game now has ${summary(save)}. `, `La copia tiene ${summary(loaded)}. El juego tiene ahora ${summary(save)}. `);
   const use = document.createElement("button");
-  use.textContent = "Use the backup";
-  use.addEventListener("click", () => { save = loaded; store(); labelMusic(); grownUps(); $("backup-note").textContent = `Backup loaded: ${summary(save)}.`; });
+  use.textContent = tr("Use the backup", "Usar la copia");
+  use.addEventListener("click", () => { save = loaded; store(); labelMusic(); grownUps(); $("backup-note").textContent = `${tr("Backup loaded", "Copia cargada")}: ${summary(save)}.`; });
   note.append(use);
 }
 
@@ -3801,7 +3829,7 @@ function manyBlocks(count, everywhere) {
 }
 async function speedTest() {
   testing = true;
-  panel('<h2>Speed test</h2><div id="speed-result">Testing… please wait.</div>');
+  panel(`<h2>${tr("Speed test", "Prueba de velocidad")}</h2><div id="speed-result">${tr("Testing… please wait.", "Probando… espera, por favor.")}</div>`);
   $("panel").style.background = "none";
   const gl = renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info"), pixel = new Uint8Array(4), oldRatio = ratio, rows = [];
   const stats = (list) => { const s = [...list].sort((a, b) => a - b), r = (n) => Math.round(n * 10) / 10; return { average: r(s.reduce((a, b) => a + b, 0) / s.length), slow: r(s[Math.floor(s.length * 0.95)]), slowest: r(s[s.length - 1]) }; };
@@ -3858,7 +3886,7 @@ async function speedTest() {
   window.speedResult = result;
   ratio = oldRatio; testing = false;
   $("panel").style.background = "";
-  panel(`<h2>Speed test</h2><div id="speed-result"></div><button class="main" id="close">🏠 Back</button>`);
+  panel(`<h2>${tr("Speed test", "Prueba de velocidad")}</h2><div id="speed-result"></div><button class="main" id="close">🏠 ${tr("Back", "Volver")}</button>`);
   $("speed-result").textContent = [`${result.graphics}`, `Window ${innerWidth} x ${innerHeight}, pixel ratio ${devicePixelRatio}. Falling check: ${checkAll} ms for 2000 blocks, ${checkOne} ms for one new block on 1000.`, "",
     ...rows.map((r) => `${r.name}: ${r.picturesPerSecond} pictures a second, work ${r.work.average} ms (95%: ${r.work.slow}, slowest: ${r.work.slowest})${r.physics ? `, of that physics ${r.physics.average} ms (95%: ${r.physics.slow})` : ""}`)].join("\n");
   on("close", home);
