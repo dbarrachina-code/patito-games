@@ -15,6 +15,9 @@
   body.night { --a: #35406e; --b: #8b6aa6; --wall: #e9e2fb; --main: #59408f; }
   body.cake { --a: #ffd3e4; --b: #d9c4ff; --wall: #fff0f6; --main: #b0306f; }
   body.party { --a: #9be3c1; --b: #ffe27a; --wall: #f0fff3; --main: #1b7350; }
+  body.soup { --a: #c5f0a8; --b: #8fd6d2; --wall: #f1fbe6; --main: #3c7a2c; }
+  body.pizza { --a: #ffc48a; --b: #f08a7a; --wall: #fff0e0; --main: #a83a1e; }
+  body.street { --a: #a9dcf7; --b: #ffe6b0; --wall: #dff4ff; --main: #2a5fa8; }
   .panel { max-width: 1080px; margin: 0 auto; background: #fffdf6; border: 6px solid var(--main); border-radius: 28px; padding: 8px 20px 12px; }
   h1 { font-size: 36px; margin: 0; color: var(--main); }
   h2 { font-size: 24px; margin: 4px 0; }
@@ -33,17 +36,19 @@
   svg { display: block; }
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .pick { color: inherit; background: #fff; border: 5px solid #ecd9dc; padding: 6px; width: 112px; font-size: 17px; }
+  .pick { color: inherit; background: #fff; border: 5px solid #ecd9dc; padding: 5px 2px; margin: 3px 1px; width: 102px; font-size: 16px; }
   .pick.on { border-color: #ffb400; background: #fff4d0; }
-  .pick svg { width: 84px; margin: 0 auto; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; margin: 8px 0; }
-  .chapter { border-radius: 20px; padding: 6px 8px; background: linear-gradient(var(--wall), var(--wall)); border: 3px solid var(--main); }
+  .pick svg { width: 80px; margin: 0 auto; }
+  .panel.wide { max-width: 1240px; padding: 8px 12px 12px; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; margin: 8px 0; }
+  .chapter { border-radius: 20px; padding: 6px 4px; background: linear-gradient(var(--wall), var(--wall)); border: 3px solid var(--main); }
   .chapter.fruit { --wall: #fff3d2; --main: #b5432c; } .chapter.ice { --wall: #eafaff; --main: #1f6f9c; } .chapter.night { --wall: #e9e2fb; --main: #59408f; }
   .chapter.cake { --wall: #fff0f6; --main: #b0306f; } .chapter.party { --wall: #f0fff3; --main: #1b7350; }
-  .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; }
+  .chapter.soup { --wall: #f1fbe6; --main: #3c7a2c; } .chapter.pizza { --wall: #fff0e0; --main: #a83a1e; } .chapter.street { --wall: #dff4ff; --main: #2a5fa8; }
+  .chapter h2 { font-size: 21px; line-height: 1.15; min-height: 58px; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; }
   .chapter h2 svg { width: 54px; height: 58px; }
-  .chapter p { font-size: 17px; margin: 2px 0; }
-  .level { width: 62px; padding: 5px 0; margin: 3px; line-height: 1.1; background: var(--main); }
+  .chapter .row { gap: 4px; } .chapter p { font-size: 16px; margin: 2px 0; }
+  .level { width: 56px; padding: 7px 0; margin: 2px; line-height: 1.1; background: var(--main); }
 
   /* The café: customers on the left, the work on the right, the food on the shelf below. */
   .play { max-width: 1240px; margin: 0 auto; }
@@ -91,8 +96,23 @@
   .tier:hover { filter: brightness(1.06); }
   .t0 { width: 52%; --t: #ffb3d1; } .t1 { width: 76%; --t: #ffe08a; } .t2 { width: 100%; --t: #a9dcf7; }
   .bubble .tiers { width: 210px; } .bubble .tier { height: 50px; } .bubble .tier svg { height: 78%; }
+  .pot { background: none; box-shadow: none; padding: 0; margin: 0; }
+  .pot svg { height: clamp(210px, 44dvh, 350px); width: auto; }
+  .pie { position: relative; width: clamp(230px, 47dvh, 370px); aspect-ratio: 1; }
+  .pie > svg { width: 100%; height: 100%; }
+  .pie button { position: absolute; width: 21%; aspect-ratio: 1; margin: 0; padding: 0; transform: translate(-50%, -50%); background: none; box-shadow: none; }
+  .bubble .no { position: relative; }
+  .bubble .no::after { content: "❌"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; opacity: .85; }
+  .bubble big { font-size: 34px; line-height: 1; }
+  .houses { display: flex; justify-content: center; align-items: flex-end; gap: clamp(2px, .8vw, 12px); align-self: flex-end; }
+  .houses button { background: none; box-shadow: none; padding: 0; margin: 0; border-radius: 16px; }
+  .houses svg { width: clamp(118px, 12.9vw, 200px); max-height: 48dvh; }
+  body.street .bubble svg { height: clamp(48px, 11dvh, 84px); }
+  .houses .oops svg { animation: chew .3s 3; }
+  .shelf .rider svg { height: clamp(74px, 14dvh, 110px); width: auto; }
   .shelf { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #a8672f; border-radius: 0 0 20px 20px; box-shadow: inset 0 7px 0 #7e4a1e; min-height: 90px; }
   .shelf button { color: #33254a; background: #fffdf6; padding: 3px 7px; margin: 0; width: clamp(116px, 16dvh, 138px); font-size: 16px; line-height: 1.15; }
+  .shelf:has(.bit:nth-child(9)) .bit { width: 84px; }   /* up to 12 pieces of a pizza stay in one row */
   .shelf button svg { height: clamp(48px, 10dvh, 88px); width: auto; max-width: 100%; margin: 0 auto; }
   .shelf button:hover:enabled { background: #fff4c4; }
   .shelf button[aria-pressed=true] { background: #ffe48a; outline: 5px solid #ffb400; }
@@ -121,7 +141,8 @@
     body { padding-bottom: 170px; }
     .play .bar { font-size: 17px; flex-wrap: wrap; justify-content: center; }
     .stage { flex-wrap: wrap; --m: 104px; gap: 8px; padding-left: 6px; padding-right: 6px; }
-    .single .plate, .tiers { width: 250px; }
+    .single .plate, .tiers, .pie { width: 250px; }
+    .houses { flex-wrap: wrap; } .houses svg { width: 92px; }
     .bubble { max-width: 230px; } .bubble .tiers { width: 170px; }
     .many .plate { width: 108px; padding: 4px 8px; }
     .shelf button { width: 84px; font-size: 13px; }
@@ -189,6 +210,29 @@ function tower(list, room = list.length, extra = "") {
     COLORS[x] ? SCOOP(x, base - i * 31) : `<g transform="translate(36 ${base - i * 31 - 48}) scale(.48)">${thingArt({ kind: x })}</g>`).join("")}`, extra);
 }
 
+/* Soup: what the drops of colour make together. White only makes red lighter; three colours make brown. */
+const MIX = { "red yellow": "orange", "blue yellow": "green", "blue red": "purple" };
+const RECIPES = { orange: ["red", "yellow"], green: ["blue", "yellow"], purple: ["red", "blue"], pink: ["red", "white"] };
+function soupOf(drops) {
+  const set = [...new Set(drops)].sort(), strong = set.filter((c) => c !== "white");
+  if (!set.length) return "";
+  if (strong.join() === "red" && set.length === 2) return "pink";
+  return strong.length === 0 ? "white" : strong.length === 1 ? strong[0] : MIX[strong.join(" ")] || "brown";
+}
+const DROP = (c) => `<path d="M50 8 Q84 50 80 68 Q74 94 50 94 Q26 94 20 68 Q16 50 50 8Z" fill="${COLORS[c]}"/><path d="M33 62 Q34 78 46 82" fill="none" stroke="#fff" stroke-width="6" opacity=".8"/>`;
+/* The pot, with the soup in its colour and the things that swim in it. */
+function pot(color, things = [], extra = "") {
+  const spots = [[80, 52], [132, 50], [106, 66], [54, 62], [158, 62], [82, 78], [130, 78]];
+  return drawing("0 -10 212 206", `<path d="M30 84 H12 Q4 84 4 96 V106 Q4 116 16 116 H32 M182 84 H200 Q208 84 208 96 V106 Q208 116 196 116 H180" fill="none" stroke-width="9"/><path d="M24 54 Q22 178 60 186 H152 Q190 178 188 54Z" fill="#6f7a96"/><path d="M38 96 Q40 158 62 170" fill="none" stroke="#fff" stroke-width="7" opacity=".45"/><ellipse cx="106" cy="54" rx="84" ry="36" fill="#4d5670"/><ellipse cx="106" cy="58" rx="74" ry="28" fill="${color ? COLORS[color] : "#39415a"}"/>${color ? `<g fill="#fff" stroke="none" opacity=".55"><circle cx="60" cy="54" r="5"/><circle cx="150" cy="66" r="6"/><circle cx="112" cy="40" r="4"/></g>` : ""}${things.map((t, i) => `<g transform="translate(${spots[i % 7][0] - 19} ${spots[i % 7][1] - 26}) scale(.38)">${thingArt(t)}</g>`).join("")}${eye(82, 118, 11)}${eye(130, 118, 11)}<path d="M84 142 Q106 ${color ? 164 : 148} 128 142" fill="none"/>`, extra);
+}
+const bowl = (color, things = []) => drawing("0 0 120 100", `<path d="M8 40 Q12 92 60 92 Q108 92 112 40Z" fill="#fffdf6"/><ellipse cx="60" cy="40" rx="52" ry="17" fill="${COLORS[color]}"/>${things.map((t, i) => `<g transform="translate(${[42, 14, 70, 42][i]} ${[14, 18, 18, 30][i]}) scale(.32)">${thingArt(t)}</g>`).join("")}`);
+/* The pizza has 12 places: 9 near the edge and 3 in the middle. */
+const PIZZA = drawing("0 0 200 200", '<circle cx="100" cy="100" r="96" fill="#d98f45"/><circle cx="100" cy="100" r="83" fill="#e2573f" stroke-width="2"/><path d="M100 22 Q124 12 140 32 Q172 38 168 66 Q190 90 174 116 Q178 148 148 156 Q130 184 102 174 Q72 186 56 160 Q24 152 30 120 Q12 96 32 72 Q30 42 62 36 Q78 14 100 22Z" fill="#ffd976" stroke-width="2"/>');
+const PLACES_ON_PIZZA = [...Array.from({ length: 9 }, (x, i) => [50 + 33 * Math.sin(i * Math.PI * 2 / 9), 50 - 33 * Math.cos(i * Math.PI * 2 / 9)]), [50, 39], [40, 57], [60, 57]];
+/* A house of the street. Parts that are not given are grey: that is how a clue looks. "inside" is who opens the door. */
+const house = ({ wall, door, roof }, inside = "") => drawing("0 0 150 190", `<path d="M104 46 V14 H122 V62" fill="#b9c4da"/><path d="M18 78 H132 V184 H18Z" fill="${COLORS[wall] || "#dfe3ec"}"/><path d="M6 82 L75 20 L144 82Z" fill="${roof || "#c3c9d6"}"/><path d="M57 184 V122 Q57 106 75 106 Q93 106 93 122 V184Z" fill="${inside ? "#2c2440" : COLORS[door] || "#aeb6c6"}"/>${inside || '<circle cx="86" cy="150" r="3" fill="#ffd23a"/>'}${inside ? `<path d="M93 122 L110 114 V178 L93 184Z" fill="${COLORS[door] || "#aeb6c6"}"/>` : ""}<g fill="#fff7c9"><rect x="26" y="98" width="24" height="26" rx="3"/><rect x="104" y="98" width="22" height="26" rx="3"/><circle cx="75" cy="58" r="11"/></g><path d="M38 98 v26 M26 111 h24 M115 98 v26 M104 111 h22" stroke-width="2"/>`);
+const HEN = '<g transform="translate(55 128) scale(.4)"><path d="M20 60 Q16 24 46 22 Q74 22 78 60 Q82 118 50 124 Q18 118 20 60Z" fill="#fff"/><path d="M36 24 Q32 6 44 12 Q50 0 56 12 Q68 6 62 24Z" fill="#e8433f"/><circle cx="38" cy="50" r="7"/><circle cx="62" cy="50" r="7"/><path d="M40 62 L50 58 L60 62 L50 76Z" fill="#ff9430"/></g>';
+
 /* The customers, on a 120 x 125 drawing: name, body, eyes, and where the mouth is. */
 const MONSTERS = {
   dobbo: ["Dobbo", `<path d="M30 28 Q12 22 14 8 Q32 6 40 22Z M90 28 Q108 22 106 8 Q88 6 80 22Z" fill="#f7b538"/><path d="M60 16 Q90 16 96 50 Q114 74 106 104 Q96 122 60 121 Q24 122 14 104 Q6 74 24 50 Q30 16 60 16Z" fill="#2fb5a6"/><path d="M60 76 Q90 78 88 100 Q82 116 60 116 Q38 116 32 100 Q30 78 60 76Z" fill="#c5f2e4" stroke="none"/><g fill="#17897e" stroke="none"><circle cx="22" cy="78" r="5"/><circle cx="98" cy="78" r="5"/><circle cx="34" cy="62" r="4"/><circle cx="87" cy="61" r="4"/></g>`, eye(40, 42, 8) + eye(60, 36, 8) + eye(80, 42, 8), 66],
@@ -207,6 +251,9 @@ const MOUTHS = {
   hmm: (y) => `<path d="M46 ${y + 6} q7 -8 14 0 q7 8 14 0" fill="none" stroke-width="4"/>`,
 };
 const monster = (id, face = "smile", extra = "") => { const [, body, eyes, y] = MONSTERS[id]; return drawing("-2 -8 124 134", body + eyes + MOUTHS[face](y), extra); };
+/* After the soup, a monster has the colour of the soup. */
+const SKIN = { dobbo: "#2fb5a6", pim: "#ffb627", grumbo: "#8a5bd0", wuzz: "#ff86a8", olla: "#e4703a", ziggo: "#a4d13a", tuft: "#f4f1e4", nib: "#e0526a" };
+const painted = (id, color, face) => monster(id, face).replaceAll(SKIN[id], COLORS[color]);
 
 /* Chef Pock, the cook. The hats are prizes; the first is free. */
 const HATS = {
@@ -216,6 +263,9 @@ const HATS = {
   plate: [tr("Plate", "Plato"), `<ellipse cx="60" cy="34" rx="44" ry="9" fill="#dfe6f5"/><path d="M32 30 Q34 0 60 0 Q86 0 88 30Z" fill="#b9c4da"/><circle cx="60" cy="-4" r="6" fill="#ffd23a"/><path d="M42 20 Q46 10 54 8" fill="none" stroke="#fff" stroke-width="4"/>`],
   candle: [tr("Candle", "Vela"), `<path d="M30 38 Q32 24 60 24 Q88 24 90 38Z" fill="#a9dcf7"/><g transform="translate(35 -24) scale(.5)">${THINGS.candle[3](COLORS.pink)}</g>`],
   crown: [tr("Crown", "Corona"), `<path d="M30 40 L24 6 L44 22 L60 -4 L76 22 L96 6 L90 40Z" fill="#ffd23a"/><g fill="#e8433f"><circle cx="60" cy="28" r="5"/><circle cx="42" cy="31" r="3.5"/><circle cx="78" cy="31" r="3.5"/></g>`],
+  pot: [tr("Soup pot", "Olla"), `<path d="M28 14 H14 V26 H28 M92 14 H106 V26 H92" fill="none" stroke-width="5"/><path d="M28 38 V2 H92 V38Z" fill="#8b94a8"/><path d="M28 2 H92 V8 Q86 20 80 9 Q74 8 70 22 Q64 30 60 14 Q54 6 48 12 Q42 26 36 12 Q32 6 28 10Z" fill="#5dbb46"/><g fill="#5dbb46"><circle cx="50" cy="-8" r="5"/><circle cx="70" cy="-14" r="4"/></g>`],
+  pizza: [tr("Pizza", "Pizza"), `<path d="M22 38 Q60 20 98 38 L62 -24Z" fill="#ffd976"/><path d="M18 40 Q60 16 102 40 Q104 28 94 26 Q60 10 26 26 Q16 28 18 40Z" fill="#d98f45"/><g fill="#e8433f"><circle cx="58" cy="2" r="6"/><circle cx="72" cy="14" r="5"/></g><g transform="translate(36 -2) scale(.26)">${THINGS.sock[3](COLORS.blue)}</g>`],
+  house: [tr("House", "Casa"), `<path d="M76 -4 V-20 H86 V6" fill="#b9c4da"/><path d="M34 38 V10 H86 V38Z" fill="#4291ef"/><path d="M24 14 L60 -20 L96 14Z" fill="#e8433f"/><path d="M53 38 V24 Q53 18 60 18 Q67 18 67 24 V38Z" fill="#ffd23a"/>`],
 };
 const chef = (hat, face = "smile", extra = "") => drawing("0 -26 120 150", `<path d="M60 30 Q104 30 104 78 Q104 118 60 118 Q16 118 16 78 Q16 30 60 30Z" fill="#f2c9a1"/><g fill="#6fbf73" stroke="none"><circle cx="28" cy="66" r="6"/><circle cx="92" cy="62" r="7"/><circle cx="84" cy="48" r="4"/></g><path d="M38 86 H82 L86 114 Q60 122 34 114Z" fill="#fff"/><path d="M38 86 Q24 84 18 80 M82 86 Q96 84 102 80" fill="none"/><path d="M58 104 h12 v7 h-12Z" fill="${COLORS.red}"/>${eye(46, 56, 10)}${eye(74, 56, 10)}<g transform="translate(18 21) scale(.7)">${MOUTHS[face](70)}</g>${HATS[hat][1]}`, extra);
 
@@ -300,9 +350,63 @@ const MAKE = {
       : kinds.slice(0, 2).flatMap((kind) => paint(kind, 2).flatMap((t) => sizes.map((size) => ({ ...t, size }))));
     return { shelf, orders: shareOut(shelf, level < 2 ? 2 : 3, level < 3 ? 1 : 2, [1, 2, 2, 2][level]) };
   },
+  /* The soup: a colour, and at the end things to put in it. */
+  soup(level) {
+    const plain = ["red", "yellow", "blue"], drops = level < 2 ? plain : [...plain, "white"];
+    const color = shuffle(level === 0 ? plain : level === 1 ? ["orange", "green", "purple"] : Object.keys(RECIPES))[0];
+    const things = level < 3 ? [] : shuffle(["star", "sock", "fish", "egg"]).slice(0, 2).map((kind) => ({ kind }));
+    return { shelf: [...drops, ...things], orders: [[color, ...(things.length ? [{ ...things[0], n: rnd(1, 3) }] : [])]] };
+  },
+  /* The pizza comes with everything on it. The order says what must go ("no") or what can stay ("only"). */
+  pizza(level, round) {
+    const two = (list) => shuffle(list.flatMap((t) => [t, t]));
+    if (level === 3 && round % 2 === 0) {   // "No red things": two kinds have that colour
+      const no = shuffle(["red", "blue"])[0], other = no === "red" ? "blue" : "red";
+      const [a, b] = shuffle(["sock", "boot", "drink"]);
+      return { shelf: shuffle([...two([{ kind: a, color: no }, { kind: b, color: no }, { kind: a, color: other }]), { kind: b, color: other }, { kind: "banana", color: "yellow" }, { kind: "banana", color: "yellow" }]), orders: [{ no: [{ color: no }] }] };
+    }
+    const kinds = shuffle([...PLAIN, "boot", "candle"]).slice(0, level ? 4 : 3).map((kind) => ({ kind }));
+    if (level < 2) return { shelf: shuffle([...two(kinds), ...kinds.slice(0, 2)]), orders: [{ no: kinds.slice(0, level + 1) }] };
+    const only = { ...kinds[0], n: level === 2 ? 3 : rnd(1, 2) };
+    return { shelf: shuffle([...two(kinds), ...kinds]), orders: [{ only, count: level === 3 }] };
+  },
+  /* The street: "orders" has the clue to find the house. */
+  street(level) {
+    const [a, b, c, d, e, f] = shuffle(["red", "yellow", "blue", "green", "pink", "purple"]), roofs = shuffle(["#8a5a3c", "#5d6b86", "#a8495a", "#4d7a62", "#75599a"]);
+    const build = (list) => list.map(([wall, door], i) => ({ wall, door, roof: roofs[i] }));
+    if (level === 0) { const shelf = build([[a, "brown"], [b, "brown"], [c, "brown"]]); return { shelf, orders: [{ wall: a, at: 0 }] }; }
+    if (level === 1) { const shelf = build(shuffle([[a, c], [a, d], [b, c], [b, d]])), at = rnd(0, 3); return { shelf, orders: [{ wall: shelf[at].wall, door: shelf[at].door, at }] }; }
+    const walls = [a, b, c, d, e], at = rnd(1, 3);
+    if (level === 2) return { shelf: build(walls.map((w) => [w, "brown"])), orders: [{ between: shuffle([walls[at - 1], walls[at + 1]]), at }] };
+    /* The two houses beside one house have different doors; the same doors are in the street again. */
+    const doors = shuffle(["red", "yellow", "blue", "green", "white"]), door = walls.map((w, i) => doors[i % 2]), side = at + shuffle([-1, 1])[0];
+    door[at] = doors[2]; door[at - 1] = doors[0]; door[at + 1] = doors[1];
+    return { shelf: build(walls.map((w, i) => [w, door[i]])), orders: [{ next: walls[at], door: door[side], at: side }] };
+  },
 };
 /* What a customer says. */
+const she = (color) => COLOR_ES[color].replace(/o$/, "a");   // Spanish: la sopa roja, la casa roja, la puerta roja
+const soupName = (color) => tr(`${color} soup`, `sopa ${she(color)}`);
+const manyOf = (t) => (t.kind ? nameOf(t, 2) : tr(`${t.color} things`, `cosas ${agree(COLOR_ES[t.color], "boot", 2)}`));
+/* The houses that a clue is about: always one. */
+const housesFor = (clue, houses) => houses.map((h, i) => i).filter((i) => {
+  const beside = [houses[i - 1], houses[i + 1]].filter(Boolean).map((h) => h.wall);
+  return (!clue.wall || houses[i].wall === clue.wall) && (!clue.door || houses[i].door === clue.door) && (!clue.next || beside.includes(clue.next)) && (!clue.between || clue.between.every((w) => beside.includes(w)));
+});
 function lineOf(way, order) {
+  if (way === "soup") {
+    const name = capital(soupName(order[0]));
+    return order[1] ? tr(`${name} with ${some(order[1])}, please.`, `${name} con ${some(order[1])}, por favor.`) : tr(`${name}, please.`, `${name}, por favor.`);
+  }
+  if (way === "pizza") {
+    if (order.only) return tr(`Only ${order.count ? counted(order.only) : manyOf(order.only)}, please!`, `¡Solo ${order.count ? counted(order.only) : manyOf(order.only)}, por favor!`);
+    return tr(`No ${order.no.map(manyOf).join(" and no ")}, please!`, `¡Sin ${order.no.map(manyOf).join(" y sin ")}, por favor!`);
+  }
+  if (way === "street") {
+    if (order.between) return tr(`My house is between the ${order.between[0]} house and the ${order.between[1]} house.`, `Mi casa está entre la casa ${she(order.between[0])} y la casa ${she(order.between[1])}.`);
+    if (order.next) return tr(`My house is next to the ${order.next} house. My door is ${order.door}.`, `Mi casa está al lado de la casa ${she(order.next)}. Mi puerta es ${she(order.door)}.`);
+    return order.door ? tr(`I live in the ${order.wall} house with the ${order.door} door.`, `Vivo en la casa ${she(order.wall)} con la puerta ${she(order.door)}.`) : tr(`I live in the ${order.wall} house.`, `Vivo en la casa ${she(order.wall)}.`);
+  }
   if (way === "tower") {
     const scoops = order.filter((x) => COLORS[x]), top = order.find((x) => !COLORS[x]);
     if (order.length === 1) return tr(`${capital(order[0])} ice cream, please.`, `Helado ${COLOR_ES[order[0]]}, por favor.`);
@@ -319,6 +423,10 @@ function lineOf(way, order) {
      who    listen to everybody, then find who wants each dish
      cake   put things in the right place on a cake
      party  fill the plates of two or three customers, with big and small food
+     soup   mix colours in the pot
+     pizza  the pizza has too many things: take off what the customer doesn't want
+     street bring the pizza to the right house
+   "open" is for a chapter that everybody can start.
    Every chapter has 4 levels; "rounds" is how many orders each one has.
    A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
 const _ = null;
@@ -378,6 +486,39 @@ const CHAPTERS = [
         18, 18, _, 21, _, 18, 13, _, 14, 14, _, 18, _, 14, 9, _, 11, _, 16, _, 20, _, 23, _, 21, _, 16, _, 21, _, _, _],
       bass: [9, 9, 2, 4, 9, 2, 4, 9, 6, 2, 9, 4, 6, 2, 4, 9] },
   },
+  {
+    name: tr("Magic Soup", "Sopa mágica"), body: "soup", way: "soup", prize: "pot", rounds: [4, 4, 4, 4], open: true, art: () => bowl("green"),
+    story: tr("Magic soup! Put colors in the pot. Look what happens to the monsters!", "¡Sopa mágica! Pon colores en la olla. ¡Mira qué les pasa a los monstruos!"),
+    tune: { beat: 0.22, volume: 0.27, voice: "bell", bar: 8, minor: [0, 5], low: [0, 4], chord: [2, 6],
+      notes: [
+        10, _, 8, _, 7, 8, _, _, 15, _, _, 14, 15, _, 17, _, 15, _, 14, _, 12, 14, _, _, 10, _, _, 8, 10, _, 12, _,
+        10, _, 8, _, 7, 8, _, _, 15, _, _, 14, 15, _, 17, _, 17, _, 15, _, 14, 15, _, _, 10, _, _, _, 15, _, _, _,
+        15, _, _, 14, _, _, 10, _, 19, 15, _, 17, _, 15, _, _, 20, _, _, 19, _, _, 15, _, 14, 10, _, 12, _, 10, _, _,
+        10, _, 8, _, 7, 8, _, _, 15, _, _, 14, 15, _, 17, _, 14, _, 12, _, 10, 12, _, _, 10, _, _, _, 15, _, _, _],
+      bass: [3, 0, 8, 10, 3, 0, 10, 3, 8, 3, 5, 10, 3, 0, 10, 3] },
+  },
+  {
+    name: tr("Oh No, Socks!", "¡Oh, no, calcetines!"), body: "pizza", way: "pizza", prize: "pizza", rounds: [4, 4, 4, 4], art: () => PIZZA.replace("</g></svg>", `<g transform="translate(22 48) scale(.75)">${THINGS.sock[3](COLORS.red)}</g><g transform="translate(96 60) scale(.75)">${THINGS.fish[3](COLORS.blue)}</g></g></svg>`),
+    story: tr("Oh no! There are socks on the pizza! Listen. Take off the bad things. Then press the bell.", "¡Oh, no! ¡Hay calcetines en la pizza! Escucha. Quita las cosas malas. Luego toca la campana."),
+    tune: { beat: 0.17, volume: 0.26, voice: "pluck", bar: 8, minor: [5], low: [0, 4], chord: [2, 6],
+      notes: [
+        12, 10, _, 8, 12, _, 13, _, 13, _, 12, 8, _, 10, _, _, 15, 13, _, 12, 15, _, 17, _, 12, _, 10, 7, _, 8, _, _,
+        12, 10, _, 8, 12, _, 13, _, 12, _, 10, 7, _, 8, _, _, 17, 15, _, 13, 17, _, 19, _, 10, _, 8, _, 7, _, _, _,
+        17, _, 15, _, 12, _, 17, 13, 17, _, _, 15, _, 13, _, _, 20, _, 19, _, 15, _, 20, 17, 15, _, _, 13, _, 12, _, _,
+        12, 10, _, 8, 12, _, 13, _, 13, _, 12, 8, _, 10, _, _, 15, 13, _, 12, 15, _, 17, _, 12, _, 10, _, 8, _, _, _],
+      bass: [8, 1, 3, 8, 8, 5, 1, 3, 5, 1, 8, 3, 8, 1, 3, 8] },
+  },
+  {
+    name: tr("Monster Street", "La calle de los monstruos"), body: "street", way: "street", prize: "house", rounds: [4, 4, 4, 4], art: () => house({ wall: "blue", door: "yellow", roof: "#a8495a" }),
+    story: tr("The monsters are at home. They want pizza! Listen. Where do they live?", "Los monstruos están en casa. ¡Quieren pizza! Escucha. ¿Dónde viven?"),
+    tune: { beat: 0.19, volume: 0.28, voice: "box", bar: 6, minor: [4, 6, 11], low: [0], chord: [2, 4],
+      notes: [
+        14, _, _, 13, _, 11, 14, _, 16, _, 14, _, 14, _, _, 13, _, 11, 9, _, 11, _, 9, _,
+        11, _, _, 9, _, 7, 13, _, 14, _, 13, _, 18, _, _, 16, _, 14, 9, _, _, _, 9, _,
+        14, _, 16, 19, _, 16, 16, _, 18, _, _, _, 18, _, 19, 21, _, 19, 14, _, 16, _, _, _,
+        14, _, _, 13, _, 11, 14, _, 16, _, 14, _, 16, _, _, 14, _, 13, 9, _, _, _, 14, _],
+      bass: [2, 2, 7, 2, 4, 9, 2, 9, 7, 9, 6, 11, 2, 7, 9, 2] },
+  },
 ];
 const LEVEL_COUNT = 4;   // levels in each chapter
 
@@ -400,7 +541,7 @@ const isDone = (ch, lv, s = save) => s.done.includes(levelId(ch, lv));
 const chapterDone = (s, ch) => [0, 1, 2, 3].every((lv) => isDone(ch, lv, s));
 const won = (s) => ["chef", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
 /* Level 1 of a chapter also opens level 1 of the next, so a small child can see every chapter without the hard levels. */
-const isOpen = (ch, lv) => save.open || isDone(ch, lv) || (lv ? isDone(ch, lv - 1) : ch === 0 || isDone(ch - 1, 0));
+const isOpen = (ch, lv) => save.open || isDone(ch, lv) || (!lv && CHAPTERS[ch].open) || (lv ? isDone(ch, lv - 1) : ch === 0 || isDone(ch - 1, 0));
 
 /* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
    The real save is still there, so if nothing is found, reload up to 4 times before starting new.
@@ -614,7 +755,7 @@ const all = (selector, fn) => app.querySelectorAll(selector).forEach(fn);
 function home() {
   const mine = won(save);
   show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Monster Café", "Café de monstruos")}</h1><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
-    <div class="show">${monster("wuzz", "smile", 'width="120"')}${monster("dobbo", "eat", 'width="140"')}${chef(save.hat, "smile", 'width="178"')}${monster("ziggo", "smile", 'width="140"')}${monster("nib", "eat", 'width="120"')}</div>
+    <div class="show">${monster("wuzz", "smile", 'width="120"')}${monster("dobbo", "eat", 'width="140"')}${chef(save.hat, "smile", 'width="160"')}${monster("ziggo", "smile", 'width="140"')}${monster("nib", "eat", 'width="120"')}</div>
     <h2>${tr("Pick a hat for Chef Pock.", "Elige un gorro para el chef Pock.")}</h2>
     <div class="row">${Object.entries(HATS).map(([id, [name]]) => `<button class="pick ${save.hat === id ? "on" : ""}" data-hat="${id}" aria-pressed="${save.hat === id}" ${mine.includes(id) ? "" : "disabled"}>${chef(id)}${mine.includes(id) ? name : "🔒"}</button>`).join("")}</div>
     <button id="go">${tr("▶ Play", "▶ Jugar")}</button></div>`);
@@ -624,7 +765,7 @@ function home() {
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}`, `⭐ ${save.done.length} de ${CHAPTERS.length * LEVEL_COUNT}`)}</b></div>
+  show("map", `<div class="panel wide"><div class="bar"><span class="back-room"></span><h1>${tr("Pick a game", "Elige un juego")}</h1><b>${tr(`⭐ ${save.done.length} of ${CHAPTERS.length * LEVEL_COUNT}`, `⭐ ${save.done.length} de ${CHAPTERS.length * LEVEL_COUNT}`)}</b></div>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><h2>${c.art()}${ch + 1}. ${c.name}</h2><div class="row">${[0, 1, 2, 3].map((lv) =>
       `<button class="level" data-ch="${ch}" data-lv="${lv}" ${isOpen(ch, lv) ? "" : "disabled"}>${lv + 1}<br><small>${isDone(ch, lv) ? "⭐" : isOpen(ch, lv) ? "▶" : "🔒"}</small></button>`).join("")}</div>
       <p>${chapterDone(save, ch) ? tr("You have a new hat!", "¡Tienes un sombrero nuevo!") : tr("Finish all 4 to win a hat.", "Termina los 4 para ganar un sombrero.")}</p></div>`).join("")}</div></div>`);
@@ -679,22 +820,25 @@ function nextRound() {
   do { made = MAKE[g.way](g.lv, g.round); } while (JSON.stringify(made.orders) === g.last && tries++ < 9);
   g.last = JSON.stringify(made.orders);
   if (g.line.length < made.orders.length) g.line = [...g.line, ...shuffle(Object.keys(MONSTERS).filter((m) => !g.line.includes(m)))];
-  const seats = made.orders.map((order) => ({ id: g.line.shift(), order, line: lineOf(g.way, order), got: g.way === "cake" ? [[], [], []] : [], face: "smile", done: false }));
-  Object.assign(g, { seats, shelf: made.shelf, single: seats.length === 1, at: 0, tool: null, misses: 0, busy: true, dish: null,
-    shown: g.ch === 0 && g.lv === 0,   // the very first orders show their pictures at once
+  const seats = made.orders.map((order) => ({ id: g.line.shift(), order, line: lineOf(g.way, order), got: g.way === "cake" ? [[], [], []] : g.way === "pizza" ? made.shelf.map((t, at) => ({ ...t, at })) : [], face: "smile", done: false }));
+  Object.assign(g, { seats, shelf: made.shelf, single: seats.length === 1, at: 0, tool: null, misses: 0, busy: true, dish: null, off: [],
+    shown: g.lv === 0 && (g.ch === 0 || g.way === "soup"),   // the very first orders show their pictures at once
     again: () => (g.dish ? tr("Who wants this?", "¿Quién quiere esto?") : g.seats[g.at].line) });
   const count = g.c.rounds[g.lv];
   show("play", `<div class="play"><div class="bar"><span class="back-room"></span><span>${g.c.name} ${g.lv + 1}</span>
       <span role="img" aria-label="${tr(`Table ${g.round + 1} of ${count}`, `Mesa ${g.round + 1} de ${count}`)}">${"😋".repeat(g.round)}${"🍽️".repeat(count - g.round)}</span><button class="small" id="help">${tr("👀 Show me", "👀 Ver")}</button></div>
     <div class="stage ${g.single ? "single" : "many"}">${seats.map((s, i) => `<div class="seat" data-seat="${i}"><button class="bubble" data-say="${i}" aria-label="${tr(`Hear ${MONSTERS[s.id][0]} again`, `Escuchar otra vez a ${MONSTERS[s.id][0]}`)}"></button>
       <button class="who" data-who="${i}"></button>${g.way === "party" ? `<div class="plate" data-plate="${i}"></div>` : ""}</div>`).join("")}
-      ${{ serve: '<div class="plate" data-plate="0"></div>', tower: `<button class="cone" id="cone" aria-label="${tr("Take off the top", "Quitar lo de arriba")}"></button>`, cake: '<div class="tiers" id="tiers"></div>' }[g.way] || ""}
-      ${g.way === "who" ? "" : `<button id="bell"><i>🛎️</i>${tr("Ready!", "¡Listo!")}</button>`}</div>
+      ${{ serve: '<div class="plate" data-plate="0"></div>', tower: `<button class="cone" id="cone" aria-label="${tr("Take off the top", "Quitar lo de arriba")}"></button>`, cake: '<div class="tiers" id="tiers"></div>',
+        soup: `<button class="pot" id="pot" aria-label="${tr("Empty the pot", "Vaciar la olla")}"></button>`, pizza: '<div class="pie" id="pizza"></div>', street: '<div class="houses" id="houses"></div>' }[g.way] || ""}
+      ${["who", "street"].includes(g.way) ? "" : `<button id="bell"><i>🛎️</i>${tr("Ready!", "¡Listo!")}</button>`}</div>
     <div class="shelf" id="shelf"></div></div>`);
   on("help", () => { g.shown = !g.shown; drawSeats(); });
   all("[data-say]", (b) => b.addEventListener("click", () => ask(Number(b.dataset.say))));
   all("[data-who]", (b) => b.addEventListener("click", () => (g.dish ? give(Number(b.dataset.who)) : ask(Number(b.dataset.who)))));
-  if (g.way !== "who") { drawShelf(); on("bell", ring); }
+  if (g.way === "street") drawStreet();
+  else if (g.way !== "who") { drawShelf(); on("bell", ring); }
+  if (g.way === "soup") on("pot", () => { if (!g.busy && g.seats[0].got.length) { g.seats[0].got.length = 0; chime([330, 262], 0.08); drawWork(); say(tr("The pot is empty!", "¡La olla está vacía!")); } });
   if (g.way === "tower") on("cone", () => { if (!g.busy && g.seats[0].got.pop()) { chime([330], 0.08); drawWork(); } });
   drawSeats(); drawWork();
   hear(0);
@@ -727,6 +871,16 @@ function ask(i) {
 /* What the customer wants, in pictures. */
 function wanted(s) {
   if (game.way === "tower") return tower(s.order, s.order.length, 'class="tall"');
+  if (game.way === "soup") return `${(RECIPES[s.order[0]] || [s.order[0]]).map((c) => drawing("0 0 100 100", DROP(c))).join("")}<big>➜</big>${bowl(s.order[0], s.order[1] ? Array(s.order[1].n).fill(s.order[1]) : [])}`;
+  if (game.way === "pizza") {
+    const { no, only, count } = s.order;
+    if (only) return `<span class="group">${picture(only).repeat(count ? only.n : 1)}</span><big>✅</big>`;
+    return no.map((t) => `<span class="no">${t.kind ? picture(t) : drawing("0 0 100 100", DROP(t.color))}</span>`).join("");
+  }
+  if (game.way === "street") {
+    const { wall, door, next, between } = s.order;
+    return between ? `${house({ wall: between[0] })}<big>❓</big>${house({ wall: between[1] })}` : next ? `${house({ wall: next })}<big>+</big>${house({ door })}` : house({ wall, door });
+  }
   if (game.way === "cake") return tiers([0, 1, 2].map((p) => s.order.filter((t) => t.place === p).flatMap((t) => Array(t.n).fill(t))), "span");
   return s.order.map((t) => `<span class="group">${picture(t).repeat(t.n)}</span>`).join("");
 }
@@ -737,7 +891,7 @@ function drawSeats() {
     seat.classList.toggle("on", g.way === "party" && !g.busy && !s.done && g.at === i);
     seat.classList.toggle("yum", s.done);
     seat.querySelector(".bubble").innerHTML = s.done ? "❤️" : g.shown ? wanted(s) : "🔊 ❓";
-    seat.querySelector(".who").innerHTML = `${monster(s.id, s.done ? "eat" : s.face)}<b>${MONSTERS[s.id][0]}</b>`;
+    seat.querySelector(".who").innerHTML = `${s.done && g.way === "soup" ? painted(s.id, s.order[0], "eat") : monster(s.id, s.done ? "eat" : s.face)}<b>${MONSTERS[s.id][0]}</b>`;
   });
   $("help").textContent = g.shown ? tr("🙈 Hide", "🙈 Ocultar") : tr("👀 Show me", "👀 Ver");
 }
@@ -746,6 +900,18 @@ const tiers = (layers, tag) => `<span class="tiers">${layers.map((l, p) => `<${t
 function drawWork() {
   const g = game;
   if (g.way === "tower") $("cone").innerHTML = tower(g.seats[0].got, 6);
+  if (g.way === "soup") $("pot").innerHTML = pot(soupOf(g.seats[0].got.filter((x) => COLORS[x])), g.seats[0].got.filter((x) => !COLORS[x]));
+  if (g.way === "pizza") {
+    $("pizza").innerHTML = PIZZA + g.seats[0].got.map((t, n) => `<button data-off="${n}" style="left:${PLACES_ON_PIZZA[t.at][0]}%;top:${PLACES_ON_PIZZA[t.at][1]}%" aria-label="${tr(`Take away the ${nameOf(t)}`, `Quitar: ${nameOf(t)}`)}">${picture(t)}</button>`).join("");
+    all("[data-off]", (b, n) => b.addEventListener("click", () => {
+      if (g.busy || g.seats[0].done) return;
+      const [t] = g.seats[0].got.splice(n, 1);
+      g.off.push(t);
+      chime([494, 330], 0.08);
+      drawWork(); drawShelf();
+      say(`${capital(nameOf(t))}.`);
+    }));
+  }
   if (g.way === "cake") {
     if (!app.querySelector("[data-place]")) {
       $("tiers").outerHTML = tiers([[], [], []], "button");
@@ -767,7 +933,18 @@ function drawWork() {
 
 const SPONGE = drawing("0 0 100 100", `<rect x="12" y="34" width="76" height="46" rx="12" fill="#ffd23a"/><g fill="#e0a51a" stroke="none"><circle cx="30" cy="50" r="5"/><circle cx="52" cy="62" r="6"/><circle cx="72" cy="48" r="4"/></g><g fill="#eafaff"><circle cx="28" cy="26" r="9"/><circle cx="50" cy="18" r="12"/><circle cx="72" cy="27" r="8"/></g>`);
 function drawShelf() {
-  const g = game, item = (x) => (typeof x !== "string" ? [picture(x), nameOf(x)] : COLORS[x] ? [drawing("14 0 92 60", SCOOP(x, 48)), tr(x, COLOR_ES[x])] : [picture({ kind: x }), nameOf({ kind: x })]);
+  const g = game;
+  /* Under the pizza: the things that were taken off. A click puts one back. */
+  if (g.way === "pizza") {
+    $("shelf").innerHTML = g.off.length ? g.off.map((t, n) => `<button class="bit" data-back="${n}" aria-label="${tr(`Put back the ${nameOf(t)}`, `Volver a poner: ${nameOf(t)}`)}">${picture(t)}</button>`).join("") : `<p>${tr("👆 Click a thing to take it off.", "👆 Toca una cosa para quitarla.")}</p>`;
+    return all("[data-back]", (b, n) => b.addEventListener("click", () => {
+      if (g.busy || g.seats[0].done) return;
+      g.seats[0].got.push(...g.off.splice(n, 1));
+      chime([392], 0.08);
+      drawWork(); drawShelf();
+    }));
+  }
+  const item = (x) => (g.way === "soup" && COLORS[x] ? [drawing("0 0 100 100", DROP(x)), tr(x, COLOR_ES[x])] : typeof x !== "string" ? [picture(x), nameOf(x)] : COLORS[x] ? [drawing("14 0 92 60", SCOOP(x, 48)), tr(x, COLOR_ES[x])] : [picture({ kind: x }), nameOf({ kind: x })]);
   $("shelf").innerHTML = g.shelf.map((x, i) => `<button data-item="${i}" disabled>${item(x).join("")}</button>`).join("") + (g.way === "cake" ? `<button data-item="-1" disabled>${tr(`${SPONGE}clean`, `${SPONGE}limpiar`)}</button>` : "");
   all("[data-item]", (b) => b.addEventListener("click", () => use(g.shelf[b.dataset.item] || "clean", b)));
 }
@@ -783,12 +960,26 @@ function use(x, button) {
     chime([440], 0.08);
     return say(x === "clean" ? tr("Clean the cake.", "Limpia la tarta.") : `${capital(nameOf(x))}.`);
   }
+  if (g.way === "soup") return drop(x, s);
   if (s.got.length >= (g.way === "tower" ? 6 : FULL)) return say(tr("It is full!", "¡Está lleno!"));
   s.got.push(x);
   chime([392 + s.got.length * 40], 0.08);
   drawWork();
   if (g.way === "tower") return say(`${capital(COLORS[x] ? tr(x, COLOR_ES[x]) : nameOf({ kind: x }))}.`);
   say(`${capital(counted(x, s.got.filter((t) => keyOf(t) === keyOf(x)).length))}.`);
+}
+/* A drop or a thing falls into the pot. The voice says what the colours make. */
+function drop(x, s) {
+  const color = COLORS[x], before = s.got.filter((c) => COLORS[c]);
+  if (!color && s.got.length - before.length >= 7) return say(tr("It is full!", "¡Está lleno!"));
+  if (!(color && before.includes(x))) s.got.push(x);
+  chime([523, 392], 0.08);
+  drawWork();
+  if (!color) return say(`${capital(counted(x, s.got.filter((t) => t.kind === x.kind).length))}.`);
+  const drops = s.got.filter((c) => COLORS[c]), soup = soupOf(drops), word = (c) => tr(c, COLOR_ES[c]);
+  if (soup === "brown") return say(tr("Yuck! Brown soup! Click the pot to empty it.", "¡Puaj! ¡Sopa marrón! Toca la olla para vaciarla."));
+  if (drops.length === 2 && !drops.includes(soup)) return say(tr(`${capital(word(drops[0]))} and ${word(drops[1])} make ${word(soup)}!`, `¡${capital(word(drops[0]))} y ${word(drops[1])} hacen ${word(soup)}!`));
+  say(`${capital(soupName(soup))}.`);
 }
 function decorate(place) {
   const g = game, layer = g.seats[0].got[place];
@@ -802,8 +993,26 @@ function decorate(place) {
   say(`${capital(counted(g.tool, layer.filter((t) => t.kind === g.tool.kind).length))}.`);
 }
 
+/* A thing that the customer doesn't want on the pizza. */
+const offPizza = ({ no, only }, x) => (only ? x.kind !== only.kind : no.some((t) => (!t.kind || t.kind === x.kind) && (!t.color || t.color === x.color)));
+/* Everything that should stay on a pizza is still there. */
+const missing = (order, shelf, got) => order.only ? [] : shelf.filter((x) => !offPizza(order, x) && got.filter((y) => keyOf(y) === keyOf(x)).length < shelf.filter((y) => keyOf(y) === keyOf(x)).length);
 /* What is not right yet, in the customer's words. Empty when everything is right. */
 function problem(way, order, got) {
+  if (way === "soup") {
+    const color = soupOf(got.filter((x) => COLORS[x])), things = got.filter((x) => !COLORS[x]), t = order[1];
+    if (!color) return tr("The soup has no color!", "¡La sopa no tiene color!");
+    if (color !== order[0]) return tr(`This is ${soupName(color)}. I want ${soupName(order[0])}!`, `Esto es ${soupName(color)}. ¡Quiero ${soupName(order[0])}!`);
+    if (t && things.filter((x) => x.kind === t.kind).length !== t.n) return tr(`I want ${counted(t)}.`, `Quiero ${counted(t)}.`);
+    const extra = things.find((x) => x.kind !== t?.kind);
+    return extra ? tr(`No ${manyOf(extra)}, please.`, `Sin ${manyOf(extra)}, por favor.`) : "";
+  }
+  if (way === "pizza") {
+    const { only, count } = order, bad = got.find((x) => offPizza(order, x));
+    if (bad) return only ? tr(`Oh no! I see ${some({ ...bad, n: 1 })}!`, `¡Oh, no! ¡Veo ${some({ ...bad, n: 1 })}!`) : tr(`Oh no! ${lineOf(way, order)}`, `¡Oh, no! ${lineOf(way, order)}`);
+    if (count && got.length !== only.n) return lineOf(way, order);
+    return "";
+  }
   if (way === "tower") {
     if (order.length === got.length && order.every((x, i) => x === got[i])) return "";
     return got.length ? tr(`Not yet! ${lineOf(way, order)}`, `¡Todavía no! ${lineOf(way, order)}`) : tr("The cone is empty!", "¡El cucurucho está vacío!");
@@ -834,6 +1043,11 @@ function ring() {
   if (g.busy) return;
   chime([1319, 1319], 0.12);
   const answers = g.seats.map((s) => (s.done ? "" : problem(g.way, s.order, s.got)));
+  if (g.way === "pizza" && !answers[0]) {   // good things were taken off too
+    const [lost] = missing(g.seats[0].order, g.shelf, g.seats[0].got);
+    if (lost) answers[0] = tr(`Where is my ${nameOf(lost)}?`, `¿Dónde está mi ${nameOf(lost)}?`);
+    else if (g.seats[0].order.only && !g.seats[0].got.length) answers[0] = tr("The pizza is empty!", "¡La pizza está vacía!");
+  }
   g.seats.forEach((s, i) => { s.face = answers[i] ? "hmm" : "smile"; if (!answers[i]) s.done = true; });
   const bad = answers.findIndex(Boolean);
   if (bad < 0) return happy(g.yum[g.round % g.yum.length]);
@@ -843,6 +1057,7 @@ function ring() {
   g.misses++;
   const s = g.seats[bad];
   if (g.way === "tower") { let ok = 0; while (ok < s.got.length && s.got[ok] === s.order[ok]) ok++; s.got.length = ok; }
+  if (g.way === "soup") s.got = soupOf(s.got.filter((x) => COLORS[x])) === s.order[0] ? s.got.filter((x) => COLORS[x]) : [];
   drawSeats(); drawWork();
   if (g.misses > 1) glow(s);
   later(() => { for (const x of g.seats) x.face = "smile"; drawSeats(); }, 3000);
@@ -850,7 +1065,12 @@ function ring() {
 }
 /* After two mistakes the right food lights up. */
 function glow(s) {
-  const need = game.way === "tower" ? [s.order[s.got.length]] : s.order.map(keyOf);
+  if (game.way === "pizza") {
+    all("[data-off]", (b, n) => b.classList.toggle("glow", offPizza(s.order, s.got[n])));
+    all("[data-back]", (b, n) => b.classList.toggle("glow", !offPizza(s.order, game.off[n])));
+    return later(() => all(".glow", (b) => b.classList.remove("glow")), 5000);
+  }
+  const need = game.way === "soup" ? [...(RECIPES[s.order[0]] || [s.order[0]]).filter((c) => !s.got.includes(c)), ...(s.order[1] ? [keyOf({ kind: s.order[1].kind })] : [])] : game.way === "tower" ? [s.order[s.got.length]] : s.order.map(keyOf);
   all("[data-item]", (b) => { const x = game.shelf[b.dataset.item]; b.classList.toggle("glow", !!x && need.includes(typeof x === "string" ? x : keyOf(x))); });
   later(() => all("#shelf .glow", (b) => b.classList.remove("glow")), 5000);
 }
@@ -861,6 +1081,36 @@ function happy(text) {
   chime([523, 659, 784]);
   say(text);
   afterVoice(() => { g.round++; if (g.round < g.c.rounds[g.lv]) nextRound(); else finish(); }, 2400);
+}
+
+/* Monster Street: the houses, and the cook with the pizza. */
+function drawStreet() {
+  const g = game;
+  $("houses").innerHTML = g.shelf.map((h, i) => `<button data-house="${i}" aria-label="${tr(`The ${h.wall} house`, `La casa ${she(h.wall)}`)}">${house(h)}</button>`).join("");
+  all("[data-house]", (b, i) => b.addEventListener("click", () => knock(i, b)));
+  $("shelf").innerHTML = `<span class="rider">${chef(save.hat)}</span><p>${tr("🍕 Which house?", "🍕 ¿Qué casa?")}</p>`;
+}
+function knock(i, b) {
+  const g = game, s = g.seats[0];
+  if (g.busy) return;
+  if (i === s.order.at) {
+    s.done = true;
+    b.innerHTML = house(g.shelf[i], `<g transform="translate(53 128) scale(.37)">${MONSTERS[s.id][1]}${MONSTERS[s.id][2]}${MOUTHS.eat(MONSTERS[s.id][3])}</g>`);
+    return happy(g.yum[g.round % g.yum.length]);
+  }
+  /* The wrong house: a hen opens the door. After two, the clue is shown and the right house lights up. */
+  b.innerHTML = house(g.shelf[i], HEN);
+  b.classList.add("oops");
+  later(() => { b.innerHTML = house(g.shelf[i]); b.classList.remove("oops"); }, 2200);
+  chime([330, 262]);
+  if (++g.misses > 1) {
+    g.shown = true;
+    const right = app.querySelector(`[data-house="${s.order.at}"]`);
+    right.classList.add("glow");
+    later(() => right.classList.remove("glow"), 5000);
+  }
+  drawSeats();
+  say(tr(`Cluck! Not here! ${s.line}`, `¡Coc, coc! ¡Aquí no! ${s.line}`));
 }
 
 /* "Who wants this?": the kitchen sends one dish at a time. */
@@ -904,7 +1154,7 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();   // the arrows must not scroll the page
   const buttons = [...app.querySelectorAll("button:enabled")], middle = (b) => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   const now = document.activeElement;
-  if (!buttons.includes(now)) return (app.querySelector("#shelf button:enabled, [data-who]") || buttons[0]).focus();
+  if (!buttons.includes(now)) return (app.querySelector("#shelf button:enabled, [data-off], [data-house], [data-who]") || buttons[0]).focus();
   const [x, y] = middle(now);
   let best = null, least = Infinity;
   for (const b of buttons) {

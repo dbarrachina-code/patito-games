@@ -16,6 +16,9 @@
   body.c3 { background: linear-gradient(#141b3f, #3a4a7e) fixed; }
   body.c4 { background: linear-gradient(#2b2a63, #7a4a9c) fixed; }
   body.c5 { background: linear-gradient(#ffd9b0, #c58be8) fixed; }
+  body.c6 { background: linear-gradient(#d7ecff, #8fb8e0) fixed; }
+  body.c7 { background: linear-gradient(#5e1f3f, #b8433f) fixed; }
+  body.c8 { background: linear-gradient(#a8e8d0, #ffe59a) fixed; }
   main { max-width: 1400px; margin: 0 auto; }
   .panel { max-width: 1120px; margin: 0 auto; background: #fffdf9; border: 6px solid #e0672f; border-radius: 28px; padding: 10px 20px 14px; }
   h1 { font-size: 40px; margin: 4px 0; color: #c44d18; }
@@ -36,8 +39,10 @@
   .hello svg { width: 230px; height: 230px; }
   .picture { stroke-linecap: round; stroke-linejoin: round; display: block; }
 
-  .chapters { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 8px 0; }
-  .chapter { border-radius: 18px; padding: 8px; background: #fbe6cf; }
+  .panel.wide { max-width: 1400px; padding: 6px 12px 10px; }
+  .chapters { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 8px 0; }
+  .chapter { border-radius: 18px; padding: 6px; background: #fbe6cf; }
+  .chapter h2 { font-size: 18px; line-height: 1.15; min-height: 42px; display: grid; place-items: center; }
   .thumb { position: relative; display: block; width: min(100%, 22dvh); aspect-ratio: 4 / 3; margin: 0 auto 9px; padding: 0; overflow: hidden; border: 5px solid #b9772a; border-radius: 10px; background: #d9cfe0; font-size: 34px; }
   .thumb svg { width: 100%; height: 100%; }
   .thumb:disabled { cursor: default; color: #8d8199; border-color: #b8adc2; }
@@ -50,6 +55,17 @@
   .pair { display: flex; justify-content: center; gap: 14px; margin-top: 8px; --w: min(calc(50vw - 28px), calc((100dvh - 205px) * 4 / 3), 670px); }
   .pair.one { display: grid; --w: min(calc(100vw - 32px), calc((100dvh - 245px) * 4 / 3), 900px); }
   .pair.one figure { grid-area: 1 / 1; }
+  .pair.stage { --w: min(calc(100vw - 32px), calc((100dvh - 245px) * 4 / 3), 900px); }
+  .pair.odd { --w: min(calc(33vw - 24px), 470px); align-items: center; min-height: min(62dvh, 480px); }
+  .odd figcaption { display: inline-flex; align-items: center; gap: 4px; font-size: 21px; } .odd figcaption svg { width: 44px; height: 48px; }
+  .odd .frame.right { border-color: #ffc93c; box-shadow: 0 0 0 6px #ffc93c; }
+  /* The snow lies on the picture until a finger wipes it away. */
+  .snow { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pair.snowy .frame { touch-action: none; }
+  /* The curtain of the theatre: two halves that meet in the middle. */
+  .curtain { position: absolute; top: 0; bottom: 0; width: 51%; background: repeating-linear-gradient(90deg, #b3203a 0 26px, #d8324f 26px 52px); border: 0 solid #ffc93c; transition: transform .6s; pointer-events: none; }
+  .curtain.l { left: 0; border-right-width: 6px; transform: translateX(-100%); } .curtain.r { right: 0; border-left-width: 6px; transform: translateX(100%); }
+  .shut .curtain { transform: none; }
   figure { margin: 0; width: var(--w); }
   figcaption { display: inline-block; font-size: 18px; font-weight: bold; background: #fffdf9; border-radius: 12px 12px 0 0; padding: 1px 16px; }
   .frame { position: relative; border: 7px solid #b9772a; border-radius: 12px; overflow: hidden; cursor: pointer; user-select: none; background: #fff; }
@@ -316,8 +332,50 @@ const book = (c, h = 46, w = 15) => R(0, -h, w, h, c, 2, 2.5) + L(`M2 ${-h + 9} 
 const cauldron = (c) => L("M-26 -4 L-32 6 M26 -4 L32 6", INK, 8) + E(0, -28, 44, 32, "#4c4a5e") + E(0, -52, 38, 10, "#4c4a5e") + E(0, -52, 31, 7, c, 2.5) + E(-12, -62, 8, 8, c, 2.5) + E(10, -68, 6, 6, c, 2.5) + E(4, -84, 4, 4, c, 2.5);
 const crystal = (c, inside = "") => E(0, -32, 26, 26, c) + inside + L("M-14 -42 q4 -9 13 -10", "#fff", 5) + P("M-22 -10 H22 L28 0 H-28Z", "#ffd23f");
 const knight = (c) => L("M46 -110 V0", INK, 5) + P("M38 -108 L46 -130 L54 -108Z", "#dfe6ee") + R(-20, -18, 16, 18, "#8b94a8", 3) + R(4, -18, 16, 18, "#8b94a8", 3) + R(-27, -62, 54, 46, "#b9c2d2", 10) + E(38, -44, 9, 9, "#8b94a8") + P("M-28 -66 V-88 Q-28 -112 0 -112 Q28 -112 28 -88 V-66Z", "#dfe6ee") + R(-19, -92, 38, 15, "#33405c", 5) + E(-8, -85, 3.5, 3.5, "#fff", 0) + E(8, -85, 3.5, 3.5, "#fff", 0) + P("M0 -112 Q-4 -138 -30 -130 Q-20 -122 -22 -112 Q-10 -118 0 -112Z", c);
+/* winter */
+const snowman = (scarfC, o = {}) => L("M-30 -62 L-62 -84 M-54 -78 L-58 -94 M30 -62 L62 -84 M54 -78 L58 -94", INK, 5) + E(0, -26, 38, 30, "#fff") + E(0, -72, 28, 26, "#fff") + E(0, -110, 23, 22, "#fff") + eyes(0, -114, 9, o.eyes, 4) + (o.nose === 0 ? E(0, -106, 5, 5, "#ff5c6e", 2) : P("M0 -110 L26 -103 L0 -101Z", "#ff8c2e", 2.5)) + mouth(-1, -97, o.mouth || "smile", 7) + at(0, -88, 0.85, scarf(scarfC)) + many([-66, -30, -16], (y) => E(0, y, 3.5, 3.5, INK, 0));
+const penguin = (c, o = {}) => E(-12, -3, 13, 6, "#ff9d2e") + E(12, -3, 13, 6, "#ff9d2e") + P("M-28 -52 Q-50 -34 -42 -14 Q-30 -18 -24 -34Z M28 -52 Q50 -34 42 -14 Q30 -18 24 -34Z", c) + P("M0 -100 Q32 -100 32 -60 Q38 -4 0 -4 Q-38 -4 -32 -60 Q-32 -100 0 -100Z", c) + P("M0 -78 Q20 -92 22 -68 Q22 -60 20 -52 Q26 -10 0 -10 Q-26 -10 -20 -52 Q-22 -60 -22 -68 Q-20 -92 0 -78Z", "#fff", 0) + eyes(0, -70, 9, o.eyes, 4.5) + P("M-8 -61 H8 L0 -50Z", "#ff9d2e", 2.5) + (o.mouth === "open" ? E(0, -44, 6, 6, "#b5344c", 2.5) : "");
+const igloo = (door = "#33405c") => P("M-78 0 Q-78 -84 0 -84 Q78 -84 78 0Z", "#eef7ff") + L("M-72 -28 H72 M-56 -56 H56 M-40 -28 V0 M40 -56 V-28 M0 -84 V-56 M-24 -56 V-28 M56 -28 V0", "#a9c6e4", 3) + P("M-30 0 V-22 Q-30 -46 0 -46 Q30 -46 30 -22 V0Z", "#d6e8fa") + P("M-20 0 V-20 Q-20 -36 0 -36 Q20 -36 20 -20 V0Z", door);
+const snowPine = (c = "#2f7d5b") => pine(c) + P("M0 -138 L15 -108 Q6 -114 0 -106 Q-6 -114 -15 -108Z M0 -112 M-24 -72 Q-14 -80 -8 -70 Q0 -80 8 -70 Q16 -80 24 -72 L14 -88 H-14Z M-30 -36 Q-18 -44 -10 -34 Q0 -44 10 -34 Q20 -44 30 -36 L18 -54 H-18Z", "#fff", 2);
+const sled = (c) => L("M-48 0 H40 Q58 0 54 -20 M-30 0 V-16 M22 0 V-16", INK, 6) + R(-46, -26, 88, 11, c, 4);
+const flake = (c = "#fff", r = 16) => many([0, 60, 120], (a) => `<g transform="rotate(${a})">${L(`M0 ${-r} V${r} M-5 ${-r + 3} L0 ${-r + 9} L5 ${-r + 3} M-5 ${r - 3} L0 ${r - 9} L5 ${r - 3}`, c, 4)}</g>`);
+const cabin = (c, light = "#ffe27a", smoke = true) => (smoke ? E(38, -140, 9, 8, "#fff", 2) + E(48, -156, 12, 10, "#fff", 2) : "") + R(28, -130, 18, 40, "#8a6d5a") + R(-54, -72, 108, 72, c) + L("M-54 -48 H54 M-54 -24 H54", INK, 2) + P("M-68 -68 L0 -124 L68 -68 Q54 -58 44 -68 Q30 -56 18 -68 Q4 -56 -10 -68 Q-24 -56 -36 -68 Q-52 -58 -68 -68Z", "#fff") + R(-38, -50, 30, 26, light) + L("M-23 -50 V-24 M-38 -37 H-8", INK, 2.5) + R(10, -46, 28, 46, "#7b4a58");
+const mug2 = (c) => at(0, 0, 1.3, mug(c));
+
+/* theatre */
+const spot = (c = "#fff6c2") => P("M0 0 L-90 420 H90Z", c, 0).replace("/>", ' opacity=".28"/>');
+const lion = (mane, o = {}) => many([...Array(11).keys()], (i) => `<g transform="translate(0 -76) rotate(${i * 32.7})">${E(0, -34, 14, 17, mane, 2.5)}</g>`) + animal("cat", "#ffc95c", { eyes: o.eyes, mouth: o.mouth });
+const juggle = (list) => many(list, ([x, y, c]) => E(x, y, 11, 11, c));
+const podium = (c, s = "#ffd23f") => P("M-52 -44 H52 L62 0 H-62Z", c) + E(0, -44, 52, 11, "#fff6e4") + at(0, -19, 0.9, star(s));
+const hoop = (fireOn) => L("M0 0 V-24", INK, 8) + `<circle cy="-64" r="40" fill="none" stroke="${INK}" stroke-width="14"/><circle cy="-64" r="40" fill="none" stroke="#ff5c6e" stroke-width="8"/>` + (fireOn ? many([0, 60, 120, 180, 240, 300], (a) => `<g transform="translate(0 -64) rotate(${a})">${P("M0 -66 Q10 -50 0 -40 Q-10 -50 0 -66Z", "#ffab2e", 2)}</g>`) : "");
+const drums = (c) => L("M58 -40 V0 M40 -70 H78", INK, 4) + E(58, -70, 22, 5, "#ffd23f", 2.5) + E(0, -36, 36, 36, c, 4) + E(0, -36, 26, 26, "#fff6e4", 2.5) + at(0, -36, 0.9, star(c)) + R(-60, -58, 32, 24, c, 3) + E(-44, -58, 16, 5, "#fff6e4", 2.5);
+const piano = (c) => R(-56, -84, 112, 84, c, 4) + P("M-66 -48 H66 V-32 H-66Z", "#fff") + many([-54, -40, -26, -12, 2, 16, 30, 44], (x) => R(x, -48, 6, 10, "#222", 0, 0)) + L("M-38 -32 V-48 M-10 -32 V-48 M18 -32 V-48 M46 -32 V-48", INK, 1.5) + R(-26, -76, 52, 20, "#fff6e4", 2, 2.5) + L("M-18 -70 H18 M-18 -64 H10", INK, 2);
+const micro = (c) => L("M0 0 V-64 M-16 0 H16", INK, 5) + E(0, -74, 10, 13, c) + L("M-9 -76 H9 M-8 -70 H8", INK, 2);
+const guitar = (c) => L("M8 -44 L38 -98", INK, 13) + L("M8 -44 L38 -98", "#96643c", 7) + R(32, -110, 16, 16, "#96643c", 3, 2.5) + P("M-24 -44 Q-10 -64 6 -52 Q24 -46 14 -30 Q24 -8 0 0 Q-34 4 -32 -20 Q-32 -34 -24 -44Z", c) + E(-6, -26, 8, 8, "#33254a", 2.5);
+const tune1 = (c) => L("M-8 14 V-18 L16 -24 V8", c, 5) + E(-14, 15, 8, 6, c, 0) + E(10, 9, 8, 6, c, 0);
+const ship = (sailC, mark = "") => L("M0 -60 V-196", INK, 12) + L("M0 -60 V-196", "#96643c", 6) + P("M-58 -174 Q0 -160 58 -174 Q48 -128 60 -92 Q0 -78 -60 -92 Q-48 -128 -58 -174Z", sailC) + at(0, -130, 1.3, mark) + P("M-124 -66 Q-104 -60 -90 -66 H112 L130 -84 Q124 -20 76 0 H-76 Q-116 -20 -124 -66Z", "#a8713d") + L("M-112 -42 Q0 -30 116 -48", "#7a4c28", 4) + many([-54, 0, 54], (x) => at(x, -30, 0.8, porthole("#33405c")));
+const skull = () => E(0, -4, 13, 12, "#fff", 2) + R(-7, 6, 14, 8, "#fff", 2, 2) + E(-5, -4, 3.5, 4, INK, 0) + E(5, -4, 3.5, 4, INK, 0);
+const waves = (c) => P("M-340 0 Q-320 -22 -300 0 T-260 0 T-220 0 T-180 0 T-140 0 T-100 0 T-60 0 T-20 0 T20 0 T60 0 T100 0 T140 0 T180 0 T220 0 T260 0 T300 0 T340 0 V70 H-340Z", c);
+const palm = (c = "#4faa50", nuts = true) => P("M-10 0 Q-14 -60 8 -120 L20 -116 Q4 -60 12 0Z", "#b98a5a") + many([-150, -110, -60, -20, 20], (a) => `<g transform="translate(14 -118) rotate(${a})">${P("M0 0 Q34 -26 66 4 Q34 -2 0 8Z", c, 2.5)}</g>`) + (nuts ? E(6, -106, 9, 9, "#7a4c28", 2.5) + E(24, -104, 9, 9, "#7a4c28", 2.5) : "");
+const flagBlack = () => L("M0 0 V-50", INK, 4) + P("M0 -50 H46 L38 -36 L46 -22 H0Z", "#33254a", 2.5) + at(18, -37, 0.7, skull());
+
+/* town, beach and fair */
+const parasol = (c, c2 = "#fff") => L("M0 0 V-120", INK, 6) + P("M-74 -96 Q-60 -148 0 -152 Q60 -148 74 -96Z", c) + P("M-26 -96 Q-26 -140 0 -152 Q26 -140 26 -96Z", c2, 2.5) + E(0, -153, 5, 5, "#ffd23f", 2.5);
+const sandcastle = (c = "#ff5c6e") => P("M-60 0 L-52 -44 H52 L60 0Z", "#f0cd84") + many([-40, 0, 40], (x) => R(x - 15, x ? -64 : -84, 30, x ? 22 : 42, "#f0cd84") + many([-15, -3, 9], (d) => R(x + d, (x ? -64 : -84) - 8, 7, 9, "#f0cd84", 0, 2.5))) + P("M-12 0 V-16 Q-12 -28 0 -28 Q12 -28 12 -16 V0Z", "#a87c3c") + at(0, -90, 0.9, pennant(c));
+const towel = (c, c2) => P("M-60 0 L-40 -34 H64 L46 0Z", c) + P("M-28 0 L-10 -34 H8 L-8 0Z M16 0 L32 -34 H48 L34 0Z", c2, 2);
+const sailboat = (c, c2 = "#fff") => L("M0 -14 V-84", INK, 5) + P("M4 -82 Q42 -50 40 -22 H4Z", c2) + P("M-4 -72 L-30 -22 H-4Z", c) + P("M-46 -14 H50 L36 8 H-32Z", c);
+const icecream = (c) => P("M-14 -34 H14 L0 0Z", "#e8ab5c", 2.5) + E(0, -44, 17, 16, c) + E(0, -60, 5, 5, "#d8323c", 2);
+const car = (c, o = {}) => P("M-40 -34 Q-30 -62 -4 -62 H14 Q36 -62 46 -34Z", "#cfeeff") + L("M4 -62 V-34", INK, 4) + P("M-74 -10 Q-76 -34 -44 -36 H50 Q76 -34 76 -10Z", c) + many([-42, 42], (x) => E(x, -9, 15, 15, "#4a4358") + E(x, -9, 6, 6, "#fff", 0)) + E(70, -24, 5, 6, "#ffe27a", 2.5) + (o.roof || "");
+const bus = (c, stripe = "#fff") => R(-90, -92, 180, 82, c, 12) + many([-76, -38, 0], (x) => R(x, -80, 32, 28, "#cfeeff", 4, 2.5)) + R(44, -80, 34, 60, "#cfeeff", 4, 2.5) + R(-90, -44, 128, 9, stripe, 0, 0) + many([-52, 54], (x) => E(x, -10, 16, 16, "#4a4358") + E(x, -10, 6, 6, "#fff", 0));
+const lights = (on) => R(-4, -70, 8, 70, "#6b6b78") + R(-15, -136, 30, 70, "#4a4358", 6) + many([["r", -122, "#ff4b4b"], ["y", -101, "#ffd23f"], ["g", -80, "#59d868"]], ([k, y, c]) => E(0, y, 8, 8, k === on ? c : "#77708a", 2));
+const shop = (c, awning, sign) => R(-66, -140, 132, 140, c) + R(-50, -126, 100, 26, "#fff6e4", 4) + at(0, -113, 1, sign) + many([-66, -44, -22, 0, 22, 44], (x, i) => P(`M${x} -92 h22 v18 q-11 12 -22 0Z`, i % 2 ? "#fff" : awning, 2.5)) + R(-54, -58, 60, 44, "#cfeeff") + R(16, -60, 38, 60, "#8a5a35") + E(24, -28, 3, 3, "#ffd23f", 0);
+const wheelBig = (c, lit = "#ffd23f") => L("M0 -110 L-52 0 M0 -110 L52 0", INK, 9) + `<circle cy="-110" r="86" fill="none" stroke="${INK}" stroke-width="11"/><circle cy="-110" r="86" fill="none" stroke="${c}" stroke-width="5"/>` + many([0, 45, 90, 135], (a) => `<g transform="translate(0 -110) rotate(${a})">${L("M0 -84 V84", INK, 3)}</g>`) + many([0, 45, 90, 135, 180, 225, 270, 315], (a, i) => { const x = 86 * Math.sin(a * Math.PI / 180), y = -110 - 86 * Math.cos(a * Math.PI / 180); return P(`M${x - 14} ${y} h28 l-4 18 h-20Z`, ["#ff6f61", "#6bb8f5", lit, "#7fd86a"][i % 4], 2.5); }) + E(0, -110, 10, 10, "#fff");
+const stall = (c, inside = "") => R(-52, -44, 104, 44, "#fff6e4") + R(-52, -108, 6, 66, "#96643c", 0, 2.5) + R(46, -108, 6, 66, "#96643c", 0, 2.5) + P("M-64 -100 L-50 -132 H50 L64 -100Z", c) + P("M-22 -100 L-16 -132 H16 L22 -100Z", "#fff", 2.5) + inside;
+const popcorn = (c) => many([[-12, -36], [0, -42], [12, -36], [-5, -48], [7, -50]], ([x, y]) => E(x, y, 8, 7, "#fff3c0", 2)) + P("M-18 -34 H18 L13 0 H-13Z", c) + P("M-6 -34 H6 L4 0 H-4Z", "#fff", 0);
+const candyfloss = (c) => L("M0 0 V-30", INK, 5) + P("M-6 -26 Q-26 -30 -20 -46 Q-26 -66 -4 -66 Q8 -78 18 -62 Q32 -52 20 -40 Q18 -26 -6 -26Z", c);
+
 const fern = (o = {}) => animal("hedgehog", "#f2c894", o) + at(0, -104, 1, hat("beret", "#d8323c")) + L("M34 -34 L54 -66", INK, 8) + L("M34 -34 L54 -66", "#c98a4a", 4) + P("M50 -64 L58 -60 L64 -80 Z", "#ffd23f", 2.5);
-const blot = (o = {}) => P("M-40 -4 Q-48 -30 -30 -44 Q-34 -70 -8 -82 Q0 -104 8 -82 Q34 -72 30 -44 Q50 -30 40 -4 Q28 8 16 0 Q2 10 -10 0 Q-28 8 -40 -4Z", "#3f7fe8") + E(-15, -66, 5, 8, "#9cc4ff", 0) + eyes(0, -46, 12, o.eyes, 7) + mouth(0, -32, o.mouth || "smile", 11) + L("M36 -30 L56 -56", INK, 8) + L("M36 -30 L56 -56", "#c98a4a", 4) + P("M52 -54 L60 -50 L66 -70Z", "#ff5c6e", 2.5);
+const blot = (o = {}) => P("M-40 -4 Q-48 -30 -30 -44 Q-34 -70 -8 -82 Q0 -104 8 -82 Q34 -72 30 -44 Q50 -30 40 -4 Q28 8 16 0 Q2 10 -10 0 Q-28 8 -40 -4Z", o.c || "#3f7fe8") + E(-15, -66, 5, 8, "#ffffff99", 0) + eyes(0, -46, 12, o.eyes, 7) + mouth(0, -32, o.mouth || "smile", 11) + L("M36 -30 L56 -56", INK, 8) + L("M36 -30 L56 -56", "#c98a4a", 4) + P("M52 -54 L60 -50 L66 -70Z", "#ff5c6e", 2.5);
 
 /* ---------- pictures ----------
    N(drawing, x, y, size, difference). Fern's picture has the drawing as it is. A difference changes Blot's copy:
@@ -511,11 +569,99 @@ const LEVELS = [
     N(broom("#ffd23f"), 610, 400, 1.35, { gone: 1, say: tr("Where is the broom?", "¿Dónde está la escoba?") }), N(animal("frog", "#6cc46a"), 480, 440, 1.05, { to: animal("frog", "#6cc46a", { mouth: "open" }), say: tr("The frog is singing!", "¡La rana canta!") }),
     N(hat("top", "#3b3550"), 480, 319, 0.8, { gone: 1, say: tr("No hat!", "¡Sin sombrero!") }), N(mushroom("#e23b3b"), 365, 455, 0.85, { at: [365, 455, 1.3], say: tr("Small one. Big one!", "Pequeña. ¡Grande!") }),
   ] },
+  /* 6: winter, under the snow */
+  { ch: 5, name: tr("The snowman", "El muñeco de nieve"), find: 3, bg: sky("#bfe0f7", "#fff") + P("M0 390 Q220 350 640 400 V480 H0Z", "#e3f0fb", 0), nodes: [
+    N(sun("smile", "#ffe07a"), 575, 70, 0.95, { to: sun("sleep", "#ffe07a"), say: tr("The sun is sleeping!", "¡El sol está dormido!") }),
+    N(snowPine(), 60, 330, 1.2), N(snowPine("#4a9a6e"), 150, 310, 0.95, { gone: 1, say: tr("One tree is gone!", "¡Falta un árbol!") }),
+    N(cabin("#b9773f"), 480, 330, 1.2, { to: cabin("#d8493f"), say: tr("Brown house. Red house!", "Casa marrón. ¡Casa roja!") }),
+    N(snowman("#e23b4d"), 295, 430, 1.4, { to: snowman("#4a86d8"), say: tr("Red scarf. Blue scarf!", "Bufanda roja. ¡Bufanda azul!") }),
+    N(hat("top", "#3b3550"), 295, 250, 1.3, { to: hat("party", "#8a55c8"), say: tr("It is a party hat!", "¡Es un gorro de fiesta!") }),
+    N(penguin("#3a4568"), 145, 445, 1.1, { gone: 1, say: tr("The penguin is gone!", "¡No está el pingüino!") }),
+    N(sled("#ff6f61"), 480, 435, 1.3, { to: sled("#58b368"), say: tr("Red sled. Green sled!", "Trineo rojo. ¡Trineo verde!") }),
+    N(bird("#ff8c2e"), 250, 90, 1, { add: 1, say: tr("Look, a bird!", "¡Mira, un pájaro!") }),
+  ] },
+  { ch: 5, name: tr("The ice lake", "El lago helado"), find: 4, bg: sky("#cfe4f8", "#fff", 230) + E(320, 390, 290, 85, "#a8d8f0") + L("M150 380 Q240 350 330 384 M360 430 Q440 400 520 418", "#fff", 5), nodes: [
+    N(cloud("#fff"), 120, 65, 1), N(cloud("#fff"), 430, 55, 0.9, { gone: 1, say: tr("One cloud is gone!", "¡Falta una nube!") }),
+    N(igloo(), 125, 290, 1.2, { to: igloo("#ff8f8f"), say: tr("Look, a pink door!", "¡Mira, una puerta rosa!") }),
+    N(snowPine(), 330, 250, 1.05), N(snowPine("#4a9a6e"), 590, 280, 1.25, { at: [590, 280, 0.75], say: tr("Big tree. Small tree!", "Árbol grande. ¡Árbol pequeño!") }),
+    N(animal("bear", "#eef4fa", { c2: "#fff" }), 455, 330, 1.15, { to: animal("bear", "#eef4fa", { c2: "#fff", eyes: "happy", mouth: "open" }), say: tr("The bear is laughing!", "¡El oso se ríe!") }),
+    N(scarf("#ff8c2e"), 455, 270, 1.1, { to: scarf("#8a55c8"), say: tr("Orange scarf. Purple scarf!", "Bufanda naranja. ¡Bufanda morada!") }),
+    N(penguin("#3a4568"), 220, 420, 1.05, { to: penguin("#5b9df0"), say: tr("Black penguin. Blue penguin!", "Pingüino negro. ¡Pingüino azul!") }),
+    N(penguin("#3a4568"), 330, 440, 0.8, { gone: 1, say: tr("The little penguin is gone!", "¡No está el pingüino pequeño!") }),
+    N(fish("#ff8c2e", "#ffd23f"), 480, 440, 0.8, { add: 1, say: tr("Look, a fish!", "¡Mira, un pez!") }),
+    N(flake("#7fb4e6"), 250, 110, 1.3, { add: 1, say: tr("Look, snow!", "¡Mira, nieve!") }), N(flake("#7fb4e6"), 560, 90, 1.1),
+  ] },
+  { ch: 5, name: tr("The snow party", "La fiesta de la nieve"), find: 5, bg: R(0, 0, 640, 480, "#3b4d8c", 0, 0) + dots(SKYDOTS, "#fff", 3.5) + P("M0 280 Q160 240 330 280 T640 270 V480 H0Z", "#dbe8f8", 0) + P("M0 400 Q240 370 640 410 V480 H0Z", "#fff", 0), nodes: [
+    N(moon("full"), 70, 65, 1, { to: moon("half"), say: tr("Look at the moon!", "¡Mira la luna!") }),
+    N(cabin("#d8493f"), 130, 320, 1.15, { to: cabin("#d8493f", "#33405c"), say: tr("The light is off!", "¡La luz está apagada!") }),
+    N(snowPine(), 320, 300, 1.3), N(star(), 320, 122, 1.3, { gone: 1, say: tr("The star is gone!", "¡No está la estrella!") }),
+    N(P("M0 0 Q100 46 200 4 Q300 46 400 0", "none"), 210, 32), N(E(0, 0, 9, 11, "#ff5c6e"), 280, 58, 1.2), N(E(0, 0, 9, 11, "#ffd23f"), 345, 60, 1.2), N(E(0, 0, 9, 11, "#7fd86a"), 460, 62, 1.6, { to: E(0, 0, 9, 11, "#ff8fc0"), say: tr("Green light. Pink light!", "Luz verde. ¡Luz rosa!") }), N(E(0, 0, 9, 11, "#6bb8f5"), 530, 58, 1.2),
+    N(igloo(), 540, 330, 1.05), N(snowman("#58b368"), 420, 420, 1.15, { to: snowman("#58b368", { nose: 0, mouth: "open", eyes: "happy" }), say: tr("Look at the red nose!", "¡Mira qué nariz roja!") }), N(hat("wool", "#e23b4d"), 420, 272, 1, { to: hat("wool", "#ffd23f"), say: tr("Red hat. Yellow hat!", "Gorro rojo. ¡Gorro amarillo!") }),
+    N(animal("fox", "#f0843c"), 215, 430, 1.1), N(glasses("#e23b4d"), 215, 338, 1.05, { add: 1, say: tr("The fox has glasses!", "¡El zorro lleva gafas!") }),
+    N(penguin("#3a4568"), 80, 450, 1.05, { to: penguin("#3a4568", { eyes: "happy", mouth: "open" }), say: tr("The penguin is singing!", "¡El pingüino canta!") }),
+    N(mug2("#ff8c2e"), 310, 455, 1.1, { gone: 1, say: tr("The hot milk is gone!", "¡No está la leche caliente!") }), N(sled("#8a55c8"), 555, 450, 1.1, { at: [555, 450, -1.1], say: tr("The sled looks the other way!", "¡El trineo mira al otro lado!") }),
+  ] },
+  /* 7: theatre, one thing changes behind the curtain */
+  { ch: 6, name: tr("The circus", "El circo"), find: 4, bg: R(0, 0, 640, 480, "#ffd98f", 0, 0) + many([0, 160, 320, 480], (x) => P(`M320 -160 L${x - 40} 340 H${x + 40}Z`, "#ff8f7a", 0)) + R(0, 330, 640, 150, "#d99a55", 0, 0) + E(320, 415, 300, 60, "#f0c67c"), nodes: [
+    N(pennant("#58b368"), 60, 80, 1.3), N(pennant("#58b368"), 540, 80, 1.3, { to: pennant("#8a55c8"), say: tr("Green flag. Purple flag!", "Bandera verde. ¡Bandera morada!") }),
+    N(podium("#e23b4d"), 145, 410, 1.2, { to: podium("#4a86d8"), say: tr("Red box. Blue box!", "Caja roja. ¡Caja azul!") }),
+    N(lion("#c96a1c"), 145, 355, 1.1, { to: lion("#e0559a"), say: tr("The lion has pink hair!", "¡El león tiene el pelo rosa!") }),
+    N(hoop(false), 330, 380, 1.4, { to: hoop(true), say: tr("Careful! It is hot!", "¡Cuidado! ¡Quema!") }),
+    N(animal("bear", "#b9773f"), 520, 420, 1.2, { to: animal("bear", "#b9773f", { eyes: "sleep" }), say: tr("The bear is sleeping!", "¡El oso está dormido!") }),
+    N(hat("party", "#4a86d8"), 520, 293, 1.15, { gone: 1, say: tr("No hat!", "¡Sin sombrero!") }),
+    N(juggle([[-46, 0, "#ff5c6e"], [0, -30, "#6bb8f5"], [46, 0, "#7fd86a"]]), 420, 160, 1.2),
+    N(animal("mouse", "#b9bccb"), 330, 465, 0.7, { add: 1, say: tr("Look, a mouse!", "¡Mira, un ratón!") }),
+  ] },
+  { ch: 6, name: tr("The animal band", "La banda de animales"), find: 5, bg: R(0, 0, 640, 480, "#4b3a86", 0, 0) + R(0, 330, 640, 150, "#c98a4a", 0, 0) + L("M0 370 H640 M0 420 H640", "#a86f38", 4) + at(150, 0, 1, spot()) + at(330, 0, 1, spot()) + at(500, 0, 1, spot()), nodes: [
+    N(tune1("#ffd23f"), 70, 110, 1.3), N(tune1("#ff8fc0"), 245, 75, 1.3, { to: tune1("#7fd86a"), say: tr("Pink. Now it is green!", "Rosa. ¡Ahora es verde!") }), N(tune1("#6bb8f5"), 415, 110, 1.3, { gone: 1, say: tr("Shh! No music here!", "¡Chis! ¡Aquí no hay música!") }), N(star(), 590, 70, 1.4),
+    N(animal("cat", "#8d86a8"), 105, 390, 1.2), N(piano("#e23b4d"), 115, 440, 1.15, { to: piano("#33405c"), say: tr("Red piano. Black piano!", "Piano rojo. ¡Piano negro!") }),
+    N(animal("frog", "#6cc46a"), 325, 400, 1.2, { to: animal("frog", "#6cc46a", { mouth: "open", eyes: "happy" }), say: tr("The frog is singing!", "¡La rana canta!") }), N(micro("#d5d9e4"), 262, 460, 1.25, { to: micro("#ffb400"), say: tr("Look, it is gold!", "¡Mira, es de oro!") }),
+    N(animal("dog", "#e8c79a"), 505, 380, 1.15), N(hat("cap", "#ff8c2e"), 505, 260, 1.1, { to: hat("crown", "#ffd23f"), say: tr("The dog has a crown!", "¡El perro lleva corona!") }), N(drums("#4a86d8"), 505, 445, 1.15, { to: drums("#58b368"), say: tr("Blue drum. Green drum!", "Tambor azul. ¡Tambor verde!") }),
+    N(guitar("#ff8c2e"), 385, 465, 0.95, { add: 1, say: tr("Look, a guitar!", "¡Mira, una guitarra!") }),
+  ] },
+  { ch: 6, name: tr("The pirate play", "La obra de piratas"), find: 6, bg: R(0, 0, 640, 480, "#ffc9a0", 0, 0) + E(520, 250, 60, 60, "#ff8f6b", 0) + R(0, 440, 640, 40, "#a8713d", 0), nodes: [
+    N(cloud("#fff"), 90, 65, 1), N(cloud("#fff"), 560, 60, 1, { at: [450, 60, 1], say: tr("The cloud moved!", "¡La nube se ha movido!") }),
+    N(ship("#fff", skull()), 240, 375, 1.35, { to: ship("#ff8f8f", skull()), say: tr("White sail. Pink sail!", "Vela blanca. ¡Vela rosa!") }), N(flagBlack(), 240, 112, 1.1, { gone: 1, say: tr("The flag is gone!", "¡No está la bandera!") }),
+    N(animal("pig", "#ffb9c8"), 150, 288, 0.95, { to: animal("pig", "#ffb9c8", { eyes: "wink", mouth: "tongue" }), say: tr("The pig is funny!", "¡Qué cerdo tan gracioso!") }), N(hat("top", "#33254a"), 150, 187, 0.95, { to: hat("beret", "#e23b4d"), say: tr("Black hat. Red hat!", "Sombrero negro. ¡Sombrero rojo!") }),
+    N(bird("#58b368"), 330, 268, 0.85, { to: bird("#e23b4d"), say: tr("Green bird. Red bird!", "Pájaro verde. ¡Pájaro rojo!") }),
+    N(palm(), 560, 400, 1.35, { to: palm("#4faa50", false), say: tr("No coconuts!", "¡No hay cocos!") }), N(waves("#5bbde4"), 320, 395, 1),
+    N(chest("#b96a3a"), 500, 460, 0.95, { to: chest("#b96a3a", false), say: tr("Open. Closed!", "Abierto. ¡Cerrado!") }), N(fish("#ffab2e"), 90, 440, 0.8, { add: 1, say: tr("Look, a fish!", "¡Mira, un pez!") }), N(crab("#ff6f61"), 390, 465, 0.75, { gone: 1, say: tr("The crab is gone!", "¡No está el cangrejo!") }),
+  ] },
+  /* 8: three painters, one mistake */
+  { ch: 7, name: tr("The beach", "La playa"), find: 5, bg: R(0, 0, 640, 480, "#a9e2fa", 0, 0) + R(0, 190, 640, 120, "#4fb3e0", 0, 0) + P("M0 290 Q200 260 380 295 T640 280 V480 H0Z", "#f8e0a0", 0), nodes: [
+    N(sun(), 80, 75, 1.1, { to: sun("open"), say: tr("The sun is laughing!", "¡El sol se ríe!") }), N(cloud(), 300, 60, 1.1, { gone: 1, say: tr("The cloud is gone!", "¡No está la nube!") }),
+    N(sailboat("#e23b4d"), 420, 215, 1.2, { to: sailboat("#58b368"), say: tr("Red boat. Green boat!", "Barco rojo. ¡Barco verde!") }), N(palm(), 575, 330, 1.45, { to: palm("#4faa50", false), say: tr("No coconuts!", "¡No hay cocos!") }),
+    N(parasol("#ff6f61"), 130, 400, 1.35, { to: parasol("#6bb8f5"), say: tr("Red. Now it is blue!", "Rojo. ¡Ahora es azul!") }), N(towel("#ffd23f", "#fff"), 195, 455, 1.3, { to: towel("#ff8fc0", "#fff"), say: tr("Yellow towel. Pink towel!", "Toalla amarilla. ¡Toalla rosa!") }),
+    N(animal("cow", "#fff", { spots: "#4a3b52" }), 290, 395, 1.1), N(glasses("#222"), 290, 300, 1.2, { gone: 1, say: tr("No glasses!", "¡No hay gafas!") }),
+    N(sandcastle(), 430, 415, 1.2, { to: sandcastle("#8a55c8"), say: tr("Red flag. Purple flag!", "Bandera roja. ¡Bandera morada!") }), N(crab("#ff6f61"), 560, 440, 1.05, { to: crab("#a978e8"), say: tr("Red crab. Purple crab!", "Cangrejo rojo. ¡Cangrejo morado!") }),
+    N(ball("#4a86d8"), 345, 465, 1.2, { add: 1, say: tr("Look, a ball!", "¡Mira, una pelota!") }),
+  ] },
+  { ch: 7, name: tr("The street", "La calle"), find: 6, bg: R(0, 0, 640, 480, "#c4e9fb", 0, 0) + R(0, 290, 640, 40, "#d5d2dd", 0, 0) + R(0, 330, 640, 150, "#8d889c", 0, 0) + L("M20 405 H90 M150 405 H220 M280 405 H350 M410 405 H480 M540 405 H610", "#fff", 7), nodes: [
+    N(shop("#ffb3c7", "#e23b4d", cake("#b98a5a").replace(/^/, '<g transform="translate(0 11) scale(.42)">') + "</g>"), 95, 310, 1.35, { to: shop("#ffb3c7", "#58b368", cake("#b98a5a").replace(/^/, '<g transform="translate(0 11) scale(.42)">') + "</g>"), say: tr("Red and white. Green and white!", "Rojo y blanco. ¡Verde y blanco!") }),
+    N(shop("#f6dc8c", "#4a86d8", at(0, 11, 0.7, apple("#e23b3b"))), 290, 310, 1.35, { to: shop("#f6dc8c", "#4a86d8", at(0, 10, 0.5, carrot())), say: tr("An apple. A carrot!", "Una manzana. ¡Una zanahoria!") }),
+    N(tree("", "#5fb85a"), 450, 312, 1.1, { to: tree("#ffab2e", "#5fb85a"), say: tr("Look, oranges!", "¡Mira, naranjas!") }), N(lights("r"), 560, 325, 1.3, { to: lights("g"), say: tr("Red light. Green light!", "Luz roja. ¡Luz verde!") }),
+    N(cloud(), 450, 55, 0.95), N(cloud(), 580, 95, 0.8, { gone: 1, say: tr("One cloud is gone!", "¡Falta una nube!") }),
+    N(car("#ff6f61"), 130, 400, 1.15, { to: car("#4a86d8"), say: tr("Red car. Blue car!", "Coche rojo. ¡Coche azul!") }), N(animal("dog", "#e8c79a"), 372, 345, 0.8, { gone: 1, say: tr("Where is the dog?", "¿Dónde está el perro?") }),
+    N(bus("#ffd23f", "#e23b4d"), 470, 468, 1.2, { to: bus("#7fd86a", "#e23b4d"), say: tr("Yellow bus. Green bus!", "Autobús amarillo. ¡Autobús verde!") }),
+    N(duck(), 250, 465, 1, { add: 1, say: tr("Look, a duck!", "¡Mira, un pato!") }),
+  ] },
+  { ch: 7, name: tr("The fun fair", "La feria"), find: 7, bg: sky("#ffd0dc", "#a7dd83", 330) + P("M0 400 Q300 370 640 410 V480 H0Z", "#8fcf6e", 0), nodes: [
+    N(wheelBig("#8a55c8"), 145, 345, 1.4, { to: wheelBig("#ff8c2e"), say: tr("Purple wheel. Orange wheel!", "Noria morada. ¡Noria naranja!") }), N(cloud(), 330, 50, 0.9, { gone: 1, say: tr("The cloud is gone!", "¡No está la nube!") }),
+    N(tent("#ff6f61", "#fff"), 380, 345, 1.35, { to: tent("#4a86d8", "#fff"), say: tr("Red tent. Blue tent!", "Carpa roja. ¡Carpa azul!") }),
+    N(stall("#58b368", at(-24, -44, 0.8, popcorn("#e23b4d")) + at(22, -44, 0.8, candyfloss("#ff8fc0"))), 565, 355, 1.2, { to: stall("#58b368", at(-24, -44, 0.8, popcorn("#e23b4d")) + at(22, -44, 0.8, candyfloss("#6bb8f5"))), say: tr("Pink sugar. Blue sugar!", "Azúcar rosa. ¡Azúcar azul!") }),
+    N(balloon("#ff5c6e"), 455, 95, 1.05), N(balloon("#ffd23f"), 510, 75, 1.05, { to: balloon("#7fd86a"), say: tr("Yellow balloon. Green balloon!", "Globo amarillo. ¡Globo verde!") }), N(balloon("#6bb8f5"), 565, 100, 1.05, { gone: 1, say: tr("One balloon is gone!", "¡Falta un globo!") }),
+    N(horseToy("#c9a27a"), 90, 445, 1.1, { to: horseToy("#b9a4e8"), say: tr("Brown horse. Purple horse!", "Caballo marrón. ¡Caballo morado!") }),
+    N(animal("bunny", "#e9e2f2"), 245, 445, 1.1, { to: animal("bunny", "#e9e2f2", { eyes: "wink", mouth: "tongue" }), say: tr("The rabbit is funny!", "¡Qué conejo tan gracioso!") }), N(icecream("#ff8fc0"), 292, 415, 1.05, { to: icecream("#b98a5a"), say: tr("Pink ice cream. Brown ice cream!", "Helado rosa. ¡Helado marrón!") }),
+    N(animal("bear", "#8a5a35"), 390, 450, 1.05), N(bow("#ffd23f"), 390, 398, 1.2, { add: 1, say: tr("The bear has a bow!", "¡El oso lleva un lazo!") }),
+    N(snail("#ff8c2e"), 530, 455, 1, { at: [530, 455, -1], say: tr("The snail looks the other way!", "¡El caracol mira al otro lado!") }),
+  ] },
 ];
 /* end of pictures */
 
 /* ---------- chapters: story, way to play and tune ----------
-   mode: "" two pictures side by side, "dark" with a light, "one" one picture at a time, "mirror" the copy is turned round.
+   mode: "" two pictures side by side, "dark" with a light, "one" one picture at a time, "mirror" the copy is turned round,
+   "snowy" the copy is under snow, "stage" one picture and a curtain: each time one thing is new, "odd" three pictures and one has a mistake.
+   "open" is for a chapter that everybody can start.
    A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
 const _ = null;
 const CHAPTERS = [
@@ -564,7 +710,39 @@ const CHAPTERS = [
         17, _, 14, 9, _, 14, 16, _, 12, 7, _, 12, 14, _, 11, 7, _, 11, 9, _, 5, 2, _, _],
       bass: [2, 0, 5, 7, 2, 0, 5, 9, 2, 0, 7, 2] },
   },
+  {
+    name: tr("Snow day", "Día de nieve"), mode: "snowy", open: true, story: tr("Brr! It snowed on Blot's picture! Wipe the snow away with your finger. Then find Blot's mistakes.", "¡Brrr! ¡Ha nevado en el cuadro de Borrón! Quita la nieve con el dedo. Luego busca los fallos."),
+    tune: { beat: 0.24, volume: 0.2, voice: "bell", bar: 8, minor: [6, 11],
+      notes: [
+        13, _, _, _, 9, _, 9, _, 13, _, 14, _, 13, _, _, _, 14, _, _, _, 14, _, 11, _, 11, _, 13, _, 11, _, _, _,
+        13, _, _, _, 9, _, 9, _, 13, _, 14, _, 13, _, _, _, 16, _, _, _, 16, _, 13, _, 9, _, _, _, _, _, _, _,
+        14, _, 11, 9, _, 13, _, _, 16, _, _, _, 13, _, _, _, 18, _, 14, 13, _, 16, _, _, 16, _, _, _, 11, _, _, _,
+        13, _, _, _, 9, _, 9, _, 13, _, 14, _, 13, _, _, _, 16, _, _, _, 16, _, 13, _, 9, _, _, _, _, _, _, _],
+      bass: [9, 6, 2, 4, 9, 6, 4, 9, 2, 9, 11, 4, 9, 6, 4, 9] },
+  },
+  {
+    name: tr("The curtain", "El telón"), mode: "stage", story: tr("Welcome to the show! Look at the picture. Close the curtain. Surprise! What is new?", "¡Bienvenidos al teatro! Mira el cuadro. Cierra el telón. ¡Sorpresa! ¿Qué ha cambiado?"),
+    tune: { beat: 0.17, volume: 0.22, voice: "pluck", bar: 8, minor: [0],
+      notes: [
+        10, _, 8, 7, _, 10, 7, _, 15, 12, _, 15, _, 19, _, _, 14, _, 12, 10, _, 14, 10, _, 10, 7, _, 10, _, 14, _, _,
+        10, _, 8, 7, _, 10, 7, _, 15, 12, _, 15, _, 19, _, _, 15, _, 14, 12, _, 15, 12, _, 10, _, 7, _, 10, _, _, _,
+        15, _, _, _, 15, 19, 20, _, 20, _, 19, _, 15, _, 17, _, 19, _, _, _, 19, 20, 20, _, 14, _, 12, _, 10, _, 10, _,
+        10, _, 8, 7, _, 10, 7, _, 15, 12, _, 15, _, 19, _, _, 14, _, 12, 10, _, 14, 10, _, 10, _, 7, _, 15, _, _, _],
+      bass: [3, 8, 10, 3, 3, 0, 8, 10, 0, 8, 3, 10, 3, 8, 10, 3] },
+  },
+  {
+    name: tr("Three painters", "Tres pintores"), mode: "odd", story: tr("Now Blot, Dot and Splat paint. Two pictures are the same. One has a mistake! Who did it?", "Ahora pintan Borrón, Gota y Chof. Dos cuadros son iguales. ¡Uno tiene un fallo! ¿De quién es?"),
+    tune: { beat: 0.2, volume: 0.21, voice: "harp", bar: 6, minor: [1, 6],
+      notes: [
+        11, _, 9, 8, _, 11, 13, _, _, 15, _, _, 16, _, 15, 13, _, 16, 11, _, _, 13, _, _,
+        11, _, 9, 8, _, 11, 13, _, _, 15, _, _, 18, _, 16, 15, _, 18, 16, _, _, _, _, _,
+        16, _, 15, _, 16, 20, 16, _, 18, _, 20, _, 18, _, 16, _, 18, 21, 15, _, 16, _, 18, _,
+        11, _, 9, 8, _, 11, 13, _, _, 15, _, _, 15, _, 13, 11, _, 15, 16, _, _, _, _, _],
+      bass: [4, 1, 9, 11, 4, 1, 11, 4, 9, 4, 6, 11, 4, 1, 11, 4] },
+  },
 ];
+/* The three painters: name and colour. */
+const PAINTERS = [[tr("Blot", "Borrón"), "#3f7fe8"], [tr("Dot", "Gota"), "#f0609c"], [tr("Splat", "Chof"), "#4cb866"]];
 
 /* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "find-differences-v1";
@@ -580,7 +758,8 @@ function clean(data) {
   s.musicOff = s.musicOff === true;
   return s;
 }
-const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
+/* Picture 1 of a chapter also opens picture 1 of the next, so a small child can see every chapter without the hard pictures. */
+const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1)) || (i % PER_CHAPTER === 0 && (CHAPTERS[LEVELS[i].ch].open || save.done.includes(levelId(i - PER_CHAPTER))));
 
 /* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
    The real save is still there, so if nothing is found, reload up to 4 times before starting new.
@@ -797,7 +976,7 @@ function home() {
 }
 
 function map() {
-  show("map", `<div class="panel"><div class="bar"><span class="back-room"></span><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
+  show("map", `<div class="panel wide"><div class="bar"><span class="back-room"></span><b>${tr(`⭐ ${save.done.length} of ${LEVELS.length}`, `⭐ ${save.done.length} de ${LEVELS.length}`)}</b></div>
     <h1>${tr("Pick a picture", "Elige un cuadro")}</h1>
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter"><h2>${ch + 1}. ${c.name}</h2>${LEVELS.map((l, i) => l.ch !== ch ? "" :
       `<button class="thumb" data-level="${i}" aria-label="${l.name}" ${isOpen(i) ? "" : "disabled"}>${isOpen(i) ? picture(l, [], 0, false) : "🔒"}<i>${save.done.includes(levelId(i)) ? "⭐" : ""}</i></button>`).join("")}</div>`).join("")}</div></div>`);
@@ -812,7 +991,7 @@ function begin(i) {
   if (i % PER_CHAPTER) return play(i);
   const c = CHAPTERS[chapterNow];
   show("story", `<div class="panel"><h1>${c.name}</h1>
-    <div class="row hello">${person(fern(), tr("Fern the hedgehog", "Púas, un erizo"))}${person(blot({ mouth: "o" }), tr("Blot the paint drop", "Borrón, una gota de pintura"))}</div><p>${c.story}</p><button id="go">${tr("▶ Go!", "▶ ¡Vamos!")}</button></div>`);
+    <div class="row hello">${person(fern(), tr("Fern the hedgehog", "Púas, un erizo"))}${c.mode === "odd" ? PAINTERS.map(([name, color]) => person(blot({ c: color }), name)).join("") : person(blot({ mouth: "o" }), tr("Blot the paint drop", "Borrón, una gota de pintura"))}</div><p>${c.story}</p><button id="go">${tr("▶ Go!", "▶ ¡Vamos!")}</button></div>`);
   on("go", () => play(i));
   say(c.story);
 }
@@ -867,6 +1046,8 @@ function play(i) {
   const level = LEVELS[i], mode = CHAPTERS[level.ch].mode;
   chapterNow = level.ch;
   const differences = shuffled(level.nodes.map((n, k) => (n.say ? k : -1)).filter((k) => k >= 0)).slice(0, level.find);
+  if (mode === "stage") return playStage(i, level, differences);
+  if (mode === "odd") return playOdd(i, level, differences);
   const names = mode === "one" ? [tr("Picture 1", "Cuadro 1"), tr("Picture 2", "Cuadro 2")] : [tr("Fern", "Púas"), mode === "mirror" ? tr("Blot's mirror", "El espejo de Borrón") : tr("Blot", "Borrón")];
   show("play", `<div class="play"><div class="bar"><span class="back-room"></span>
     <span class="task">${tr(`Find ${level.find} differences.`, `Busca ${level.find} diferencias.`)}</span><span class="found" id="found" role="status"></span><button class="small" id="help">${tr("✨ Help", "✨ Ayuda")}</button></div>
@@ -880,11 +1061,114 @@ function play(i) {
     frame.addEventListener("click", (e) => clicked(frame, e));
     if (mode === "dark") for (const type of ["pointerdown", "pointermove"]) frame.addEventListener(type, (e) => shine(frame, e));
     if (side === 1 && mode === "mirror") figure.classList.add("mirror");
+    if (side === 1 && mode === "snowy") letItSnow(frame);
   }
   if (mode === "one") { on("flip", flip); $("flip").focus({ preventScroll: true }); }
   count();
   nudge();
-  say(tr(`Find ${level.find} differences.${mode === "one" ? " Press the button to see the other picture." : ""}`, `Busca ${level.find} diferencias.${mode === "one" ? " Pulsa el botón para ver el otro cuadro." : ""}`));
+  const more = { one: tr(" Press the button to see the other picture.", " Pulsa el botón para ver el otro cuadro."), snowy: tr(" Wipe the snow away!", " ¡Quita la nieve!") }[mode] || "";
+  say(tr(`Find ${level.find} differences.${more}`, `Busca ${level.find} diferencias.${more}`));
+}
+
+/* ---------- snow: a canvas over Blot's picture, wiped away with a finger ---------- */
+const WIPE = 46;   // how much one touch clears, on the 640 x 480 picture
+function letItSnow(frame) {
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+  c.className = "snow"; c.width = 640; c.height = 480;
+  g.fillStyle = "#cfe0f3"; g.fillRect(0, 0, 640, 480);
+  for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? "#e4eefa" : "#fff"; g.beginPath(); g.arc(Math.random() * 640, Math.random() * 480, 3 + Math.random() * 12, 0, 7); g.fill(); }
+  frame.append(c);
+  Object.assign(game, { snow: g, rub: null });
+  const at = (e) => { const b = c.getBoundingClientRect(); return [(e.clientX - b.x) / b.width * 640, (e.clientY - b.y) / b.height * 480]; };
+  c.addEventListener("pointerdown", (e) => {
+    const [x, y] = at(e);
+    game.rub = { x, y, far: 0, covered: covered(x, y), down: true };
+    wipe(x, y);
+    try { c.setPointerCapture(e.pointerId); } catch (err) { /* the finger is already gone */ }
+  });
+  c.addEventListener("pointermove", (e) => {
+    const r = game?.rub;
+    if (!r || !r.down) return;
+    const [x, y] = at(e);
+    r.far += Math.hypot(x - r.x, y - r.y);
+    wipe(x, y, r.x, r.y);
+    r.x = x; r.y = y;
+  });
+  for (const type of ["pointerup", "pointercancel"]) c.addEventListener(type, () => { if (game?.rub) game.rub.down = false; });
+}
+function covered(x, y) { return game.snow.getImageData(Math.max(0, Math.min(639, x)), Math.max(0, Math.min(479, y)), 1, 1).data[3] > 100; }
+function wipe(x, y, x0 = x, y0 = y, size = WIPE) {
+  const g = game.snow;
+  g.globalCompositeOperation = "destination-out";
+  g.lineCap = "round"; g.lineWidth = size * 2; g.strokeStyle = "#000";
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x + 0.01, y); g.stroke();
+}
+/* Clears the snow around a difference: when it is found, or for the help. */
+function wipeAround(k) {
+  const r = app.querySelector(`[data-side="1"] [data-ring="${k}"] .ring`), n = (name) => Number(r.getAttribute(name));
+  wipe(n("cx"), n("cy"), n("cx"), n("cy"), Math.max(n("rx"), n("ry")) + 12);
+}
+
+/* ---------- theatre: the curtain closes, one thing changes, the curtain opens ---------- */
+function playStage(i, level, order) {
+  show("play", `<div class="play"><div class="bar"><span class="back-room"></span>
+    <span class="task" id="task"></span><span class="found" id="found" role="status"></span><button class="small" id="help">${tr("✨ Help", "✨ Ayuda")}</button></div>
+    <div class="pair stage"><figure><div class="frame" role="img" aria-label="${level.name}"><div id="scene"></div><div class="curtain l"></div><div class="curtain r"></div></div></figure></div>
+    <button id="flip"></button></div>`);
+  game = { i, level, mode: "stage", left: new Set(order), order, now: null, misses: 0, flipping: false };
+  on("help", help);
+  on("flip", () => pull());
+  app.querySelector(".frame").addEventListener("click", (e) => clicked(e.currentTarget, e));
+  drawStage(false);
+  count();
+  say(tr("Look well! Then close the curtain.", "¡Mira bien! Luego cierra el telón."));
+}
+/* Shows the picture with the changes found so far, and the new one too when "fresh" is true. */
+function drawStage(fresh) {
+  const g = game, done = g.order.filter((k) => !g.left.has(k)), list = fresh ? [...done, g.now] : done, frame = app.querySelector(".frame");
+  $("scene").innerHTML = picture(g.level, list, 1);
+  if (fresh) ring(frame, g.now);
+  $("task").textContent = g.now === null ? tr("Look well!", "¡Mira bien!") : tr("What is new?", "¿Qué ha cambiado?");
+  $("flip").textContent = g.now === null ? tr("🎭 Close the curtain", "🎭 Cerrar el telón") : tr("👀 See it before", "👀 Ver cómo era");
+}
+/* The curtain: with nothing to find it brings the next change; else it shows the old picture for a moment. */
+function pull() {
+  const g = game;
+  if (!g || g.flipping || !g.left.size) return;
+  const again = g.now !== null, frame = app.querySelector(".frame"), move = (shut) => { frame.classList.toggle("shut", shut); chime(shut ? [392, 330] : [330, 392], 0.06); };
+  g.flipping = true;
+  $("flip").disabled = $("help").disabled = true;
+  move(true);
+  const open = () => { drawStage(true); move(false); later(() => { g.flipping = false; $("flip").disabled = $("help").disabled = false; nudge(); }, 650); say(tr("What is new?", "¿Qué ha cambiado?")); };
+  if (!again) { g.now = g.order.find((k) => g.left.has(k)); return later(open, 1100); }
+  later(() => { drawStage(false); move(false); say(tr("It was like this.", "Antes era así.")); }, 800);
+  later(() => move(true), 4300);
+  later(open, 5200);
+}
+
+/* ---------- three painters: which picture has the mistake? ---------- */
+function playOdd(i, level, order) {
+  show("play", `<div class="play"><div class="bar"><span class="back-room"></span>
+    <span class="task">${tr("One has a mistake. Who?", "Uno tiene un fallo. ¿Quién?")}</span><span class="found" id="found" role="status"></span><button class="small" id="help">${tr("✨ Help", "✨ Ayuda")}</button></div>
+    <div class="pair odd" id="odd"></div></div>`);
+  game = { i, level, mode: "odd", left: new Set(order), order, now: null, misses: 0, flipping: false };
+  on("help", help);
+  nextOdd();
+}
+function nextOdd() {
+  const g = game, before = g.odd;
+  g.now = g.order.find((k) => g.left.has(k));
+  g.misses = 0;
+  do g.odd = Math.floor(Math.random() * 3); while (g.odd === before && Math.random() < 0.6);
+  $("odd").innerHTML = PAINTERS.map(([name, color], n) => `<figure data-side="${n}"><figcaption>${person(blot({ c: color }), name)}${name}</figcaption><div class="frame" role="img" aria-label="${g.level.name}, ${name}">${picture(g.level, n === g.odd ? [g.now] : [], 1)}</div></figure>`).join("");
+  app.querySelectorAll(".frame").forEach((frame, n) => {
+    if (n === g.odd) ring(frame, g.now);
+    frame.addEventListener("click", (e) => clicked(frame, e));
+  });
+  g.flipping = false;
+  count();
+  nudge();
+  say(tr("One picture has a mistake. Who did it?", "Un cuadro tiene un fallo. ¿De quién es?"));
 }
 function count() {
   const total = game.level.find, got = total - game.left.size;
@@ -908,7 +1192,7 @@ function ring(frame, k) {
 /* The difference at this place of the screen, or null. Near is enough; if two are near, the nearest one counts. */
 function differenceAt(frame, x, y) {
   let best = null, nearest = 1;
-  for (const k of game.left) for (const el of frame.querySelectorAll(`[data-now="${k}"], [data-other="${k}"]`)) {
+  for (const k of game.mode === "stage" ? [game.now] : game.left) for (const el of frame.querySelectorAll(`[data-now="${k}"], [data-other="${k}"]`)) {
     const b = el.getBoundingClientRect();
     const away = Math.max(Math.abs(x - b.x - b.width / 2) / Math.max(SMALLEST, b.width / 2 + CLOSE), Math.abs(y - b.y - b.height / 2) / Math.max(SMALLEST, b.height / 2 + CLOSE));
     if (away <= nearest) { nearest = away; best = k; }
@@ -917,7 +1201,10 @@ function differenceAt(frame, x, y) {
 }
 function clicked(frame, e) {
   if (!game || !game.left.size || game.flipping) return;
-  const k = differenceAt(frame, e.clientX, e.clientY);
+  /* In the snow, a touch that wiped something is not an answer. */
+  if (game.rub) { const { covered, far } = game.rub; game.rub = null; if (covered || far > 24) return; }
+  if (game.mode === "stage" && game.now === null) return say(tr("First close the curtain.", "Primero cierra el telón."));
+  const k = game.mode === "odd" ? (Number(frame.parentNode.dataset.side) === game.odd ? game.now : null) : differenceAt(frame, e.clientX, e.clientY);
   if (k === null) return miss(frame, e);
   game.left.delete(k);
   game.misses = 0;
@@ -927,6 +1214,18 @@ function clicked(frame, e) {
   nudge();
   chime([659, 880, 1175]);
   const line = game.level.nodes[k].say;
+  if (game.snow) { wipeAround(k); if (!game.left.size) app.querySelector(".snow").remove(); }
+  if (game.mode === "stage") {
+    game.now = null;
+    $("task").textContent = tr("Look well!", "¡Mira bien!");
+    $("flip").textContent = tr("🎭 Close the curtain", "🎭 Cerrar el telón");
+    if (!game.left.size) $("flip").disabled = true;
+  }
+  if (game.mode === "odd") {
+    game.flipping = true;
+    frame.classList.add("right");
+    if (game.left.size) later(nextOdd, 3400);
+  }
   if (game.left.size) return say(`${YES[game.left.size % YES.length]} ${line}`);
   /* All found: save now, turn on the light, and show the finished picture after a moment. */
   const i = game.i;
@@ -947,14 +1246,16 @@ function miss(frame, e) {
   frame.append(mark);
   setTimeout(() => mark.remove(), 900);
   chime([330], 0.06);
-  if (++game.misses % 3 === 0) { say(tr("Not here. Look again!", "Aquí no. ¡Mira otra vez!")); $("help").classList.add("glow"); }
+  if (++game.misses % 3 === 0) { say(game.mode === "odd" ? tr("Not this one. Look again!", "Este no. ¡Mira otra vez!") : tr("Not here. Look again!", "Aquí no. ¡Mira otra vez!")); $("help").classList.add("glow"); }
 }
 function help() {
-  if (!game || !game.left.size) return;
-  const k = [...game.left][0];
+  if (!game || !game.left.size || game.flipping) return;
+  if (game.mode === "stage" && game.now === null) return pull();
+  const k = game.now ?? [...game.left][0];
   nudge();
+  if (game.snow) wipeAround(k);
   for (const frame of app.querySelectorAll(".frame")) {
-    const el = frame.querySelector(`[data-ring="${k}"] .ring`), h = frame.querySelector(".hint");
+    const el = app.querySelector(`[data-ring="${k}"] .ring`), h = frame.querySelector(".hint");
     h.setAttribute("cx", Number(el.getAttribute("cx")) + (k % 2 ? 22 : -22));   // near it, not exactly on it
     h.setAttribute("cy", Number(el.getAttribute("cy")) + 14);
     h.classList.remove("on");
@@ -987,9 +1288,9 @@ function flip() {
   later(() => { pair.classList.remove("blinking"); now.flipping = false; }, 380);
 }
 document.addEventListener("keydown", (e) => {
-  if (e.key !== " " || !game || game.mode !== "one" || e.target.closest?.("button")) return;
+  if (e.key !== " " || !game || !["one", "stage"].includes(game.mode) || e.target.closest?.("button")) return;
   e.preventDefault();
-  if (!e.repeat) flip();
+  if (!e.repeat) (game.mode === "one" ? flip : pull)();
 });
 
 /* ---------- grown-ups ---------- */
