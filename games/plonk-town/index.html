@@ -395,6 +395,30 @@ for (const h of HEIGHTS) for (let w = 1; w <= LONGEST; w++) for (let d = 1; d <=
   SHAPES[id] = { name: `Block, ${w} by ${d}`, w, d, h, sized: true };
   SPANISH_NAMES[id] = `Bloque de ${w} por ${d}`;
 }
+/* Everything with road ends fits a grid of 3 x 3 squares, so that ways through different pieces meet again. These replace seven older pieces
+   that were a square or two too long or too short. The older ones stay for saved towns and missions, but they are not in the tray. */
+const bend = (w, wide = 3) => ({ w, d: w, arc: true, bare: () => true, empty: (x, y, z) => !ringSquare(w, wide)(x, z), ports: [[0, -1, 0, (wide - w) / 2, -w / 2], [1, 0, 0, w / 2, (w - wide) / 2]] });
+const overIt = { d: 15, empty: (x, y, z) => { const up = bridgeUp((z + 0.5) / 15); return y > Math.ceil(up) + (x === 1 ? 0 : 1) || (z > 5 && z < 9 && y < 4); } };
+const beside = (k) => ({ w: 6, d: 6, h: 1, bare: () => true, fork: true, ports: [[0, -1, 0, -1.5 * k, -3], [0, 1, 0, -1.5 * k, 3], [0, 1, 0, 1.5 * k, 3]] });
+/* Is a square on one of the ways of a fork? */
+const onFork = (s) => (x, y, z) => { const { w, d, ports: [a, ...outs] } = SHAPES[s], q = z + 0.5, t = q / d; return !outs.some((b) => Math.abs(x + 0.5 - w / 2 - a[3] - (b[3] - a[3]) * t * t * (3 - 2 * t)) < 1.9); };
+const MORE = {
+  bridge15: [{ ...SHAPES.bridge, ...overIt }], railbridge15: [{ ...SHAPES.railbridge, ...overIt }],
+  spiral6: [{ ...SHAPES.spiral, ...bend(6), ports: [[0, -1, 0, -1.5, -3], [1, 0, 4, 3, 1.5]], empty: (x, y, z) => { const up = 4 * arcAt(x + 0.5, z + 0.5, 6); return !ringSquare(6, 3)(x, z) || y > Math.ceil(up) || y < Math.floor(up) - 1; } }],
+  railcurve6: [{ ...SHAPES.railcurve, ...bend(6) }], tramcurve6: [{ ...SHAPES.tramcurve, ...bend(6) }], riverbend6: [{ ...SHAPES.riverbend, ...bend(6) }],
+  fastcurve10: [{ ...SHAPES.fastcurve, ...bend(10, 5) }],
+  exit7: [{ ...SHAPES.exit, w: 7, d: 9, empty: (x, y, z) => x > 4 && (z < 3 || z > 5), ports: [[0, -1, 0, -1, -4.5], [0, 1, 0, -1, 4.5], [1, 0, 0]] }],
+  /* Roads that split, and road works that close a road. */
+  fork: [{ name: "Two ways", w: 9, d: 6, h: 1, bare: () => true, fork: true, ports: [[0, -1, 0, 0, -3], [0, 1, 0, -3, 3], [0, 1, 0, 3, 3]] }, "Dos caminos"],
+  sideroad: [{ name: "Side road", ...beside(1) }, "Desvío"],
+  sideroad2: [{ name: "Side road", ...beside(-1) }, "Desvío"],
+  works: [{ name: "Road works", w: 3, d: 6, h: 5, noway: true, twin: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0]] }, "Obras"],
+  /* People who work. */
+  police: [{ name: "Police station", w: 7, d: 7, h: 9, bare: () => true, first: 5, seats: 2, empty: (x, y, z) => z > 3 && y > 2, solid: [[0, 0.1, 0, 6.9, 0.2, 6.9], [0, 1.8, -1.3, 6, 3.4, 3.8]] }, "Comisaría de policía"],
+  officer: [{ name: "Police Bip", w: 1, d: 1, h: 4, bare: () => true, first: 5, solid: [[0, 0.8, 0, 0.8, 1.6, 0.8]] }, "Bip policía"],
+  site: [{ name: "Building site", w: 7, d: 6, h: 16, bare: () => true, first: 1, empty: (x, y, z) => y > 5 && !(x < 2 && z < 2) && y < 13, solid: [[0, 0.1, 0, 6.9, 0.2, 5.9], [0.9, 1.4, -0.6, 4, 2.6, 3], [-2.5, 3.6, -2, 0.9, 7, 0.9]] }, "Obra con grúa"],
+};
+for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
 const plain = (s) => SHAPES[s] && KNOWN[`${SHAPES[s].w} ${SHAPES[s].d} ${SHAPES[s].h}`] === s;   // a block that can be longer or shorter
 const SHAPE_IDS = Object.keys(SHAPES);
 const COLOURS = [
@@ -429,6 +453,35 @@ function ports(b) {
   });
 }
 const portKey = (p) => `${p.x * 2},${p.z * 2},${p.y}${p.k}`;
+/* ---------- the road grid ---------- */
+/* How far a road end is from the grid of 3 x 3 squares, in x and in z: [0, 0] on the grid. */
+const mod3 = (n) => ((n % 3) + 3) % 3;
+const offGrid = (p) => (p.dx ? [mod3(p.x), mod3(p.z - 1.5)] : [mod3(p.x - 1.5), mod3(p.z)]);
+/* The grid that a new road piece takes here: that of the nearest road, so that an older town goes on with its own. */
+function gridNear(blocks, x, z) {
+  let near = 40, best = [0, 0];
+  for (const b of blocks) if (SHAPES[b.s].ports) for (const p of ports(b)) { const far = Math.hypot(p.x - x, p.z - z); if (far < near) { near = far; best = offGrid(p); } }
+  return best;
+}
+/* Small roads change into the crossing that joins all the ends that point at them. */
+const SMALL = ["road", "curve", "tee", "cross"], SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+const sidesOf = (s, r) => ports({ s, r, x: 0, y: 0, z: 0 }).map((p) => `${p.dx},${p.dz}`);
+function joinUp(blocks, added, id = () => 0) {
+  const ends = new Map();
+  for (const b of blocks) for (const p of ports(b)) if (!p.k) ends.set(`${portKey(p)} ${p.dx},${p.dz}`, b);
+  const changed = new Map();
+  for (const b of blocks) {
+    if (!SMALL.includes(b.s)) continue;
+    const own = sidesOf(b.s, b.r), want = SIDES.filter(([dx, dz]) => {
+      if (own.includes(`${dx},${dz}`)) return true;
+      const other = ends.get(`${portKey({ x: b.x + 1.5 + dx * 1.5, z: b.z + 1.5 + dz * 1.5, y: b.y, k: "" })} ${-dx},${-dz}`);
+      return other && (b === added || other === added);
+    }).map(String);
+    if (want.length === own.length) continue;
+    for (const s of SMALL) for (let r = 0; r < 4; r++) if (!changed.has(b)) { const has = sidesOf(s, r); if (has.length === want.length && has.every((k) => want.includes(k))) changed.set(b, { ...b, id: id(), s, r }); }
+  }
+  return changed;
+}
 
 /* Which block is in each square. The same list of blocks always gives the same grid, so it is kept. */
 const grids = new WeakMap();
@@ -475,7 +528,7 @@ function legSpots(s, r) {
   if (list) {
     const low = new Map();
     for (const c of cells(s, r)) if (c.low) { const k = `${c.x},${c.z}`; if (!low.has(k) || low.get(k) > c.y) low.set(k, c.y); }
-    for (let [x, z] of arc ? [[w - 4, 1], [w - 2, 3]] : d < 5 ? [[(w - 1) / 2, 1]] : [[Math.floor(w / 2), 1], [Math.floor(w / 2), d - 2]]) {
+    for (let [x, z] of arc ? (w > 8 ? [[3, 1], [w - 2, 6]] : [[w - 4, 1], [w - 2, 3]]) : d < 5 ? [[(w - 1) / 2, 1]] : [[Math.floor(w / 2), 1], [Math.floor(w / 2), d - 2]]) {
       let wide = w, deep = d;
       for (let i = 0; i < r; i++) { [x, z] = [deep - 1 - z, x]; [wide, deep] = [deep, wide]; }
       const y = low.get(`${x},${z}`);
@@ -1195,10 +1248,10 @@ const TINTS = COLOURS.map(([, c]) => new L.Color(c)), WHITE = new L.Color("#ffff
 const tintOf = (b) => (oneLook(b.s) ? WHITE : TINTS[b.c]);
 
 /* The island in the sky. It is drawn again when it grows. around: the small islands and the clouds, which then move away. */
-const land = new L.Group(), around = new L.Group(), lawnPicture = paint(256, 256, (g) => {
-  g.fillStyle = "#97d877"; g.fillRect(0, 0, 256, 256);
-  g.fillStyle = "#8fd26f"; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128);
-  g.fillStyle = "#84c764"; for (const x of [32, 96, 160, 224]) for (const y of [32, 96, 160, 224]) g.fillRect(x - 5, y - 5, 10, 10);
+const land = new L.Group(), around = new L.Group(), lawnPicture = paint(384, 384, (g) => {   // one square of the pattern is one road piece
+  g.fillStyle = "#97d877"; g.fillRect(0, 0, 384, 384);
+  g.fillStyle = "#8fd26f"; g.fillRect(0, 0, 192, 192); g.fillRect(192, 192, 192, 192);
+  g.fillStyle = "#84c764"; for (let x = 32; x < 384; x += 64) for (let y = 32; y < 384; y += 64) g.fillRect(x - 5, y - 5, 10, 10);
 });
 scene.add(land, around);
 function drawIsland() {
@@ -1207,8 +1260,8 @@ function drawIsland() {
   island.box(0, -0.5, 0, w + 1.6, 1, d + 1.6, "#8ed070", 0.3);
   island.box(0, -1.7, 0, w - 0.2, 1.6, d - 0.2, "#c98f5a", 0.4);
   for (const [x, z, a, b, h, c] of [[-8, -4, 17, 16, 4, "#b57a49"], [8, 3, 18, 15, 5, "#b57a49"], [0, 0, 24, 18, 6.5, "#a56b3e"], [-3, 2, 13, 10, 10, "#935d35"], [7, -3, 7, 7, 8.4, "#935d35"], [-2, 1, 6, 5, 13, "#80502d"]]) island.box(x * bx, -2 - h * 0.75, z * bz, a * bx, h * 1.5, b * bz, c, 0.6);
-  lawnPicture.repeat.set(w / 4, d / 4);
-  lawnPicture.offset.set(-edge / 4, -edge / 4);   // the squares stay where they were
+  lawnPicture.repeat.set(w / 6, d / 6);
+  lawnPicture.offset.set(-edge / 6, -edge / 6);   // the squares stay where they were
   const lawn = new L.Mesh(new L.PlaneGeometry(w, d).rotateX(-Math.PI / 2), lawnLook);
   lawn.position.y = 0.012;
   land.add(new L.Mesh(island.done(), LOOKS[0]), lawn);
@@ -1691,6 +1744,67 @@ function shelter(m, roof, picture) {
   m.box(2.1, 0.95, 0, 0.4, 0.12, 2.6, WOOD, 0.03).box(0.75, 1.6, 2.6, 0.1, 2.1, 0.1, "#6a6d85", 0.02).box(0.75, 2.45, 2.6, 0.12, 0.8, 0.8, roof, 0.05);
   return picture(m);
 }
+/* A road that splits: one soft line to each end. */
+function forked(m, s) {
+  const { d, ports: [a, ...outs] } = SHAPES[s];
+  const line = (b, from = 0, to = 1, n = 16) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = from + ((to - from) * i) / n, wide = b[3] - a[3], x = a[3] + wide * t * t * (3 - 2 * t), dx = wide * 6 * t * (1 - t), long = Math.hypot(dx, d);
+    return { t, y: 0.5, x, z: (t - 0.5) * d, sx: -d / long, sz: dx / long };
+  });
+  for (const b of outs) band(m, line(b), -1.485, 1.485, 0, KERB, 0);
+  for (const b of outs) band(m, line(b), -1.25, 1.25, 0.013, ROAD);
+  for (const b of outs) for (let i = 0; i < 6; i++) if (i < 1 || i > 2 || b[3] === a[3]) band(m, line(b, (i + 0.22) / 6, (i + 0.78) / 6, 3), -0.07, 0.07, 0.028, LINE);
+  return m;
+}
+const cone = (m, x, y, z) => m.box(x, y + 0.04, z, 0.34, 0.08, 0.34, "#ff7a2e", 0.02).add(new L.CylinderGeometry(0.05, 0.14, 0.46, 10), "#ff7a2e", [x, y + 0.3, z]).add(new L.CylinderGeometry(0.095, 0.115, 0.12, 10), "#ffffff", [x, y + 0.32, z]);
+/* A Bip that belongs to a thing. hat: "police" or "work". bare: without arms. */
+function bipFigure(m, x, y, z, turn, colour, hat, bare) {
+  const one = new Maker(), c = hat === "police" ? "#2b5c9e" : "#ffc93c";
+  one.add(new L.SphereGeometry(0.42, 16, 12).scale(1, 1.18, 0.96), colour, [0, 0.56, 0]).add(new L.CylinderGeometry(0.425, 0.4, 0.2, 16), hat === "police" ? c : "#ff8a3c", [0, 0.4, 0]);
+  for (const e of [-1, 1]) {
+    if (!bare) one.add(new L.SphereGeometry(0.1, 8, 6).scale(0.8, 1.9, 0.8), colour, [e * 0.46, 0.55, 0.04]);
+    one.add(new L.SphereGeometry(0.13, 8, 6).scale(1, 0.55, 1.4), "#c9c4d6", [e * 0.17, 0.07, 0.07]).add(new L.SphereGeometry(0.115, 10, 8), "#ffffff", [e * 0.16, 0.7, 0.31]).add(new L.SphereGeometry(0.06, 8, 6), "#22202e", [e * 0.155, 0.71, 0.4]);
+  }
+  one.add(new L.SphereGeometry(0.06, 8, 6).scale(1.5, 0.7, 0.5), "#8c2f45", [0, 0.53, 0.4]);
+  if (hat === "police") one.add(new L.CylinderGeometry(0.44, 0.34, 0.2, 16), c, [0, 1.02, 0]).add(new L.CylinderGeometry(0.34, 0.34, 0.08, 16).scale(1, 1, 1.35), "#22304a", [0, 0.91, 0.08]).add(new L.SphereGeometry(0.07, 8, 6), GOLD, [0, 1, 0.38]);
+  else one.add(new L.SphereGeometry(0.4, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), c, [0, 0.86, 0]).add(new L.CylinderGeometry(0.47, 0.47, 0.05, 16), c, [0, 0.87, 0.04]).box(0, 1.1, 0, 0.12, 0.34, 0.7, "#ffffff", 0.03);
+  return joinShapes(m, one.done().rotateY(turn).translate(x, y, z));
+}
+const worker = (m, x, y, z, turn) => bipFigure(m, x, y, z, turn, "#a4e38f", "work");
+/* Adds drawings that already have their colours. */
+function joinShapes(m, ...list) {
+  for (const { attributes: { position: p, normal: n, color: c } } of list) for (let i = 0; i < p.count; i++) { m.p.push(p.getX(i), p.getY(i), p.getZ(i)); m.n.push(n.getX(i), n.getY(i), n.getZ(i)); m.c.push(c.getX(i), c.getY(i), c.getZ(i)); m.u.push(0, 0); }
+  return m;
+}
+const BLUES = ["#4fb0ff", "#ff5f6d"].map((c) => new L.Color(c));
+/* The digger turns to the hole, digs, and turns away. The crane goes round with its load. The police Bip looks one way and then the other. */
+const DIG = (t) => { const u = (t * 0.22) % 1, go = Math.max(0, Math.min(1, (0.5 - Math.abs(u - 0.5)) * 5 - 0.6)); return { turn: 1.9 - go * 1.6, arm: go > 0.98 ? 0.18 + Math.sin(t * 3) * 0.2 : 0 }; };
+const CRANE = (t) => { const k = Math.sin(t * 0.35); return { turn: -0.55 + k * 0.5, down: 2.2 + Math.cos(t * 0.7) * 1.1 }; };
+const OFFICER = (t, n) => Math.round(((Math.sin(t * 0.7 + n) + 1) / 2)) * (Math.PI / 2);
+function curlyRoad(m, s) { roadway(m, s, (p) => p.y - 0.5, 18); const line = roadLine(s, 18).map((p) => ({ ...p, y: p.y + 0.3 })); for (const e of [-1.43, 1.43]) band(m, line, e - 0.05, e + 0.05, 0, "#ff9f6b", (p) => p.y - 0.18, "#ff9f6b"); return m; }
+/* A bridge over one road. pier: how far its stone feet reach, from 0 to 1. */
+function overRoad(m, s, pier) {
+  band(m, roadLine(s, 10, 0, pier + 0.002), -1.485, 1.485, 0, KERB, 0, STONE); band(m, roadLine(s, 10, 0.998 - pier, 1), -1.485, 1.485, 0, KERB, 0, STONE);
+  band(m, roadLine(s, 6, pier, 1 - pier), -1.485, 1.485, 0, KERB, 2.02, STONE);
+  band(m, roadLine(s, 28), -1.25, 1.25, 0.013, ROAD);
+  dashes(m, s, 0);
+  const line = roadLine(s, 24, 0.12, 0.88);
+  for (const e of [-1.38, 1.38]) {
+    band(m, line.map((p) => ({ ...p, y: p.y + 0.52 })), e - 0.07, e + 0.07, 0, "#ff8f6b", (p) => p.y - 0.12, "#ea6a5e");
+    for (let i = 0; i < line.length; i += 3) m.box(e, line[i].y + 0.2, line[i].z, 0.13, 0.5, 0.13, "#fff6e6", 0.02);
+  }
+  return m;
+}
+function overRails(m, s, pier) {
+  railway(m, s, 0, 0, pier + 0.002); railway(m, s, 0, 0.998 - pier, 1); railway(m, s, 2.02, pier, 1 - pier);
+  /* blue steel on both sides */
+  const line = roadLine(s, 12, 0.2, 0.8);
+  for (const e of [-1.36, 1.36]) {
+    band(m, line.map((p) => ({ ...p, y: p.y + 0.5 })), e - 0.08, e + 0.08, 0, "#6fb1f0", (p) => p.y - 0.14, "#3b86dd"); band(m, line, e - 0.1, e + 0.1, 0, "#6fb1f0", (p) => p.y - 0.3, "#3b86dd");
+    for (let i = 0; i < line.length; i += 2) m.box(e, line[i].y + 0.2, line[i].z, 0.12, 0.5, 0.12, "#3b86dd", 0.02);
+  }
+  return m;
+}
 /* Road pieces. Some have parts that move, such as the traffic lights. */
 /* How far the fire station is open (0 to 1), where the lift is, and the hands of the four clocks of the town hall. */
 const FIRE = (t) => { const u = ((t % 15) + 15) % 15; return Math.max(0, Math.min(1, u < 7 ? (u - 5) / 1.2 : (11 - u) / 1.2)); };
@@ -1700,20 +1814,9 @@ const POLES = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 Object.assign(THINGS, {
   tee: { body: (m) => crossing(m, [[0, -1], [1, 0], [0, 1]]), parts: [] },
   climb: { body: (m) => roadway(m, "climb", 0), parts: [] },
-  spiral: { body(m) { roadway(m, "spiral", (p) => p.y - 0.5, 18); const line = roadLine("spiral", 18).map((p) => ({ ...p, y: p.y + 0.3 })); for (const e of [-1.43, 1.43]) band(m, line, e - 0.05, e + 0.05, 0, "#ff9f6b", (p) => p.y - 0.18, "#ff9f6b"); return m; }, parts: [] },
+  spiral: { body: (m) => curlyRoad(m, "spiral"), parts: [] },
   bridge: {
-    body(m) {
-      band(m, roadLine("bridge", 10, 0, 0.352), -1.485, 1.485, 0, KERB, 0, STONE); band(m, roadLine("bridge", 10, 0.648, 1), -1.485, 1.485, 0, KERB, 0, STONE);
-      band(m, roadLine("bridge", 6, 0.35, 0.65), -1.485, 1.485, 0, KERB, 2.02, STONE);
-      band(m, roadLine("bridge", 28), -1.25, 1.25, 0.013, ROAD);
-      dashes(m, "bridge", 0);
-      const line = roadLine("bridge", 24, 0.12, 0.88);
-      for (const e of [-1.38, 1.38]) {
-        band(m, line.map((p) => ({ ...p, y: p.y + 0.52 })), e - 0.07, e + 0.07, 0, "#ff8f6b", (p) => p.y - 0.12, "#ea6a5e");
-        for (let i = 0; i < line.length; i += 3) m.box(e, line[i].y + 0.2, line[i].z, 0.13, 0.5, 0.13, "#fff6e6", 0.02);
-      }
-      return m;
-    }, parts: [],
+    body: (m) => overRoad(m, "bridge", 0.35), parts: [],
   },
   tunnel: {
     body(m) {
@@ -1771,16 +1874,7 @@ Object.assign(THINGS, {
   railcurve: { body: (m) => railway(m, "railcurve"), parts: [] },
   railclimb: { body: (m) => railway(m, "railclimb"), parts: [] },
   railbridge: {
-    body(m) {
-      railway(m, "railbridge", 0, 0, 0.352); railway(m, "railbridge", 0, 0.648, 1); railway(m, "railbridge", 2.02, 0.35, 0.65);
-      /* blue steel on both sides */
-      const line = roadLine("railbridge", 12, 0.2, 0.8);
-      for (const e of [-1.36, 1.36]) {
-        band(m, line.map((p) => ({ ...p, y: p.y + 0.5 })), e - 0.08, e + 0.08, 0, "#6fb1f0", (p) => p.y - 0.14, "#3b86dd"); band(m, line, e - 0.1, e + 0.1, 0, "#6fb1f0", (p) => p.y - 0.3, "#3b86dd");
-        for (let i = 0; i < line.length; i += 2) m.box(e, line[i].y + 0.2, line[i].z, 0.12, 0.5, 0.12, "#3b86dd", 0.02);
-      }
-      return m;
-    }, parts: [],
+    body: (m) => overRails(m, "railbridge", 0.35), parts: [],
   },
   railtunnel: { body: (m) => mound(railway(m, "railtunnel")), parts: [{ make: (m) => m.box(0, 2.36, 0, 0.5, 0.1, 0.9, "#ffe9a8", 0.03), look: "glow" }] },
   railcross: {
@@ -2243,6 +2337,81 @@ Object.assign(THINGS, {
   fast: { body: (m) => fastway(m, "fast", 0), parts: [] },
   fastcurve: { body: (m) => fastway(m, "fastcurve", 0), parts: [] },
   fastclimb: { body: (m) => fastway(m, "fastclimb", 0), parts: [] },
+  /* The same pieces on the road grid. */
+  bridge15: { body: (m) => overRoad(m, "bridge15", 0.4), parts: [] }, railbridge15: { body: (m) => overRails(m, "railbridge15", 0.4), parts: [] },
+  spiral6: { body: (m) => curlyRoad(m, "spiral6"), parts: [] }, railcurve6: { body: (m) => railway(m, "railcurve6"), parts: [] },
+  tramcurve6: { body: (m) => tramRails(roadway(m, "tramcurve6", 0), "tramcurve6"), parts: [] },
+  riverbend6: { body: (m) => riverbed(m, "riverbend6"), parts: [{ make: (m) => water(m, "riverbend6"), look: "water" }] },
+  fastcurve10: { body: (m) => fastway(m, "fastcurve10", 0), parts: [] },
+  exit7: { body(m) { m.box(2.4, 0.25, 0, 2.17, 0.5, 2.985, KERB, 0.04); fastway(m, "exit7", 0, [0.34, 0.66]); return stripe(m, 0.9, -1.25, 3.5, 1.25, 0.516, FAST); }, parts: [] },
+  fork: { body: (m) => forked(m, "fork"), parts: [] }, sideroad: { body: (m) => forked(m, "sideroad"), parts: [] }, sideroad2: { body: (m) => forked(m, "sideroad2"), parts: [] },
+  works: {
+    body(m) {
+      roadway(m, "works", 0);
+      m.add(new L.CylinderGeometry(0.85, 0.75, 0.02, 14), "#5a4334", [0.1, 0.53, 0.5]).add(new L.CylinderGeometry(0.6, 0.6, 0.03, 12), "#3c2c22", [0.1, 0.54, 0.5]);
+      m.add(new L.SphereGeometry(0.5, 10, 7).scale(1, 0.7, 1), "#8a6a4c", [1, 0.55, 1.25]);
+      for (const e of [-1, 1]) {   // a red and white fence at both ends
+        for (const x of [-1.1, 1.1]) m.box(x, 0.95, e * 2.55, 0.1, 0.95, 0.1, "#ffffff", 0.02).box(x, 0.52, e * 2.55, 0.16, 0.08, 0.5, "#6a6d85", 0.02);
+        for (let i = 0; i < 6; i++) m.box(-1.15 + i * 0.46, 1.2, e * 2.55, 0.47, 0.34, 0.08, i % 2 ? "#ffffff" : "#ea4f5c", 0.01);
+        for (const x of [-0.6, 0.6]) cone(m, x, 0.51, e * 1.95);
+      }
+      worker(m, -0.85, 0.5, 0.75, Math.PI / 2);
+      return worker(m, 0.95, 0.5, -0.3, -0.5);
+    },
+    parts: [
+      { make: (m) => wheelsOn(m, 0.42, [-0.42, 0.42], 0.24).box(0, 0.5, 0, 0.9, 0.2, 1.3, "#5b5e78", 0.03), move: () => at(-0.35, 0.5, -1.25) },
+      /* the digger turns, and its arm goes down into the hole */
+      { make: (m) => m.box(0, 0.95, -0.1, 0.84, 0.6, 1, "#ffb52e", 0.08).box(0.1, 1.42, -0.02, 0.6, 0.6, 0.6, "#bfe9f7", 0.05).box(0.1, 1.75, -0.02, 0.7, 0.1, 0.7, "#ffb52e", 0.03), move: (t) => at(-0.35, 0.5, -1.25, UP, DIG(t).turn) },
+      { make(m) { const g = (a, b, c, d) => { const x = new L.BoxGeometry(0.16, 0.16, Math.hypot(c - a, d - b)).rotateX(-Math.atan2(d - b, c - a)); m.add(x, "#ff9f1c", [-0.28, (b + d) / 2, (a + c) / 2]); }; g(0.3, 0, 1, 0.55); g(1, 0.55, 1.5, -0.1); return m.box(-0.28, -0.2, 1.5, 0.44, 0.34, 0.34, "#5b5e78", 0.05); },
+        move: (t) => { const k = DIG(t); at(-0.35, 1.45, -1.25, UP, k.turn); return local.multiply(M4.makeRotationX(k.arm)); } },
+      { make: (m) => m.box(0, 0, 0, 0.07, 0.75, 0.07, WOOD, 0.01).box(0, 0.36, 0.08, 0.14, 0.14, 0.36, "#6a6d85", 0.02), move: (t) => { at(-0.4, 1.2, 0.9); return local.multiply(M4.makeRotationZ(-0.35 - Math.abs(Math.sin(t * 4)) * 0.9)); } },
+      { many: 4, make: (m) => m.add(new L.SphereGeometry(0.11, 8, 6), "#ffa21f", [0, 0, 0]), look: "lit", move: (t, i) => { at(i % 2 ? 1.1 : -1.1, 1.52, i < 2 ? 2.55 : -2.55); return Math.sin(t * 5 + (i % 2) * Math.PI) > 0 ? local : local.scale(LS.setScalar(0.45)); } },
+    ],
+  },
+  police: {
+    body(m) {
+      m.box(0, 0.08, 0, 6.96, 0.16, 6.96, STONE, 0.03).box(0, 1.8, -1.3, 6, 3.3, 3.8, "#f4f7fd", 0.08).box(0, 0.5, -1.3, 6.06, 0.7, 3.86, "#3a86dc", 0.05).box(0, 1.15, 0.66, 1.4, 2, 0.1, "#2b5c9e", 0.03);
+      m.box(0, 2.95, 0.72, 3, 0.7, 0.14, "#2b5c9e", 0.05).add(new L.CylinderGeometry(0.28, 0.28, 0.1, 6).rotateX(Math.PI / 2), GOLD, [0, 2.95, 0.82]).box(0, 2.42, 1, 1.9, 0.12, 0.9, "#ffffff", 0.03);
+      for (const x of [-1.05, 1.05]) m.box(x, 2.95, 0.8, 0.7, 0.14, 0.06, "#ffffff", 0.01);
+      m.box(1.9, 0.18, 2.1, 2.1, 0.04, 2.4, "#565a73", 0.01);
+      return bipFigure(m, -1.7, 0.16, 1.6, 0.3, "#8fd8ff", "police");
+    },
+    parts: [
+      { make: (m) => m.box(0, 3.55, -1.3, 6.3, 0.3, 4.1, "#ffffff", 0.08).box(0, 3.8, -1.3, 2.4, 0.3, 2, "#ffffff", 0.06), tint: true },
+      { make: (m) => { for (const e of [-1, 1]) { m.box(e * 2, 1.75, 0.62, 1.1, 1, 0.06, "#ffffff", 0.02); for (const z of [-2.3, -0.6]) m.box(e * 3.02, 1.9, z, 0.06, 0.9, 1, "#ffffff", 0.02); } return m; }, look: "window" },
+      { many: 2, make: (m) => m.add(new L.SphereGeometry(0.24, 10, 8), "#ffffff", [0, 0, 0]), look: "lit", tint: (b, i) => BLUES[i], move: (t, i) => { at(i ? 0.45 : -0.45, 4.1, -1.3); return local.scale(LS.setScalar(Math.sin(t * 6 + i * Math.PI) > 0 ? 1.15 : 0.7)); } },
+      /* the car at the door: it shakes a little before it goes out, and comes back */
+      { make: (m) => { const [a, b] = VEHICLES.police.draw(); return joinShapes(m, a, b); }, move: (t) => at(1.9, 0.2, 2.1 + Math.max(0, Math.sin(t * 0.5) - 0.75) * 2.4) },
+      { make: (m) => m.add(new L.SphereGeometry(0.1, 8, 6).scale(0.8, 2.1, 0.8), "#8fd8ff", [0, 0.16, 0]), move: (t) => { at(-1.27, 0.75, 1.66); return local.multiply(M4.makeRotationZ(-0.5 - Math.max(0, Math.sin(t * 1.4)) * 1.7)); } },
+    ],
+    seat: (t, i) => [i ? 1.2 : -0.4, 0.16, 2.4, 0],
+  },
+  officer: {
+    body: (m) => m.add(new L.CylinderGeometry(0.46, 0.48, 0.3, 16), "#ffffff", [0, 0.15, 0]).add(new L.CylinderGeometry(0.47, 0.47, 0.1, 16), "#3a86dc", [0, 0.15, 0]),
+    parts: [
+      { make: (m) => bipFigure(m, 0, 0, 0, 0, "#8fd8ff", "police", true), move: (t, i, n) => at(0, 0.3, 0, UP, OFFICER(t, n)) },
+      { many: 2, make: (m) => m.add(new L.SphereGeometry(0.09, 8, 6).scale(0.85, 2.6, 0.85), "#ffffff", [0, 0.2, 0]), move: (t, i, n) => { at(0, 0.3, 0, UP, OFFICER(t, n)); return local.multiply(M4.makeTranslation(i ? 0.4 : -0.4, 0.62, 0.04)).multiply(M4.makeRotationZ((i ? -1 : 1) * (1.45 + (i ? 1 : 0) * Math.sin(t * 5) * 0.5))); } },
+    ],
+  },
+  site: {
+    body(m) {
+      m.box(0, 0.08, 0, 6.96, 0.16, 5.96, "#c9a479", 0.03).box(0.9, 0.3, -0.6, 4.2, 0.3, 3.2, "#cfd2dc", 0.03);
+      for (const x of [-1, 0.9, 2.8]) for (const z of [-2, 0.8]) m.box(x, 1.5, z, 0.28, 2.3, 0.28, "#cfd2dc", 0.03);
+      m.box(0.9, 2.75, -0.6, 4.2, 0.22, 3.2, "#cfd2dc", 0.03);
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 4 - y; x++) m.box(-0.6 + x * 0.62 + (y % 2) * 0.3, 0.6 + y * 0.32, 0.8, 0.58, 0.28, 0.3, y % 2 ? "#d9674f" : "#ea7a5e", 0.03);
+      for (const z of [-0.35, 0.35]) bar(m, -2.5 + z, 0.2, -2.5 + z, 7, -2, 0.12, "#ffc93c");
+      for (let i = 0; i < 6; i++) bar(m, -2.85, 0.4 + i * 1.1, -2.15, 1.5 + i * 1.1, -2, 0.09, "#ffc93c");
+      m.box(-2.5, 0.35, -2, 1.3, 0.4, 1.3, "#8b8fa3", 0.05).box(2.6, 0.45, 2.1, 1.2, 0.6, 0.8, "#ea7a5e", 0.04);
+      for (const [x, z] of [[-3, 2.6], [-1.2, 2.6], [0.6, 2.6]]) cone(m, x, 0.16, z);
+      worker(m, -1.2, 0.16, 1.7, 0.4); return worker(m, 1.9, 2.86, -0.4, 0.2);
+    },
+    parts: [
+      { make: (m) => m.box(1.6, 0, 0, 6.6, 0.24, 0.3, "#ffc93c", 0.03).box(1.6, 0.42, 0, 5.6, 0.1, 0.1, "#ffc93c", 0.01).box(-1.4, -0.1, 0, 0.9, 0.7, 0.7, "#8b8fa3", 0.04).box(0, 0.5, 0, 0.7, 0.9, 0.7, "#bfe9f7", 0.05), move: (t) => at(-2.5, 7.1, -2, UP, CRANE(t).turn) },
+      { make: (m) => m.box(0, 0.5, 0, 0.05, 1, 0.05, "#5b5e78", 0.005), move: (t) => { const k = CRANE(t); at(-2.5, 7.1, -2, UP, k.turn); return local.multiply(M4.makeTranslation(3.9, -k.down, 0)).scale(LS.set(1, k.down, 1)); } },
+      { make: (m) => m.box(0, -0.25, 0, 1, 0.4, 0.7, "#ffffff", 0.04).peg(-0.25, -0.05, 0).peg(0.25, -0.05, 0), tint: true, move: (t) => { const k = CRANE(t); at(-2.5, 7.1, -2, UP, k.turn); return local.multiply(M4.makeTranslation(3.9, -k.down, 0)); } },
+      { make: (m) => m.box(0, 0, 0, 0.07, 0.75, 0.07, WOOD, 0.01).box(0, 0.36, 0.08, 0.14, 0.14, 0.36, "#6a6d85", 0.02), move: (t) => { at(-0.75, 0.85, 1.75); return local.multiply(M4.makeRotationZ(-0.35 - Math.abs(Math.sin(t * 4)) * 0.9)); } },
+    ],
+  },
   exit: { body(m) { fastway(m, "exit", 0, [0.22, 0.78]); return stripe(m, 1.9, -1.25, 2.5, 1.25, 0.516, FAST); }, parts: [] },
   /* The colour chooses the picture on the sign. */
   sign: {
@@ -2561,6 +2730,13 @@ function change(blocks, loose) {
   pictureSoon();
   if (town.blocks.length >= 30 && !balloon.visible && !mission) { balloon.visible = true; Object.assign(balloon.userData, { x: -0.55, turn: view.turn }); if (!testing) say(tr("Look up! A balloon!", "¡Mira arriba! ¡Un globo!")); }
 }
+/* Where a new road ends at the side of another one, that one becomes a crossing. */
+function withJunctions(blocks, added) {
+  if (mission || !SHAPES[added.s].ports) return blocks;
+  const changed = joinUp(blocks, added, () => ++lastId);
+  for (const b of changed.values()) { landing.set(b.id, performance.now()); setTimeout(() => burst(middle(b), 10, ["#ffffff", "#ffd23f"], 3, 0.2), 120); }
+  return changed.size ? blocks.map((b) => changed.get(b) || b) : blocks;
+}
 function put() {
   if (carry && ghost) { putChosen(); return; }
   if (!ghost || !fits(gridOf(town.blocks), ghost.s, ghost.r, ghost.x, ghost.y, ghost.z)) return;
@@ -2569,9 +2745,10 @@ function put() {
   const most = mission && (mission.M.most || {})[ghost.s];
   if (most && leftOf(ghost.s) < 1) { say(tr("No more of these! Take one away first.", "¡No hay más! Primero quita una.")); return; }
   if (mission) clearHelp();
-  const b = { id: ++lastId, s: ghost.s, x: ghost.x, y: ghost.y, z: ghost.z, r: ghost.r, c: ghost.c, m: ghost.m };
+  let b = { id: ++lastId, s: ghost.s, x: ghost.x, y: ghost.y, z: ghost.z, r: ghost.r, c: ghost.c, m: ghost.m };
   landing.set(b.id, performance.now());
-  change([...town.blocks, b]);
+  change(withJunctions([...town.blocks, b], b));
+  b = town.blocks[town.blocks.length - 1];   // it can be a crossing now
   plonk(b.y);
   const at = middle(b), grass = pick(PARTY);
   at.y = b.y * HALF + 0.1;
@@ -2639,6 +2816,28 @@ const openEnds = (blocks) => {
 };
 const inside = (n, last) => Math.max(-edge, Math.min(last + edge, n));   // keeps a piece on the island
 /* Puts the see-through piece near a place in the town. from: the height to start looking. ground: only on the grass, if there is room. */
+/* The first road end of the piece that is being placed, as if it stood in the corner. Of many carried pieces: of the first road. */
+function firstEnd(s) {
+  if (s !== "chosen") return ports({ s, r: turnNow, x: 0, y: 0, z: 0 })[0];
+  const road = unpack({ s, r: turnNow, x: 0, y: 0, z: 0 }).find((b) => SHAPES[b.s].ports);
+  return road && ports(road)[0];
+}
+/* Ready-made things stand in line: one square from the street that they look at, and side by side with a neighbour that is almost next to them. */
+function tidy(grid, s, x, z, face) {
+  const [w, d] = size(s, turnNow), full = (a, b) => { const o = grid.get(key(a, 0, b)); return o && ready(o.s) ? o : null; };
+  const good = (a, b) => fits(grid, s, turnNow, a, 0, b);
+  if (face !== null) {
+    const [dx, dz] = DOOR[face], out = (n) => key(dx > 0 ? x + w + n : dx < 0 ? x - 1 - n : x + (w >> 1), 0, dz > 0 ? z + d + n : dz < 0 ? z - 1 - n : z + (d >> 1));
+    let n = -3;
+    while (n < 5 && !places.squares.has(out(n))) n++;
+    if (n < 5 && good(x + dx * (n - 1), z + dz * (n - 1))) { x += dx * (n - 1); z += dz * (n - 1); }
+  }
+  for (const n of [1, 2]) for (const [dx, dz] of face === null ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : DOOR[face][0] ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]]) {
+    const near = dx ? full(dx > 0 ? x + w + n : x - 1 - n, z + (d >> 1)) : full(x + (w >> 1), dz > 0 ? z + d + n : z - 1 - n);
+    if (near && good(x + dx * n, z + dz * n)) return [x + dx * n, z + dz * n];
+  }
+  return [x, z];
+}
 function aim(x, z, from, magnet = true, ground = false) {
   const s = held(), face = faceStreet(s, x, z);
   if (face !== null) turnNow = face;
@@ -2651,10 +2850,15 @@ function aim(x, z, from, magnet = true, ground = false) {
     }
     if (best) { setGhost(best); return; }
   }
-  const px = inside(Math.round(x - w / 2), WIDE - w), pz = inside(Math.round(z - d / 2), DEEP - d);
+  let px = inside(Math.round(x - w / 2), WIDE - w), pz = inside(Math.round(z - d / 2), DEEP - d);
+  const end = !mission && firstEnd(s), step = end ? 3 : 1;
+  if (end) {   // roads, tracks and rivers fit one grid
+    const [ox, oz] = offGrid(end), [gx, gz] = gridNear(others(), x, z), snap = (n, off) => n + ((off - n) % 3 + 4.5) % 3 - 1.5;
+    px = Math.round(snap(x - w / 2, gx - ox)); pz = Math.round(snap(z - d / 2, gz - oz));
+  } else if (!mission && !carry && ready(s)) [px, pz] = tidy(grid, s, px, pz, face);
   /* The nearest place where it can stand: not on a tree or on the slope of a ramp. */
-  for (let reach = 0; reach < (ground ? 30 : 12); reach++) for (let a = -reach; a <= reach; a++) for (let b = -reach; b <= reach; b++) {
-    if (Math.max(Math.abs(a), Math.abs(b)) !== reach || px + a < -edge || pz + b < -edge || px + a + w > WIDE + edge || pz + b + d > DEEP + edge) continue;
+  for (let reach = 0; reach < (ground ? 30 : 12); reach++) for (let a = -reach * step; a <= reach * step; a += step) for (let b = -reach * step; b <= reach * step; b += step) {
+    if (Math.max(Math.abs(a), Math.abs(b)) !== reach * step || px + a < -edge || pz + b < -edge || px + a + w > WIDE + edge || pz + b + d > DEEP + edge) continue;
     const y = restAt(grid, s, turnNow, px + a, pz + b, from);
     if (y !== null && !(ground && y) && stands(grid, s, turnNow, px + a, y, pz + b)) { setGhost({ s, x: px + a, y, z: pz + b, r: turnNow, c: carry ? carry.c : colour, m: carry ? carry.m : oneLook(s) ? 0 : material }); return; }
   }
@@ -3034,7 +3238,9 @@ function unpack(at) {
 function swapChosen(next, away) {
   const gone = new Set(away), near = new Set(), all = away.length && !away[0].p ? clips(town.blocks) : null;
   if (all) for (const b of away) for (const n of all.get(b).keys()) if (n !== "ground" && !gone.has(n)) near.add(n);
-  change([...town.blocks.filter((b) => !gone.has(b)), ...next], withLoose().loose.filter((l) => !away.some((b) => b.id === l.id)));
+  const now = [...town.blocks.filter((b) => !gone.has(b)), ...next];
+  if (next.length === 1) { const done = withJunctions(now, next[0]); next[0] = done[done.length - 1]; now.splice(0, now.length, ...done); }
+  change(now, withLoose().loose.filter((l) => !away.some((b) => b.id === l.id)));
   checkFall([...near, ...next]);
 }
 function putChosen() {
@@ -3311,10 +3517,13 @@ carLights.material = PART_LOOKS.light;
 const CAR_COLOURS = ["#ea4f5c", "#ffd23f", "#3b86dd", "#57bf66", "#f78dba", "#fbf6ea", "#8c69d6", "#ff9636", "#27b3a5"].map((c) => new L.Color(c));
 
 /* Finds which roads join, and which have something standing on them. */
+let officers = [];
+/* A soft two-note siren. */
+const siren = () => { for (let i = 0; i < 4; i++) sound(i % 2 ? 620 : 830, i % 2 ? 620 : 830, 0.26, 0.06, "triangle", i * 0.26); };
 function readRoads() {
   const grid = gridOf(town.blocks);
   roadEnds = new Map(); blocked = new Set();
-  roadList = town.blocks.filter((b) => SHAPES[b.s].ports);
+  roadList = town.blocks.filter((b) => SHAPES[b.s].ports); officers = town.blocks.filter((b) => b.s === "officer" && !b.y);
   for (const b of roadList) {
     for (const p of ports(b)) { const k = portKey(p); if (!roadEnds.has(k)) roadEnds.set(k, []); roadEnds.get(k).push({ b, p }); }
     for (const [x, y, z] of airOf(b.s, b.r)) { const o = grid.get(key(b.x + x, b.y + y, b.z + z)); if (o && o !== b) { blocked.add(b); break; } }
@@ -3416,15 +3625,28 @@ function tramWay(p) {
   const over = ports(next.b).find((q) => q.dx === p.dx && q.dz === p.dz && !q.k), then = over && joined(over);
   return !!then && !!SHAPES[then.b.s].tram;
 }
+function closedAhead(p) {
+  for (let n = 0; n < 8; n++) {
+    const next = joined(p);
+    if (!next) return (roadEnds.get(portKey(p)) || []).some((e) => SHAPES[e.b.s].noway);
+    const on = roadPorts(next.b).filter((q) => portKey(q) !== portKey(p));
+    if (on.length !== 1) return false;
+    p = on[0];
+  }
+  return false;
+}
 function drive(car, b, from) {
   const own = ports(b).find((p) => portKey(p) === portKey(from)), rails = car.kind === "tram", { net } = VEHICLES[car.kind];
-  const ways = roadPorts(b, net).filter((p) => portKey(p) !== portKey(from) && (rails ? tramWay(p) && (SHAPES[b.s].tram || (p.dx === -own.dx && p.dz === -own.dz)) : joined(p)));
+  const ways = roadPorts(b, net).filter((p) => portKey(p) !== portKey(from) && (rails ? tramWay(p) && (SHAPES[b.s].tram || (p.dx === -own.dx && p.dz === -own.dz)) : joined(p)) && !(p.dx === own.dx && p.dz === own.dz));   // a fork never sends a car back beside its own way
+  /* Where the road is closed further on, cars take another way. */
+  const free = ways.length > 1 ? ways.filter((p) => !closedAhead(p)) : ways;
+  if (free.length) ways.splice(0, ways.length, ...free);
   car.before = car.path; car.beforeB = car.b;
   car.b = b; car.from = own; car.bay = undefined; car.stopped = false; car.plan = null; car.back = false; car.at = 0; car.stay = 0;
   car.to = ways.length ? pick(ways) : own;
   if (b.s === "parking") { car.to = own; car.plan = park(car, b, own); if (car.plan) { car.path = car.plan.shift().path; return; } }
   /* The way out is on the right side only, so nobody crosses the wall in the middle. */
-  if (b.s === "exit" && ways.length > 1) { const side = ports(b)[2], right = own.dx * side.dz - own.dz * side.dx; if (own !== side && right > 0) car.to = ways.find((p) => p !== side && portKey(p) !== portKey(side)) || car.to; }
+  if (b.s.startsWith("exit") && ways.length > 1) { const side = ports(b)[2], right = own.dx * side.dz - own.dz * side.dx; if (own !== side && right > 0) car.to = ways.find((p) => p !== side && portKey(p) !== portKey(side)) || car.to; }
   if (net) { car.path = lane(b, own, car.to, 0.5, 0.5); return; }
   car.path = lane(b, own, car.to, car.o1 && !SHAPES[b.s].wide ? LANE : car.o1 || sideAt(car, b, own), car.o1 = sideAt(car, b, car.to));
 }
@@ -3437,14 +3659,14 @@ let nextKind = 0;
 function fillCars() {
   const open = roadList.filter((b) => !blocked.has(b) && !SHAPES[b.s].noway), free = open.filter((b) => roadPorts(b).length), wet = open.filter((b) => roadPorts(b, "w").length), ok = new Set([...free, ...wet]);
   for (const c of [...cars]) if (!ok.has(c.b)) dropCar(c);
-  const most = verySlow ? 16 : slow ? 26 : MOST_CARS, long = free.reduce((n, b) => n + Math.max(SHAPES[b.s].w, SHAPES[b.s].d) * (SHAPES[b.s].wide ? 1.6 : 1), 0), want = Math.min(most, Math.ceil(long / 8.5)), stops = free.filter((b) => b.s === "busstop").length;
+  const most = verySlow ? 16 : slow ? 26 : MOST_CARS, long = free.reduce((n, b) => n + Math.max(SHAPES[b.s].w, SHAPES[b.s].d) * (SHAPES[b.s].wide ? 1.6 : 1), 0), want = Math.min(most, Math.ceil(long / 8.5)), stops = free.filter((b) => b.s === "busstop").length, stations = Math.min(2, town.blocks.filter((b) => b.s === "police").length);
   const tracks = free.filter((b) => SHAPES[b.s].tram), trams = Math.min(4, tracks.length > 2 ? Math.ceil(tracks.length / 12) : 0), boats = Math.min(6, wet.length > 1 ? Math.ceil(wet.reduce((n, b) => n + SHAPES[b.s].d, 0) / 16) : 0), count = (kind) => cars.filter((c) => c.kind === kind).length;
   for (let tries = 0; cars.length < want + trams + boats && tries < 40; tries++) {
     const tram = count("tram") < trams, boat = !tram && count("boat") < boats, b = pick(tram ? tracks : boat ? wet : free);
     if (!b || (!tram && !boat && cars.length - count("tram") - count("boat") >= want)) break;
     const at = middle(b);
     if (b.s === "parking" || cars.some((c) => c.p.distanceTo(at) < 3.6)) continue;
-    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(tram ? "tram" : boat ? "boat" : buses < Math.min(4, stops) ? "bus" : KINDS[nextKind++ % KINDS.length]);
+    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(tram ? "tram" : boat ? "boat" : buses < Math.min(4, stops) ? "bus" : count("police") < stations * 2 ? "police" : KINDS[nextKind++ % KINDS.length]);
     drive(car, b, pick(roadPorts(b, VEHICLES[car.kind].net)));
     car.at = car.path.long * 0.5;
     poseCar(car);
@@ -3497,7 +3719,7 @@ function lightFor(b, axis) { const t = (rideTime + (b.id % 5) * 1.7) % 9; return
 /* Is a Bip crossing here, or waiting to cross? */
 const bipOn = (b) => bips.some((o) => o.ride && o.ride.id === b.id && o.ride.n > 0 && o.ride.n < 3);
 const bipWalks = (b) => bips.some((o) => o.ride && o.ride.id === b.id && o.ride.n === 2 && o.ride.t > 0);
-const CROSSINGS = new Set(["cross", "tee", "exit", "lights"]);
+const CROSSINGS = new Set(["cross", "tee", "exit", "exit7", "lights", "fork", "sideroad", "sideroad2"]);
 /* Must this car wait at the end of its piece? */
 function mustWait(c, next) {
   const { b, p } = next, me = b.s;
@@ -3507,6 +3729,7 @@ function mustWait(c, next) {
   if (me === "circle") return cars.some((o) => o !== c && o.b === b && o.from && portKey(o.from) !== portKey(p) && Math.hypot(o.p.x + WIDE / 2 - p.x + p.dx * 1.4, o.p.z + DEEP / 2 - p.z + p.dz * 1.4) < 2.6);
   if (me === "parking") return cars.some((o) => o !== c && o.b === b && o.plan && (o.back || o.plan.length === 1 && !o.stay));
   if (!CROSSINGS.has(me)) return false;
+  if ((me === "cross" || me === "tee") && lightFor(b, p.dx ? 1 : 0) === "stop" && officers.some((o) => Math.abs(o.x + 0.5 - b.x - 1.5) < 5 && Math.abs(o.z + 0.5 - b.z - 1.5) < 5)) return true;   // a police Bip directs the traffic here
   return cars.some((o) => o !== c && o.b === b && o.from && portKey(o.from) !== portKey(p) && !(o.from.dx === -p.dx && o.from.dz === -p.dz && o.to.dx === p.dx && o.to.dz === p.dz && me !== "cross"));
 }
 function moveCars(dt) {
@@ -3767,6 +3990,7 @@ const PLANS = {
   icecream: (thing, i) => { const spot = [-1 + i, 0.16, 1.6, Math.PI]; return [{ to: spot, jump: 1.4, long: 0.6 }, { to: spot, long: 2.5, hop: 3 }, { seat: (t) => [-1 + i, 0.16 + Math.abs(Math.sin(t * 5 + i)) * 0.6, 1.6, t * 4], long: 2.5, stay: true }]; },
   shop: () => goIn([0, 0.1, 2.6], [0, 0.1, 1], 1),
   school: () => goIn([0, 0.1, 2.4], [0, 0.1, 1], 0.85),
+  police: () => goIn([0, 0.1, 2.2], [0, 0.1, 0], 0.8),
   firestation: () => goIn([2.4, 0.1, 1.4], [2.4, 0.1, -1], 0.8),
   townhall: () => goIn([0, 0.75, 2], [0, 0.6, 0.8], 0.85),
   market: (thing, i) => { const spot = [-2.65 + i * 2.65, 0.1, 0.95, Math.PI]; return [{ to: spot, jump: 1.4, long: 0.6 }, { to: spot, long: 3.5, hop: 4 }, { seat: (t) => [spot[0], 0.1 + Math.abs(Math.sin(t * 4 + i)) * 0.4, 1.3, t * 3], long: 2.5, stay: true }]; },
@@ -4007,6 +4231,9 @@ function play(x, y, hit) {
   else if (b.s === "mountain") { burst(at(9), 40, ["#ffffff", "#e6f3ff"], 5, 0.4, 5); sound(170, 60, 0.7, 0.16, "triangle"); [0, 1, 2].forEach((i) => sound(620, 540, 0.3, 0.06 / (i + 1), "sine", i * 0.42)); }   // yodel, and the echo
   else if (b.s === "shop") { burst(at(3.6), 16, ["#ea4f5c", "#ff9636", "#a4e38f"], 4, 0.3); [0, 1].forEach((i) => sound(1250, 1250, 0.09, 0.07, "square", i * 0.16)); }
   else if (b.s === "school") { [0, 1, 2, 3].forEach((i) => sound(i % 2 ? 1180 : 940, i % 2 ? 1180 : 940, 0.35, 0.07, "sine", i * 0.2)); burst(at(4), 18, PARTY, 4, 0.26); giggle(); }
+  else if (b.s === "police") { siren(); burst(at(4), 18, ["#4fb0ff", "#ffffff", "#ff5f6d"], 4, 0.26); }
+  else if (b.s === "officer") { [0, 0.16, 0.3].forEach((d, i) => { sound(2300, 2100, i === 2 ? 0.32 : 0.1, 0.05, "square", d); sound(2380, 2200, i === 2 ? 0.32 : 0.1, 0.04, "sine", d); }); burst(at(1.6), 10, ["#4fb0ff", "#ffffff"], 3, 0.2); }
+  else if (b.s === "site") { [0, 1, 2, 3].forEach((i) => sound(300 - i * 20, 180, 0.08, 0.14, "square", i * 0.17)); burst(at(2.6), 16, ["#ffc93c", "#ea7a5e", "#ffffff"], 3.4, 0.24); }
   else if (b.s === "firestation") { for (let i = 0; i < 4; i++) sound(i % 2 ? 480 : 640, i % 2 ? 480 : 640, 0.32, 0.07, "triangle", i * 0.34); burst(at(3), 16, ["#ea4f5c", "#ffd23f", "#ffffff"], 4, 0.26); rush.delete(b.id); const u = clockOf(b) % 15; if (u < 5) extra.set(b.id, (extra.get(b.id) || 0) + 5 - u); }
   else if (b.s === "townhall") { [7, 5, 3, 0].forEach((k, i) => sound(noteAt(k * 2) / 1.5, noteAt(k * 2) / 1.5, 0.7, 0.12, "sine", i * 0.42)); burst(at(6), 18, PARTY, 4, 0.28); }
   else if (b.s === "skyscraper") { burst(at(17), 26, PARTY, 5, 0.34); [0, 2, 4, 6, 8, 10].forEach((k, i) => sound(noteAt(k + 6), noteAt(k + 6), 0.18, 0.08, "sine", i * 0.08)); }
@@ -4022,7 +4249,7 @@ function tap(x, y) {
   const hit = spot(x, y);
   if (mission && mission.won) { play(x, y, hit); return; }
   if (tool !== "take" && tool !== "pick" && play(x, y, hit)) return;
-  if (hit && hit.car) { hit.car.hop = 0.5; honk(); return; }
+  if (hit && hit.car) { hit.car.hop = 0.5; if (hit.car.kind === "police") siren(); else honk(); return; }
   if (tool === "take") { if (hit && hit.block) takeAway(hit.block); return; }
   if (tool === "pick" && !carry) { choosePieces(hit && hit.block ? [hit.block] : []); return; }
   if (!aimAt(x, y)) return;
@@ -4146,12 +4373,12 @@ on("take", () => { stopChoosing(); tool = "take"; setGhost(null); showPieces(); 
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
   blocks: [tr("Blocks", "Bloques"), "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]],
-  roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
-  tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop", "airport", "helipad", "rocket"]],
-  city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "playground", "school", "market", "firestation", "townhall", "skyscraper", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
+  roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "hill", "climb", "spiral6", "bridge15", "tunnel", "cross", "tee", "fork", "sideroad", "sideroad2", "lights", "circle", "zebra", "works", "parking", "busstop", "fast", "fastcurve10", "fastclimb", "exit7"]],
+  tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve6", "railclimb", "railbridge15", "railtunnel", "railcross", "station", "tram", "tramcurve6", "tramstop", "airport", "helipad", "rocket"]],
+  city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "playground", "school", "market", "firestation", "townhall", "skyscraper", "police", "officer", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
   fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
   mission: ["", "", []],   // the pieces of the mission that is open
-  nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend", "lake", "waterfall", "mountain"]],
+  nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend6", "lake", "waterfall", "mountain"]],
 };
 const noColours = () => page === "roads" || page === "tracks" || (page === "mission" && PAGES.mission[2].every((s) => SHAPES[s].ports || !SHAPES[s].name || s === "rocket"));
 const ownColour = {};   // each ready-made thing keeps the colour he chose for it
@@ -4887,7 +5114,7 @@ function spotByStreet(s, n, home) {
   }
   return best;
 }
-const FRONT = new Set(["house", "flats", "shop", "school", "market", "firestation", "townhall", "skyscraper", "icecream"]);   // these have a door or a window for the street
+const FRONT = new Set(["house", "flats", "shop", "school", "market", "firestation", "townhall", "skyscraper", "icecream", "police", "site"]);   // these have a door or a window for the street
 let turnedByHand = false;
 /* The turn that brings the front of a piece to the nearest street, or null. */
 function faceStreet(s, x, z) {
