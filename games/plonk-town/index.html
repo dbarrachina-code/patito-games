@@ -264,6 +264,15 @@ const SHAPES = {
   fence: { name: "Fence", w: 4, d: 1, h: 2, bare: () => true },
   trampoline: { name: "Trampoline", w: 4, d: 4, h: 2, bare: () => true, first: 5, seats: 3, solid: [[0, 0.45, 0, 3.8, 0.9, 3.8]] },
   football: { name: "Football", w: 9, d: 6, h: 4, bare: () => true, first: 2, seats: 4, empty: (x, y) => y > 0 && x > 0 && x < 8, solid: [[0, 0.06, 0, 8.9, 0.12, 5.9], [-4.2, 0.8, 0, 0.3, 1.4, 2.6], [4.2, 0.8, 0, 0.3, 1.4, 2.6]] },
+  /* In the air. */
+  airport: { name: "Airport", w: 20, d: 9, h: 12, bare: () => true, first: 5, seats: 4, empty: (x, y, z) => y > 0 && (z > 2 || (y > 5 && x > 2)), solid: [[0, 0.1, 0, 19.9, 0.2, 8.9], [1.5, 1.3, -3.1, 9, 2.4, 2.4], [-8.4, 2.6, -3.1, 1.6, 5.2, 1.6]] },
+  helipad: { name: "Helicopter", w: 5, d: 5, h: 5, bare: () => true, first: 0, seats: 1, solid: [[0, 0.15, 0, 4.9, 0.3, 4.9], [0, 1, 0, 1.4, 1.4, 2.8]] },
+  rocket: { name: "Rocket", w: 5, d: 5, h: 15, bare: () => true, first: 0, empty: (x, y, z) => y > 0 && (z < 1 || z > 3 || x > 3), solid: [[0, 0.2, 0, 4.9, 0.4, 4.9], [0, 3, 0, 1.5, 5.4, 1.5], [-1.9, 2.8, 0, 0.6, 5, 0.6]] },
+  /* More fun. */
+  coaster: { name: "Roller coaster", w: 14, d: 9, h: 17, bare: () => true, first: 0, seats: 6, empty: (x, y, z) => y > 0 && (z === 0 || z === 8 || y > 12 - z), solid: [[0, 0.1, 0, 13.9, 0.2, 8.9], [0, 3, -3.2, 9, 5.8, 0.8], [0, 0.6, 3.3, 9, 1, 1.2]] },
+  ship: { name: "Swing ship", w: 9, d: 4, h: 12, bare: () => true, first: 6, seats: 4, solid: [[0, 0.15, 0, 8.4, 0.3, 3.8], [0, 1.6, 0, 4.6, 1.6, 1.8], [0, 5, 0, 0.8, 0.8, 3.2]] },
+  icecream: { name: "Ice cream", w: 4, d: 4, h: 9, bare: () => true, first: 7, seats: 3, empty: (x, y, z) => z > 2 && y > 0, solid: [[0, 1.1, -0.5, 3.2, 2.2, 2.4], [0, 3, -0.5, 1.3, 1.8, 1.3]] },
+  dino: { name: "Dinosaur", w: 8, d: 4, h: 11, bare: () => true, first: 3, seats: 2, empty: (x, y) => (x > 5 && y < 4) || (x < 5 && y > 6), solid: [[-0.4, 1.7, 0, 3.6, 2, 2], [2, 3.4, 0, 1, 3, 1]] },
 };
 const ready = (s) => !!(SHAPES[s] && SHAPES[s].solid);   // a ready-made thing, not a block, a road or the hand that takes away
 const isRide = (s) => !!SHAPES[s].seats && !SHAPES[s].ports;   // these count for MOST_RIDES
@@ -1347,6 +1356,64 @@ const THINGS = {
     ],
   },
 };
+/* A closed way through the air or on rails. Points: [x, y, z, speed]. Everything waits "rest" seconds at the first point. */
+function circuit(points, rest, startLook) {
+  const n = points.length, STEPS = 12, line = [], times = [rest], ease = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
+  for (let i = 0; i < n * STEPS; i++) {
+    const k = Math.floor(i / STEPS), u = (i % STEPS) / STEPS, [a, b, c, d] = [points[(k + n - 1) % n], points[k], points[(k + 1) % n], points[(k + 2) % n]];
+    line.push({ x: ease(a[0], b[0], c[0], d[0], u), y: ease(a[1], b[1], c[1], d[1], u), z: ease(a[2], b[2], c[2], d[2], u), v: b[3] + (c[3] - b[3]) * u });
+  }
+  line.push({ ...line[0] });
+  const all = line.length - 1;
+  let yaw = startLook, far = 0;
+  line.forEach((p, i) => {
+    const q = line[(i + 1) % all], o = line[(i + all - 1) % all], dx = q.x - o.x, dz = q.z - o.z, flat = Math.hypot(dx, dz);
+    if (i) { const s = Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y, p.z - line[i - 1].z); far += s; times.push(times[i - 1] + s / Math.max(0.3, (p.v + line[i - 1].v) / 2)); }
+    if (flat > 0.12) { const now = Math.atan2(dx, dz); yaw += Math.atan2(Math.sin(now - yaw), Math.cos(now - yaw)); }
+    Object.assign(p, { yaw, far, pitch: Math.atan2(q.y - o.y, Math.max(flat, 0.35)), sx: -Math.cos(yaw), sz: Math.sin(yaw) });
+  });
+  const total = times[all], length = far, out = {};
+  const find = (list, x) => { let a = 0, b = all; while (b - a > 1) { const c = (a + b) >> 1; if (list(c) <= x) a = c; else b = c; } return a; };
+  const mix = (i, u) => { const p = line[i], q = line[i + 1]; for (const k of ["x", "y", "z", "pitch", "far"]) out[k] = p[k] + (q[k] - p[k]) * u; out.yaw = p.yaw + Math.atan2(Math.sin(q.yaw - p.yaw), Math.cos(q.yaw - p.yaw)) * u; out.bank = Math.max(-0.5, Math.min(0.5, Math.atan2(Math.sin(q.yaw - p.yaw), Math.cos(q.yaw - p.yaw)) * 1.6)); return out; };
+  return {
+    line, total, rest, length,
+    waits: (t) => ((t % total) + total) % total < rest,
+    /* Where it is at a time. behind: the same way, some metres back. */
+    at(t, behind = 0) {
+      const now = ((t % total) + total) % total;
+      if (now < rest) mix(0, 0); else { const i = find((c) => times[c], now); mix(i, Math.min(1, (now - times[i]) / (times[i + 1] - times[i] || 1))); }
+      if (!behind) return out;
+      const x = (((out.far + behind) % length) + length) % length, i = find((c) => line[c].far, x);
+      return mix(i, Math.min(1, (x - line[i].far) / (line[i + 1].far - line[i].far || 1)));
+    },
+  };
+}
+const LEAN = new L.Quaternion();
+/* Puts "local" at a place of a circuit. lean: how much the nose goes up and down. */
+function fly(way, t, lean = 1, behind = 0) {
+  const p = way.at(t, behind);
+  at(p.x, p.y, p.z, UP, p.yaw);
+  LQ.multiply(LEAN.setFromAxisAngle(AX, -p.pitch * lean));
+  if (way !== COASTER) LQ.multiply(LEAN.setFromAxisAngle(AZ, -p.bank * Math.min(1, p.y / 2)));
+  return local.compose(LP, LQ, LS);
+}
+/* The plane waits at the building, takes off, goes round behind the airport and lands. */
+const FLIGHT = circuit([[1.5, 0.16, -0.7, 0.6], [-3, 0.16, -0.7, 2.4], [-7.2, 0.16, -0.6, 2], [-8.4, 0.16, 0.7, 1.6], [-7.4, 0.16, 2.4, 1.6], [-4, 0.16, 2.6, 4], [1, 0.16, 2.6, 7], [6, 0.9, 2.6, 8], [13, 4, 2.4, 8], [21, 7.5, -1, 8], [26, 10, -10, 8], [22, 11.5, -21, 8], [9, 12, -27, 8], [-8, 12, -27, 8], [-22, 11, -22, 8], [-28, 9, -11, 8], [-24, 5.6, -0.5, 7.5], [-15, 2.3, 2.6, 7], [-7, 0.2, 2.6, 6.5], [0, 0.16, 2.6, 4.5], [6, 0.16, 2.4, 2.4], [8.2, 0.16, 0.9, 1.6], [7, 0.16, -0.7, 1.6], [4, 0.16, -0.7, 1.6]], 9, -Math.PI / 2);
+const HOVER = circuit([[0, 0.34, 0, 0.5], [0, 2, 0, 1.4], [0, 5, 1, 2.6], [2, 7, 5, 4], [9, 8, 7, 5], [14, 8.5, 0, 5], [10, 8.5, -9, 5], [0, 8.5, -12, 5], [-10, 8.5, -8, 5], [-13, 8, 1, 5], [-8, 7.4, 7, 4], [-1.5, 6.4, 5, 2.6], [0, 4.6, 1, 1.8], [0, 2, 0, 1.1]], 9, 0);
+const COASTER = circuit([[-0.6, 0.75, 3.3, 0.8], [3, 0.75, 3.3, 2.2], [5.4, 0.9, 2.5, 2.4], [6.2, 1.3, 0, 2], [5.4, 2.2, -2.5, 1.8], [2.8, 4, -3.4, 1.7], [0, 5.9, -3.4, 1.7], [-2.6, 7.2, -3.4, 1.8], [-5, 7, -2.6, 2.8], [-5.8, 5.4, -0.6, 5], [-5, 3.2, 1.0, 7.5], [-2.8, 1.8, 1.6, 8.5], [-0.4, 2.6, 1.5, 7], [1.8, 3.6, 1.0, 5.5], [3.5, 3.4, -0.3, 5.5], [2.4, 2.4, -1.6, 7], [0, 1.6, -1.7, 7.5], [-2.4, 2.1, -1.6, 6], [-4.6, 1.3, -1.2, 6], [-6.1, 0.9, 0.6, 5], [-5.6, 0.75, 2.6, 3.4], [-3.4, 0.75, 3.3, 2]], 7, Math.PI / 2);
+/* A rocket: waits, shakes with smoke, goes up, and comes back slowly with a parachute. */
+const ROCKET = { rest: 16, count: 3, up: 6, away: 5, down: 13 }, ROCKET_ALL = 43;
+function rocketAt(t) {
+  let u = ((t % ROCKET_ALL) + ROCKET_ALL) % ROCKET_ALL;
+  if (u < ROCKET.rest) return { y: 0, fire: 0, smoke: 0, chute: 0, shake: 0 };
+  if ((u -= ROCKET.rest) < ROCKET.count) return { y: 0, fire: Math.max(0, u - 2) * 0.8, smoke: Math.min(1, u), chute: 0, shake: 0.04 };
+  if ((u -= ROCKET.count) < ROCKET.up) return { y: u * u * 1.7, fire: 1, smoke: Math.max(0, 1 - u / 2.6), chute: 0, shake: 0 };
+  if ((u -= ROCKET.up) < ROCKET.away) return { y: 200, fire: 0, smoke: 0, chute: 0, shake: 0 };
+  u = Math.min(1, (u - ROCKET.away) / (ROCKET.down - 0.8));
+  return { y: 42 * (1 - u) ** 1.25, fire: 0, smoke: 0, chute: u < 1 ? Math.min(1, u * 9) : 0, shake: u < 1 ? 0.001 : 0 };
+}
+const fromPad = (t) => { const r = rocketAt(t); return at(r.shake > 0.01 ? Math.sin(t * 60) * 0.04 : r.shake ? Math.sin(t) * 0.3 * Math.min(1, r.y / 4) : 0, r.y, 0); };
+const tilted = (t) => Math.sin(t * 1.5) * 0.85, NOD = (t, n) => Math.sin(t * 0.9 + n) * 0.1 + Math.max(0, Math.sin(t * 0.33 + n) - 0.8) * -1.6;
 /* A river between two green banks. */
 function riverbed(m, s) {
   const line = roadLine(s), flat = (y) => line.map((p) => ({ ...p, y }));
@@ -1693,6 +1760,134 @@ Object.assign(THINGS, {
       { make: (m) => m.add(new L.SphereGeometry(0.22, 12, 9), "#ffffff").box(0, 0.19, 0, 0.14, 0.08, 0.14, "#33304a", 0.02).box(0.19, 0, 0, 0.08, 0.14, 0.14, "#33304a", 0.02).box(-0.19, 0, 0, 0.08, 0.14, 0.14, "#33304a", 0.02).box(0, 0, 0.19, 0.14, 0.14, 0.08, "#33304a", 0.02).box(0, 0, -0.19, 0.14, 0.14, 0.08, "#33304a", 0.02), move: (t) => { const [x, y, z] = ballAt(t); at(x, y, z, UP, t); return local.multiply(M4.makeRotationX(t * 7)); } },
     ],
     seat: (t, i) => { const [bx, , bz] = ballAt(t + 0.25), home = [[-2.6, -0.9], [2.6, 0.9], [-0.9, 1.4], [1, -1.4]][i], k = i < 2 ? 0.35 : 0.55, x = home[0] + (bx - home[0]) * k, z = home[1] + (bz - home[1]) * k; return [x, 0.12 + Math.abs(Math.sin(t * 7 + i)) * 0.2, z, Math.atan2(bx - x, bz - z)]; },
+  },
+  airport: {
+    body(m) {
+      m.box(0, 0.08, 0, 19.96, 0.16, 8.96, "#a9dd86", 0.02);
+      stripe(m, -9.6, 1.0, 9.6, 4.2, 0.17, FAST); stripe(m, -9.4, -1.7, 9.2, 0.3, 0.17, "#6d7086"); for (const x of [-9.4, 7.2]) stripe(m, x, 0.3, x + 2, 1, 0.172, "#6d7086");
+      for (let i = 0; i < 9; i++) stripe(m, -8 + i * 1.9, 2.5, -7 + i * 1.9, 2.7, 0.18, "#ffffff");
+      for (const e of [-1, 1]) { for (let i = 0; i < 4; i++) stripe(m, e * 9.1 - 0.35, 1.3 + i * 0.7, e * 9.1 + 0.35, 1.65 + i * 0.7, 0.18, "#ffffff"); stripe(m, -9.6, 2.6 + e * 1.52, 9.6, 2.6 + e * 1.6, 0.18, EDGE); }
+      stripe(m, -8.6, -0.75, 8.4, -0.65, 0.18, EDGE);
+      /* the building, with a picture of a plane */
+      m.box(1.5, 1.1, -3.1, 9, 2, 2.3, CREAM, 0.08).box(1.5, 2.25, -3.05, 9.3, 0.3, 2.7, "#ffffff", 0.1).box(1.5, 2.9, -2.4, 3, 1, 0.24, "#ffffff", 0.08);
+      m.box(1.5, 2.9, -2.24, 1.7, 0.2, 0.1, "#3a86dc", 0.05).box(1.6, 2.9, -2.22, 0.3, 0.76, 0.1, "#3a86dc", 0.05).box(0.8, 3.0, -2.22, 0.2, 0.4, 0.1, "#3a86dc", 0.04);
+      /* the tower */
+      return m.box(-8.4, 2.1, -3.1, 1.3, 4.2, 1.3, "#ffffff", 0.08).box(-8.4, 4.35, -3.1, 2.1, 0.24, 2.1, STONE, 0.05).box(-8.4, 5.4, -3.1, 2.2, 0.24, 2.2, "#ffffff", 0.06).box(-8.4, 5.7, -3.1, 0.08, 0.6, 0.08, "#8b8fa3", 0.01);
+    },
+    parts: [
+      { make: (m) => { m.box(1.5, 0.35, -1.94, 9.04, 0.3, 0.06, "#ffffff", 0.02); return m.box(-8.4, 3.2, -3.1, 1.36, 0.5, 1.36, "#ffffff", 0.05); }, tint: true },
+      { make: (m) => { for (let i = 0; i < 5; i++) if (i !== 2) m.box(-2.1 + i * 1.8, 1.3, -1.93, 1.4, 0.9, 0.06, "#ffffff", 0.02); return m.box(1.5, 1.0, -1.93, 1.2, 1.6, 0.06, "#ffffff", 0.02).box(-8.4, 4.88, -3.1, 1.8, 0.8, 1.8, "#ffffff", 0.05); }, look: "window" },
+      /* radar */
+      { make: (m) => m.box(0, 0, 0, 1.3, 0.36, 0.12, "#ea4f5c", 0.04), move: (t) => at(-8.4, 6.05, -3.1, UP, t * 1.6) },
+      /* two planes */
+      { many: 2, make(m) {
+        m.box(0, 0.85, 0, 0.98, 0.9, 3.6, "#ffffff", 0.3).box(0, 0.9, -1.9, 0.56, 0.6, 1, "#ffffff", 0.2);
+        return m.box(0, 0.7, 0.2, 5, 0.14, 1.15, "#ffffff", 0.06).box(0, 1.05, -2.1, 1.9, 0.1, 0.6, "#ffffff", 0.04).box(0, 1.55, -2.1, 0.14, 1, 0.7, "#ffffff", 0.05);
+      }, tint: (b, i) => (i ? CABINS[1] : TINTS[b ? b.c : 5]), move: (t, i) => fly(FLIGHT, t + i * 23) },
+      { many: 2, make(m) {
+        m.box(0, 1.12, 1.2, 0.8, 0.36, 0.7, PANE, 0.1).box(0, 1.29, -0.35, 0.66, 0.06, 1.9, "#4a4d68", 0.02);
+        for (const e of [-1, 1]) { m.box(e * 1.3, 0.55, 0.75, 0.42, 0.42, 0.9, "#ffffff", 0.14).box(e * 1.3, 0.55, 1.22, 0.2, 0.2, 0.1, "#ff9636", 0.04).box(e * 0.45, 0.2, -0.3, 0.16, 0.38, 0.38, "#33354a", 0.05); for (let k = 0; k < 4; k++) m.box(e * 0.49, 0.95, 0.5 - k * 0.5, 0.04, 0.26, 0.26, PANE, 0.02); }
+        return m.box(0, 0.2, 1.3, 0.16, 0.38, 0.38, "#33354a", 0.05);
+      }, move: (t, i) => fly(FLIGHT, t + i * 23) },
+    ],
+  },
+  helipad: {
+    body(m) {
+      m.box(0, 0.15, 0, 4.96, 0.3, 4.96, STONE, 0.05).add(new L.CylinderGeometry(2.1, 2.1, 0.04, 28), "#6d7086", [0, 0.31, 0]);
+      for (const e of [-1, 1]) stripe(m, e * 0.7 - 0.16, -0.95, e * 0.7 + 0.16, 0.95, 0.336, "#ffffff"); stripe(m, -0.7, -0.15, 0.7, 0.15, 0.336, "#ffffff");
+      for (const [x, z] of POLES) m.box(x * 2.2, 0.42, z * 2.2, 0.24, 0.24, 0.24, "#ffd23f", 0.06);
+      return m;
+    },
+    parts: [
+      { make: (m) => m.box(0, 0.95, 0, 1.2, 1.05, 1.7, "#ffffff", 0.32).box(0, 1.1, -1.5, 0.3, 0.3, 1.9, "#ffffff", 0.08).box(0, 1.4, -2.35, 0.12, 0.8, 0.4, "#ffffff", 0.04), tint: true, move: (t) => fly(HOVER, t, 0.3) },
+      { make: (m) => { m.box(0, 1.08, 0.62, 1.0, 0.62, 0.56, PANE, 0.16).box(0, 1.6, 0, 0.12, 0.3, 0.12, "#5b5e78", 0.02); for (const e of [-1, 1]) m.box(e * 0.5, 0.12, 0, 0.12, 0.1, 1.9, "#5b5e78", 0.03).box(e * 0.5, 0.3, 0.4, 0.08, 0.4, 0.08, "#5b5e78", 0.01).box(e * 0.5, 0.3, -0.4, 0.08, 0.4, 0.08, "#5b5e78", 0.01).box(e * 0.6, 1.1, -0.1, 0.06, 0.46, 0.6, PANE, 0.02); return m; }, move: (t) => fly(HOVER, t, 0.3) },
+      { make: (m) => m.box(0, 0, 0, 4.2, 0.05, 0.26, "#4a4d68", 0.02).box(0, 0, 0, 0.26, 0.05, 4.2, "#4a4d68", 0.02), move: (t) => { fly(HOVER, t, 0.3); return local.multiply(M4.makeRotationY(t * 14)).multiply(M4.makeTranslation(0, 1.76, 0)); } },
+    ],
+  },
+  rocket: {
+    body(m) {
+      m.box(0, 0.2, 0, 4.96, 0.4, 4.96, STONE, 0.06).add(new L.CylinderGeometry(1.5, 1.7, 0.2, 20), "#6d7086", [0, 0.48, 0]);
+      for (const [x, z] of POLES) m.box(x * 2.1, 0.52, z * 2.1, 0.4, 0.26, 0.4, "#ffd23f", 0.06);
+      for (const x of [-2.15, -1.65]) for (const z of [-0.28, 0.28]) m.box(x, 3, z, 0.1, 5.4, 0.1, "#ea4f5c", 0.01);
+      for (let i = 0; i < 7; i++) m.box(-1.9, 0.8 + i * 0.8, 0, 0.66, 0.08, 0.7, "#ea4f5c", 0.01);
+      return m;
+    },
+    parts: [
+      { make: (m) => { m.box(0, 5.15, 0, 0.7, 0.7, 0.7, "#ffffff", 0.2).box(0, 5.6, 0, 0.3, 0.5, 0.3, "#ffffff", 0.1).box(0, 1.6, 0, 1.34, 0.24, 1.34, "#ffffff", 0.05); for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) m.box(x * 0.85, 1.1, z * 0.85, x ? 0.7 : 0.16, 1.1, z ? 0.7 : 0.16, "#ffffff", 0.05); return m; }, tint: true, move: (t) => fromPad(t) },
+      { make(m) { m.add(new L.CylinderGeometry(0.66, 0.78, 3.7, 18), "#fff8ea", [0, 3, 0]).add(new L.CylinderGeometry(0.4, 0.6, 0.4, 14), "#5b5e78", [0, 0.95, 0]).add(new L.CylinderGeometry(0.42, 0.42, 0.1, 18).rotateX(Math.PI / 2), GOLD, [0, 3.7, 0.68]).add(new L.CylinderGeometry(0.33, 0.33, 0.12, 18).rotateX(Math.PI / 2), "#a9def2", [0, 3.7, 0.69]); m.add(new L.SphereGeometry(0.24, 12, 9), "#ffb36b", [0, 3.62, 0.62]); for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.07, 8, 6), "#ffffff", [e * 0.09, 3.7, 0.83]).add(new L.SphereGeometry(0.04, 6, 5), "#22202e", [e * 0.09, 3.7, 0.89]); return m; }, move: (t) => fromPad(t) },
+      { many: 3, make: (m) => m.add(new L.CylinderGeometry(0.4, 0.02, 1.7, 10), "#ffffff", [0, 0, 0]), look: "lit", tint: (b, i) => FLAMES[2 - i], move: (t, i) => { const r = rocketAt(t); at(0, r.y + 0.75 - (0.85 - i * 0.2) * r.fire, 0, UP, t * 5); return local.scale(LS.set(1 - i * 0.24, Math.max(0.001, r.fire * (1 - i * 0.22) * (0.9 + Math.sin(t * 40 + i) * 0.1)), 1 - i * 0.24)); } },
+      { many: 16, make: (m) => m.box(0, 0, 0, 0.9, 0.9, 0.9, "#ffffff", 0.25), look: "drop", move: (t, i) => { const r = rocketAt(t), u = (t * 0.8 + i * 0.23) % 1, a = i * 2.4; at(Math.cos(a) * (0.6 + u * 2.4), 0.6 + u * 0.7, Math.sin(a) * (0.6 + u * 2.4), UP, a); return local.scale(LS.setScalar(r.smoke * (0.3 + u) * (1 - u) * 2.4)); } },
+      /* its parachute */
+      { make(m) { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, b = a + Math.PI / 4, p = (q, r, y) => [Math.cos(q) * r, y, Math.sin(q) * r], c = i % 2 ? "#ffffff" : "#ff8b94"; m.face([p(a, 2, 7.6), p(b, 2, 7.6), p(b, 1.2, 8.5), p(a, 1.2, 8.5)], [0, 6, 0], c).face([p(a, 1.2, 8.5), p(b, 1.2, 8.5), [0, 8.8, 0]], [0, 6, 0], c).face([p(a, 2, 7.6), p(b, 2, 7.6), p(b, 1.2, 8.5), p(a, 1.2, 8.5)], [0, 30, 0], c); m.face([p(a, 0.05, 5.8), p(a, 0.1, 5.8), p(a, 2, 7.6)], [0, 9, 9], "#5b5e78").face([p(a, 0.05, 5.8), p(a, 0.1, 5.8), p(a, 2, 7.6)], [0, -9, -9], "#5b5e78"); } return m; }, move: (t) => { const r = rocketAt(t); fromPad(t); return local.scale(LS.set(r.chute, 1, r.chute)); } },
+    ],
+  },
+  coaster: {
+    body(m) {
+      m.box(0, 0.08, 0, 13.96, 0.16, 8.96, "#a9dd86", 0.02);
+      const { line } = COASTER, step = 4;
+      for (const e of [-1, 1]) band(m, line, e * 0.38 - 0.07, e * 0.38 + 0.07, 0, "#ffffff", (p) => p.y - 0.13, "#dcd3e6");
+      for (let i = 0; i < line.length - 1; i += step) {
+        const p = line[i];
+        band(m, [p, line[i + 1]], -0.5, 0.5, -0.05, "#8b8fa3", (q) => q.y - 0.14, "#8b8fa3");
+        /* A leg, where there is no other track below. */
+        if (i % 12 || p.y < 1.2 || line.some((q) => q.y < p.y - 1 && Math.hypot(q.x - p.x, q.z - p.z) < 1.05)) continue;
+        for (const e of [-1, 1]) m.box(p.x + p.sx * e * 0.38, (p.y - 0.1) / 2, p.z + p.sz * e * 0.38, 0.16, p.y - 0.1, 0.16, "#ffffff", 0.02);
+        if (p.y > 3) m.box(p.x, p.y * 0.5, p.z, Math.abs(p.sx) * 0.8 + 0.1, 0.1, Math.abs(p.sz) * 0.8 + 0.1, "#ffffff", 0.02);
+      }
+      m.box(-0.5, 0.4, 4.15, 5, 0.6, 0.6, WOOD, 0.04);   // where they get on
+      for (const x of [-2.8, 1.8]) m.box(x, 1.6, 4.25, 0.16, 2.6, 0.16, "#ffffff", 0.02);
+      return m;
+    },
+    parts: [
+      { make: (m) => { const { line } = COASTER; band(m, line, -0.12, 0.12, -0.08, "#ffffff", (p) => p.y - 0.3, "#ffffff"); return m.box(-0.5, 2.95, 3.9, 5.4, 0.18, 1.3, "#ffffff", 0.05); }, tint: true },
+      { many: 6, make: (m) => m.box(0, 0.3, 0, 0.86, 0.3, 0.78, "#ffffff", 0.1).box(0, 0.58, -0.32, 0.8, 0.46, 0.14, "#ffffff", 0.06).box(0, 0.5, 0.33, 0.8, 0.2, 0.12, "#ffffff", 0.05), tint: (b, i) => CABINS[i], move: (t, i) => fly(COASTER, t - i * 0.02, 1, (5 - i) * -0.92 + 0.0) },
+    ],
+    seat: (t, i) => { const p = COASTER.at(t, (5 - i) * -0.92); return [p.x, p.y + 0.36, p.z, p.yaw]; },
+  },
+  ship: {
+    body(m) {
+      m.box(0, 0.15, 0, 8.4, 0.3, 3.9, STONE, 0.06);
+      for (const z of [-1.6, 1.6]) for (const e of [-1, 1]) bar(m, e * 2.6, 0.3, 0, 5.2, z, 0.26, "#ffffff");
+      return m.add(new L.CylinderGeometry(0.28, 0.28, 3.6, 14).rotateX(Math.PI / 2), GOLD, [0, 5.2, 0]);
+    },
+    parts: [
+      { make(m) {   // the ship, measured from the axle
+        m.box(0, -3.75, 0, 3.6, 0.7, 1.5, "#ffffff", 0.16).box(1.95, -3.3, 0, 1, 0.7, 1.2, "#ffffff", 0.14).box(-1.95, -3.3, 0, 1, 0.7, 1.2, "#ffffff", 0.14);
+        return m.box(2.5, -2.85, 0, 0.36, 0.7, 0.5, "#ffffff", 0.1).box(-2.5, -2.85, 0, 0.36, 0.7, 0.5, "#ffffff", 0.1);
+      }, tint: true, move: (t) => at(0, 5.2, 0, AZ, tilted(t)) },
+      { make(m) {
+        for (const z of [-0.62, 0.62]) for (const e of [-1, 1]) bar(m, e * 1.7, -3.1, 0, 0, z, 0.12, "#cfd6e4");
+        m.box(0, -3.36, 0, 3.5, 0.1, 1.3, WOOD, 0.02).box(0, -3.5, 0.78, 3.4, 0.14, 0.08, "#ffd23f", 0.03).box(0, -3.5, -0.78, 3.4, 0.14, 0.08, "#ffd23f", 0.03);
+        return m.add(new L.SphereGeometry(0.3, 12, 9), "#ffd23f", [2.62, -2.4, 0]).add(new L.SphereGeometry(0.3, 12, 9), "#ffd23f", [-2.62, -2.4, 0]);
+      }, move: (t) => at(0, 5.2, 0, AZ, tilted(t)) },
+    ],
+    seat: (t, i) => { const a = tilted(t), x = -1.35 + i * 0.9, y = -3.32; return [x * Math.cos(a) - y * Math.sin(a), 5.2 + x * Math.sin(a) + y * Math.cos(a), 0, i < 2 ? Math.PI / 2 : -Math.PI / 2]; },
+  },
+  icecream: {
+    body(m) {
+      m.box(0, 0.08, 0, 3.96, 0.16, 3.96, STONE, 0.03).box(0, 0.65, -0.5, 3, 1.1, 2.2, CREAM, 0.08).box(0, 1.24, 0.72, 3.2, 0.12, 0.6, WOOD, 0.03);
+      for (const [x, z] of [[-1.4, -1.5], [1.4, -1.5], [-1.4, 0.5], [1.4, 0.5]]) m.box(x, 1.7, z, 0.14, 1.3, 0.14, "#ffffff", 0.02);
+      m.add(new L.SphereGeometry(0.42, 14, 10), "#c5a8ff", [0, 1.45, -0.4]); drawFace(1.45, m, -0.36);
+      ["#ff8bb0", "#fff8ea", "#a4e38f", "#8fd8ff"].forEach((c, i) => m.add(new L.CylinderGeometry(0.1, 0.03, 0.26, 8), "#e0a45c", [-1.15 + i * 0.3 + (i > 1 ? 1.4 : 0), 1.42, 0.72]).add(new L.SphereGeometry(0.13, 10, 8), c, [-1.15 + i * 0.3 + (i > 1 ? 1.4 : 0), 1.6, 0.72]));
+      return m.box(0, 2.42, -0.5, 3.2, 0.16, 2.5, "#ffffff", 0.05);
+    },
+    parts: [
+      { make: (m) => { for (let i = 0; i < 4; i++) m.box(-1.2 + i * 0.8, 2.3, 1, 0.4, 0.1, 0.8, "#ffffff", 0.03); return m.box(0, 0.6, 0.62, 3.02, 0.3, 0.06, "#ffffff", 0.02); }, tint: true },
+      { make: (m) => { for (let i = 0; i < 4; i++) m.box(-1.6 + 0.8 * i + 0.8, 2.3, 1, 0.4, 0.1, 0.8, "#ffffff", 0.03); return m; } },
+      { make: (m) => m.add(new L.CylinderGeometry(0.62, 0.1, 1.2, 14), "#e0a45c", [0, 0.6, 0]).add(new L.SphereGeometry(0.66, 14, 10), "#ff8bb0", [0, 1.35, 0]).add(new L.SphereGeometry(0.42, 12, 9), "#fff8ea", [0.05, 1.95, 0]).add(new L.SphereGeometry(0.14, 10, 8), "#ea4f5c", [0.05, 2.4, 0]).box(0.4, 1.5, 0.42, 0.08, 0.2, 0.08, "#ffd23f", 0.02).box(-0.35, 1.6, 0.46, 0.08, 0.2, 0.08, "#8fd8ff", 0.02).box(0.02, 1.25, 0.64, 0.08, 0.2, 0.08, "#a4e38f", 0.02), move: (t) => at(0, 2.45, -0.5, UP, t * 0.7) },
+    ],
+  },
+  dino: {
+    body: (m) => m.box(-0.5, 2.8, 0, 1.7, 0.12, 0.9, "#ffd23f", 0.05),
+    parts: [
+      { make: (m) => m.box(-0.4, 1.75, 0, 3.6, 1.5, 1.9, "#ffffff", 0.55).box(-0.5, 2.3, 0, 2.2, 0.9, 1.5, "#ffffff", 0.4), tint: true, move: (t) => { at(0, 0, 0); return local.scale(LS.set(1, 1 + Math.sin(t * 1.6) * 0.012, 1)); } },
+      { make(m) { for (const [x, z, k] of [[-1.5, 0.7, 0], [-1.5, -0.7, 1], [0.8, 0.7, 1], [0.8, -0.7, 0]]) m.box(x, 0.6, z, 0.7, 1.2, 0.62, "#ffffff", 0.18).box(x + 0.12, 0.14, z, 0.86, 0.26, 0.7, "#dfe6da", 0.1); return m; }, tint: true },
+      /* neck and head */
+      { make: (m) => m.box(0.25, 0.7, 0, 0.8, 1.9, 0.8, "#ffffff", 0.3).box(0.55, 1.9, 0, 0.7, 1.2, 0.7, "#ffffff", 0.28).box(1.05, 2.65, 0, 1.6, 0.85, 1, "#ffffff", 0.32), tint: true, move: (t, i, n) => at(1.2, 2, 0, AZ, NOD(t, n)) },
+      { make: (m) => { for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.2, 12, 9), "#ffffff", [1.05, 3.05, e * 0.38]).add(new L.SphereGeometry(0.1, 8, 6), "#22202e", [1.2, 3.08, e * 0.46]).box(1.84, 2.78, e * 0.2, 0.06, 0.1, 0.1, "#3f4258", 0.02); return m.box(1.5, 2.4, 0, 0.72, 0.08, 0.96, "#8c2f45", 0.03).box(0.4, 3.12, 0, 0.36, 0.36, 0.14, "#ff9636", 0.05).box(-0.12, 1.9, 0, 0.3, 0.42, 0.14, "#ff9636", 0.05); }, move: (t, i, n) => at(1.2, 2, 0, AZ, NOD(t, n)) },
+      { make: (m) => m.box(-0.6, 0, 0, 1.4, 0.85, 0.85, "#ffffff", 0.3).box(-1.45, -0.15, 0, 1.1, 0.5, 0.5, "#ffffff", 0.2), tint: true, move: (t, i, n) => at(-1.9, 1.65, 0, UP, Math.sin(t * 1.9 + n) * 0.32) },
+    ],
+    seat: (t, i) => [-0.15 - i * 0.8, 2.84 + Math.abs(Math.sin(t * 2.4 + i)) * 0.14, 0, Math.PI / 2],
   },
   fast: { body: (m) => fastway(m, "fast", 0), parts: [] },
   fastcurve: { body: (m) => fastway(m, "fastcurve", 0), parts: [] },
@@ -2458,6 +2653,17 @@ const VEHICLES = {
     ["#ff8b94", "#7fe0a0", "#8fd8ff", "#c5a8ff", "#ffd23f", "#ff8b94", "#8fd8ff"].forEach((c, i) => rest.add(new L.SphereGeometry(0.27, 10, 8), c, [((i % 2) - 0.5) * 0.44, 0.98 + (i % 3) * 0.07, 0.05 - i * 0.18]));
     return [body.done(), lampsOn(wheelsOn(rest, 0.5, [-0.95, -0.35, 0.92]), 0.36, 0.5, 1.34, -1.4).done()];
   } },
+  fire: { long: 3, base: 1.8, draw() {   // a fire engine, always red
+    const body = new Maker().box(0, 1.5, 0.95, 0.5, 0.14, 0.3, "#ffffff", 0.05), rest = new Maker().box(0, 0.75, 0.98, 1.1, 0.9, 0.96, "#ea4f5c", 0.12).box(0, 0.68, -0.52, 1.1, 0.76, 1.98, "#ea4f5c", 0.08).box(0, 0.42, 0, 1.12, 0.14, 2.96, "#fff8ea", 0.03).box(0, 0.98, 1.45, 0.88, 0.38, 0.06, PANE, 0.02);
+    for (const e of [-1, 1]) { rest.box(e * 0.56, 0.98, 1, 0.05, 0.34, 0.5, PANE, 0.02).box(e * 0.56, 0.74, -0.52, 0.04, 0.36, 0.7, "#cfd6e4", 0.02).box(e * 0.2, 1.28, -0.4, 0.07, 0.08, 2.3, "#cfd6e4", 0.02).box(e * 0.24, 1.3, 0.98, 0.26, 0.16, 0.2, "#3a86dc", 0.05); }
+    for (let i = 0; i < 6; i++) rest.box(0, 1.28, -1.35 + i * 0.38, 0.4, 0.06, 0.07, "#cfd6e4", 0.01);
+    return [body.done(), lampsOn(wheelsOn(rest, 0.52, [-0.95, 0.9], 0.3), 0.36, 0.56, 1.48, -1.53).done()];
+  } },
+  police: { long: 2.2, base: 1.3, draw() {
+    const body = new Maker().box(0, 1.24, -0.12, 0.2, 0.1, 0.24, "#ffffff", 0.03), rest = new Maker().box(0, 0.48, 0, 1.06, 0.46, 2.2, "#ffffff", 0.14).box(0, 0.5, 0, 1.09, 0.16, 2.0, "#3a86dc", 0.04).box(0, 0.92, -0.12, 0.92, 0.5, 1.14, "#ffffff", 0.14).box(0, 0.94, 0.45, 0.76, 0.32, 0.05, PANE, 0.02).box(0.26, 1.24, -0.12, 0.28, 0.16, 0.24, "#3a86dc", 0.05).box(-0.26, 1.24, -0.12, 0.28, 0.16, 0.24, "#ea4f5c", 0.05);
+    for (const e of [-1, 1]) rest.box(e * 0.47, 0.94, -0.12, 0.04, 0.3, 0.84, PANE, 0.02);
+    return [body.done(), lampsOn(wheelsOn(rest, 0.48, [-0.66, 0.66]), 0.36, 0.5, 1.08, -1.09).done()];
+  } },
   ice: { long: 2.4, base: 1.4, draw() {   // an ice cream van
     const body = new Maker().box(0, 0.52, 0, 1.1, 0.5, 2.4, "#ffffff", 0.12), rest = new Maker().box(0, 1.02, -0.2, 1.08, 0.6, 1.9, "#fff8ea", 0.12).box(0, 0.98, 0.78, 0.9, 0.36, 0.08, PANE, 0.02);
     for (const e of [-1, 1]) { rest.box(e * 0.55, 1.04, -0.3, 0.05, 0.36, 0.9, "#7a4a5e", 0.02); for (let i = 0; i < 4; i++) rest.box(e * 0.66, 1.28, -0.64 + i * 0.23, 0.26, 0.06, 0.22, i % 2 ? "#ffffff" : "#ff8bb0", 0.02); }
@@ -2614,7 +2820,7 @@ function newCar(kind) {
   const used = new Set(cars.map((o) => o.c));
   return { kind, p: new V(), q: new L.Quaternion(), way: new V(0, 0, 1), tail: null, speed: 0, wait: 0, hop: 0, outer: Math.random() < 0.6, c: CAR_COLOURS.find((c) => !used.has(c)) || pick(CAR_COLOURS), hold: 0 };
 }
-const KINDS = ["car", "car", "van", "car", "truck", "tow", "car", "ice"];
+const KINDS = ["car", "car", "van", "fire", "car", "truck", "tow", "police", "car", "ice"];
 let nextKind = 0;
 function fillCars() {
   const open = roadList.filter((b) => !blocked.has(b) && !SHAPES[b.s].noway), free = open.filter((b) => roadPorts(b).length), wet = open.filter((b) => roadPorts(b, "w").length), ok = new Set([...free, ...wet]);
@@ -2923,6 +3129,11 @@ function bipsArrive(quiet) {
 function bipsCheer(near) { for (const b of bips) { b.joy = 1.6 + Math.random(); if (near) b.flee = near; } if (bips.length) giggle(); }
 /* Where they can go: into the big wheel, down the slide, into a house. Each plan is a list of places, measured from the middle of the thing. */
 const goIn = (door, room, size, turn = Math.PI) => [{ to: [...door, turn], jump: 1.6, long: 0.6 }, { to: [...room, turn], long: 0.6, hop: 2, size }, { to: [...room, turn + Math.PI], long: dark ? 11 : 4 + Math.random() * 5, home: true, size }, { to: [...door, turn + Math.PI], long: 0.7, hop: 2, size }];
+/* Waits at the gate, gets on while it stands still, goes round once, and gets off when it is back. */
+const aboard = (thing, gate, way, seat) => {
+  const waits = () => way.waits(clockOf(thing)), near = () => waits() && ((clockOf(thing) % way.total) < way.rest - 1.4);
+  return [{ to: gate, jump: 1.8, long: 0.7 }, { to: gate, long: 0.1, hold: () => !near(), most: 90 }, { seat, jump: 1.2, long: 0.8 }, { seat, long: way.rest + 3, stay: true, until: waits }];
+};
 const PLANS = {
   slide: () => [{ to: [0, 0, -4.4, 0], jump: 2, long: 0.7 }, { to: [0, 3.2, -3.5, 0], long: 1.8, hop: 6 }, { to: [0, 3.28, -2, 0], long: 0.6, hop: 2 }, { slide: true, long: 1.9 }, { seat: (t) => [Math.sin(t) * 0.3, 0.1, 2.7, t * 2], long: 1.6 }],
   house: () => [{ to: [0, 0.1, 2.6, Math.PI], jump: 1.6, long: 0.6 }, { to: [0, 0.1, 1, Math.PI], long: 0.6, hop: 2, size: 0.8 }, { to: [0, 0.1, 0.6, 0], long: dark ? 12 : 4 + Math.random() * 5, home: true, size: 0.8 }, { to: [0, 0.1, 2.6, 0], long: 0.7, hop: 2, size: 0.8 }],
@@ -2936,6 +3147,11 @@ const PLANS = {
   busstop: (thing, i) => { const spot = [1.35, 0.6, -1.2 + i * 0.75, -Math.PI / 2]; return [{ to: spot, jump: 1.6, long: 0.7 }, { to: spot, long: 0.1, hold: () => !busAt(thing), most: 30 }, { board: true }]; },
   tramstop: (thing, i) => PLANS.busstop(thing, i),
   station: (thing, i) => { const spot = [0.4, 0.7, -2 + i * 0.85, -Math.PI / 2]; return [{ to: spot, jump: 2, long: 0.8 }, { to: spot, long: 0.1, hold: () => !busAt(thing), most: 45 }, { board: true }]; },
+  airport: (thing, i) => { const gate = [1.5 - 0.55 + i * 0.5, 0.17, -1.6, 0]; return aboard(thing, gate, FLIGHT, (t) => { const p = FLIGHT.at(t); return [p.x - Math.sin(p.yaw) * (i * 0.52 - 0.35), p.y + 1.3 - Math.sin(p.pitch) * (i * 0.52 - 0.35), p.z - Math.cos(p.yaw) * (i * 0.52 - 0.35), p.yaw]; }); },
+  helipad: (thing) => aboard(thing, [1.7, 0.33, 0.6, -Math.PI / 2], HOVER, (t) => { const p = HOVER.at(t); return [p.x + Math.sin(p.yaw) * 0.35, p.y + 0.62, p.z + Math.cos(p.yaw) * 0.35, p.yaw]; }),
+  coaster: (thing, i) => aboard(thing, [-2.6 + i * 0.85, 0.7, 4.15, Math.PI], COASTER, (t) => THINGS.coaster.seat(t, i)),
+  /* An ice cream at the window, and a happy dance. */
+  icecream: (thing, i) => { const spot = [-1 + i, 0.16, 1.6, Math.PI]; return [{ to: spot, jump: 1.4, long: 0.6 }, { to: spot, long: 2.5, hop: 3 }, { seat: (t) => [-1 + i, 0.16 + Math.abs(Math.sin(t * 5 + i)) * 0.6, 1.6, t * 4], long: 2.5, stay: true }]; },
   shop: () => goIn([0, 0.1, 2.6], [0, 0.1, 1], 1),
   tent: () => goIn([0, 0.1, 2.4], [0, 0.1, 0.8], 0.75),
   caravan: () => goIn([1.1, 0.1, 1], [0, 0.35, 1], 0.8, -Math.PI / 2),
@@ -2945,7 +3161,7 @@ const PLANS = {
     { seat: (t) => [0.1, 9.32 + Math.abs(Math.sin(t * 5)) * 0.6, 0.1, t * 3], long: 5, stay: true }, { to: [3.4, 2.4, 1.2, 1.2], long: 1, jump: 0.4 }, { to: [5.6, 0, 1.6, 1.2], long: 0.6, jump: 0.6 }],
   any: (thing, i) => { const seat = (t) => THINGS[thing.s].seat(t, i); return [{ seat, jump: 2.4, long: 0.8 }, { seat, long: 14 + Math.random() * 12, stay: true }]; },
 };
-const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85 };
+const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85, coaster: 0.74, ship: 0.85, airport: 0.62, helipad: 0.7, dino: 0.8 };
 function getOn(b, thing) {
   const used = new Set(bips.filter((o) => o !== b && o.ride && o.ride.id === thing.id).map((o) => o.ride.i));
   let i = 0;
@@ -2983,7 +3199,7 @@ function rideOn(b, dt) {
   b.home = !!step.home;
   if (step.home && thing.s === "house" && Math.floor(before * 5) !== Math.floor(u * 5)) burst(new V(1, 4.6, -0.7).applyMatrix4(base), 3, ["#ffffff", "#e9e4f2"], 0.7, 0.42, -2);   // smoke from the chimney
   if (step.slide && Math.floor(before * 8) !== Math.floor(u * 8)) burst(b.p, 2, SPLASH, 1.4, 0.16);
-  if (r.t >= 1) {
+  if (r.t >= 1 && !(step.until && !step.until())) {
     if (step.slide) { burst(b.p, 18, SPLASH, 4, 0.24); sound(900, 250, 0.22, 0.06); }
     if (step.jump && thing.s === "pool") burst(b.p, 12, SPLASH, 3, 0.22);
     r.t = 0; r.from.copy(b.p);
@@ -3017,7 +3233,7 @@ function travel(b, dt) {
 /* A thing with a free seat, for a Bip that wants to do something. At night they like to go home. */
 function wish() {
   const free = [...rides.values()].filter((t) => (!SHAPES[t.s].ports || alive) && bips.filter((b) => (b.ride && b.ride.id === t.id) || b.wants === t.id).length < SHAPES[t.s].seats);
-  const homes = free.filter((t) => t.s === "house");
+  const homes = free.filter((t) => ["house", "tent", "caravan", "camper"].includes(t.s));
   return !free.length ? null : pick(dark && homes.length ? homes : free).id;
 }
 /* A Bip flies to the top of a very tall tower and dances there. */
@@ -3151,6 +3367,20 @@ function play(x, y, hit) {
     bipsCheer(null); burst(at(3), 30, PARTY, 5, 0.28);
     for (let i = 0; i < 16; i++) { sound(i % 2 ? 180 : 95, i % 2 ? 160 : 45, 0.1, 0.12, "triangle", i * 0.2); if (i % 4 !== 3) sound(noteAt([0, 4, 7, 4, 9, 7, 4, 2][i % 8] + 12), noteAt([0, 4, 7, 4, 9, 7, 4, 2][i % 8] + 12), 0.14, 0.05, "square", i * 0.2); }
   }
+  else if (b.s === "rocket") {
+    const wait = ROCKET.rest - (((clockOf(b) % ROCKET_ALL) + ROCKET_ALL) % ROCKET_ALL);
+    rush.delete(b.id);
+    if (wait > 0) { extra.set(b.id, (extra.get(b.id) || 0) + wait); say("Three, two, one, go!"); bipsCheer(null); [0, 1, 2].forEach((i) => sound(520, 520, 0.2, 0.1, "triangle", i * 0.95)); sound(70, 240, 3, 0.16, "triangle", 2.8); }
+    else { giggle(); burst(at(2), 20, PARTY, 4, 0.26); }
+  }
+  else if (b.s === "airport" || b.s === "helipad" || b.s === "coaster") {   // if it is waiting, it starts now
+    const way = { airport: FLIGHT, helipad: HOVER, coaster: COASTER }[b.s], now = clockOf(b) % way.total;
+    rush.delete(b.id);
+    if (now < way.rest) extra.set(b.id, (extra.get(b.id) || 0) + way.rest - now);
+    say(pick(["Here we go!", "Hold on!", "Up, up, up!"])); sound(240, 520, 0.9, 0.09, "triangle"); burst(at(1), 14, PARTY, 4, 0.24);
+  }
+  else if (b.s === "dino") { sound(130, 55, 0.9, 0.2, "sawtooth"); sound(190, 80, 0.7, 0.1, "triangle", 0.1); burst(at(4.6), 14, ["#ff8bb0", "#ffd23f"], 3, 0.26, 3); bipsCheer(null); }
+  else if (b.s === "icecream") { burst(at(4), 22, ["#ff8bb0", "#fff8ea", "#8fd8ff"], 4, 0.28); [0, 4, 7, 12].forEach((k, i) => sound(noteAt(k + 12), noteAt(k + 12), 0.2, 0.08, "sine", i * 0.12)); }
   else if (b.s === "campfire") { burst(at(1), 26, ["#ffd23f", "#ff9636", "#ff5f3f"], 3, 0.2, 1.5); [0, 1, 2, 3].forEach((i) => sound(noteAt([0, 4, 7, 12][i]), noteAt([0, 4, 7, 12][i]), 0.4, 0.09, "triangle", i * 0.22)); }
   else if (b.s === "mountain") { burst(at(9), 40, ["#ffffff", "#e6f3ff"], 5, 0.4, 5); sound(170, 60, 0.7, 0.16, "triangle"); [0, 1, 2].forEach((i) => sound(620, 540, 0.3, 0.06 / (i + 1), "sine", i * 0.42)); }   // yodel, and the echo
   else if (b.s === "shop") { burst(at(3.6), 16, ["#ea4f5c", "#ff9636", "#a4e38f"], 4, 0.3); [0, 1].forEach((i) => sound(1250, 1250, 0.09, 0.07, "square", i * 0.16)); }
@@ -3249,9 +3479,9 @@ on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
   blocks: ["Blocks", "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]], roads: ["Roads", "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
-  tracks: ["Trains", "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop"]],
-  city: ["Town", "house", ["house", "flats", "shop", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
-  fun: ["Fun", "wheel", ["wheel", "slide", "banana", "carousel", "disco", "spots", "trampoline", "football", "pool", "fountain"]],
+  tracks: ["Trains and planes", "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop", "airport", "helipad", "rocket"]],
+  city: ["Town", "house", ["house", "flats", "shop", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
+  fun: ["Fun", "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
   nature: ["Water and trees", "mountain", ["tree", "flowers", "river", "riverbend", "lake", "waterfall", "mountain"]],
 };
 const noColours = () => page === "roads" || page === "tracks";
@@ -3491,6 +3721,11 @@ function exampleTown() {
   b("house", 1, 0, 4, 1, 0); b("house", 31, 0, 13, 1, 5); b("windmill", 31, 0, 5, 0, 5); b("house", 1, 0, 15, 1, 6);
   for (const [x, z, c] of [[2, 1, 3], [3, 9, 3], [1, 12, 4], [2, 20, 3], [32, 1, 3], [33, 9, 4], [32, 18, 3], [33, 22, 3], [12, 0, 3], [21, 0, 4]]) b("tree", x, 0, z, 0, c);
   for (const [x, z, c] of [[1, 9, 7], [31, 10, 2], [31, 20, 7], [16, 0, 1]]) b("flowers", x, 0, z, 0, c);
+  /* and all round it: the airport, the mountains and the river, the park and the flats */
+  b("airport", 8, 0, -13, 0, 5); b("rocket", 31, 0, -8, 0, 0); b("coaster", 37, 0, 1, 0, 0); b("ship", 38, 0, 12, 0, 6); b("dino", 39, 0, 18, 0, 3); b("icecream", 33, 0, 25, 0, 7);
+  b("mountain", -14, 0, -9, 0, 3); b("waterfall", -11, 0, 3); for (const z of [9, 12, 15, 18]) b("river", -9, 0, z); b("lake", -12, 0, 21);
+  for (const [x, z, high, c] of [[-4, -6, 5, 5], [1, -8, 3, 2], [-4, 0, 3, 7]]) for (let i = 0; i < high; i++) b("flats", x, i * 4, z, 0, (c + i) % 9);
+  b("tent", -3, 0, 24, 1, 1); b("campfire", 2, 0, 26, 0, 1); b("camper", 8, 0, 25, 1, 5); b("disco", 18, 0, 27, 0, 6); b("spots", 25, 0, 28, 0, 7);
   return list;
 }
 
