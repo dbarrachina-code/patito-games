@@ -417,6 +417,10 @@ const MORE = {
   police: [{ name: "Police station", w: 7, d: 7, h: 9, bare: () => true, first: 5, seats: 2, empty: (x, y, z) => z > 3 && y > 2, solid: [[0, 0.1, 0, 6.9, 0.2, 6.9], [0, 1.8, -1.3, 6, 3.4, 3.8]] }, "Comisaría de policía"],
   officer: [{ name: "Police Bip", w: 1, d: 1, h: 4, bare: () => true, first: 5, solid: [[0, 0.8, 0, 0.8, 1.6, 0.8]] }, "Bip policía"],
   site: [{ name: "Building site", w: 7, d: 6, h: 16, bare: () => true, first: 1, empty: (x, y, z) => y > 5 && !(x < 2 && z < 2) && y < 13, solid: [[0, 0.1, 0, 6.9, 0.2, 5.9], [0.9, 1.4, -0.6, 4, 2.6, 3], [-2.5, 3.6, -2, 0.9, 7, 0.9]] }, "Obra con grúa"],
+  /* Snow. */
+  skilift: [{ name: "Chair lift", w: 4, d: 4, h: 11, bare: () => true, first: 0, seats: 6, empty: (x, y, z) => y > 0 && y < 9 && !(x > 0 && x < 3 && z > 0 && z < 3), solid: [[0, 0.15, 0, 3.9, 0.3, 3.9], [0, 2.6, 0, 0.7, 4.8, 0.7], [0, 5, 0, 2.6, 0.7, 2.6]] }, "Telesilla"],
+  cabin: [{ name: "Snow cabin", w: 6, d: 6, h: 9, bare: () => true, first: 0, seats: 3, empty: (x, y, z) => z > 4 && y > 0, solid: [[0, 0.1, 0, 5.9, 0.2, 5.9], [0, 1.4, -0.6, 5, 2.6, 4], [0, 3.2, -0.6, 3.4, 1.2, 4.4]] }, "Cabaña de nieve"],
+  snowman: [{ name: "Snowman", w: 2, d: 2, h: 6, bare: () => true, first: 0, solid: [[0, 0.6, 0, 1.5, 1.2, 1.5], [0, 1.8, 0, 1, 1.4, 1]] }, "Muñeco de nieve"],
 };
 for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
 const plain = (s) => SHAPES[s] && KNOWN[`${SHAPES[s].w} ${SHAPES[s].d} ${SHAPES[s].h}`] === s;   // a block that can be longer or shorter
@@ -786,7 +790,7 @@ const STICKERS = [
   { id: "city", name: ["City", "Ciudad"], pictures: ["school", "market"], hint: ["A town with a school, a bus stop and a market", "Una villa con colegio, parada de autobús y mercado"] },
   { id: "bigcity", name: ["Big city", "Gran ciudad"], pictures: ["skyscraper", "townhall"], hint: ["A city with a fire station, a town hall and a skyscraper", "Una ciudad con bomberos, ayuntamiento y rascacielos"] },
   { id: "camp", name: ["Camp", "Campamento"], pictures: ["tent", "campfire"], hint: ["Two tents, a fire and two trees", "Dos tiendas, una hoguera y dos árboles"], here: (b) => together(b, "campfire", 9, [["tent", "caravan", "camper"], 2], [["tree"], 2]) },
-  { id: "funfair", name: ["Funfair", "Feria"], pictures: ["wheel", "icecream"], hint: ["Ice cream and four different rides", "Helados y cuatro atracciones distintas"], here: (b) => together(b, "icecream", 18, [FUN, 4, true]) },
+  { id: "funfair", name: ["Funfair", "Feria"], pictures: ["wheel", "icecream"], hint: ["Ice cream and four different rides", "Helados y cuatro atracciones distintas"], here: (b) => !!funfairOf(b) },
   { id: "forest", name: ["Forest", "Bosque"], pictures: ["tree"], hint: ["Ten trees close together", "Diez árboles muy juntos"], here: (b) => together(b, "tree", 6, [["tree"], 9]) },
   { id: "party", name: ["Party", "Fiesta"], pictures: ["disco", "spots"], hint: ["A disco with two lights", "Una discoteca con dos focos"], here: (b) => together(b, "disco", 6, [["spots"], 2]) },
   { id: "boats", name: ["Boat trip", "Paseo en barco"], pictures: ["waterfall", "lake"], hint: ["A river from a waterfall to a lake", "Un río de una cascada a un lago"], here: (b) => joinedKinds(b, "waterfall", "w", (l) => l.some((o) => o.s === "lake")) },
@@ -794,7 +798,25 @@ const STICKERS = [
   { id: "space", name: ["Space port", "Puerto espacial"], pictures: ["rocket", "airport"], hint: ["A rocket next to an airport", "Un cohete junto a un aeropuerto"], here: (b) => together(b, "rocket", 14, [["airport"], 1]) },
   { id: "dinos", name: ["Dino park", "Parque de dinos"], pictures: ["dino", "fence"], hint: ["A dinosaur with four fences and two trees", "Un dinosaurio con cuatro vallas y dos árboles"], here: (b) => together(b, "dino", 5, [["fence"], 4], [["tree"], 2]) },
   { id: "mill", name: ["Flower farm", "Granja de flores"], pictures: ["windmill", "flowers"], hint: ["A windmill and five flower beds", "Un molino y cinco jardines de flores"], here: (b) => together(b, "windmill", 7, [["flowers"], 5]) },
+  { id: "ski", name: ["Ski resort", "Estación de esquí"], pictures: ["skilift", "cabin"], hint: ["A chair lift up a mountain, and a snow cabin", "Un telesilla que sube a una montaña y una cabaña de nieve"], here: (b) => liftPairs(b).some(([low, high]) => high.y - low.y >= 8 && b.some((o) => o.s === "cabin" && Math.min(spread(o, low), spread(o, high)) <= 14)) },
+  { id: "tunnels", name: ["Tunnel", "Túnel"], pictures: ["tunnel", "mountain"], hint: ["A road or a train that goes through a mountain", "Una carretera o un tren que atraviesa una montaña"], here: (b) => !!hills && b.some((o) => inside3(o.s, o.r, o.x, o.y, o.z)) },
 ];
+/* Chair lifts go in pairs, each with the nearest one that is free: [the lower one, the higher one]. */
+function liftPairs(blocks) {
+  const free = blocks.filter((b) => b.s === "skilift"), pairs = [];
+  while (free.length > 1) {
+    const a = free.shift(), near = free.map((b) => [b, Math.hypot(a.x - b.x, a.z - b.z)]).filter(([, far]) => far >= 9 && far <= 90).sort((p, q) => p[1] - q[1])[0];
+    if (!near) continue;
+    free.splice(free.indexOf(near[0]), 1);
+    pairs.push(a.y <= near[0].y ? [a, near[0]] : [near[0], a]);
+  }
+  return pairs;
+}
+/* A funfair: ice cream and four different rides near it. The things that belong to it, or null. */
+function funfairOf(blocks) {
+  for (const b of blocks) if (b.s === "icecream") { const near = blocks.filter((o) => FUN.includes(o.s) && spread(b, o) <= 18); if (new Set(near.map((o) => o.s)).size > 3) return [b, ...near]; }
+  return null;
+}
 /* Everything there is in a town: ids of stickers. */
 function placesIn(blocks, homes = neighbourhoods(blocks).list) {
   const best = Math.max(0, ...homes.map((n) => n.step));
@@ -1449,6 +1471,7 @@ function drawLand(shape = hills) {
   mesh(lawnMesh, flat, flatUp, [["uv", flatUv, 2], ["color", flatTint, 3]]);
   mesh(hillMesh, hill, hillUp, [["color", hillTint, 3]]);
   mesh(lakeMesh, lake, lake.map((_, i) => (i % 3 === 1 ? 1 : 0)), []);
+  lawnMesh.castShadow = hillMesh.castShadow = !!shape;   // flat grass has no shadow, and that saves time
   slopeShape = new Float32Array(solid);
   if (!brush && physics) addSlopes();
   renderer.shadowMap.needsUpdate = true; dirty = true;
@@ -2591,6 +2614,41 @@ Object.assign(THINGS, {
       { many: 2, make: (m) => m.add(new L.SphereGeometry(0.09, 8, 6).scale(0.85, 2.6, 0.85), "#ffffff", [0, 0.2, 0]), move: (t, i, n) => { at(0, 0.3, 0, UP, OFFICER(t, n)); return local.multiply(M4.makeTranslation(i ? 0.4 : -0.4, 0.62, 0.04)).multiply(M4.makeRotationZ((i ? -1 : 1) * (1.45 + (i ? 1 : 0) * Math.sin(t * 5) * 0.5))); } },
     ],
   },
+  skilift: {
+    body(m) {
+      m.box(0, 0.15, 0, 3.9, 0.3, 3.9, "#dfe3ee", 0.08).box(0, 2.6, 0, 0.62, 4.9, 0.62, "#8b8fa3", 0.08).box(0, 5.34, 0, 2.5, 0.34, 1.1, "#8b8fa3", 0.08).box(1.35, 0.95, 1.35, 0.8, 1.3, 0.8, "#fffdf7", 0.08).box(1.35, 1.7, 1.35, 1.05, 0.22, 1.05, "#8fd8ff", 0.06);
+      for (const e of [-1, 1]) m.box(e * 1.8, 0.62, -1.2, 0.12, 0.7, 1.2, "#ffd23f", 0.03);
+      return m;
+    },
+    parts: [
+      { make: (m) => { m.add(new L.CylinderGeometry(1.15, 1.15, 0.24, 20), "#ffffff", [0, 0, 0]); for (let i = 0; i < 4; i++) m.add(new L.BoxGeometry(0.2, 0.27, 2.1).rotateY(i * 0.785), "#ffffff", [0, 0, 0]); return m; }, tint: true, move: (t) => at(0, 5, 0, UP, t * 1.6) },
+    ],
+  },
+  cabin: {
+    body(m) {
+      m.box(0, 0.1, 0, 5.9, 0.2, 5.9, "#f4f8ff", 0.06).box(0, 0.24, 2, 1.8, 0.1, 1.8, "#c9a878", 0.03);
+      for (let i = 0; i < 6; i++) m.box(0, 0.42 + i * 0.4, -0.6, 5 + (i % 2) * 0.24, 0.38, 4, i % 2 ? "#a06c42" : "#94613a", 0.12);
+      for (let i = 0; i < 4; i++) m.box(0, 2.74 + i * 0.4, -0.6, 5.6 - i * 1.3, 0.42, 4.7, i < 1 ? "#8a5a34" : "#ffffff", 0.12);
+      m.box(1.5, 3.8, -1.4, 0.6, 1.3, 0.6, "#a59b92", 0.06).box(1.5, 4.46, -1.4, 0.76, 0.2, 0.76, "#ffffff", 0.06).box(0, 1.06, 1.42, 1.1, 1.7, 0.14, "#6b4226", 0.05).box(0.34, 1.06, 1.52, 0.12, 0.12, 0.08, GOLD, 0.02);
+      for (const [x, c] of [[2, "#ea4f5c"], [2.25, "#ea4f5c"], [-2.2, "#3b86dd"], [-1.95, "#3b86dd"]]) m.box(x, 1.1, 1.56, 0.13, 1.8, 0.07, c, 0.02);
+      return m;
+    },
+    parts: [
+      { make: (m) => m.box(-1.3, 1.4, 1.44, 0.8, 0.8, 0.08, "#ffffff", 0.03).box(1.3, 1.4, 1.44, 0.8, 0.8, 0.08, "#ffffff", 0.03), look: "window" },
+      { make: (m) => m.box(0, 2.82, 1.78, 5.62, 0.16, 0.1, "#ffffff", 0.03).box(0, 2, 1.62, 1.5, 0.12, 0.5, "#ffffff", 0.04), tint: true },
+      { many: 4, make: (m) => m.box(0, 0, 0, 0.4, 0.4, 0.4, "#ffffff", 0.12), move: (t, i) => { const u = (t * 0.22 + i / 4) % 1; at(1.5 + Math.sin(t + i) * 0.16 * u, 4.6 + u * 2, -1.4); return local.scale(LS.setScalar(0.4 + Math.sin(u * Math.PI) * 0.8)); } },
+    ],
+  },
+  snowman: {
+    body(m) {
+      m.add(new L.SphereGeometry(0.76, 14, 10), "#ffffff", [0, 0.6, 0]).add(new L.SphereGeometry(0.56, 14, 10), "#ffffff", [0, 1.5, 0]).add(new L.SphereGeometry(0.42, 14, 10), "#ffffff", [0, 2.24, 0]);
+      m.add(new L.CylinderGeometry(0.01, 0.1, 0.5, 8).rotateX(Math.PI / 2), "#ff9636", [0, 2.22, 0.6]);
+      for (const e of [-1, 1]) m.box(e * 0.15, 2.36, 0.38, 0.09, 0.11, 0.07, "#33304a", 0.02).add(new L.CylinderGeometry(0.04, 0.05, 0.9, 6).rotateZ(e * -1), "#7a4a2c", [e * 0.8, 1.72, 0]);
+      for (const y of [1.3, 1.6]) m.box(0, y, 0.54, 0.1, 0.1, 0.08, "#33304a", 0.02);
+      return m;
+    },
+    parts: [{ make: (m) => m.add(new L.CylinderGeometry(0.47, 0.5, 0.2, 14), "#ffffff", [0, 1.94, 0]).box(0.24, 1.66, 0.44, 0.2, 0.6, 0.1, "#ffffff", 0.03).add(new L.CylinderGeometry(0.3, 0.4, 0.36, 12), "#ffffff", [0, 2.7, 0]).add(new L.SphereGeometry(0.13, 8, 6), "#ffffff", [0, 2.94, 0]), tint: true }],
+  },
   site: {
     body(m) {
       m.box(0, 0.08, 0, 6.96, 0.16, 5.96, "#c9a479", 0.03).box(0.9, 0.3, -0.6, 4.2, 0.3, 3.2, "#cfd2dc", 0.03);
@@ -2960,6 +3018,7 @@ function refresh() {
   readRoads();
   lookAround();
   growForest();
+  drawLifts(); drawFair();
   labels();
 }
 function change(blocks, loose) {
@@ -3400,6 +3459,7 @@ function growForest() {
   forestFloor.geometry.dispose(); forestFloor.geometry = m.done(); forestFloor.visible = m.p.length > 0;
 }
 function moveForest(dt) {
+  if (!forest.size && !animals.length) return;
   const squares = [...forest.values()], want = squares.length < 12 ? 0 : Math.min(6, 1 + Math.floor(squares.length / 40));
   while (animals.length < want) { const kind = animalKinds[animals.length % 3], m = new L.Mesh(ANIMALS[kind].shape(new Maker()).done(), LOOKS[0]); m.castShadow = true; m.userData = { kind, at: null, to: null, t: 0, wait: 0, happy: 0 }; animals.push(m); scene.add(m); }
   animals.forEach((m, i) => {
@@ -4504,6 +4564,8 @@ const PLANS = {
   shop: () => goIn([0, 0.1, 2.6], [0, 0.1, 1], 1),
   school: () => goIn([0, 0.1, 2.4], [0, 0.1, 1], 0.85),
   police: () => goIn([0, 0.1, 2.2], [0, 0.1, 0], 0.8),
+  cabin: () => goIn([0, 0.1, 2.2], [0, 0.1, 1], 0.85),
+  skilift: () => [{ to: [0, 0.3, 1.5, Math.PI], jump: 1.4, long: 0.6 }, { to: [0, 0.3, 1.5, 0], long: 90, until: () => false, chair: true }],
   firestation: () => goIn([2.4, 0.1, 1.4], [2.4, 0.1, -1], 0.8),
   townhall: () => goIn([0, 0.75, 2], [0, 0.6, 0.8], 0.85),
   market: (thing, i) => { const spot = [-2.65 + i * 2.65, 0.1, 0.95, Math.PI]; return [{ to: spot, jump: 1.4, long: 0.6 }, { to: spot, long: 3.5, hop: 4 }, { seat: (t) => [spot[0], 0.1 + Math.abs(Math.sin(t * 4 + i)) * 0.4, 1.3, t * 3], long: 2.5, stay: true }]; },
@@ -4523,11 +4585,12 @@ function getOn(b, thing) {
   if (i >= SHAPES[thing.s].seats) return false;
   b.ride = { id: thing.id, i, steps: (PLANS[thing.s] || PLANS.any)(thing, i, b), n: 0, t: 0, from: b.p.clone() };
   b.x = b.z = -999; b.wants = null; b.from = null; b.joy = 0; b.flee = null;
+  afterVisit(b, thing.s);
   return true;
 }
 function getOff(b, jump = 1.8) {
   const near = freeSquare(Math.floor(b.p.x + WIDE / 2), Math.floor(b.p.z + DEEP / 2), 10) || freeSquare(WIDE / 2, DEEP / 2, 40);
-  b.ride = null; b.wait = 1; b.size = 1; b.home = false;
+  b.ride = b.lift = b.band = b.skis = null; b.wait = 1; b.size = 1; b.home = false;
   if (near) go(b, near, jump, 0.75); else bips.splice(bips.indexOf(b), 1);
 }
 function go(b, spot, jump, long) {
@@ -4540,6 +4603,7 @@ function rideOn(b, dt) {
   const r = b.ride, thing = rides.get(r.id);
   if (!thing) { getOff(b, 3); return 0; }   // it fell or was taken away
   const step = r.steps[r.n], t = clockOf(thing), before = r.t;
+  if (step.chair && takeChair(b, thing)) return 0;
   if (step.board) { const bus = busAt(thing); if (bus) { b.trip = { car: bus, t: 0, from: b.p.clone(), seat: bus.segs ? seatIn(bus) : null }; b.ride = null; b.home = false; sound(520, 780, 0.1, 0.06); } else getOff(b); return 0; }
   if (step.hold && r.t === 0 && step.hold() && (r.held = (r.held || 0) + dt) < (step.most || 6)) { b.p.copy(r.from); b.turn = step.to[3] - (thing.r * Math.PI) / 2; return Math.abs(Math.sin(r.held * 3)) * 0.06; }
   r.t += dt / step.long;
@@ -4585,14 +4649,241 @@ function travel(b, dt) {
   return 0;
 }
 /* A thing with a free seat, for a Bip that wants to do something. At night they like to go home. */
-function wish() {
+function wish(b) {
   const free = [...rides.values()].filter((t) => (!SHAPES[t.s].ports || alive) && bips.filter((b) => (b.ride && b.ride.id === t.id) || b.wants === t.id).length < SHAPES[t.s].seats);
-  const homes = free.filter((t) => ["house", "tent", "caravan", "camper"].includes(t.s));
-  return !free.length ? null : pick(dark && homes.length ? homes : free).id;
+  const of = (kinds) => free.filter((t) => kinds.includes(t.s)), homes = of(DAY[0]);
+  if (!free.length) return null;
+  if (dark && homes.length) return pick(homes).id;
+  /* What comes next in its day, not far away. Now and then it does something else. */
+  b.day = b.day === undefined ? Math.floor(b.seed) % DAY.length : b.day;
+  if (Math.random() < 0.7) for (let i = 0; i < DAY.length; i++) {
+    const list = of(DAY[(b.day + i) % DAY.length]).map((t) => [t, middle(t).distanceTo(b.p)]).sort((p, q) => p[1] - q[1]).slice(0, 3);
+    if (list.length) return pick(list)[0].id;
+  }
+  return pick(free).id;
 }
+/* The day of a Bip: at home, at work or at school, to the shop, and then something nice. */
+const DAY = [["house", "flats", "skyscraper", "tent", "caravan", "camper", "cabin"], ["school", "firestation", "police", "townhall", "market"], ["shop", "market", "icecream"], ["playground", "fountain", "football", "campfire", "skilift", "wheel", "carousel", "pool", "slide", "trampoline", "ship", "banana", "coaster"]];
+/* What it carries afterwards: a bag from the shop until it is home, and a school bag on the way to school. */
+function afterVisit(b, s) {
+  const now = DAY.findIndex((l) => l.includes(s));
+  if (now >= 0) b.day = (now + 1) % DAY.length;
+  if (s === "shop" || s === "market") b.bag = true; else if (DAY[0].includes(s)) { b.bag = null; b.pack = [...rides.values()].some((t) => t.s === "school") && Math.floor(b.seed * 7) % 2 ? b.c : null; } else if (s === "school") b.pack = null;
+}
+/* ---------- chair lifts, skis, the funfair and fireflies ---------- */
+const CARRIED = {   // what Bips carry, drawn on top of them
+  skis: crowdOf(new Maker().box(-0.24, -0.02, 0.12, 0.17, 0.07, 1.7, "#ffffff", 0.02).box(0.24, -0.02, 0.12, 0.17, 0.07, 1.7, "#ffffff", 0.02).box(-0.24, 0.06, 0.98, 0.17, 0.16, 0.07, "#ffffff", 0.02).box(0.24, 0.06, 0.98, 0.17, 0.16, 0.07, "#ffffff", 0.02).done(), MOST_BIPS + 2),
+  bag: crowdOf(new Maker().box(0.62, 0.24, 0.16, 0.3, 0.36, 0.36, "#d9a566", 0.03).box(0.62, 0.48, 0.08, 0.1, 0.2, 0.1, "#6cc257", 0.03).box(0.62, 0.46, 0.24, 0.14, 0.14, 0.12, "#ea4f5c", 0.04).done(), MOST_BIPS + 2),
+  pack: crowdOf(new Maker().box(0, 0.5, -0.52, 0.52, 0.56, 0.28, "#ffffff", 0.08).box(0, 0.4, -0.68, 0.34, 0.24, 0.08, "#ffd23f", 0.03).done(), MOST_BIPS + 2),
+  flag: crowdOf(new Maker().box(0.6, 0.95, 0.2, 0.08, 1.9, 0.08, "#fff8ea", 0.02).box(0.6, 1.6, -0.2, 0.06, 0.5, 0.75, "#ffffff", 0.02).done(), MOST_BIPS + 2),
+};
+/* How high the land is at any point, smooth. x, z: in the world. */
+function landSmooth(X, Z) {
+  if (!corner) return 0;
+  const W = WIDE + edge * 2 + 1, x = Math.max(0, Math.min(W - 1.01, X + WIDE / 2 + edge)), z = Math.max(0, Math.min(DEEP + edge * 2 - 0.01, Z + DEEP / 2 + edge)), i = Math.floor(x), k = Math.floor(z), u = x - i, v = z - k, c = (a, b) => corner[a + b * W];
+  return Math.max(0, ((c(i, k) * (1 - u) + c(i + 1, k) * u) * (1 - v) + (c(i, k + 1) * (1 - u) + c(i + 1, k + 1) * u) * v) * HALF);
+}
+const cableMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), chairCrowd = crowdOf(new Maker().box(0, -0.75, 0, 0.09, 1.5, 0.09, "#8b8fa3", 0.02).box(0, -1.52, 0.05, 1.15, 0.12, 0.7, "#ffffff", 0.04).box(0, -1.2, -0.3, 1.15, 0.62, 0.1, "#ffffff", 0.04).box(0, -1.05, 0.42, 1.15, 0.07, 0.07, "#8b8fa3", 0.02).done(), 160);
+cableMesh.visible = false; cableMesh.castShadow = chairCrowd.castShadow = true; cableMesh.frustumCulled = false; scene.add(cableMesh);
+const SEAT_LOW = 1.42, CHAIR_GAP = 5.5, CHAIR_SPEED = 2.4;
+let lifts = [], liftsOf = null, chairTime = 0;
+/* The cable goes straight from one lift to the other, and over whatever is higher, with a pole there. */
+function drawLifts() {
+  if (liftsOf && liftsOf[0] === town.blocks && liftsOf[1] === hills) return;
+  liftsOf = [town.blocks, hills];
+  const m = new Maker(), before = lifts, high = new Map();
+  lifts = [];
+  const pairs = liftPairs(town.blocks);
+  if (pairs.length) for (const b of town.blocks) if (b.s !== "skilift") for (const c of cells(b.s, b.r)) { const k = `${b.x + c.x} ${b.z + c.z}`; if (b.y + c.y + 1 > (high.get(k) || 0)) high.set(k, b.y + c.y + 1); }
+  for (const [low, top] of pairs) {
+    const from = middle(low), to = middle(top); from.y = low.y * HALF + 5.1; to.y = top.y * HALF + 5.1;
+    const flat = new V(to.x - from.x, 0, to.z - from.z), long = flat.length(), side = new V(flat.z / long, 0, -flat.x / long), n = Math.ceil(long / 1.5), points = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, x = from.x + flat.x * u, z = from.z + flat.z * u, k = `${Math.floor(x + WIDE / 2)} ${Math.floor(z + DEEP / 2)}`;
+      const y = i === 0 ? from.y : i === n ? to.y : u * long < 3 || (1 - u) * long < 3 ? -99 : Math.max(landSmooth(x, z), (high.get(k) || 0) * HALF) + 3.2, p = [u * long, y];
+      while (points.length > 1) { const [a, b] = points.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0) points.pop(); else break; }
+      points.push(p);
+    }
+    const way = points.map(([s, y]) => new V(from.x + (flat.x / long) * s, y, from.z + (flat.z / long) * s)), ends = [0];
+    for (let i = 1; i < way.length; i++) {
+      const a = way[i - 1], b = way[i], len = a.distanceTo(b), q = new L.Quaternion().setFromUnitVectors(new V(0, 0, 1), b.clone().sub(a).normalize());
+      ends.push(ends[i - 1] + len);
+      for (const e of [-1, 1]) m.add(new L.BoxGeometry(0.09, 0.09, len).applyQuaternion(q), "#55566b", a.clone().lerp(b, 0.5).addScaledVector(side, e).toArray());
+      if (i < way.length - 1) {
+        const foot = Math.max(landSmooth(b.x, b.z), 0), q2 = new L.Quaternion().setFromUnitVectors(new V(1, 0, 0), side);
+        m.add(new L.BoxGeometry(0.42, b.y - foot + 0.3, 0.42).applyQuaternion(q2), "#8b8fa3", [b.x, (b.y + foot) / 2 + 0.05, b.z]).add(new L.BoxGeometry(2.5, 0.2, 0.3).applyQuaternion(q2), "#8b8fa3", [b.x, b.y + 0.18, b.z]);
+      }
+    }
+    lifts.push({ low, top, way, ends, long: ends[ends.length - 1], side, chairs: Math.max(3, Math.floor((2 * ends[ends.length - 1]) / CHAIR_GAP)) });
+  }
+  cableMesh.geometry.dispose(); cableMesh.geometry = m.done(); cableMesh.visible = m.p.length > 0;
+  for (const b of bips) if (b.lift) { const now = lifts.find((l) => l.low === b.lift.L.low && l.top === b.lift.L.top); if (now) b.lift.L = now; else if (before.includes(b.lift.L)) getOff(b, 2); }
+}
+/* Where a chair is: up on one side, down on the other. s: how far along the loop. */
+function chairAt(l, k, out) {
+  const loop = l.long * 2, s = (chairTime * CHAIR_SPEED + (k * loop) / l.chairs) % loop, up = s < l.long, on = up ? s : loop - s;
+  let i = 1;
+  while (i < l.ends.length - 1 && l.ends[i] < on) i++;
+  out.lerpVectors(l.way[i - 1], l.way[i], (on - l.ends[i - 1]) / (l.ends[i] - l.ends[i - 1]));
+  const bend = Math.min(1, on / 1.4, (l.long - on) / 1.4);   // round the wheel
+  out.addScaledVector(l.side, (up ? 1 : -1) * bend);
+  return { s, up, turn: Math.atan2(l.way[l.way.length - 1].x - l.way[0].x, l.way[l.way.length - 1].z - l.way[0].z) + (up ? 0 : Math.PI) };
+}
+function moveLifts(dt) {
+  if (!lifts.length) { chairCrowd.count = 0; return; }
+  chairTime += dt * rideSpeed;
+  let n = 0;
+  for (const l of lifts) for (let k = 0; k < l.chairs && n < 160; k++) {
+    const { turn } = chairAt(l, k, P);
+    chairCrowd.setMatrixAt(n, M.compose(P, Q.setFromAxisAngle(UP, turn), SCALE1)); chairCrowd.setColorAt(n++, TINTS[l.low.c]);
+  }
+  chairCrowd.count = n; chairCrowd.instanceMatrix.needsUpdate = chairCrowd.instanceColor.needsUpdate = true;
+}
+/* A Bip waits on the platform and sits down on the next empty chair. */
+function takeChair(b, thing) {
+  const l = lifts.find((o) => o.low === thing || o.top === thing);
+  if (!l) { getOff(b); return true; }
+  const start = l.low === thing ? 0 : l.long;
+  for (let k = 0; k < l.chairs; k++) {
+    const { s } = chairAt(l, k, LP);
+    if (s < start + 0.3 || s > start + 1.4 || bips.some((o) => o.lift && o.lift.L === l && o.lift.k === k)) continue;
+    b.lift = { L: l, k, t: 0, end: start + l.long, from: b.p.clone(), up: start === 0 }; b.ride = null; b.size = 0.85; sound(520, 780, 0.1, 0.06);
+    return true;
+  }
+  return false;
+}
+function onLift(b, dt) {
+  const T = b.lift;
+  T.t += dt;
+  if (T.way) return ski(b, dt);
+  const { s, up, turn } = chairAt(T.L, T.k, LP);
+  LP.y -= SEAT_LOW;
+  b.p.lerpVectors(T.from, LP, Math.min(1, T.t / 0.5)); b.turn = turn;
+  if (T.t > 1 && (up !== T.up || s > T.end - 1.2)) {   // there!
+    const l = T.L, high = l.top.y - l.low.y;
+    if (T.up && high >= 6) {
+      /* Down on skis, in soft curves, where the fewest things are in the way. */
+      const a = middle(l.top), z = middle(l.low), n = 40, grid = gridOf(town.blocks);
+      let best = null, least = Infinity;
+      for (const wide of [2.6, -2.6, 4.5, -4.5, 7, -7]) {
+        const way = [];
+        let hit = 0;
+        for (let i = 0; i <= n; i++) { const u = i / n, off = Math.sin(u * Math.PI) * wide * 1.6 + Math.sin(u * Math.PI * 5) * 1.5 * Math.sin(u * Math.PI), x = a.x + (z.x - a.x) * u + l.side.x * off, q = a.z + (z.z - a.z) * u + l.side.z * off, X = Math.floor(x + WIDE / 2), Z = Math.floor(q + DEEP / 2); way.push([x, q]); if (i > 2 && i < n - 2 && (grid.has(key(X, groundAt(X, Z), Z)) || (hills && hills[landAt(X, Z)] < 0))) hit++; }
+        if (hit < least) { least = hit; best = way; }
+      }
+      Object.assign(T, { way: best.slice(2, -2), s: 0, from: b.p.clone(), t: 0 }); b.skis = TINTS[b.c ? (Math.floor(b.seed * 9) % 8) : 0]; b.size = 1;
+      if (Math.random() < 0.3) giggle();
+    } else getOff(b, 1.6);
+  }
+  return 0;
+}
+function ski(b, dt) {
+  const T = b.lift, last = T.way.length - 1, i = Math.min(last - 1, Math.floor(T.s)), u = Math.min(1, T.s - i), [x0, z0] = T.way[i], [x1, z1] = T.way[i + 1], x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u;
+  T.s += (dt * 6.5) / Math.max(0.2, Math.hypot(x1 - x0, z1 - z0));
+  const y = landSmooth(x, z) + 0.06, turn = Math.atan2(x1 - x0, z1 - z0);
+  LP.set(x, y, z);
+  if (T.t < 0.6) { b.p.lerpVectors(T.from, LP, T.t / 0.6); b.turn = turn; return Math.sin((T.t / 0.6) * Math.PI) * 1; }
+  b.p.copy(LP); b.turn = turn;
+  if (Math.random() < dt * 9) burst(b.p, 1, y > 7 ? ["#ffffff"] : ["#c9e8b4", "#ffffff"], 1.2, 0.2);
+  if (T.s >= last) getOff(b, 1);
+  return 0;
+}
+/* The funfair gets poles with flags and coloured lights between the rides, and now and then a parade walks along them. */
+const fairMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), bulbMesh = new L.Mesh(new L.BufferGeometry(), PART_LOOKS.lit), BRIGHT = ["#ff5f6d", "#ffd23f", "#4fb0ff", "#7ed957", "#ff8bb0"];
+fairMesh.castShadow = true; for (const m of [fairMesh, bulbMesh]) { m.visible = false; m.frustumCulled = false; scene.add(m); }
+let fair = null, fairOf = null, parade = null, nextParade = 0;
+function drawFair() {
+  if (fairOf && fairOf[0] === town.blocks && fairOf[1] === hills) return;
+  fairOf = [town.blocks, hills];
+  stopParade();
+  const all = mission ? null : funfairOf(town.blocks), m = new Maker(), light = new Maker();
+  fair = null;
+  if (all) {
+    const c = middle(all[0]), poles = [];
+    for (const b of all) {
+      const [w, d] = size(b.s, b.r), corners = [[b.x - 1, b.z - 1], [b.x + w, b.z - 1], [b.x - 1, b.z + d], [b.x + w, b.z + d]].filter(([x, z]) => bipFloor(x, z) !== null && !poles.some((p) => Math.hypot(p[0] - x, p[1] - z) < 4));
+      if (corners.length) poles.push(corners.sort((p, q) => Math.hypot(p[0] + 0.5 - WIDE / 2 - c.x, p[1] + 0.5 - DEEP / 2 - c.z) - Math.hypot(q[0] + 0.5 - WIDE / 2 - c.x, q[1] + 0.5 - DEEP / 2 - c.z))[0]);
+    }
+    if (poles.length > 2) {
+      const mid = poles.reduce(([x, z], p) => [x + p[0] / poles.length, z + p[1] / poles.length], [0, 0]);
+      poles.sort((p, q) => Math.atan2(p[1] - mid[1], p[0] - mid[0]) - Math.atan2(q[1] - mid[1], q[0] - mid[0]));
+      const tops = poles.map(([x, z], i) => { const y = landY(x, z), X = x + 0.5 - WIDE / 2, Z = z + 0.5 - DEEP / 2; m.box(X, y + 2.1, Z, 0.16, 4.2, 0.16, "#fff8ea", 0.03).box(X + 0.4, y + 4, Z, 0.7, 0.42, 0.06, BRIGHT[i % 5], 0.02); return new V(X, y + 3.7, Z); });
+      tops.forEach((a, i) => {
+        const b = tops[(i + 1) % tops.length], far = a.distanceTo(b), n = Math.min(40, Math.ceil(far / 0.9)), at = (u) => { const p = a.clone().lerp(b, u); p.y -= Math.sin(u * Math.PI) * Math.min(1.1, far * 0.08); return p; };
+        if (far > 45) return;
+        for (let k = 0; k < n; k++) {
+          const p = at(k / n), q = at((k + 1) / n), way = q.clone().sub(p);
+          m.add(new L.BoxGeometry(0.04, 0.04, way.length()).applyQuaternion(new L.Quaternion().setFromUnitVectors(new V(0, 0, 1), way.normalize())), "#55566b", p.clone().lerp(q, 0.5).toArray());
+          if (k) light.box(p.x, p.y - 0.14, p.z, 0.22, 0.26, 0.22, BRIGHT[(k + i) % 5], 0.08);
+        }
+      });
+      fair = { poles, all }; nextParade = performance.now() + 9000;
+    }
+  }
+  fairMesh.geometry.dispose(); bulbMesh.geometry.dispose(); fairMesh.geometry = m.done(); bulbMesh.geometry = light.done(); fairMesh.visible = bulbMesh.visible = !!fair;
+}
+/* The shortest way on foot between two squares, or null. */
+function wayOnFoot(from, to) {
+  const name = ([x, z]) => x * 1000 + z, before = new Map([[name(from), null]]), todo = [from];
+  for (const here of todo) {
+    if (here[0] === to[0] && here[1] === to[1]) { const way = []; for (let p = here; p; p = before.get(name(p))) way.unshift(p); return way; }
+    if (todo.length > 2600) return null;
+    for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = [here[0] + x, here[1] + z]; if (!before.has(name(p)) && bipFloor(...p) !== null) { before.set(name(p), here); todo.push(p); } }
+  }
+  return null;
+}
+function stopParade() { if (!parade) return; parade = null; for (const b of bips) if (b.band) { b.flag = null; getOff(b, 1); } }
+function startParade() {
+  const way = [];
+  fair.poles.forEach((p, i) => { const next = wayOnFoot(p, fair.poles[(i + 1) % fair.poles.length]); if (next) way.push(...next.slice(way.length ? 1 : 0)); });
+  const start = place(...fair.poles[0]), free = bips.filter((b) => !b.ride && !b.trip && !b.lift && !b.sky && !b.top && b !== hero).sort((p, q) => p.p.distanceTo(start) - q.p.distanceTo(start)).slice(0, 6);
+  if (way.length < 12 || free.length < 3) return;
+  parade = { way, s: 0, beat: 0 };
+  free.forEach((b, i) => { b.band = { i, from: b.p.clone(), t: 0 }; b.from = null; b.joy = 0; b.x = b.z = -999; b.wants = null; b.flag = TINTS[[0, 2, 5, 3, 7, 1][i]]; });
+  if (townNow >= 0 && !told.has("parade")) { told.add("parade"); say(tr("Look! A parade!", "¡Mira! ¡Un desfile!")); }
+}
+function moveFair(dt) {
+  if (!fair) return;
+  if (!parade) { if (performance.now() > nextParade) { nextParade = performance.now() + 26000; if (!falling && !brush) startParade(); } return; }
+  parade.s += dt * 1.9;
+  if ((parade.beat -= dt) < 0) { parade.beat = 0.42; parade.count = (parade.count || 0) + 1; if (townNow >= 0) sound(parade.count % 4 ? 170 : 95, 60, 0.1, 0.05, "triangle"); if (parade.count % 2 && townNow >= 0) { const k = [0, 4, 7, 4, 9, 7, 4, 2][(parade.count >> 1) % 8] + 7; sound(noteAt(k), noteAt(k), 0.22, 0.035, "square"); } }
+  if (parade.s > parade.way.length - 1 + 9) { stopParade(); nextParade = performance.now() + 24000; }
+}
+function inParade(b, dt) {
+  const T = b.band;
+  if (!parade) { b.flag = null; getOff(b, 1); return 0; }
+  T.t += dt;
+  const s = Math.max(0, Math.min(parade.way.length - 1.001, parade.s - T.i * 1.5)), i = Math.floor(s), u = s - i, a = parade.way[i], c = parade.way[i + 1], f = (q) => bipFloor(...q);
+  if (f(a) === null || f(c) === null) { b.flag = null; getOff(b, 1.5); return 0; }
+  LP.set(a[0] + (c[0] - a[0]) * u + 0.5 - WIDE / 2, f(a) + (f(c) - f(a)) * u, a[1] + (c[1] - a[1]) * u + 0.5 - DEEP / 2);
+  b.turn = Math.atan2(c[0] - a[0], c[1] - a[1]);
+  if (T.t < 0.9) { b.p.lerpVectors(T.from, LP, T.t / 0.9); return Math.sin((T.t / 0.9) * Math.PI) * 2.2; }
+  b.p.copy(LP);
+  if (s >= parade.way.length - 1.01) { b.flag = null; burst(b.p, 6, PARTY, 3, 0.2); getOff(b, 1.2); return 0; }
+  return Math.abs(Math.sin(parade.s * 3.3 + T.i)) * 0.2;
+}
+/* Fireflies at night, around a camp and in a forest. */
+const flies = crowdOf(new L.SphereGeometry(0.13, 6, 5), 70);
+flies.material = new L.MeshBasicMaterial({ color: "#f8ff9a", transparent: true, opacity: 0.95 });
+let flyPlaces = null;
+function moveFireflies(now) {
+  if (night < 0.4) { flies.count = 0; return; }
+  if (!flyPlaces || flyPlaces.of !== town.blocks) {
+    const near = (b, kinds, far) => town.blocks.filter((o) => kinds.includes(o.s) && spread(b, o) <= far).length, spots = [...forest.values()].filter((_, i) => i % 3 === 0);
+    for (const b of town.blocks) if (b.s === "campfire" && near(b, ["tent", "caravan", "camper", "cabin"], 9) && near(b, ["tree"], 9)) for (let i = 0; i < 26; i++) { const x = Math.floor(b.x + 2 + (rnd3(i * 3 + b.x) - 0.5) * 22), z = Math.floor(b.z + 2 + (rnd3(i * 7 + b.z) - 0.5) * 22); if (bipFloor(x, z) !== null) spots.push([x, z]); }
+    flyPlaces = { of: town.blocks, list: spots.map((p) => [rnd3(p[0] * 3.1 + p[1] * 17.7), p]).sort((p, q) => p[0] - q[0]).slice(0, 70).map(([, p]) => p) };
+  }
+  let n = 0;
+  for (const [x, z] of flyPlaces.list) {
+    const t = now / 1000 + n * 7.3, blink = Math.max(0, Math.sin(t * 1.3)) ** 0.6 * night;
+    flies.setMatrixAt(n++, M.compose(P.set(x + 0.5 - WIDE / 2 + Math.sin(t * 0.5) * 1.2, landY(x, z) + 1.1 + Math.sin(t * 0.8) * 0.7, z + 0.5 - DEEP / 2 + Math.cos(t * 0.37) * 1.2), Q.identity(), S3.setScalar(blink)));
+  }
+  flies.count = n; flies.instanceMatrix.needsUpdate = true;
+}
+
 /* A Bip flies to the top of a very tall tower and dances there. */
 function climb(block) {
-  const b = bips.find((o) => !o.ride && !o.sky && !o.top && !o.trip);
+  const b = bips.find((o) => !o.ride && !o.sky && !o.top && !o.trip && !o.lift && !o.band);
   if (!b) return;
   const at = middle(block);
   at.y = (block.y + SHAPES[block.s].h) * HALF;
@@ -4601,13 +4892,15 @@ function climb(block) {
 }
 const place = (x, z) => new V(x + 0.5 - WIDE / 2, bipFloor(x, z) || 0, z + 0.5 - DEEP / 2);
 function moveBips(dt) {
-  if (!bips.length && !balloon.visible) { hatCrowds.forEach((c) => (c.count = 0)); if (bipCrowds[0].count) { bipCrowds.forEach((c) => (c.count = 0)); dirty = true; } return; }
-  hatCrowds.forEach((c) => (c.count = 0));
+  if (!bips.length && !balloon.visible) { [...hatCrowds, ...Object.values(CARRIED)].forEach((c) => (c.count = 0)); if (bipCrowds[0].count) { bipCrowds.forEach((c) => (c.count = 0)); dirty = true; } return; }
+  hatCrowds.forEach((c) => (c.count = 0)); Object.values(CARRIED).forEach((c) => (c.count = 0));
   [...bips].forEach((b, i) => {
     let height = 0, tilt = 0, squash = 1;
     if (b.hero) height = heroMove(b, dt);
     else if (b.ride) height = rideOn(b, dt);
     else if (b.trip) height = travel(b, dt);
+    else if (b.lift) height = onLift(b, dt);
+    else if (b.band) height = inParade(b, dt);
     else if (b.top) {
       const T = b.top;
       T.t += dt;
@@ -4638,7 +4931,7 @@ function moveBips(dt) {
         const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => [b.x + x, b.z + z]).filter(([x, z]) => { const f = bipFloor(x, z); return f !== null && !bips.some((o) => o !== b && o.x === x && o.z === z); });
         const ahead = ways.find(([x, z]) => Math.abs(Math.sin(b.turn) - (x - b.x)) + Math.abs(Math.cos(b.turn) - (z - b.z)) < 0.3);
         /* It walks to a ride and jumps in. After a while it gives up, when the way is closed. */
-        if (!b.wants && rides.size && Math.random() < 0.22) { b.wants = wish(); b.tries = 50; }
+        if (!b.wants && rides.size && Math.random() < 0.22) { b.wants = wish(b); b.tries = 50; }
         const want = b.wants && rides.get(b.wants), aim = want && middle(want), far = (x, z) => Math.hypot(x + 0.5 - WIDE / 2 - aim.x, z + 0.5 - DEEP / 2 - aim.z);
         if (!want || --b.tries < 0) b.wants = null;
         if (b.wants && far(b.x, b.z) < 6.5) { if (!getOn(b, want)) b.wants = null; }
@@ -4659,6 +4952,7 @@ function moveBips(dt) {
     const big = b.home ? 0 : 1.12 * (b.size || 1);
     M.compose(P, Q, S3.set(big / squash, big * squash, big / squash));
     bipCrowds.forEach((crowd) => crowd.setMatrixAt(i, M));
+    if (!b.home && !b.sky) for (const [name, crowd] of Object.entries(CARRIED)) if (b[name]) { crowd.setMatrixAt(crowd.count, M); crowd.setColorAt(crowd.count++, b[name] === true ? WHITE : b[name]); }
     if (hatsWon.length) { const hat = hatsWon[i % (hatsWon.length + (hatsWon.length < 3 ? 1 : 0))]; if (hat !== undefined) { hatCrowds[hat].setMatrixAt(hatCrowds[hat].count++, M); hatCrowds[hat].instanceMatrix.needsUpdate = true; } }
     bipCrowds[0].setColorAt(i, b.c); bipCrowds[1].setColorAt(i, WHITE);
   });
@@ -4669,6 +4963,7 @@ function moveBips(dt) {
     bipCrowds[0].setColorAt(count, BIP_COLOURS[5]); bipCrowds[1].setColorAt(count, WHITE);
     count++;
   }
+  for (const crowd of Object.values(CARRIED)) if (crowd.count) crowd.instanceMatrix.needsUpdate = crowd.instanceColor.needsUpdate = true;
   for (const crowd of bipCrowds) { crowd.count = count; crowd.instanceMatrix.needsUpdate = true; crowd.instanceColor.needsUpdate = true; }
   dirty = true;
 }
@@ -4756,6 +5051,9 @@ function play(x, y, hit) {
   else if (b.s === "skyscraper") { burst(at(17), 26, PARTY, 5, 0.34); [0, 2, 4, 6, 8, 10].forEach((k, i) => sound(noteAt(k + 6), noteAt(k + 6), 0.18, 0.08, "sine", i * 0.08)); }
   else if (b.s === "market") { burst(at(2.4), 20, ["#ff9636", "#a4e38f", "#ff8bb0", "#ffd23f"], 4, 0.28); [0, 4, 2, 7].forEach((k, i) => sound(noteAt(k + 10), noteAt(k + 10), 0.16, 0.07, "triangle", i * 0.11)); }
   else if (b.s === "football") { burst(at(1), 20, PARTY, 4, 0.24); sound(2300, 2300, 0.4, 0.05); giggle(); }
+  else if (b.s === "snowman") { giggle(); burst(at(2.6), 26, ["#ffffff", "#eef4ff"], 3.4, 0.26, 4); }
+  else if (b.s === "skilift") { [0, 1, 2].forEach((i) => sound(noteAt(i * 4 + 6), noteAt(i * 4 + 6), 0.16, 0.08, "triangle", i * 0.1)); burst(at(5), 12, ["#ffffff", colour], 3, 0.24); }
+  else if (b.s === "cabin") { giggle(); burst(at(4), 18, ["#ffffff", "#eef4ff"], 2.6, 0.3, 4); }
   else if (b.s === "tent" || b.s === "caravan" || b.s === "camper") { giggle(); burst(at(2.4), 10, [colour, "#ffffff"], 2.4, 0.22, 3); }
   else if (b.s === "flats") { sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); burst(at(1), 8, [colour, "#ffffff"], 3, 0.22); }
   else if (b.s === "lamp") { burst(at(2.8), 8, ["#fff3b8", colour], 2.4, 0.2, 2); sound(880, 1320, 0.12, 0.08); }
@@ -4908,7 +5206,7 @@ const PAGES = {
   city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "playground", "school", "market", "firestation", "townhall", "skyscraper", "police", "officer", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
   fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
   mission: ["", "", []],   // the pieces of the mission that is open
-  nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend6", "lake", "waterfall"]],
+  nature: [tr("Water and trees", "Agua y árboles"), "mountain", ["tree", "flowers", "river", "riverbend6", "lake", "waterfall", "skilift", "cabin", "snowman"]],
 };
 const noColours = () => page === "roads" || page === "tracks" || (page === "mission" && PAGES.mission[2].every((s) => SHAPES[s].ports || !SHAPES[s].name || s === "rocket"));
 const ownColour = {};   // each ready-made thing keeps the colour he chose for it
@@ -5489,15 +5787,16 @@ function nameCities() {
     if (!c.at) continue;
     /* above what stands around it */
     let top = 3;
-    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) for (let y = 16; y > top; y--) if (grid.has(key(c.at[0] + x, y, c.at[1] + z))) top = y + 1;
+    const g = groundAt(...c.at);
+    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) for (let y = 16; y > top; y--) if (grid.has(key(c.at[0] + x, g + y, c.at[1] + z))) top = y + 1;
     n.high = Math.max(2, top * HALF + 0.3);
   }
 }
 /* Runs after every change in the town. */
-let newsTimer = 0;
+let newsTimer = 0, lookedLand = null;
 function lookAround() {
-  if (lookedAt === town.blocks) return;
-  lookedAt = town.blocks;
+  if (lookedAt === town.blocks && lookedLand === hills) return;
+  lookedAt = town.blocks; lookedLand = hills;
   if (mission) places = { list: [], street: new Map(), squares: new Map() }; else places = neighbourhoods(town.blocks);
   drawStreets(); nameCities(); drawSigns();
   clearTimeout(newsTimer);
@@ -5978,7 +6277,7 @@ function frame(now) {
   movePad(dt); moveLand(dt); moveCamera(dt); aimSun(view);
   movePhysics(dt);
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
-  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveLake(dt); moveForest(dt); moveMission(dt); moveBits(dt);
+  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveLake(dt); moveForest(dt); moveLifts(dt); moveFair(dt); moveFireflies(now); moveMission(dt); moveBits(dt);
   dirty = true;   // the clouds always drift
   placeWish(now);
   if (ghost) { ghostBox.children[0].position.y = 0.16 + Math.sin(now / 260) * 0.1; dirty = true; }
