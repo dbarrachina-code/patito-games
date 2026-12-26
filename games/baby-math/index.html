@@ -14,6 +14,9 @@
   body.sky { background: linear-gradient(#6cc4f5, #dff4ff 70%, #8fd672 70%, #6cbf55); background-attachment: fixed; }
   body.road { background: linear-gradient(#bfe9ff, #d9f5c8 48%, #8e93a6 48%, #7b8095); background-attachment: fixed; }
   body.pond { background: linear-gradient(#b5ecd4, #4fb8d6 55%, #2f8fc4); background-attachment: fixed; }
+  body.swamp { background: linear-gradient(#d8f3b0, #a9dc94 70%, #7a9a55 70%, #67864a); background-attachment: fixed; }
+  body.rail { background: linear-gradient(#ffd3e4, #ffeccb 72%, #d9a86c 72%, #c08f55); background-attachment: fixed; }
+  body.picnic { background: linear-gradient(#cfe6ff, #fff3d6 62%, #ff9d8a 62%, #ee8573); background-attachment: fixed; }
   body.farm { background: linear-gradient(#ffc4a3, #ffeab8 70%, #d8b46a 70%, #c79c4f); background-attachment: fixed; }
   .panel { max-width: 1240px; margin: 0 auto; background: #fffdf6; border: 6px solid #7a55c8; border-radius: 28px; padding: 8px 18px 12px; }
   h1 { font-size: 40px; margin: 0; color: #6a43bb; }
@@ -37,17 +40,21 @@
   .pick { width: 92px; height: 92px; background: #fff; border: 5px solid #d9cdef; padding: 4px; color: #33254d; font-size: 34px; }
   .pick.on { border-color: #ffb400; background: #fff4d0; }
   .pick svg { width: 100%; height: 100%; }
-  .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); gap: 10px; margin: 8px 0; }
-  .chapter { border-radius: 22px; padding: 8px; background: #ffe7a8; }
+  /* The map: two rows of four, without scrolling on a small laptop. */
+  .chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 0; }
+  .chapter { border-radius: 22px; padding: 6px; background: #ffe7a8; }
   .chapter.sky { background: #d3eeff; } .chapter.road { background: #dcf3cf; } .chapter.pond { background: #bfeae6; } .chapter.farm { background: #ffdcc4; }
+  .chapter.swamp { background: #dff2c0; } .chapter.rail { background: #ffdfea; } .chapter.picnic { background: #d9eaff; }
+  .chapter .row { flex-wrap: nowrap; gap: 0; }
   .chapter .face { width: 100%; margin: 0; padding: 0; background: none; box-shadow: none; color: inherit; font-size: 21px; }
-  .chapter .face svg { height: min(150px, 22dvh); max-width: 88%; margin: 0 auto; }
-  .level { width: 88px; height: 78px; padding: 0; margin: 4px; font-size: 32px; line-height: 1.05; background: #7a55c8; }
-  .level small { display: block; font-size: 24px; }
+  .chapter .face svg { height: clamp(76px, calc(50dvh - 224px), 190px); max-width: 88%; margin: 0 auto; }
+  .level { flex: 0 1 62px; min-width: 0; height: 62px; padding: 0; margin: 3px; font-size: 27px; line-height: 1.05; background: #7a55c8; }
+  .level small { display: block; font-size: 20px; }
   /* Playing: bar, scene and answers fill the window, above the subtitles. */
   .play { height: calc(100dvh - 100px); min-height: 380px; display: flex; flex-direction: column; }
   .sum { background: #fffdf6; border-radius: 18px; padding: 0 22px; font-size: 40px; font-weight: bold; line-height: 1.35; white-space: nowrap; }
   .sum i { font-style: normal; color: #d8433f; }
+  .sum svg { display: inline-block; vertical-align: middle; height: 46px; width: 46px; }
   .steps { font-size: 26px; letter-spacing: 2px; background: #fffdf6; border-radius: 14px; padding: 2px 10px; white-space: nowrap; }
   .scene { margin-top: 6px; position: relative; flex: 1; min-height: 0; container-type: size; touch-action: manipulation; user-select: none; }
   .scene button { background: none; box-shadow: none; margin: 0; padding: 0; }
@@ -116,6 +123,28 @@
   .box { display: grid; grid-template-columns: repeat(5, min(6.4cqw, 34cqh)); grid-auto-rows: min(7.6cqw, 40cqh); background: #b98652; border: 5px solid #8a5d32; border-radius: 16px; padding: 4px; }
   .cell { border-radius: 40%; box-shadow: inset 0 0 0 3px #a06f3f; background: #a97744; padding: 2px; }
   .scene .cell button, .cell svg { width: 100%; height: 100%; }
+  /* 6: the crocodile and the piles */
+  .piles { position: absolute; right: 0; top: 0; bottom: 0; width: 70cqw; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; }
+  .scene .pile { flex: 1; max-width: 34cqw; height: 84cqh; background: #fffdf6; border: 6px solid #6f9a3c; border-radius: 26px; color: #33254d; position: relative; padding: 4px; }
+  .scene .pile:hover:enabled { background: #fff1c4; }
+  .heap { display: grid; grid-template-columns: repeat(var(--across), min(20cqh, calc(var(--wide) / 5 - 4px))); justify-content: center; align-content: center; gap: 2px; height: 78%; }
+  .heap svg { width: 100%; aspect-ratio: 1; transition: transform .45s, opacity .45s; }
+  .heap .gone { opacity: 0; transform: translateX(-30cqw) scale(.3); }
+  .pile b { position: absolute; left: 0; right: 0; bottom: 0; height: 20%; font-size: min(15cqh, 60px); line-height: 1.1; }
+  .snap { position: absolute; left: 0; bottom: 0; width: 28cqw; height: 100cqh; }
+  .snap svg { width: 100%; height: 100%; }
+  /* 7: the number train */
+  .train { position: absolute; left: 0; right: 0; bottom: 6cqh; height: 82cqh; display: flex; justify-content: center; align-items: flex-end; gap: .6cqw; border-bottom: 1.6cqh dashed #7b5a3a; transition: transform 1.7s ease-in; }
+  .train > div { height: 100%; width: 15.4cqw; } .train > .engine { width: 20cqw; }
+  .train svg { width: 100%; height: 100%; }
+  .train.away { transform: translateX(-120vw); }
+  /* 8: the same for everybody */
+  .stock { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 34cqh; min-width: 34cqw; background: #fffdf6; border-radius: 22px; padding: 4px 14px; display: grid; grid-template-columns: repeat(10, min(5.6cqw, 15cqh)); grid-auto-rows: 15cqh; justify-content: center; align-content: center; }
+  .stock svg, .dish svg { width: 100%; height: 100%; }
+  .guests { position: absolute; left: 0; right: 0; bottom: 0; height: 64cqh; display: flex; justify-content: center; gap: 1cqw; }
+  .scene .guest { flex: 1; max-width: 27cqw; height: 100%; display: flex; flex-direction: column; align-items: center; }
+  .guest > svg { height: 60%; width: 100%; }
+  .dish { width: 100%; height: 42%; margin-top: -3cqh; background: #fff; border-radius: 40px; box-shadow: 0 6px 0 #b9c7e6; display: grid; grid-template-columns: repeat(3, min(12cqh, 5cqw)); grid-auto-rows: 12cqh; justify-content: center; align-content: center; position: relative; }
   #ready { font-size: 56px; width: 240px; height: 116px; padding: 0; }
   #subtitles {
     position: fixed; z-index: 4; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 370px);
@@ -128,6 +157,7 @@
   #again { position: fixed; z-index: 5; right: 10px; bottom: 14px; margin: 0; font-size: 24px; }
   @media (max-width: 760px) {
     body { padding-bottom: 150px; }
+    .chapters { grid-template-columns: repeat(2, 1fr); } .chapter .row { flex-wrap: wrap; } .level { flex-shrink: 0; }
     .play { height: calc(100dvh - 160px); }
     #subtitles { bottom: 66px; max-width: 96vw; font-size: 20px; }
     #switches { flex-direction: row; } #switches button { font-size: 14px; } #again { font-size: 15px; }
@@ -174,6 +204,9 @@ const HATS = {
   pan: [tr("A pan", "Una sartén"), `<path d="M22 -16 L62 -28" stroke-width="9"/><path d="M-28 -26 H26 L22 6 H-24Z" fill="#8f9bb3"/><path d="M-18 -18 V-4" stroke="#fff" stroke-width="5"/>`],
   sock: [tr("A sock", "Un calcetín"), `<path d="M-16 6 V-34 H12 V-14 L30 -8 Q40 0 32 8 Q22 14 8 8Z" fill="#46b8a6"/><path d="M-16 -24 H12 M-16 -10 H12" stroke="#fff" stroke-width="6"/>`],
   fish: [tr("A fish", "Un pez"), `<path d="M-30 -12 Q0 -42 28 -12 L46 -28 V8 L28 -8 Q0 20 -30 -12Z" fill="#ff9a3d"/>${eye(-13, -15, 6, -1, 0)}<path d="M4 -24 Q12 -12 4 0" fill="none"/>`],
+  cup: [tr("A cup of tea", "Una taza de té"), `<path d="M30 -30 Q54 -32 48 -12 Q44 2 26 -2" fill="none" stroke-width="7"/><path d="M-32 -36 H32 Q32 -2 16 2 H-16 Q-32 -2 -32 -36Z" fill="#8fd6f2"/><ellipse cx="0" cy="-36" rx="32" ry="8" fill="#b5683a"/><ellipse cx="0" cy="5" rx="38" ry="6" fill="#fff"/><path d="M-10 -48 q-6 -5 0 -10 M10 -48 q-6 -5 0 -10" fill="none"/>`],
+  whistle: [tr("A train driver's hat", "Una gorra de maquinista"), `<path d="M-32 -4 Q-40 -38 0 -40 Q40 -38 32 -4Z" fill="#3f7fd8"/><path d="M-16 -36 L-20 -6 M0 -40 V-6 M16 -36 L20 -6" stroke="#fff" stroke-width="4"/><path d="M-34 -8 H34 V4 H-34Z" fill="#e8455b"/><path d="M-30 4 Q0 -4 46 8 Q30 16 -4 12Z" fill="#33254d"/>`],
+  pineapple: [tr("A pineapple", "Una piña"), `<path d="M-6 -36 Q-30 -46 -26 -58 Q-10 -54 -4 -42 Q-8 -58 2 -62 Q10 -54 5 -42 Q14 -56 28 -54 Q28 -42 8 -36Z" fill="#5fb85a"/><ellipse cx="0" cy="-14" rx="25" ry="25" fill="#ffc531"/><path d="M-20 -26 L8 10 M-8 -37 L21 -2 M20 -26 L-8 10 M8 -37 L-21 -2" stroke="#c98a14" stroke-width="2.500"/>`],
   crown: [tr("A crown", "Una corona"), `<path d="M-30 6 L-36 -34 L-15 -14 L0 -42 L15 -14 L36 -34 L30 6Z" fill="#ffd23f"/><circle cx="0" cy="-8" r="6" fill="#e8455b"/><circle cx="-18" cy="-4" r="4" fill="#3f9fe0"/><circle cx="18" cy="-4" r="4" fill="#3f9fe0"/>`],
 };
 
@@ -236,6 +269,21 @@ const HEN = svg("0 0 200 220", `<path d="M80 176 V204 M120 176 V204" stroke="#e8
 const egg = (color) => svg("0 0 80 100", `<path d="M40 7 C58 7 70 38 70 60 C70 82 57 94 40 94 C23 94 10 82 10 60 C10 38 22 7 40 7Z" fill="${color}"/><path d="M22 50 Q24 34 32 26" fill="none" stroke="#fff" stroke-width="5"/>`);
 const CHICK = svg("0 0 80 100", `<circle cx="40" cy="48" r="29" fill="#ffd83d"/>${eye(30, 44, 7, 1, 0)}${eye(50, 44, 7, -1, 0)}<path d="M33 54 H47 L40 63Z" fill="#ff8a2a"/><path d="M14 28 L22 20 L30 28 L40 18 L50 28 L58 20 L66 28 Q58 2 40 3 Q22 2 14 28Z" fill="#fff6e6"/><path d="M10 66 L20 74 L30 66 L40 74 L50 66 L60 74 L70 66 Q66 95 40 95 Q14 95 10 66Z" fill="#fff6e6"/>`);
 
+/* Snap the crocodile. */
+function croc(mood = "open") {
+  const open = mood === "open", full = mood === "full", up = open ? -17 : 0, teeth = (y, way) => [96, 118, 140, 162].map((x) => `<path d="M${x - 7} ${y} h14 l-7 ${way * 13}z" fill="#fff"/>`).join("");
+  return svg("0 0 210 230", `<path d="M40 190 Q-6 196 10 150 Q18 176 48 160Z" fill="#5bb04a"/><path d="M12 158 l-12 -4 l8 -10 M8 176 l-12 2 l4 -12" fill="#ffb03c"/>
+    <ellipse cx="66" cy="214" rx="24" ry="10" fill="#4a963c"/><ellipse cx="116" cy="214" rx="24" ry="10" fill="#4a963c"/>
+    <ellipse cx="90" cy="166" rx="${full ? 64 : 52}" ry="48" fill="#6cc75a"/><ellipse cx="94" cy="172" rx="${full ? 48 : 34}" ry="36" fill="#f2f7c4"/><path d="M66 158 h56 M64 174 h60 M68 190 h52" stroke-width="2.500" fill="none"/>
+    <g transform="rotate(${open ? 9 : 0} 50 104)"><path d="M46 96 H180 Q196 98 190 112 Q182 124 160 122 H70 Q44 122 46 96Z" fill="#5bb04a"/>${open ? `<path d="M60 97 H178 Q150 112 60 108Z" fill="#c9405c"/>` : ""}${teeth(97, -1)}</g>
+    <g transform="rotate(${up} 50 96)"><path d="M36 98 Q30 48 72 48 Q96 48 108 66 L176 70 Q198 74 192 98Z" fill="#6cc75a"/>${open ? teeth(98, 1) : ""}<circle cx="178" cy="78" r="3.500" fill="${INK}"/><circle cx="58" cy="44" r="17" fill="#6cc75a"/><circle cx="92" cy="44" r="17" fill="#6cc75a"/>${full ? `<path d="M48 44 q10 8 20 0 M82 44 q10 8 20 0" fill="none"/>` : eye(59, 43, 12, 4, 2) + eye(93, 43, 12, 4, 2)}</g>
+    <path d="M52 140 Q30 150 40 168 M128 140 Q152 146 146 164" fill="none" stroke-width="17"/><path d="M52 140 Q30 150 40 168 M128 140 Q152 146 146 164" fill="none" stroke="#5bb04a" stroke-width="11"/>`);
+}
+/* The number train. A wagon has its number, the same number of dots, and a friend on top. */
+const ENGINE = svg("0 0 170 190", `<rect x="84" y="46" width="76" height="104" rx="8" fill="#e8455b"/><rect x="100" y="60" width="44" height="38" rx="8" fill="#d9f0ff"/><path d="M76 46 H168 V32 H76Z" fill="#ffc93c"/><rect x="16" y="82" width="80" height="68" rx="22" fill="#4aa8f0"/><path d="M34 83 L28 42 H64 L58 83Z" fill="#6a5a78"/><path d="M22 42 H70" stroke-width="9"/><g fill="#fff"><circle cx="46" cy="20" r="11"/><circle cx="66" cy="8" r="8"/></g>${eye(36, 106, 10, -2, 1)}${eye(66, 106, 10, -2, 1)}${smile(50, 124, 11, 6)}<path d="M4 172 L18 144 H40 V172Z" fill="#ffc93c"/><path d="M20 150 H164" stroke-width="7"/><circle cx="62" cy="166" r="18" fill="#4a4358"/><circle cx="62" cy="166" r="7" fill="#fff"/><circle cx="126" cy="162" r="23" fill="#4a4358"/><circle cx="126" cy="162" r="9" fill="#fff"/>`);
+const wagon = (n, color, friend) => svg("0 0 130 190", n === null ? `<rect x="6" y="66" width="118" height="84" rx="14" fill="rgba(255,255,255,.7)" stroke-dasharray="9 9"/><text x="65" y="130" font-size="62" font-weight="bold" text-anchor="middle" fill="#d8433f" stroke="none">?</text>`
+  : `<g transform="translate(30 0) scale(.7)">${FRIENDS[friend][2]}</g><rect x="4" y="62" width="122" height="88" rx="14" fill="${color}"/><rect x="14" y="70" width="102" height="72" rx="10" fill="#fffdf6"/><text x="65" y="115" font-size="46" font-weight="bold" text-anchor="middle" fill="${INK}" stroke="none">${n}</text>${dots(n).replace("<svg ", '<svg x="18" y="119" width="94" height="21" stroke="none" ')}<circle cx="34" cy="164" r="17" fill="#4a4358"/><circle cx="34" cy="164" r="6" fill="#fff"/><circle cx="96" cy="164" r="17" fill="#4a4358"/><circle cx="96" cy="164" r="6" fill="#fff"/>`);
+
 /* Numbers as dots, in rows of 5, so they can be counted. */
 function dots(n) {
   const all = Array.from({ length: n }, (_, i) => `<circle cx="${8 + (i % 5) * 14 + (i >= 10 ? 76 : 0)}" cy="${8 + Math.floor((i % 10) / 5) * 14}" r="5.500" fill="${i >= 10 ? "#e8622a" : "#7a55c8"}"/>`).join("");
@@ -243,7 +291,10 @@ function dots(n) {
 }
 
 /* ---------- chapters ----------
-   Each level: [smallest answer, biggest answer, biggest number in the sum, signs, choices]. Nothing goes over 20. */
+   Each level: [smallest answer, biggest answer, biggest number in the sum, signs, choices]. Nothing goes over 20.
+   more:  { most: the biggest pile, piles, gap: how different the right pile is, ask: more, or less too }
+   train: { from, to, steps: how the numbers go, choices }
+   share: { friends: how many there can be, each: [least, most] for one friend, choices } */
 const CHAPTERS = [
   { name: tr("Feed Tubs!", "¡Dale de comer a Tripón!"), way: "feed", body: "lunch", prize: "party", art: () => tubs("open", save.hat),
     story: tr("This is Tubs. Tubs is hungry! Click the food.", "Este es Tripón. ¡Tripón tiene hambre! Toca la comida."),
@@ -275,6 +326,24 @@ const CHAPTERS = [
     tune: { beat: 0.16, bar: 8, volume: 0.3, voice: "pluck", minor: [2], low: [0, 4], chord: [2, 6], bass: [7, 0, 7, 2, 0, 7, 2, 7],
       notes: [7, 7, 11, null, 14, 11, 7, null, 12, 12, 16, null, 12, null, null, null, 11, 14, 11, 7, 11, null, 7, null, 9, null, 6, null, 2, null, null, null,
         16, 12, 16, 19, 16, null, 12, null, 14, 11, 14, 19, 14, null, 11, null, 9, 9, 12, 9, 6, null, 9, null, 7, null, 7, null, 7, null, null, null] } },
+  { name: tr("Snap wants more!", "¡Ñaca quiere más!"), way: "more", body: "swamp", prize: "cup", art: () => croc(),
+    story: tr("This is Snap. Snap has a big mouth! Click the pile with more food.", "Esta es Ñaca. ¡Ñaca tiene una boca muy grande! Toca el montón que tiene más comida."),
+    levels: [{ most: 6, piles: 2, gap: 3, ask: ["more"] }, { most: 10, piles: 2, gap: 2, ask: ["more"] }, { most: 10, piles: 3, gap: 2, ask: ["more", "less"] }, { most: 15, piles: 3, gap: 1, ask: ["more", "less"] }],
+    tune: { beat: 0.2, bar: 6, volume: 0.32, voice: "wood", minor: [2, 9], low: [0, 3], chord: [2, 5], bass: [2, 2, 7, 2, 0, 9, 7, 2],
+      notes: [2, null, 5, 9, null, 5, 14, null, 9, 5, null, null, 7, null, 11, 14, null, 11, 9, null, 5, 2, null, null,
+        12, null, 7, 4, null, 7, 9, 12, 9, 4, null, null, 11, null, 7, 14, null, 11, 9, null, 5, 2, null, null] } },
+  { name: tr("The number train", "El tren de los números"), way: "train", body: "rail", prize: "whistle", art: () => ENGINE,
+    story: tr("Choo, choo! One wagon is not here. Count, and find the number!", "¡Chu, chu! Falta un vagón. ¡Cuenta y busca el número!"),
+    levels: [{ from: 1, to: 7, steps: [1], choices: 2 }, { from: 1, to: 12, steps: [1], choices: 3 }, { from: 6, to: 20, steps: [1], choices: 3 }, { from: 0, to: 20, steps: [-1, 2], choices: 3 }],
+    tune: { beat: 0.15, bar: 8, volume: 0.4, voice: "horn", minor: [9], low: [0, 2, 4, 6], chord: [1, 3, 5, 7], bass: [0, 0, 5, 0, 7, 5, 7, 0],
+      notes: [7, null, 7, null, 4, null, 7, null, 12, null, null, null, 7, null, null, null, 9, null, 9, null, 5, null, 9, null, 7, null, null, null, null, null, null, null,
+        11, null, 11, null, 7, null, 11, null, 12, null, 9, null, 5, null, 9, null, 14, null, 11, null, 7, null, 11, null, 12, null, null, null, 0, null, null, null] } },
+  { name: tr("The same for all!", "¡A repartir!"), way: "share", body: "picnic", prize: "pineapple", art: () => svg("0 0 210 110", `<g>${FRIENDS.cat[2]}</g><g transform="translate(110 0)">${FRIENDS.bear[2]}</g>`),
+    story: tr("Yum, a picnic! All the friends want the same. Click a friend to give food.", "¡Ñam, un pícnic! Todos los amigos quieren lo mismo. Toca a un amigo para darle comida."),
+    levels: [{ friends: [2], each: [1, 5], choices: 2 }, { friends: [2, 3], each: [1, 4], choices: 3 }, { friends: [2, 3], each: [3, 6], choices: 3 }, { friends: [3, 4, 5], each: [2, 6], choices: 4 }],
+    tune: { beat: 0.23, bar: 8, volume: 0.28, voice: "bell", minor: [4, 9], low: [0, 4], chord: [2, 6], bass: [0, 4, 5, 7, 9, 5, 7, 0],
+      notes: [12, null, 7, null, 4, null, 7, null, 11, null, 7, null, 4, null, null, null, 9, null, 5, null, 9, null, 12, null, 14, null, null, null, 11, null, null, null,
+        16, null, 12, null, 9, null, 12, null, 17, null, 14, null, 12, null, 9, null, 11, null, 14, null, 11, null, 7, null, 12, null, null, null, 0, null, null, null] } },
 ];
 const LEVEL_COUNT = 4, QUESTIONS = 5, MAX = 20;
 const LEVELS = CHAPTERS.flatMap((c, ch) => c.levels.map((rule) => ({ ch, rule })));
@@ -294,8 +363,30 @@ function sums(i) {
   }
   return all;
 }
+/* The chapters without sums. "id" is what makes a question different from the others. */
+const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const MAKE = {
+  more({ most, piles, gap, ask }, n) {
+    const want = ask[n % ask.length], list = shuffle(Array.from({ length: most }, (_, k) => k + 1)).slice(0, piles), sorted = [...list].sort((a, b) => (want === "more" ? b - a : a - b));
+    return Math.abs(sorted[0] - sorted[1]) >= gap && { list, want, c: sorted[0], id: `${want}${sorted}` };
+  },
+  train({ from, to, steps }, n) {
+    const step = steps[n % steps.length], long = 4 * Math.abs(step), low = between(from, to - long), list = Array.from({ length: 5 }, (_, k) => (step > 0 ? low + k * step : low + 4 - k)), hole = between(1, 4);
+    return { list, hole, c: list[hole], id: `${step}:${list[hole]}` };
+  },
+  share({ friends, each: [least, most] }) {
+    const people = friends[between(0, friends.length - 1)], each = between(least, most);
+    return people * each <= MAX && { people, each, c: each, id: `${people}x${each}` };
+  },
+};
 /* Five different sums, with different answers while there are enough, and both signs if the level has both. */
 function questions(i) {
+  const make = MAKE[CHAPTERS[LEVELS[i].ch].way];
+  if (make) {
+    const list = [];
+    while (list.length < QUESTIONS) { const q = make(LEVELS[i].rule, list.length); if (q && !list.some((o) => o.id === q.id)) list.push(q); }
+    return list;
+  }
   const out = [], all = shuffle(sums(i)), signs = LEVELS[i].rule[3], different = new Set(all.map((q) => q.c)).size;
   while (out.length < QUESTIONS && all.length) {
     const sign = signs[out.length % signs.length], used = new Set(out.map((q) => q.c));
@@ -660,12 +751,12 @@ function ask() {
   const old = $("scene"), scene = old.cloneNode(false);
   old.replaceWith(scene);
   $("answers").replaceChildren();
-  $("answers").hidden = ["bus", "jump"].includes(g.c.way);
+  $("answers").hidden = ["bus", "jump", "more"].includes(g.c.way);
   $("answers").style.display = $("answers").hidden ? "none" : "";
   scene.addEventListener("contextmenu", (e) => e.preventDefault());
   WAYS[g.c.way](g.q, scene);
 }
-const sumText = (end) => { const { a, b, sign } = game.q; $("sum").innerHTML = `${a} ${sign === "+" ? "+" : "−"} ${b} = <i>${end}</i>`; };
+const sumText = (end) => { if (game.q.sum) { $("sum").innerHTML = game.q.sum(end); return; } const { a, b, sign } = game.q; $("sum").innerHTML = `${a} ${sign === "+" ? "+" : "−"} ${b} = <i>${end}</i>`; };
 
 /* What to do now. "hint" gives the things to click, which glow if nothing happens for a while. */
 function task(line, hint) { game.line = line; game.hint = hint; game.busy = false; game.nudges = 0; touched(); say(line); }
@@ -710,7 +801,7 @@ async function countUp(things) {
   for (; n < things.length; n++) { replay(things[n], "counted"); chime([392 + n * 24], 0.06); say(`${n + 1}`); await wait(880); }
 }
 
-/* The big number buttons. "things" gives what to count after a wrong answer. */
+/* The big number buttons. "things" gives what to count after a wrong answer, or counts by itself. */
 function choose(line, count, things) {
   const g = game, { c } = g.q;
   $("answers").innerHTML = choicesFor(c, count).map((n) => `<button class="answer pop-in" data-n="${n}" aria-label="${n}">${n}${dots(n)}</button>`).join("");
@@ -722,23 +813,25 @@ function choose(line, count, things) {
     b.disabled = true;
     chime([330, 294], 0.08);
     await talk(`${tr("", "¿")}${b.dataset.n}? ${oneOf(AGAIN)}`);
-    await countUp(things());
+    const all = await things();
+    if (all) await countUp(all);
     task(line, left);
     if (left().length === 1) replay(left()[0], "glow");
   });
   task(line, left);
 }
 
-/* The right answer: say the sum, a joke, then go on. */
+/* The right answer: say the sum ("tell" in the chapters without sums), a joke, then go on. */
 async function right(joke = "") {
-  const g = game, { a, b, c, sign } = g.q;
+  const g = game, { a, b, c, sign, tell } = g.q;
   g.busy = true;
   sumText(c);
   $("steps").textContent = "⭐".repeat(g.at + 1) + "⚪".repeat(QUESTIONS - g.at - 1);
   chime([523, 659, 784]);
+  g.q.done?.();
   if (g.c.way === "feed") { $("eater").innerHTML = tubs("smile", save.hat, g.belly, g.fat); later(() => { noise.burp(); wiggle($("eater").firstChild); }, 500); }
   if (g.c.way === "feed") joke = oneOf([tr("Burp! Oops!", "¡Burp! ¡Uy!"), tr("Burp! Sorry!", "¡Burp! ¡Perdón!"), tr("What a big burp!", "¡Qué eructo tan grande!")]);
-  await talk(tr(`${oneOf(YES)} ${a} ${sign === "+" ? "and" : "take away"} ${b} is ${c}. ${joke}`, `${oneOf(YES)} ${a} ${sign === "+" ? "más" : "menos"} ${b} ${c < 2 ? "es" : "son"} ${c}. ${joke}`).trim());
+  await talk(tell ? `${oneOf(YES)} ${tell} ${joke}`.trim() : tr(`${oneOf(YES)} ${a} ${sign === "+" ? "and" : "take away"} ${b} is ${c}. ${joke}`, `${oneOf(YES)} ${a} ${sign === "+" ? "más" : "menos"} ${b} ${c < 2 ? "es" : "son"} ${c}. ${joke}`).trim());
   await wait(400);
   g.at++;
   if (g.at < QUESTIONS) ask(); else done(g.i);
@@ -935,6 +1028,109 @@ const WAYS = {
     });
     task(tr(`${line} Then click the green button.`, `${line} Después pulsa el botón verde.`), hint);
   },
+};
+
+/* 6: the crocodile eats the biggest pile, or the smallest. */
+WAYS.more = (q, scene) => {
+  const g = game, more = q.want === "more", food = FOOD[oneOf(Object.keys(FOOD))], piece = svg("0 0 100 100", food[3]);
+  q.sum = (end) => (end === "?" ? (more ? piece.repeat(3) : piece) : `${end} <i>${more ? "↑" : "↓"}</i>`);
+  sumText("?");
+  scene.innerHTML = `<div class="snap" id="snap">${croc(more ? "open" : "full")}</div><div class="piles">${q.list.map((n) => `<button class="pile" data-n="${n}" aria-label="${tr(`pile of ${n}`, `montón de ${n}`)}" style="--wide:${q.list.length > 2 ? 21 : 31}cqw"><div class="heap" style="--across:${Math.min(5, n)}">${piece.repeat(n)}</div><b></b></button>`).join("")}</div>`;
+  const all = [...scene.querySelectorAll(".pile")], left = () => all.filter((b) => !b.disabled);
+  const line = more ? tr("Snap is hungry! Which has more?", "¡Ñaca tiene hambre! ¿Dónde hay más?") : tr("Snap is full! Which has less?", "¡Ñaca está llena! ¿Dónde hay menos?");
+  q.tell = more ? tr(`${q.c} is more!`, `¡${q.c} es más!`) : tr(`${q.c} is less!`, `¡${q.c} es menos!`);
+  /* Says how many there are in a pile, and leaves the number there. */
+  const tellPile = async (el) => { el.querySelector("b").textContent = el.dataset.n; for (const it of el.querySelectorAll(".heap svg")) replay(it, "counted"); await talk(el.dataset.n); };
+  pressNear(scene, left, async (el) => {
+    g.busy = true;
+    if (Number(el.dataset.n) === q.c) {
+      el.querySelector("b").textContent = q.c;
+      $("snap").innerHTML = croc("open");
+      const bits = [...el.querySelectorAll(".heap svg")];
+      for (const it of bits) { it.classList.add("gone"); noise.gulp(); await wait(Math.min(260, 1800 / bits.length)); }
+      $("snap").innerHTML = croc("full");
+      later(() => { noise.burp(); wiggle($("snap").firstChild); }, 300);
+      return right(oneOf([tr("Snap, snap! Burp!", "¡Ñaca, ñaca! ¡Burp!"), tr("What a big mouth!", "¡Qué boca tan grande!"), tr("Yum! All gone!", "¡Ñam! ¡Ya no queda nada!")]));
+    }
+    chime([330, 294], 0.08);
+    await talk(tr("Oops! Let's look.", "¡Uy! Vamos a mirar."));
+    for (const b of all) await tellPile(b);
+    el.disabled = true;
+    el.style.opacity = 0.4;
+    task(line, left);
+    if (left().length === 1) replay(left()[0], "glow");
+  });
+  task(line, left);
+};
+
+/* 7: one number of the train is missing. */
+WAYS.train = (q, scene) => {
+  const g = game, colors = shuffle(["#ffc93c", "#ff7d6b", "#6cb8f5", "#8bd17c", "#c79af0"]), friends = shuffle(Object.keys(FRIENDS)), { list, hole } = q;
+  q.sum = (end) => list.map((n, k) => (k === hole ? `<i>${end}</i>` : n)).join(" ");
+  sumText("?");
+  scene.innerHTML = `<div class="train" id="train"><div class="engine">${ENGINE}</div>${list.map((n, k) => `<div class="wagon">${wagon(k === hole ? null : n, colors[k], friends[k])}</div>`).join("")}</div>`;
+  const all = [...scene.querySelectorAll(".wagon")];
+  const count = async (upTo) => { for (let k = 0; k < upTo; k++) { replay(all[k].firstChild, "counted"); chime([392 + k * 40], 0.06); say(k === hole ? tr("Hmm?", "¿Mmm?") : `${list[k]}`); await wait(880); } };
+  q.tell = `${tr("", "¡")}${list.join(", ")}!`;
+  const known = list.slice(0, hole).join(", "), line = tr(`${known}... What is next?`, `${known}... ¿Cuál va ahora?`);
+  /* The right wagon comes in, and the train goes. */
+  q.done = () => {
+    all[hole].innerHTML = wagon(q.c, colors[hole], friends[hole]);
+    replay(all[hole].firstChild, "pop-in");
+    noise.toot();
+    later(() => $("train").classList.add("away"), 2300);
+  };
+  choose(line, LEVELS[g.i].rule.choices, () => count(hole + 1));
+};
+
+/* 8: give the food to the friends until all have the same. */
+WAYS.share = (q, scene) => {
+  const g = game, food = FOOD[oneOf(Object.keys(FOOD))], piece = svg("0 0 100 100", food[3]), who = shuffle(Object.keys(FRIENDS)).slice(0, q.people), total = q.people * q.each, has = who.map(() => 0);
+  let stock = total, sharing = true, taking = false;   // taking: somebody has too much
+  q.sum = (end) => `${piece} ${total} → ${q.people} × <i>${end}</i>`;
+  sumText("?");
+  q.tell = tr(`${q.c} for each friend!`, `¡${q.c} para cada amigo!`);
+  scene.innerHTML = `<div class="stock" id="stock"></div><div class="guests">${who.map((id) => `<button class="guest" aria-label="${FRIENDS[id][0]}">${svg("-4 -4 108 104", FRIENDS[id][2])}<div class="dish"></div></button>`).join("")}</div>`;
+  const all = [...scene.querySelectorAll(".guest")], dishes = all.map((b) => b.querySelector(".dish"));
+  const paint = () => { $("stock").innerHTML = piece.repeat(stock); $("stock").style.visibility = stock ? "" : "hidden"; };
+  const greedy = () => all.filter((b, k) => has[k] > q.each), poor = () => all.filter((b, k) => has[k] < q.each);
+  const line = tr(`${many(total, food)}. The same for all! Click the friends.`, `${capital(many(total, food))}. ¡Lo mismo para todos! Toca a los amigos.`);
+  const name = (el) => { const [one] = FRIENDS[who[all.indexOf(el)]]; return tr(`The ${one}`, one.replace(/^una? /, (x) => (x === "una " ? "La " : "El "))); };
+  paint();
+  pressNear(scene, () => (sharing ? all : []), async (el) => {
+    const k = all.indexOf(el);
+    if (!taking) {
+      stock--; has[k]++;
+      dishes[k].insertAdjacentHTML("beforeend", piece);
+      replay(dishes[k].lastChild, "pop-in");
+      replay(el.firstChild, "wiggle");
+      noise.plop();
+      paint();
+      say(`${has[k]}`);
+      if (stock) return;
+      g.busy = true;
+      await wait(900);
+      if (greedy().length) {
+        chime([330, 294], 0.08);
+        taking = true;
+        return task(tr(`Oh no! Not the same! ${name(greedy()[0])} has a lot. Click there to take some.`, `¡Oh, no! ¡No tienen lo mismo! ${name(greedy()[0])} tiene mucho. Toca ahí para quitar.`), greedy);
+      }
+      sharing = false;
+      chime([523, 659]);
+      await talk(tr("Yes! All the same!", "¡Sí! ¡Todos tienen lo mismo!"));
+      return choose(tr("How many for each friend?", "¿Qué número tiene cada amigo?"), LEVELS[g.i].rule.choices, () => [...dishes[0].children]);
+    }
+    if (!greedy().includes(el)) return say(tr(`${name(greedy()[0])} has more. Click there!`, `${name(greedy()[0])} tiene más. ¡Toca ahí!`));
+    /* Too much here: what is over goes back to the middle, one by one. */
+    has[k]--; stock++;
+    dishes[k].lastChild.remove();
+    noise.boing();
+    paint();
+    if (greedy().length) return say(tr("One more!", "¡Uno más!"));
+    taking = false;
+    task(tr("Good! Now give it to a friend with less.", "¡Bien! Ahora dáselo a un amigo que tiene menos."), poor);
+  });
+  task(line, () => all);
 };
 
 /* ---------- grown-ups ---------- */

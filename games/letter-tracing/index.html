@@ -16,6 +16,9 @@
   body.night { background: linear-gradient(#131a4a, #45397f 85%); background-attachment: fixed; }
   body.bush { background: linear-gradient(#ffe3b0, #a9d989 80%); background-attachment: fixed; }
   body.baby { background: linear-gradient(#ffd9ea, #dcd6ff 80%); background-attachment: fixed; }
+  body.magic { background: linear-gradient(#fff0b8, #ffc9dd 80%); background-attachment: fixed; }
+  body.count { background: linear-gradient(#c3f0e4, #ffe2a8 80%); background-attachment: fixed; }
+  body.words { background: linear-gradient(#b8d4ff, #ffd9b8 80%); background-attachment: fixed; }
   .panel { max-width: 1240px; margin: 0 auto; background: #fffdf6; border: 6px solid #7a3fb0; border-radius: 28px; padding: 8px 18px 12px; }
   h1 { font-size: 38px; line-height: 1.2; margin: 0; color: #7a3fb0; }
   p { font-size: 20px; margin: 6px 0; }
@@ -32,14 +35,17 @@
   .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; }
   svg { display: block; }
 
-  .doors { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-  .door { width: 214px; margin: 0; padding: 8px; color: #33254a; border: 5px solid #fff; line-height: 1.2; font-size: 19px; }
-  .door svg { width: 100%; height: 200px; }
+  /* Two rows of four, without scrolling on a small laptop. */
+  .doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
+  .door { margin: 0; padding: 5px; color: #33254a; border: 5px solid #fff; line-height: 1.2; font-size: 19px; }
+  .door svg { width: 100%; height: clamp(90px, calc(50dvh - 194px), 220px); }
   .door:hover, .door:focus-visible { border-color: #ffb400; }
   .door.mud { background: #f1dfb8; } .door.road { background: #c5ecac; } .door.night { background: #35307a; color: #fff; }
   .door.bush { background: #ffe3b0; } .door.baby { background: #ffd9ea; }
+  .door.magic { background: #fff0b8; } .door.count { background: #c3f0e4; } .door.words { background: #cfe0ff; }
   .top { display: flex; justify-content: center; align-items: center; gap: 22px; }
-  #zoo { display: flex; align-items: center; gap: 10px; background: #c2571a; }
+  .top svg:first-child { width: 86px; height: 62px; }
+  #zoo { margin: 0; padding: 3px 18px; display: flex; align-items: center; gap: 10px; background: #c2571a; }
   #zoo svg { width: 64px; height: 56px; }
 
   .strip { display: flex; justify-content: center; align-items: center; gap: 4px; }
@@ -48,6 +54,7 @@
   .pip { width: 46px; height: 46px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .7); box-shadow: none; }
   .pip svg { width: 100%; height: 100%; }
   .many .pip { width: 36px; height: 40px; }
+  .words .pip { width: 84px; }
   .pip.now { outline: 5px solid #ffb400; background: #fff; }
   .pip.done { background: #fff; }
 
@@ -110,7 +117,7 @@
     .mum { height: 26%; bottom: auto; top: 0; }
     .cards { gap: 10px; height: auto; } .cards button { height: 28vw; }
     .cages { grid-template-columns: repeat(5, 1fr); } .cage svg { height: 80px; }
-    .door { width: 46%; max-width: 200px; } .door svg { height: 120px; }
+    .doors { grid-template-columns: repeat(2, 1fr); } .door svg { height: 120px; }
     .strip { flex-wrap: wrap; } .many .pip { width: 30px; height: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .peep, .bit, .no { animation: none; } .bit { opacity: 0; } }
@@ -181,8 +188,52 @@ const LITTLE = {
   v: ["M55 75L100 165L145 75"], w: ["M32 75L66 165L100 90L134 165L168 75"], x: ["M58 75L142 165", "M142 75L58 165"],
   y: ["M55 75L102 160", "M148 75L78 225"], z: ["M60 75H140L60 165H140"],
 };
-const isBig = (id) => id === id.toUpperCase();
-const strokesOf = (id) => (isBig(id) ? BIG : LITTLE)[id];
+const DIGITS = {
+  0: ["M100 30A52 70 0 0 0 100 170A52 70 0 0 0 100 30"],
+  1: ["M62 64L108 30V170"],
+  2: ["M56 72C56 16 146 16 146 70C146 106 88 128 54 170H150"],
+  3: ["M58 52C72 20 140 22 138 62C137 90 114 97 92 97C122 97 148 106 146 136C142 180 70 180 52 146"],
+  4: ["M112 30L45 125H158", "M122 78V170"],
+  5: ["M68 30L60 94C90 72 148 84 146 128C143 180 72 180 54 148", "M68 30H142"],
+  6: ["M134 34C84 48 55 88 55 125A45 45 0 0 0 145 125A45 45 0 0 0 58 108"],
+  7: ["M48 30H150L85 170"],
+  8: ["M138 56C128 20 66 22 66 62C68 100 142 98 142 136C140 180 58 180 58 136C60 98 134 100 138 56"],
+  9: ["M142 74A42 42 0 1 0 142 76L134 170"],
+};
+/* Pictures to draw with the magic pencil: { word, color, wide: how wide the road is, strokes, front, joke }. */
+const face = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${eye(-17, 0, 12, 1, 1)}${eye(17, 0, 12, -1, 1)}${laugh(0, 14)}</g>`;
+const drawings = () => ({
+  d1: { word: tr("egg", "huevo"), color: "#fff6e0", joke: tr("Oops! Who is in there?", "¡Uy! ¿Quién hay ahí dentro?"), strokes: ["M100 30C60 30 44 90 44 118A56 52 0 0 0 156 118C156 90 140 30 100 30"],
+    front: `<path d="M50 88L68 100L84 84L100 100L116 84L132 100L150 88" fill="none"/>` + shape("M56 108Q100 90 144 108L140 146Q100 160 60 146Z", "#4a3a60") + eye(84, 126, 13, 2, 0) + eye(116, 126, 13, -2, 0) },
+  d2: { word: tr("heart", "corazón"), color: "#ff6f91", joke: tr("I love you!", "¡Te quiero!"), strokes: ["M100 66C100 48 88 32 68 32C24 32 22 108 100 170C178 108 176 32 132 32C112 32 100 48 100 66"],
+    front: face(100, 84, 1.3) + tube("M34 96Q8 96 2 74M166 96Q192 96 198 74", "#ff6f91", 6) },
+  d3: { word: tr("fish", "pez"), color: "#ff9d3c", joke: tr("Blub, blub! I can swim!", "¡Blub, blub! ¡Sé nadar!"), strokes: ["M34 56L78 100C98 48 150 48 170 100C150 152 98 152 78 100L34 144V56"],
+    front: eye(138, 88, 13, 3, 1) + smile(150, 112, 10, 5) + `<path d="M104 86q9 14 0 28M118 92q6 8 0 16" fill="none" stroke="#fff" stroke-width="6"/>` + `<g fill="#bfeaff" stroke-width="3"><circle cx="186" cy="60" r="8"/><circle cx="198" cy="38" r="6"/><circle cx="182" cy="20" r="5"/></g>` },
+  d4: { word: tr("house", "casa"), color: "#ffd23f", joke: tr("Knock, knock! Come in!", "¡Toc, toc! ¡Pasa!"), strokes: ["M46 170V88L100 30L154 88V170H46"],
+    front: shape("M30 96L100 20L170 96L156 106L100 46L44 106Z", "#e8455b") + eye(76, 108, 13, 2, 1) + eye(124, 108, 13, -2, 1) + shape("M82 170V140Q100 122 118 140V170Z", "#8c2f45") + shape("M126 38V8H146V60Z", "#b9713a") },
+  d5: { word: tr("ghost", "fantasma"), color: "#fff", joke: tr("Boo! Ha, ha! It is me!", "¡Bu! ¡Ja, ja! ¡Soy yo!"), strokes: ["M44 160V88A56 58 0 0 1 156 88V160L138 142L119 160L100 142L81 160L62 142L44 160"],
+    front: face(100, 78, 1.4) + blush(64, 98, 136) + tube("M46 112Q14 112 10 84M154 112Q186 112 190 84", "#fff", 9) },
+  d6: { word: tr("star", "estrella"), color: "#ffd23f", joke: tr("I can fly at night!", "¡Vuelo por la noche!"), strokes: ["M100 26L121 76L174 80L133 115L147 168L100 139L53 168L67 115L26 80L79 76L100 26"],
+    front: face(100, 92, 1.2) + `<path d="M16 34v18M7 43h18M184 24v16M176 32h16M188 140v14M181 147h14" stroke="#ff9d2e" stroke-width="5"/>` },
+  d7: { word: tr("crown", "corona"), color: "#ffc531", joke: tr("Look at me! I am gold!", "¡Mírame! ¡Soy de oro!"), strokes: ["M42 164L30 62L68 104L100 36L132 104L170 62L158 164H42"],
+    front: face(100, 122, 1.1) + ball(30, 56, 9, "#e8455b") + ball(100, 28, 10, "#4aa8f0") + ball(170, 56, 9, "#e8455b") },
+  d8: { word: tr("lollipop", "piruleta"), color: "#ff9ccb", wide: 17, joke: tr("Round and round and round!", "¡Vueltas y más vueltas!"), strokes: ["M100 84A12 12 0 0 1 124 84A24 24 0 0 1 76 84A36 36 0 0 1 148 84A48 48 0 0 1 52 84A60 60 0 0 1 172 84"],
+    front: "" },
+});
+
+/* Whole words: the name of an animal, in big letters. The animal comes from ANIMALS, by its letter. */
+const WORDS = Object.fromEntries(tr([["CAT", "C"], ["PIG", "P"], ["DOG", "D"], ["FOX", "X"], ["OWL", "O"], ["YAK", "Y"], ["ANT", "A"]], [["ÑU", "Ñ"], ["OSO", "O"], ["FOCA", "F"], ["GATO", "G"], ["VACA", "V"], ["RANA", "R"], ["MONO", "M"]]).map(([text, animal], i) => [`w${i + 1}`, { text, animal }]));
+const NEXT_LETTER = 172;   // from one letter of a word to the next
+/* The same stroke further to the right. */
+const moved = (d, by) => d.replace(/([MLHVAC])([^MLHVAC]*)/g, (all, cmd, rest) => {
+  const n = rest.match(/-?[\d.]+/g).map(Number), arc = cmd === "A";
+  return cmd + (cmd === "V" ? n : n.map((v, i) => (cmd === "H" || (arc ? i % 7 === 5 : i % 2 === 0) ? v + by : v))).join(" ");
+});
+
+/* What an id is: a letter ("A", "a"), a number ("3"), a drawing ("d1") or a word ("w1"). The save keeps these ids. */
+const kindOf = (id) => (WORDS[id] ? "word" : DRAWINGS[id] ? "drawing" : DIGITS[id] ? "number" : "letter");
+const isBig = (id) => kindOf(id) !== "letter" || id === id.toUpperCase();
+const strokesOf = (id) => ({ word: () => [...WORDS[id].text].flatMap((l, i) => BIG[l].map((d) => moved(d, i * NEXT_LETTER))), drawing: () => DRAWINGS[id].strokes, number: () => DIGITS[id], letter: () => (isBig(id) ? BIG : LITTLE)[id] })[kindOf(id)]();
 
 /* ---------- drawings (all original) ----------
    The letter is the body of the animal. "back" is behind the letter and "front" is over it. */
@@ -196,6 +247,8 @@ const shape = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
 const tube = (d, fill, w = 10) => `<path d="${d}" fill="none" stroke-width="${w + 7}"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}"/>`;
 const boot = (x, y, fill) => shape(`M${x - 13} ${y + 8}V${y - 9}H${x + 5}V${y - 4}Q${x + 20} ${y - 4} ${x + 20} ${y + 8}Z`, fill);
 const ring = (x, y, r, n, size, fill) => Array.from({ length: n }, (_, i) => ball((x + r * Math.cos(i * 6.2832 / n)).toFixed(1), (y + r * Math.sin(i * 6.2832 / n)).toFixed(1), size, fill)).join("");
+
+const DRAWINGS = drawings();
 
 /* word, colour, funny line, back, front, and stripes: [colour, long, space] */
 const ANIMALS = {
@@ -338,6 +391,34 @@ if (spanish) {
   });
 }
 
+/* The numbers are monsters with as many eyes as the number says. "eyes" and "mouth" are places, and without them the eyes are spread along the number. */
+const NUMBERS = {
+  0: { word: tr("zero", "cero"), color: "#8f7be0", joke: tr("No eyes! Who turned off the light?", "¡No tiene ojos! ¿Quién ha apagado la luz?"), extra: `<path d="M40 74H160" stroke-width="7"/>` + shape("M54 70H94V84Q90 100 74 100Q56 98 54 84ZM106 70H146V84Q144 98 126 100Q110 100 106 84Z", INK) + `<path d="M62 78l10 0M114 78l10 0" stroke="#fff" stroke-width="5"/>` + laugh(100, 160, 13, 13) },
+  1: { word: tr("one", "uno"), color: "#ff8a5c", joke: tr("One big eye! I see you!", "¡Un ojo muy grande! ¡Te veo!"), extra: laugh(108, 116, 11, 12) + eye(108, 62, 27, 3, 2) },
+  2: { word: tr("two", "dos"), color: "#5bb8f0", joke: tr("Two eyes! Hello, hello!", "¡Dos ojos! ¡Hola, hola!") },
+  3: { word: tr("three", "tres"), color: "#6cc75a", joke: tr("Three eyes! Yum, a sock!", "¡Tres ojos! ¡Ñam, un calcetín!") },
+  4: { word: tr("four", "cuatro"), color: "#ff8fc4", eyes: [[107, 37], [80, 76], [52, 119], [122, 92]], mouth: [122, 146], joke: tr("Four eyes! Tickle, tickle!", "¡Cuatro ojos! ¡Cosquillas, cosquillas!") },
+  5: { word: tr("five", "cinco"), color: "#ffb52e", eyes: [[84, 30], [128, 30], [64, 76], [103, 83], [141, 112]], mouth: [98, 163], joke: tr("Five eyes! I can dance!", "¡Cinco ojos! ¡Sé bailar!") },
+  6: { word: tr("six", "seis"), color: "#46c2b0", joke: tr("Six eyes! Burp! Sorry!", "¡Seis ojos! ¡Burp! ¡Perdón!") },
+  7: { word: tr("seven", "siete"), color: "#f2705c", eyes: [[50, 30], [82, 30], [114, 30], [145, 38], [131, 68], [118, 98], [105, 128]], mouth: [92, 152], joke: tr("Seven eyes! I need a big hat!", "¡Siete ojos! ¡Necesito un sombrero grande!") },
+  8: { word: tr("eight", "ocho"), color: "#b58af0", eyes: [[84, 34], [120, 34], [68, 64], [135, 64], [64, 118], [138, 118], [64, 148], [138, 148]], mouth: [101, 164], joke: tr("Eight eyes! Wobble, wobble!", "¡Ocho ojos! ¡Me muevo, me muevo!") },
+  9: { word: tr("nine", "nueve"), color: "#8fcf3c", eyes: [[139, 60], [114, 35], [80, 38], [59, 67], [68, 101], [100, 116], [141, 90], [138, 118], [136, 145]], mouth: [134, 165], joke: tr("Nine eyes! I never sleep!", "¡Nueve ojos! ¡Nunca duermo!") },
+};
+function monster(id) {
+  const m = NUMBERS[id], n = Number(id), strokes = strokesOf(id), pts = strokes.map(pointsOf), all = pts.flat();
+  const feet = { 1: [92, 122], 4: [106, 136], 7: [70, 98], 9: [120, 146], 2: [74, 130] }[id] || [76, 122];
+  const at = (part) => all[Math.min(all.length - 1, Math.round(part * (all.length - 1)))], r = n > 6 ? 13 : 16;
+  const spots = m.eyes ? m.eyes.map(([x, y]) => ({ x, y })) : Array.from({ length: n }, (_, k) => at((k + 0.5) / n)), mouth = m.mouth ? { x: m.mouth[0], y: m.mouth[1] } : at(Math.round(n * 0.4) / Math.max(1, n));
+  const eyes = m.extra || spots.map((p, k) => eye(Math.round(p.x), Math.round(p.y), r, k % 2 ? -3 : 3, 2)).join("") + laugh(Math.round(mouth.x), Math.round(mouth.y) - 5, 10, 11);
+  const top = all.reduce((a, p) => (p.y < a.y - 0.5 ? p : a));
+  return `${tube(`M${top.x.toFixed(0)} ${(top.y - 14).toFixed(0)}q-6 -14 -16 -18M${top.x.toFixed(0)} ${(top.y - 14).toFixed(0)}q8 -14 18 -16`, INK, 0)}${ball(top.x - 17, top.y - 34, 6, "#ffd23f")}${ball(top.x + 19, top.y - 32, 6, "#ffd23f")}${line(id, INK, 46)}${line(id, m.color, 38)}${eyes}${boot(feet[0], 184, "#3c8be0")}${boot(feet[1], 184, "#3c8be0")}`;
+}
+const magic = (id) => {
+  const d = DRAWINGS[id];
+  if (id === "d8") return `${tube("M112 142V206", "#fff", 8)}${ball(112, 84, 62, "#ffe3f0")}${line(id, "#ff5c9a", 12)}${face(100, 74, 0.9)}`;
+  return `<path d="${d.strokes.join("")}Z" fill="${d.color}" stroke-width="7"/>${d.front}`;
+};
+
 /* The baby has the colour of its mother. These are the places for its face. */
 const FACE = {
   a: [100, 78], b: [104, 80], c: [92, 78], d: [98, 80], e: [98, 78], f: [104, 26], g: [100, 78], h: [100, 82], i: [100, 94], j: [115, 94], k: [62, 40], l: [100, 40], m: [100, 86],
@@ -349,6 +430,10 @@ const frame = (body, box) => `<svg viewBox="${box}" aria-hidden="true">${body}</
 const SMALL_BOX = "-12 -28 224 230", BABY_BOX = "-2 -12 204 256";
 
 function animal(id) {
+  const kind = kindOf(id);
+  if (kind === "number") return `<g ${pen} stroke="${INK}" stroke-width="4">${monster(id)}</g>`;
+  if (kind === "drawing") return `<g ${pen} stroke="${INK}" stroke-width="4">${magic(id)}</g>`;
+  if (kind === "word") return animal(WORDS[id].animal);
   const a = ANIMALS[id.toUpperCase()], big = isBig(id), w = big ? 38 : 30;
   const dash = a.stripes ? line(id, a.stripes[0], w, `stroke-dasharray="${a.stripes.slice(1).join(" ")}" stroke-dashoffset="-14" stroke-linecap="butt"`) : "";
   let back = a.back, front = a.front;
@@ -361,7 +446,7 @@ function animal(id) {
   return `<g ${pen} stroke="${INK}" stroke-width="4">${back}${line(id, INK, w + 8)}${line(id, a.color, w)}${dash}${front}</g>`;
 }
 const animalPicture = (id) => frame(animal(id), isBig(id) ? SMALL_BOX : BABY_BOX);
-const letterPicture = (id, color = INK) => frame(`<g ${pen}>${line(id, color, 30)}</g>`, id === "Ñ" ? "-10 -20 220 212" : isBig(id) ? "0 0 200 200" : "0 -10 200 260");
+const letterPicture = (id, color = INK) => frame(`<g ${pen}>${line(id, color, kindOf(id) === "drawing" ? 13 : 30)}</g>`, kindOf(id) === "word" ? `0 -10 ${NEXT_LETTER * WORDS[id].text.length + 48} 220` : id === "Ñ" ? "-10 -20 220 212" : isBig(id) ? "0 0 200 200" : "0 -10 200 260");
 
 /* Blot, the snail with a pot of paint for a shell. */
 const blot = (paint = "#ff7f9c") => `<g ${pen} stroke="${INK}" stroke-width="3">
@@ -370,6 +455,7 @@ const blot = (paint = "#ff7f9c") => `<g ${pen} stroke="${INK}" stroke-width="3">
   <path d="M27 -20L23 -33M35 -19L40 -32" fill="none" stroke-width="4"/>${eye(23, -35, 7, 1, 1)}${eye(41, -34, 7, 1, 1)}<path d="M27 0Q33 7 39 -1" fill="none"/></g>`;
 const berry = `<g stroke="${INK}" stroke-width="2"><path d="M-9 -4Q-10 5 0 12Q10 5 9 -4Q5 -9 0 -7Q-5 -9 -9 -4Z" fill="#f0364f"/><path d="M-8 -6L0 -3L8 -6L3 -9L0 -14L-3 -9Z" fill="#4fae4f"/></g>`;
 const acorn = `<g stroke="${INK}" stroke-width="2"><path d="M-8 -2Q-8 9 0 13Q8 9 8 -2Z" fill="#e0a24e"/><path d="M-11 -2Q-10 -11 0 -11Q10 -11 11 -2Z" fill="#8a5a30"/><path d="M0 -11V-15"/></g>`;
+const cherry = `<g stroke="${INK}" stroke-width="2"><path d="M-6 4Q-4 -10 6 -14Q6 -4 7 4" fill="none"/><path d="M6 -14Q14 -20 19 -12Q12 -7 6 -14Z" fill="#4fae4f"/><circle cx="-6" cy="7" r="7" fill="#e8213f"/><circle cx="7" cy="8" r="7" fill="#e8213f"/></g>`;
 const starShape = "M0 -15L4.5 -5L15 -4L7 3.5L9.5 14L0 8.5L-9.5 14L-7 3.5L-15 -4L-4.5 -5Z";
 const bush = `<svg viewBox="0 0 420 220" aria-hidden="true"><g stroke="${INK}" stroke-width="5" ${pen}>
   <g class="peep">${ball(210, 62, 60, "#8c7aa8", 48)}${eye(186, 54, 22, 6, 4)}${eye(234, 54, 22, -6, 4)}</g>
@@ -378,7 +464,8 @@ const bush = `<svg viewBox="0 0 420 220" aria-hidden="true"><g stroke="${INK}" s
 
 /* ---------- chapters ----------
    way: rub = clean the mud in any order, follow = help the snail, stars = join the stars,
-   find = find the letter and then follow, watch = the snail writes first, then the player.
+   find = find the letter and then follow, watch = the snail writes first, then the player,
+   magic = draw a picture that wakes up, count = as much fruit as the number says, words = a whole word.
    near: how far from the road the mouse can be. wide: how wide the road looks. */
 const _ = null;
 const CHAPTERS = [
@@ -407,16 +494,31 @@ const CHAPTERS = [
     tune: { beat: 0.22, bar: 6, volume: 0.26, voice: "box", minor: [], low: [0], chord: [2, 4], bass: [2, 9, 7, 2, 7, 2, 9, 2],
       notes: [14, _, 18, _, 21, _, 16, _, _, _, 13, _, 14, _, 19, _, 14, _, 18, _, _, _, _, _,
         19, _, 16, _, 14, _, 18, _, 14, _, 9, _, 16, _, 13, _, 16, _, 14, _, _, _, _, _] } },
+  { name: tr("The magic pencil", "El lápiz mágico"), body: "magic", way: "magic", near: 40, wide: 24, letters: Object.keys(DRAWINGS),
+    story: tr("Blot has a magic pencil! Your pictures wake up!", "¡Pinto tiene un lápiz mágico! ¡Tus dibujos se despiertan!"), line: () => tr("What is it? Follow the star!", "¿Qué será? ¡Sigue la estrella!"), end: tr("Hooray! All your pictures are awake!", "¡Bien! ¡Todos tus dibujos están despiertos!"),
+    tune: { beat: 0.24, bar: 6, volume: 0.28, voice: "bell", minor: [4], low: [0], chord: [2, 4], bass: [0, 5, 0, 7, 4, 5, 7, 0],
+      notes: [12, _, 16, 19, _, 16, 17, _, 12, 9, _, _, 16, _, 12, 7, _, 12, 14, _, _, 11, _, _,
+        16, _, 11, 7, _, 11, 9, _, 12, 17, _, _, 14, _, 11, 7, _, 11, 12, _, _, _, _, _] } },
+  { name: tr("Monster numbers", "Números monstruo"), body: "count", way: "count", near: 44, wide: 46, letters: [..."1234567890"],
+    story: tr("These monsters are numbers! Eat the cherries and count!", "¡Estos monstruos son números! ¡Come las cerezas y cuenta!"), line: (l) => (l === "0" ? tr("This is 0. No cherries! Follow the star!", "Este es el 0. ¡No hay cerezas! ¡Sigue la estrella!") : tr(`This is ${l}. Eat ${l}!`, `Este es el ${l}. ¡Come ${l}!`)), end: tr("Hooray! You know all the numbers!", "¡Bien! ¡Ya sabes todos los números!"),
+    tune: { beat: 0.17, bar: 8, volume: 0.32, voice: "wood", minor: [2], low: [0, 3, 6], chord: [2, 5], bass: [7, 0, 2, 7, 0, 7, 2, 7],
+      notes: [7, _, 7, 11, _, 11, 14, _, 12, _, 12, 16, _, 12, _, _, 14, _, 14, 17, _, 14, 9, _, 11, _, _, 7, _, _, _, _,
+        16, _, 16, 12, _, 12, 7, _, 11, _, 14, 11, _, 7, _, _, 9, _, 9, 14, _, 17, 14, _, 7, _, 11, _, 7, _, _, _] } },
+  { name: tr("My first words", "Mis primeras palabras"), body: "words", way: "words", near: 46, wide: 44, food: acorn, letters: Object.keys(WORDS),
+    story: tr("Now you can write words! Which animal is it?", "¡Ahora puedes escribir palabras! ¿Qué animal es?"), line: () => tr("Write the word! Follow the star!", "¡Escribe la palabra! ¡Sigue la estrella!"), end: tr("Hooray! You can write words!", "¡Bien! ¡Sabes escribir palabras!"),
+    tune: { beat: 0.18, bar: 8, volume: 0.27, voice: "pluck", minor: [2], low: [0, 4], chord: [2, 6], bass: [5, 0, 10, 5, 2, 10, 0, 5],
+      notes: [9, _, 12, _, 17, _, 12, _, 16, _, 12, _, 7, _, _, _, 14, _, 10, _, 14, _, 17, _, 12, _, 9, _, 5, _, _, _,
+        14, _, 17, _, 14, 12, 9, _, 10, _, 14, _, 17, _, _, _, 16, _, 12, _, 16, 14, 12, _, 17, _, _, _, 5, _, _, _] } },
 ];
 
 /* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "letter-tracing-v1";
-const fresh = () => ({ musicOff: false, done: [] });   // done: finished letters, such as "C" and "c"
+const fresh = () => ({ musicOff: false, done: [] });   // done: finished letters, such as "C" and "c", numbers ("3"), drawings ("d1") and words ("w1")
 let save = fresh();
 /* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[A-Za-zÑñ]$/.test(d)))] : [];
+  s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^([A-Za-zÑñ0-9]|[dw][1-9])$/.test(d)))] : [];
   s.musicOff = s.musicOff === true;
   return s;
 }
@@ -634,16 +736,18 @@ function doorPicture(c) {
   if (c.way === "follow") return g(line("S", INK, 48) + line("S", "#fff6d8", 42) + [[68, 38], [70, 88], [128, 104], [132, 156], [84, 166]].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(1.3)">${berry}</g>`).join("") + `<g transform="translate(140 44) scale(-1.1 1.1)">${blot()}</g>`);
   if (c.way === "stars") return g(line("W", "#8f86e8", 6) + [[30, 30], [65, 170], [100, 60], [135, 170], [170, 30]].map(([x, y]) => `<path d="${starShape}" transform="translate(${x} ${y}) scale(1.7)" fill="#ffd23f"/>`).join(""));
   if (c.way === "find") return bush;
+  if (c.way === "magic") return frame(`<g transform="translate(4 8) scale(.9)">${animal("d3")}</g><g ${pen} stroke="${INK}" stroke-width="3" transform="translate(172 160) rotate(-40)"><path d="M0 -9H60V9H0Z" fill="#ffd23f"/><path d="M0 -9L-20 0L0 9Z" fill="#fff"/><path d="M52 -9H70V9H52Z" fill="#ff6f91"/></g>`, "-10 -10 260 230");
+  if (c.way === "count") return frame(`<g transform="translate(-30 0)">${animal("2")}</g><g transform="translate(130 60) scale(.7)">${animal("3")}</g>`, "-20 -30 300 260");
+  if (c.way === "words") return frame(`<g ${pen}>${[..."ABC"].map((l, i) => `<path d="${BIG[l].map((d) => moved(d, i * NEXT_LETTER)).join("")}" fill="none" stroke="${INK}" stroke-width="44"/><path d="${BIG[l].map((d) => moved(d, i * NEXT_LETTER)).join("")}" fill="none" stroke="${["#e2543f", "#3f9fe0", "#ffb52e"][i]}" stroke-width="34"/>`).join("")}</g>`, "0 -10 504 220");
   return frame(`<g transform="translate(-30 0) scale(.92)">${animal("A")}</g><g transform="translate(118 78) scale(.62)">${animal("a")}</g>`, "-32 -30 252 230");
 }
 
 function home() {
-  show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
-    <div class="top"><svg viewBox="-42 -46 96 72" width="130" height="98" aria-hidden="true">${blot()}</svg><h1>${tr("Letter Animals", "Letras animales")}</h1>
-      <button id="zoo">${tr(`${animalPicture("L")}My zoo: ${save.done.filter((l) => BIG[l]).length}`, `${animalPicture("L")}Mi zoo: ${save.done.filter((l) => BIG[l]).length}`)}</button></div>
+  show("home", `<div class="panel"><div class="bar"><span class="back-room"></span><div class="top"><svg viewBox="-42 -46 96 72" width="130" height="98" aria-hidden="true">${blot()}</svg><h1>${tr("Letter Animals", "Letras animales")}</h1>
+      <button id="zoo">${tr(`${animalPicture("L")}My zoo: ${save.done.filter((l) => BIG[l]).length}`, `${animalPicture("L")}Mi zoo: ${save.done.filter((l) => BIG[l]).length}`)}</button></div><button class="grey small" id="grown">${tr("Grown-ups", "Para mayores")}</button></div>
     <div class="doors">${CHAPTERS.map((c, ch) => {
       const n = c.letters.filter(has).length;
-      return `<button class="door ${c.body}" data-ch="${ch}">${doorPicture(c)}${c.name}<br><small>${n === c.letters.length ? "⭐" : tr(`${n} of ${c.letters.length}`, `${n} de ${c.letters.length}`)}</small></button>`;
+      return `<button class="door ${c.body}" data-ch="${ch}">${doorPicture(c)}${c.name} <small>${n === c.letters.length ? "⭐" : tr(`${n} of ${c.letters.length}`, `${n} de ${c.letters.length}`)}</small></button>`;
     }).join("")}</div></div>`);
   for (const b of app.querySelectorAll("[data-ch]")) b.addEventListener("click", () => {
     const c = CHAPTERS[Number(b.dataset.ch)];
@@ -670,7 +774,12 @@ function zoo() {
 }
 
 /* ---------- playing ---------- */
+const cap = (text) => text[0].toUpperCase() + text.slice(1);
 function hello(id) {
+  const kind = kindOf(id);
+  if (kind === "number") return tr(`${cap(NUMBERS[id].word)}! ${NUMBERS[id].joke}`, `¡${cap(NUMBERS[id].word)}! ${NUMBERS[id].joke}`);
+  if (kind === "drawing") return tr(`${cap(DRAWINGS[id].word)}! ${DRAWINGS[id].joke}`, `¡${cap(DRAWINGS[id].word)}! ${DRAWINGS[id].joke}`);
+  if (kind === "word") return tr(`You wrote ${ANIMALS[WORDS[id].animal].word}! ${WORDS[id].animal === "X" ? "Hello, fox!" : ANIMALS[WORDS[id].animal].joke}`, `¡Has escrito ${ANIMALS[WORDS[id].animal].word}! ${ANIMALS[WORDS[id].animal].joke}`);
   const { word, joke } = ANIMALS[id.toUpperCase()], name = word[0].toUpperCase() + word.slice(1);
   if (!isBig(id)) return tr(`Little ${id.toUpperCase()}! Hello, baby ${word}!`, `¡La ${id.toUpperCase()} pequeña! ¡Hola, ${word} bebé!`);
   return id === "X" ? `${name}! ${joke}` : tr(`${id} is for ${word}! ${joke}`, `¡${id} de ${word}! ${joke}`);
@@ -705,6 +814,7 @@ function starsOf(d) {
   }
   return list;
 }
+const nameOf = (id) => ({ word: () => WORDS[id].text, drawing: () => tr(`drawing ${id.slice(1)}`, `dibujo ${id.slice(1)}`), number: () => id, letter: () => id })[kindOf(id)]();
 const LOOKS_LIKE = { G: "CQO", Q: "OGC", R: "PBK", B: "PRD", K: "XR", Y: "VX", A: "HV", N: "Ñ", "Ñ": "NM" };
 function shuffle(list) {
   const a = [...list];
@@ -712,22 +822,24 @@ function shuffle(list) {
   return a;
 }
 
+const colorOf = (id) => ({ number: () => NUMBERS[id].color, drawing: () => DRAWINGS[id].color, word: () => ANIMALS[WORDS[id].animal].color, letter: () => ANIMALS[id.toUpperCase()].color })[kindOf(id)]();
 function play(id, first) {
-  const ch = chapterOf(id), c = CHAPTERS[ch];
+  const ch = chapterOf(id), c = CHAPTERS[ch], kind = kindOf(id), word = kind === "word" && WORDS[id].text;
   chapterNow = ch;
   playMusic();
-  show("play", `<div class="strip ${c.letters.length > 10 ? "many" : ""}"><span class="back-room"></span><div class="list">${c.letters.map((l) =>
-      `<button class="pip ${has(l) ? "done" : ""} ${l === id ? "now" : ""}" data-letter="${l}" aria-label="${l}">${has(l) ? animalPicture(l) : letterPicture(l, "#8b84a0")}</button>`).join("")}</div></div>
-    <div class="stage ${c.way}" id="stage"><svg id="board" viewBox="${isBig(id) ? "-90 -28 380 226" : "-90 -14 380 258"}" aria-label="${tr(`The letter ${id}`, `La letra ${id}`)}"></svg></div>`);
+  show("play", `<div class="strip ${c.letters.length > 10 ? "many" : c.way}"><span class="back-room"></span><div class="list">${c.letters.map((l) =>
+      `<button class="pip ${has(l) ? "done" : ""} ${l === id ? "now" : ""}" data-letter="${l}" aria-label="${nameOf(l)}">${has(l) ? animalPicture(l) : letterPicture(l, "#8b84a0")}</button>`).join("")}</div></div>
+    <div class="stage ${c.way}" id="stage"><svg id="board" viewBox="${word ? `-30 -28 ${word.length * NEXT_LETTER + 108} 226` : isBig(id) ? "-90 -28 380 226" : "-90 -14 380 258"}" aria-label="${kind === "letter" ? tr(`The letter ${id}`, `La letra ${id}`) : nameOf(id)}"></svg></div>`);
   for (const b of app.querySelectorAll("[data-letter]")) b.addEventListener("click", () => play(b.dataset.letter));
-  game = { id, c, color: ANIMALS[id.toUpperCase()].color, strokes: strokesOf(id).map(pointsOf), s: 0, p: 0, seen: 0, phase: "", last: null, moved: 0, progress: performance.now(), asked: 0, eaten: 0, loose: 1 };
+  game = { id, c, color: colorOf(id), strokes: strokesOf(id).map(pointsOf), s: 0, p: 0, seen: 0, phase: "", last: null, moved: 0, progress: performance.now(), asked: 0, eaten: 0, loose: 1 };
+  if (word) game.lastOf = [...word].flatMap((l) => BIG[l].map((d, i) => (i === BIG[l].length - 1 ? l : "")));   // the letter that ends with this stroke
   if (game.color === "#fff" || id === "U") game.color = "#c79af0";
   const stage = $("stage"), g = game;
   stage.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") g.last = null; move(e); });
   stage.addEventListener("pointermove", move);
   stage.addEventListener("pointerleave", () => { g.last = null; });
   if (c.way === "watch") stage.insertAdjacentHTML("beforeend", `<div class="mum">${animalPicture(id.toUpperCase())}</div>`);
-  ({ rub: startRub, stars: startStars, find: startFind, watch: startWatch, follow: startRoad })[c.way]();
+  ({ rub: startRub, stars: startStars, find: startFind, watch: startWatch, follow: startRoad, magic: startRoad, count: startRoad, words: startRoad })[c.way]();
   say(`${first ? `${c.story} ` : ""}${c.line(id)}`);
   requestAnimationFrame(frameLoop);
 }
@@ -770,9 +882,9 @@ function startRub() {
 
 /* Chapters 2, 4 and 5: the snail follows the mouse along the road. */
 function startRoad() {
-  const g = game, { wide, food } = g.c;
-  $("board").innerHTML = `<g ${pen}>${line(g.id, INK, wide + 6)}${line(g.id, "#fff6d8", wide)}
-    ${g.strokes.map((pts, s) => `<path id="trail${s}" d="${strokesOf(g.id)[s]}" fill="none" stroke="${g.color}" stroke-width="${wide - 10}" stroke-dasharray="0 9999" visibility="hidden"/>`).join("")}<g id="items"></g></g>
+  const g = game, { food, way } = g.c, wide = DRAWINGS[g.id]?.wide || g.c.wide;
+  $("board").innerHTML = `<g ${pen}>${way === "magic" ? line(g.id, "#fffdf6", wide) + line(g.id, "#b9a9d6", 5, 'stroke-dasharray="1 14"') : line(g.id, INK, wide + 6) + line(g.id, "#fff6d8", wide)}
+    ${g.strokes.map((pts, s) => `<path id="trail${s}" d="${strokesOf(g.id)[s]}" fill="none" stroke="${way === "magic" ? "#ff5c9a" : g.color}" stroke-width="${wide - 10}" stroke-dasharray="0 9999" visibility="hidden"/>`).join("")}<g id="items"></g></g>
     <path id="ghost" d="${starShape}" fill="#ffb400" stroke="${INK}" stroke-width="2" visibility="hidden"/><g id="snail">${blot(g.color)}</g>`;
   g.food = food;
   g.hint = () => { g.ghost = true; };
@@ -784,6 +896,15 @@ function stroke(s) {
   const g = game, pts = g.strokes[s];
   g.s = s; g.p = 0; g.seen = 0; g.items = [];
   let html = "";
+  if (g.c.way === "count") {   // as many cherries as the number says, on all the strokes together
+    const n = Number(g.id), before = g.strokes.slice(0, s).reduce((sum, l) => sum + l.length, 0), total = g.strokes.reduce((sum, l) => sum + l.length, 0);
+    for (let k = 0; k < n; k++) {
+      const i = Math.round((k + 0.6) / n * total) - before;
+      if (i < 0 || i >= pts.length) continue;
+      html += `<g transform="translate(${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}) scale(1.25)">${cherry}</g>`;
+      g.items.push({ i, isFood: true });
+    }
+  }
   if (g.food) for (let i = 10; i < pts.length; i += 10) {   // food and arrows, one after the other
     const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[i - 1], isFood = (i / 10) % 2 === 1 || pts.length < 12;
     const turn = Math.atan2(q.y - o.y, q.x - o.x) * 57.2958;
@@ -895,11 +1016,11 @@ function frameLoop(now) {
     const pts = g.strokes[g.s];
     if (g.seen < g.p) {
       g.seen = Math.min(g.p, g.seen + dt * (40 + (g.p - g.seen) * 9));
-      for (const it of g.items) if (!it.gone && it.i <= g.seen + 6) { it.gone = true; it.el.setAttribute("visibility", "hidden"); if (it.isFood) ding(g.eaten++); }
+      for (const it of g.items) if (!it.gone && it.i <= g.seen + 6) { it.gone = true; it.el.setAttribute("visibility", "hidden"); if (it.isFood) { ding(g.eaten++); if (g.c.way === "count") say(`${g.eaten}`); } }
       drawSnail();
     } else if (g.p === pts.length - 1) {
-      if (g.s + 1 < g.strokes.length) { stroke(g.s + 1); chime([659, 784], 0.1); did(); say(tr("Good! Now here!", "¡Bien! ¡Ahora aquí!")); }
-      else { g.touch = null; later(finish, 300); }
+      if (g.s + 1 < g.strokes.length) { stroke(g.s + 1); chime([659, 784], 0.1); did(); const l = g.lastOf?.[g.s - 1]; if (l !== "") say(l ? tr(`${l}! Good!`, `¡${l}! ¡Bien!`) : tr("Good! Now here!", "¡Bien! ¡Ahora aquí!")); }
+      else { g.touch = null; later(finish, g.c.way === "count" ? 900 : 300); }
       return;
     }
     const ghost = $("ghost");
@@ -916,15 +1037,16 @@ function frameLoop(now) {
 
 const COLORS = ["#ff5f7e", "#ffd23f", "#5bc4f5", "#69c24e", "#c79af0"];
 function finish() {
-  const g = game, { id, c } = g, a = ANIMALS[id.toUpperCase()];
+  const g = game, { id, c } = g, kind = kindOf(id), a = { letter: ANIMALS[id.toUpperCase()], number: NUMBERS[id], drawing: DRAWINGS[id], word: ANIMALS[WORDS[id]?.animal] }[kind];
   g.phase = "done"; g.touch = null;
   const again = has(id);   // done before: "next" goes along the row
   if (!again) save.done.push(id);
   store();
   $("stage").classList.remove("rub");
   $("stage").style.touchAction = "auto";
+  if (kind === "word") $("board").setAttribute("viewBox", "-90 -28 380 226");
   $("board").innerHTML = `${Array.from({ length: 30 }, (_, i) => `<rect class="bit" x="100" y="90" width="9" height="6" fill="${COLORS[i % 5]}" style="--x:${Math.round(Math.cos(i * 0.21 * 3) * (90 + i * 3))}px;--y:${Math.round(Math.sin(i * 0.21 * 3) * (70 + i * 2))}px"/>`).join("")}<g class="hop">${animal(id)}</g>`;
-  const at = a.at || 0, word = `${a.word.slice(0, at)}<b>${a.word[at]}</b>${a.word.slice(at + 1)}`;
+  const at = a.at || 0, word = kind === "word" ? `<b>${WORDS[id].text}</b>` : kind === "number" ? `<b>${id}</b> ${a.word}` : `${a.word.slice(0, at)}<b>${a.word[at]}</b>${a.word.slice(at + 1)}`;
   $("stage").insertAdjacentHTML("beforeend", `<div class="side"><div class="word">${word}</div><button class="next" id="next" aria-label="${tr("Next", "Siguiente")}">➜</button><button class="blue round" id="replay" aria-label="${tr("Again", "Otra vez")}">🔁</button></div>`);
   const pip = app.querySelector(`.pip[data-letter="${id}"]`);
   pip.classList.add("done");
