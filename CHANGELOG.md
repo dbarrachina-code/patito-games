@@ -138,6 +138,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Plonk Town
 
+- **6.0** (2026-12-26): Castles, dragons and horses. A castle with a bridge, and towers, walls and a gate to build your own. A friendly dragon that takes the Bips for a flight. A stable with horses to ride.
 - **5.3** (2026-12-26): Roundabouts: a little one, a big one with room to build in the middle, and one with a giant duck. Tap a crossing to change it into a roundabout.
 - **5.2** (2026-12-26): Roads and tracks go smoothly over a lake and come down again on the other side. Over a river they make a bridge by themselves.
 - **5.1** (2026-12-26): A shopping mall with an escalator, a cinema and a slide.
