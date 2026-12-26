@@ -138,6 +138,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Plonk Town
 
+- **4.6** (2026-12-26): A town opens with nothing in the hand: tap to play, and see what your village needs. A Stop button leaves building, changing, hills and taking away.
 - **4.5** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **4.4** (2026-12-26): The game has a version number, and this list of what is new.
 - **4.3** (2026-12-26): Ten new missions about cities and land, and very short lessons.
