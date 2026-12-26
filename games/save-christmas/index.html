@@ -73,8 +73,40 @@
     padding: 10px 24px; border-radius: 16px;
   }
   button:disabled { opacity: .45; cursor: default; }
-  .chapter { width: 188px; min-height: 210px; font-size: 20px; padding: 10px; margin: 6px 0; }
-  .chapter .big { font-size: 74px; }
+  .chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0; }
+  .chapter { min-height: 158px; font-size: 19px; line-height: 1.2; padding: 4px 6px; margin: 0; }
+  .chapter .big { font-size: 58px; line-height: 1.25; }
+  @media (max-width: 760px) { .chapters { grid-template-columns: repeat(2, 1fr); } }
+  .chapter:nth-child(n + 5) { background: #f4ecff; border-color: #d8c2f5; }
+  .glow { animation: glow .8s infinite alternate; } @keyframes glow { to { box-shadow: 0 0 0 8px #ffb400; } }
+  .oven { display: flex; justify-content: center; align-items: center; gap: 34px; }
+  .order { background: #fff4d0; border: 4px dashed #c98d4a; border-radius: 18px; padding: 4px 20px; font-size: 44px; } .order b { margin-left: 8px; }
+  .trays { margin: 10px 0; }
+  .tray { width: 146px; height: 122px; padding: 6px; margin: 0; color: #5a3218; background: #d9dde4; border: 5px solid #98a2b0; }
+  .tray i { display: block; height: 58px; font-size: 21px; line-height: 27px; font-style: normal; padding: 0 12px; } .tray b { font-size: 34px; line-height: 1; }
+  .tray.on { background: #ffe7b8; border-color: #ffb400; transform: translateY(-8px); }
+  .lake { position: relative; width: 100%; height: 170px; margin: 4px auto; border-radius: 18px; overflow: hidden; background: linear-gradient(#dcecff 34%, #6db3e8 34%); }
+  .stone { position: absolute; bottom: 14px; width: 14%; height: 66px; line-height: 62px; border-radius: 46% 54% 40% 44%; background: #e8f8ff; border: 4px solid #8fc4e6; border-bottom-width: 12px; font-size: 32px; font-weight: bold; box-sizing: border-box; padding: 0; line-height: 48px; transition: transform .7s ease-in; }
+  .stone.empty { background: rgba(255, 255, 255, .35); border-style: dashed; color: #c8323c; } .stone.sink { transform: translateY(90px) rotate(20deg); }
+  .shore { position: absolute; right: 0; bottom: 0; width: 7%; height: 90px; background: #fff; border-radius: 24px 0 0 0; font-size: 34px; padding-top: 6px; }
+  #hopper { position: absolute; z-index: 1; bottom: 64px; transition: left .3s; } #hopper svg { display: block; }
+  button.ice { background: #2b86bd; min-width: 100px; font-size: 30px; }
+  .train { display: flex; justify-content: center; align-items: flex-end; gap: 8px; padding-bottom: 8px; border-bottom: 8px dotted #8a6a4a; }
+  .train.go { transform: translateX(-900px); transition: transform 1.3s .6s ease-in; }
+  .engine { font-size: 92px; line-height: 1; }
+  .wagon { width: 160px; height: 74px; line-height: 62px; font-size: 32px; font-weight: bold; color: #9a8fb5; background: #f1ebfb; border: 6px dashed #b9a3e0; border-radius: 10px 10px 22px 22px; }
+  .wagon.full { color: #fff; background: #7b4bb7; border-style: solid; border-color: #5a3190; }
+  .boxes { margin-top: 18px; gap: 26px; }
+  .box { position: relative; width: 200px; height: 118px; margin: 0; padding: 26px 0 0; border-radius: 10px; background: linear-gradient(90deg, transparent 44%, rgba(255, 255, 255, .28) 44% 56%, transparent 56%), #c8323c; }
+  .box.b1 { background-color: #2e7d57; } .box.b2 { background-color: #2f6fd0; }
+  .box::before { content: "🎀"; position: absolute; left: 0; right: 0; top: -24px; font-size: 38px; }
+  .box b { display: block; font-size: 36px; line-height: 1.1; } .box i { font-style: normal; font-size: 26px; }
+  .shake { animation: shake .35s; } @keyframes shake { 25% { transform: translateX(-9px) rotate(-4deg); } 75% { transform: translateX(9px) rotate(4deg); } }
+  .sky { position: relative; height: 212px; border-radius: 18px; overflow: hidden; background: linear-gradient(#0d1638, #35306f 80%, #fff 80%); }
+  .sky .sum { position: relative; z-index: 1; margin: 0; padding-top: 44px; color: #fff; } .sky .answer { color: #ffd54a; }
+  .rocket { position: absolute; left: 47%; bottom: 20px; font-size: 54px; transform: rotate(-45deg); } .rocket.up { transform: translateY(-300px) rotate(-45deg); transition: transform .8s ease-in; }
+  .boom { position: absolute; width: 110px; animation: boom 1.2s ease-out forwards; } @keyframes boom { 0% { transform: scale(0); } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1.4); opacity: .3; } }
+  .first { font-size: 28px; align-self: center; }
   button.wood { background: #a8713d; min-width: 100px; }
   small { font-size: 17px; color: #5a678a; }
   .bridge { position: relative; width: 100%; max-width: 640px; height: 170px; margin: 0 auto; overflow: hidden; background: #dcecff; border-radius: 18px; }
@@ -139,6 +171,7 @@ document.title = tr("Save Christmas! A math adventure", "¡Salva la Navidad! Una
 
 /* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "christmas-math-v1";
+const CHAPTER_COUNT = 8;
 const fresh = () => ({ name: "", puppy: "biscuit", musicOff: false, level: { add: 2, sub: 1 }, recent: { add: [], sub: [] }, stickers: [], done: [], open: false });
 let save = fresh();
 /* Fills in anything missing or damaged, so an old or edited save still opens. */
@@ -153,7 +186,7 @@ function clean(data) {
     if (!Array.isArray(s.recent[op])) s.recent[op] = [];
   }
   s.stickers = Array.isArray(s.stickers) ? s.stickers.filter((x) => typeof x === "string" && x.length <= 8 && !x.includes("<")) : [];
-  s.done = Array.isArray(s.done) ? s.done.filter((n) => Number.isInteger(n) && n >= 0 && n <= 3) : [];
+  s.done = Array.isArray(s.done) ? s.done.filter((n) => Number.isInteger(n) && n >= 0 && n < CHAPTER_COUNT) : [];
   /* Players from before chapters 2 to 4 have already finished chapter 1. */
   if (s.stickers.length && !s.done.length) s.done.push(0);
   s.open = s.open === true;
@@ -294,7 +327,15 @@ const TUNE = [
   2, null, 5, 9, 7, 5, 4, 2,         0, null, 4, 7, 12, null, null, null,
 ];
 const BASS = [0, 5, 0, 7, 0, 5, 7, 0];   // one chord per bar
-/* Each chapter plays the tune in its own key and speed. */
+/* The party tune of the New Year chapters. */
+const PARTY = [
+  0, 4, 7, null, 12, null, 7, 4,        5, 9, 12, null, 9, null, 5, null,
+  7, 11, 14, null, 11, null, 7, 11,     12, null, 7, null, 4, null, null, null,
+  9, null, 9, 12, 16, null, 12, null,   14, null, 12, 9, 5, null, 9, null,
+  7, 9, 11, 14, 17, null, 14, 11,       12, null, 12, null, 12, null, null, null,
+];
+const PARTY_BASS = [0, 5, 7, 0, 9, 5, 7, 0];
+/* Each chapter plays its tune in its own key and speed. */
 let chapterNow = 0;
 let musicOut, tick = 0, nextTime = 0;
 function bell(step, t, volume, length) {
@@ -317,12 +358,12 @@ function playMusic() {
   musicOut.gain.setTargetAtTime(volume, audio.currentTime, 0.15);
   if (save.musicOff || document.hidden) return;
   if (nextTime < audio.currentTime) nextTime = audio.currentTime + 0.1;
-  const { key, beat: speed } = CHAPTERS[chapterNow];
+  const { key, beat: speed, party } = CHAPTERS[chapterNow], tune = party ? PARTY : TUNE, bass = party ? PARTY_BASS : BASS;
   while (nextTime < audio.currentTime + 1.5) {
-    const note = TUNE[tick % TUNE.length], root = key + BASS[Math.floor(tick / 8) % BASS.length], beat = tick % 8;
+    const note = tune[tick % tune.length], step = bass[Math.floor(tick / 8) % bass.length], root = key + step, beat = tick % 8;
     if (note !== null) bell(note + key + 12, nextTime, 0.25, 0.9);
     if (beat % 4 === 0) bell(root - 12, nextTime, 0.3, 1);
-    if (beat % 4 === 2) { bell(root + 4, nextTime, 0.1, 0.6); bell(root + 7, nextTime, 0.1, 0.6); }
+    if (beat % 4 === 2) { bell(root + (step === 9 ? 3 : 4), nextTime, 0.1, 0.6); bell(root + 7, nextTime, 0.1, 0.6); }
     tick++;
     nextTime += speed;
   }
@@ -476,8 +517,33 @@ const howMany = (q) => (q.op === "add" ? tr("How many now?", "¿Cuántos hay aho
 const helpRow = '<div class="blocks" id="blocks" style="min-height:0"></div><p id="msg" aria-live="polite"></p>';
 const msg = (text) => { document.getElementById("msg").textContent = text; };
 
+/* The number buttons, for the chapters where the answer is typed. */
+const PAD = {
+  pad: () => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="blue" data-k="${n}">${n}</button>`).join("")}
+          <button data-k="del" style="background:#888" aria-label="${tr("Delete", "Borrar")}">⌫</button><button class="blue" data-k="0">0</button><button data-k="ok">OK</button></div>`,
+  setup() {
+    mission.typed = "";
+    app.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", () => this.press(el.dataset.k)));
+  },
+  onKey(e) { this.press(/^\d$/.test(e.key) ? e.key : { Backspace: "del", Enter: "ok" }[e.key]); },
+  keys: /^(\d|Backspace|Enter)$/,
+  press(k) {
+    if (mission.locked) return;
+    if (k === "ok") {
+      if (mission.typed === "") return;
+      if (Number(mission.typed) === mission.q.answer) return right();
+      mission.typed = "";
+      wrong(tr("Try again. Let's count.", "Prueba otra vez. Vamos a contar."));
+    } else {
+      mission.typed = k === "del" ? mission.typed.slice(0, -1) : (mission.typed + k).slice(-2);
+    }
+    document.getElementById("answer").textContent = mission.typed || "?";
+  },
+};
+
 /* Each chapter says how a question looks (view), what its controls do (setup),
-   what help to count (help) and what to say after counting (tell). */
+   what help to count (help) and what to say after counting (tell).
+   "make" changes the question, and "hint" is for a chapter with its own way to help. */
 const CHAPTERS = [
   {
     title: tr("The toy workshop", "El taller de juguetes"), icon: "🧸", key: 0, beat: 0.27,
@@ -490,27 +556,9 @@ const CHAPTERS = [
         <div><p>${lines.join("<br>")}</p>
           <div class="sum">${q.a} ${sign(q)} ${q.b} = <span class="answer" id="answer">?</span></div>
           <div class="blocks" id="blocks">${picture(q, false)}</div><p id="msg" aria-live="polite"></p></div>
-        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="blue" data-k="${n}">${n}</button>`).join("")}
-          <button data-k="del" style="background:#888" aria-label="${tr("Delete", "Borrar")}">⌫</button><button class="blue" data-k="0">0</button><button data-k="ok">OK</button></div>
+        ${PAD.pad()}
       </div>`,
-    setup() {
-      mission.typed = "";
-      app.querySelectorAll("[data-k]").forEach((el) => el.addEventListener("click", () => this.press(el.dataset.k)));
-    },
-    onKey(e) { this.press(/^\d$/.test(e.key) ? e.key : { Backspace: "del", Enter: "ok" }[e.key]); },
-    keys: /^(\d|Backspace|Enter)$/,
-    press(k) {
-      if (mission.locked) return;
-      if (k === "ok") {
-        if (mission.typed === "") return;
-        if (Number(mission.typed) === mission.q.answer) return right();
-        mission.typed = "";
-        wrong(tr("Try again. Let's count.", "Prueba otra vez. Vamos a contar."));
-      } else {
-        mission.typed = k === "del" ? mission.typed.slice(0, -1) : (mission.typed + k).slice(-2);
-      }
-      document.getElementById("answer").textContent = mission.typed || "?";
-    },
+    ...PAD,
     help: (q) => picture(q, true),
     tell: (n) => tr(`It's ${n}. Type ${n}!`, `Son ${n}. ¡Escribe ${n}!`),
   },
@@ -641,12 +689,194 @@ const CHAPTERS = [
     help: (q) => picture(q, true),
     tell: (n) => tr(`It's ${n}. Fly to ${n}!`, `Son ${n}. ¡Vuela al ${n}!`),
   },
+  {
+    title: tr("The cookie kitchen", "La cocina de galletas"), icon: "🍪", key: 0, beat: 0.2, party: true,
+    story: [["santa", tr("Christmas is saved! Now I sleep. Zzz...", "¡Navidad salvada! Ahora me duermo. Zzz...")], ["nutmeg", tr("The New Year is coming. Let's make a party!", "Llega el Año Nuevo. ¡Vamos a hacer una fiesta!")], ["puppy", tr("Cookies first! Pick two trays.", "¡Primero, galletas! Elige dos bandejas.")]],
+    steps: Array(8).fill("🍽️"), ready: "🍪",
+    end: tr("So many cookies! Yum!", "¡Cuántas galletas! ¡Ñam!"), friends: ["nutmeg", "jingle"],
+    ops: Array(8).fill("add"),
+    /* Two of the five trays make the number, and no other two do. */
+    make(q) {
+      const pair = [q.a, q.b];
+      for (;;) {
+        const near = shuffle([q.a + 1, q.a - 1, q.b + 1, q.b - 1, q.a + 10, q.b - 10, q.a - 10, q.b + 10, q.a + 2, q.b + 3, rnd(1, 9), rnd(10, 60)]);
+        const trays = shuffle([...new Set([...pair, ...near.filter((n) => n > 0 && n < 99)])].filter((n, i) => i < 5 || pair.includes(n)).slice(0, q.a === q.b ? 4 : 5));
+        if (q.a === q.b) trays.push(q.b);
+        const good = trays.flatMap((x, i) => trays.slice(i + 1).filter((y) => x + y === q.answer));
+        if (trays.length === 5 && good.length === 1) { q.trays = trays; return; }
+      }
+    },
+    lines: (q) => [tr(`We need ${q.answer} cookies.`, `Necesitamos ${q.answer} galletas.`), tr("Which two trays?", "¿Qué dos bandejas?")],
+    view: (q, lines) => `<p>${lines.join(" ")}</p>
+      <div class="oven"><div class="order">🍪<b>${q.answer}</b></div><div class="sum" style="margin:0"><span class="answer" id="one">?</span> + <span class="answer" id="two">?</span> = ${q.answer}</div></div>
+      <div class="row trays">${q.trays.map((n, i) => `<button class="tray" data-t="${i}" data-n="${n}"><i>${"🍪".repeat(Math.min(6, Math.ceil(n / 10)))}</i><b>${n}</b></button>`).join("")}</div>${helpRow}`,
+    setup() {
+      mission.picked = [];
+      app.querySelectorAll(".tray").forEach((el) => el.addEventListener("click", () => {
+        if (mission.locked) return;
+        const list = mission.picked;
+        if (list.includes(el)) list.splice(list.indexOf(el), 1); else list.push(el);
+        this.show();
+        if (list.length < 2) { chime([523]); return; }
+        const sum = Number(list[0].dataset.n) + Number(list[1].dataset.n), need = mission.q.answer;
+        if (sum === need) return right();
+        mission.locked = true;
+        msg(`${list[0].dataset.n} + ${list[1].dataset.n} = ${sum}`);
+        later(() => {
+          mission.picked = []; mission.locked = false; this.show();
+          wrong(sum < need ? tr(`That is ${sum}. We need more!`, `Son ${sum}. ¡Faltan galletas!`) : tr(`That is ${sum}. Too many!`, `Son ${sum}. ¡Son demasiadas!`));
+        }, 1200);
+      }));
+    },
+    show() {
+      const list = mission.picked;
+      app.querySelectorAll(".tray").forEach((el) => el.classList.toggle("on", list.includes(el)));
+      ["one", "two"].forEach((id, i) => { document.getElementById(id).textContent = list[i] ? list[i].dataset.n : "?"; });
+    },
+    /* The first help shows one of the trays, the second one both. */
+    hint(text) {
+      const { q, tries } = mission, tray = (n, not) => [...app.querySelectorAll(".tray")].find((el) => Number(el.dataset.n) === n && el !== not);
+      const first = tray(q.a);
+      first.classList.add("glow");
+      if (tries > 1) tray(q.b, first).classList.add("glow");
+      const more = tries > 1 ? tr(`${q.a} and ${q.b} make ${q.answer}. Click them!`, `${q.a} y ${q.b} son ${q.answer}. ¡Púlsalas!`) : tr(`${text} Take ${q.a} and one more.`, `${text} Coge ${q.a} y otra más.`);
+      msg(more);
+      say(more);
+    },
+  },
+  {
+    title: tr("The ice stones", "Las piedras de hielo"), icon: "🧊", key: 2, beat: 0.24, party: true,
+    story: [["jingle", tr("The party lights are over the lake!", "¡Las luces de la fiesta están al otro lado del lago!")], ["reindeer", tr("The stones make a pattern.", "Las piedras siguen un orden.")], ["puppy", tr("Hop, hop! What comes next?", "¡Hop, hop! ¿Cuál es la siguiente?")]],
+    steps: Array(8).fill("🧊"), ready: "💡",
+    end: tr("We have the party lights!", "¡Ya tenemos las luces de la fiesta!"), friends: ["jingle", "reindeer"],
+    /* Three stones and the next one. The jump is always the same. */
+    make(q) {
+      const jump = [rnd(2, 3), [5, 10][rnd(0, 1)], rnd(2, 6), rnd(6, 12)][q.level - 1], up = q.op === "add";
+      const a = up ? rnd(2 * jump + 1, Math.min(99, q.level === 1 ? 20 : 99) - jump) : rnd(jump + 1, 99 - 2 * jump);
+      const start = q.level === 1 && !up ? rnd(jump + 1, 20 - 2 * jump) : a;
+      Object.assign(q, { a: start, b: jump, answer: up ? start + jump : start - jump });
+      q.stones = [2, 1, 0].map((k) => (up ? q.a - k * jump : q.a + k * jump));
+    },
+    lines: (q) => [`${q.stones.join(", ")}...`, tr("What comes next?", "¿Cuál es la siguiente?")],
+    view: (q, lines) => `<p>${lines[1]}</p>
+      <div class="lake"><div id="hopper" style="left:1%">${ART[save.puppy](84)}</div>${[...q.stones, "?"].map((n, i) => `<div class="stone ${n === "?" ? "empty" : ""}" style="left:${15 + i * 19}%" ${n === "?" ? 'id="gap"' : ""}>${n}</div>`).join("")}<div class="shore">🎉</div></div>
+      <div class="row">${choices(q.answer, 4).map((n) => `<button class="ice" data-n="${n}">${n}</button>`).join("")}</div>${helpRow}`,
+    setup() {
+      const hop = (i) => { document.getElementById("hopper").style.left = `${17 + i * 19}%`; };
+      app.querySelectorAll("[data-n]").forEach((el) => el.addEventListener("click", () => {
+        if (mission.locked) return;
+        const n = Number(el.dataset.n), gap = document.getElementById("gap");
+        gap.textContent = n;
+        if (n === mission.q.answer) {
+          mission.locked = true;
+          gap.classList.remove("empty");
+          [0, 1, 2, 3].forEach((i) => later(() => { hop(i); chime([523 * 2 ** (i / 6)]); }, i * 330));
+          later(right, 1450);
+          return;
+        }
+        mission.locked = true;
+        later(() => gap.classList.add("sink"), 400);
+        later(() => { el.disabled = true; mission.locked = false; gap.classList.remove("sink"); gap.textContent = "?"; wrong(tr("Splash! Look at the jumps.", "¡Chof! Mira los saltos.")); }, 1200);
+      }));
+    },
+    /* The jumps that are already there, and then the last one to count. */
+    help(q) {
+      const jump = `${sign(q)}${q.b}`;
+      return `<div class="jumps"><b>${q.stones[0]}</b><span class="jump j10">${jump}</span><b>${q.stones[1]}</b><span class="jump j10">${jump}</span><b>${q.stones[2]}</b><span class="jump j10 fresh">${jump}</span><b>?</b></div>`;
+    },
+    say: (q) => tr(`${q.a} ${q.op === "add" ? "plus" : "minus"} ${q.b}.`, `${q.a} ${q.op === "add" ? "más" : "menos"} ${q.b}.`),
+    tell: (n) => tr(`It's ${n}. Take stone ${n}!`, `Es ${n}. ¡Coge la piedra ${n}!`),
+  },
+  {
+    title: tr("The present train", "El tren de regalos"), icon: "🚂", key: -3, beat: 0.18, party: true,
+    story: [["nutmeg", tr("The party train is here!", "¡El tren de la fiesta ya está aquí!")], ["jingle", tr("Oh no! What a mess of presents!", "¡Oh, no! ¡Qué lío de regalos!")], ["puppy", tr("Small first, big last. Let's go!", "Primero el pequeño, al final el grande. ¡Vamos!")]],
+    steps: Array(8).fill("🎁"), ready: "🚃",
+    end: tr("Choo choo! The train can go.", "¡Chu, chu! El tren ya puede salir."), friends: ["nutmeg", "jingle"],
+    /* Three presents with sums, all with a different answer. */
+    make(q) {
+      const all = [{ ...q }];
+      while (all.length < 3) {
+        const other = makeQuestion(["add", "sub"][rnd(0, 1)], q.level);
+        if (all.every((o) => o.answer !== other.answer)) all.push(other);
+      }
+      q.boxes = shuffle(all);
+      q.order = [...all].sort((x, y) => x.answer - y.answer).map((o) => q.boxes.indexOf(o));
+    },
+    lines: () => [tr("Put the presents on the train.", "Pon los regalos en el tren."), tr("The smallest number first!", "¡Primero el número más pequeño!")],
+    view: (q, lines) => `<p>${lines.join(" ")}</p>
+      <div class="train"><span class="engine">🚂</span>${[0, 1, 2].map((i) => `<div class="wagon" data-w="${i}">${i + 1}</div>`).join("")}</div>
+      <div class="row boxes">${q.boxes.map((o, i) => `<button class="box b${i}" data-b="${i}"><b>${o.a} ${sign(o)} ${o.b}</b><i></i></button>`).join("")}</div>${helpRow}`,
+    setup() {
+      mission.loaded = 0;
+      app.querySelectorAll(".box").forEach((el) => el.addEventListener("click", () => {
+        if (mission.locked) return;
+        const { q } = mission, i = Number(el.dataset.b);
+        if (q.order[mission.loaded] !== i) {
+          el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+          return wrong(mission.loaded ? tr("Not this one. What comes next?", "Este no. ¿Cuál va ahora?") : tr("There is a smaller one!", "¡Hay uno más pequeño!"));
+        }
+        const wagon = app.querySelector(`[data-w="${mission.loaded}"]`);
+        wagon.textContent = `🎁 ${q.boxes[i].answer}`;
+        wagon.classList.add("full");
+        el.style.visibility = "hidden";
+        el.disabled = true;
+        mission.loaded++;
+        if (mission.loaded < 3) { chime([523 + 130 * mission.loaded]); msg(""); say(`${q.boxes[i].answer}.`); return; }
+        app.querySelector(".train").classList.add("go");
+        right();
+      }));
+    },
+    /* The first help shows the answers, the second one the present to take. */
+    hint(text) {
+      const { q, tries, loaded } = mission;
+      app.querySelectorAll(".box").forEach((el, i) => { el.querySelector("i").textContent = `= ${q.boxes[i].answer}`; });
+      const next = app.querySelector(`[data-b="${q.order[loaded]}"]`), n = q.boxes[q.order[loaded]].answer;
+      if (tries > 1) next.classList.add("glow");
+      const more = tries > 1 ? tr(`${n} comes now.`, `Ahora va el ${n}.`) : text;
+      msg(more);
+      say(more);
+    },
+  },
+  {
+    title: tr("Fireworks night", "La noche de los fuegos"), icon: "🎆", key: 5, beat: 0.17, party: true,
+    story: [["santa", tr("I am awake! Is it time?", "¡Ya estoy despierto! ¿Es la hora?")], ["nutmeg", tr("Each rocket needs a number.", "Cada cohete necesita un número.")], ["puppy", tr("Two steps! Then... boom!", "¡Dos pasos! Y luego... ¡pum!")]],
+    steps: Array(8).fill("🧨"), ready: "🎆",
+    end: tr("Happy New Year! What a party!", "¡Feliz Año Nuevo! ¡Qué fiesta!"), friends: ["santa", "jingle", "nutmeg", "reindeer"],
+    /* A second, smaller step after the first one. */
+    make(q) {
+      q.mid = q.answer;
+      const most = q.level === 1 ? 5 : 9, tens = q.level > 2 && Math.random() < 0.4;
+      q.op2 = q.mid <= most + 1 ? "add" : q.mid > 88 ? "sub" : ["add", "sub"][rnd(0, 1)];
+      q.c = tens && (q.op2 === "add" ? q.mid < 80 : q.mid > 20) ? 10 : rnd(1, most);
+      q.answer = q.op2 === "add" ? q.mid + q.c : q.mid - q.c;
+    },
+    second: (q) => ({ op: q.op2, level: q.mid > 20 || q.answer > 20 ? 4 : 1, a: q.mid, b: q.c, answer: q.answer }),
+    lines: (q) => [tr(`${q.a} ${q.op === "add" ? "plus" : "minus"} ${q.b}, ${q.op2 === "add" ? "plus" : "minus"} ${q.c}.`, `${q.a} ${q.op === "add" ? "más" : "menos"} ${q.b}, ${q.op2 === "add" ? "más" : "menos"} ${q.c}.`), tr("Light the rocket!", "¡Enciende el cohete!")],
+    view: (q) => `<div class="play" style="grid-template-columns:1fr 250px">
+        <div><div class="sky" id="sky"><div class="sum">${q.a} ${sign(q)} ${q.b} ${q.op2 === "add" ? "+" : "−"} ${q.c} = <span class="answer" id="answer">?</span></div><span class="rocket" id="rocket">🚀</span></div>
+          <div class="blocks" id="blocks" style="min-height:0"></div><p id="msg" aria-live="polite"></p></div>
+        ${PAD.pad()}
+      </div>`,
+    ...PAD,
+    won() {
+      const sky = document.getElementById("sky");
+      document.getElementById("rocket").classList.add("up");
+      for (let i = 0; i < 3; i++) later(() => {
+        chime([1047 - 200 * i, 262]);
+        const color = ["#ffd54a", "#ff7fb5", "#7fe0ff"][i];
+        sky.insertAdjacentHTML("beforeend", `<svg class="boom" style="left:${[62, 18, 42][i]}%;top:${[6, 14, 2][i]}%" viewBox="-50 -50 100 100">${Array.from({ length: 12 }, (_, k) => `<path d="M0 -14 V-${k % 2 ? 44 : 34}" stroke="${color}" stroke-width="5" stroke-linecap="round" transform="rotate(${k * 30})"/>`).join("")}</svg>`);
+      }, 350 + i * 350);
+    },
+    help(q) { return `<b class="first">${q.a} ${sign(q)} ${q.b} = ${q.mid}</b>${picture(this.second(q), true)}`; },
+    say: (q) => tr(`First, ${q.a} ${q.op === "add" ? "plus" : "minus"} ${q.b} is ${q.mid}. Now ${q.op2 === "add" ? "plus" : "minus"} ${q.c}.`, `Primero, ${q.a} ${q.op === "add" ? "más" : "menos"} ${q.b} son ${q.mid}. Ahora ${q.op2 === "add" ? "más" : "menos"} ${q.c}.`),
+    tell: (n) => tr(`It's ${n}. Type ${n}!`, `Son ${n}. ¡Escribe ${n}!`),
+  },
 ];
 const isOpen = (i) => i === 0 || save.open || save.done.includes(i - 1);
 
 function map() {
   mission = null;
-  show(`<h1>${tr("Pick a chapter", "Elige un capítulo")}</h1><div class="row">${CHAPTERS.map((c, i) => `<button class="pick chapter" data-ch="${i}" ${isOpen(i) ? "" : "disabled"}>
+  show(`<h1>${tr("Pick a chapter", "Elige un capítulo")}</h1><div class="chapters">${CHAPTERS.map((c, i) => `<button class="pick chapter" data-ch="${i}" ${isOpen(i) ? "" : "disabled"}>
       <span class="big">${isOpen(i) ? c.icon : "🔒"}</span><br>${i + 1}. ${c.title} ${save.done.includes(i) ? "✅" : ""}</button>`).join("")}</div>
     <button class="blue" id="home">${tr("🏠 Home", "🏠 Inicio")}</button>`, home);
   app.querySelectorAll("[data-ch]").forEach((el) => el.addEventListener("click", () => story(Number(el.dataset.ch), 0)));
@@ -667,16 +897,19 @@ function story(ch, i) {
 
 function start(ch) {
   chapterNow = ch;
-  mission = { ch, c: CHAPTERS[ch], ops: shuffle(["add", "add", "add", "add", "sub", "sub", "sub", "sub"]), step: 0, seen: new Set() };
+  mission = { ch, c: CHAPTERS[ch], ops: shuffle(CHAPTERS[ch].ops || ["add", "add", "add", "add", "sub", "sub", "sub", "sub"]), step: 0, seen: new Set() };
   ask();
 }
 
 function ask() {
   const c = mission.c, op = mission.ops[mission.step];
   let q;
-  do { q = makeQuestion(op, save.level[op]); } while (mission.seen.has(`${q.a}${op}${q.b}`));
+  for (let t = 0; t < 50; t++) {
+    q = makeQuestion(op, save.level[op]);
+    if (c.make) c.make(q);
+    if (!mission.seen.has(`${q.a}${op}${q.b}`)) break;
+  }
   mission.seen.add(`${q.a}${op}${q.b}`);
-  if (c.make) c.make(q);
   Object.assign(mission, { q, tries: 0, locked: false });
   const lines = c.lines(q);
   mission.speech = lines.join(" ");
@@ -690,8 +923,10 @@ function ask() {
 function wrong(text) {
   mission.tries++;
   chime([220]);
+  if (mission.c.hint) return mission.c.hint(text);
   if (mission.tries > 1) return countAloud();
   document.getElementById("blocks").innerHTML = mission.c.help(mission.q);
+  if (mission.c.say) text = mission.c.say(mission.q);
   msg(text);
   say(text);
 }
@@ -701,9 +936,10 @@ function countAloud() {
   const answer = mission.q.answer;
   mission.locked = true;
   document.getElementById("blocks").innerHTML = mission.c.help(mission.q);
-  msg(tr("Let's count together.", "Vamos a contar juntos."));
-  say(tr("Let's count together.", "Vamos a contar juntos."));
-  let total = 0, t = 1600;
+  let total = 0, t = countable().length ? 1600 : 4000;
+  const together = countable().length ? tr("Let's count together.", "Vamos a contar juntos.") : mission.c.say(mission.q);
+  msg(together);
+  say(together);
   for (const el of countable()) {
     total += Number(el.dataset.v);
     const n = total;
@@ -716,6 +952,7 @@ function countAloud() {
 function right() {
   mission.locked = true;
   record(mission.q.op, mission.tries === 0);
+  if (mission.c.won) mission.c.won();
   const step = document.getElementById(`step${mission.step}`);
   step.textContent = mission.c.ready;
   step.className = "new";
@@ -727,7 +964,7 @@ function right() {
   later(() => (mission.step < 8 ? ask() : done()), 1900);
 }
 
-const STICKERS = ["⭐", "🎄", "🦌", "🔔", "⛄", "🍪", "🛷", "🎅", "🧦", "🕯️", "🦉", "🐧"];
+const STICKERS = ["⭐", "🎄", "🦌", "🔔", "⛄", "🍪", "🛷", "🎅", "🧦", "🕯️", "🦉", "🐧", "🍩", "🧊", "🚂", "🎆", "🎈", "🧁", "🐻", "🎩"];
 function done() {
   const { ch, c } = mission, next = ch + 1 < CHAPTERS.length;
   mission = null;
@@ -737,8 +974,8 @@ function done() {
   store();
   const text = save.name ? tr(`You did it, ${save.name}!`, `¡Lo has conseguido, ${save.name}!`) : tr("You did it!", "¡Lo has conseguido!");
   show(`<h1>${text}</h1><p>${c.end}</p>
-    <div class="row">${[save.puppy, ...c.friends].map((f) => ART[f](c.friends.length > 2 ? 130 : 160)).join("")}</div>
-    <p class="big new">${sticker}</p><p>${tr("A new sticker!", "¡Una pegatina nueva!")}</p>
+    <div class="row">${[save.puppy, ...c.friends].map((f) => ART[f](c.friends.length > 2 ? 120 : 130)).join("")}<p class="big new">${sticker}</p></div>
+    <p>${tr("A new sticker!", "¡Una pegatina nueva!")}</p>
     ${next ? `<button id="next">${tr("Next chapter ▶", "Siguiente capítulo ▶")}</button>` : ""}<button class="blue" id="again">${tr("🔁 Play again", "🔁 Jugar otra vez")}</button><button class="blue" id="map">${tr("🗺️ Chapters", "🗺️ Capítulos")}</button><button class="blue" id="album">${tr("⭐ My stickers", "⭐ Mis pegatinas")}</button>`, map);
   if (next) on("next", () => story(ch + 1, 0));
   on("again", () => start(ch));
