@@ -117,16 +117,16 @@
   #tools { display: grid; gap: 7px; }
   /* Nothing in the hand: big buttons for what he can do, and what the nearest village needs. The other ways to play have their name and Stop, always in the same place. */
   #menu { display: flex; gap: 10px; flex: none; } #menu button, #go-boom { flex: none; width: 104px; height: 98px; flex-direction: column; gap: 3px; font-size: 17px; line-height: 1; color: #fff; }
-  #go-build { background: #2f73c9; } #pick { background: #7a5bd0; } #go-hills { background: #3c8f46; } #go-take { background: #c2410c; } #go-boom { background: #d6246e; } #menu button:disabled, #go-boom:disabled { opacity: .3; } #tray:not([data-mode=look], [data-mode=mission]) #go-boom { display: none; }
+  #go-build { background: #2f73c9; } #pick { background: #7a5bd0; } #go-hills { background: #3c8f46; } #go-draw { background: #0b7f8c; } #go-take { background: #c2410c; } #go-boom { background: #d6246e; } #menu button:disabled, #go-boom:disabled { opacity: .3; } #tray:not([data-mode=look], [data-mode=mission]) #go-boom { display: none; }
   #city { flex: 1; min-width: 0; height: 98px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; background: #f3efe5; border-radius: 18px; }
   #city p { margin: 0 4px 0 0; font-size: 18px; line-height: 1.15; } #city p b { display: block; font-size: 21px; } #city i { font: 30px/1 sans-serif; }
   #city button { position: relative; flex: 0 1 104px; min-width: 0; height: 84px; background: #fffdf7; flex-direction: column; gap: 0; font-size: 18px; line-height: 1; } #city img { width: 72px; max-width: 100%; height: 56px; object-fit: contain; pointer-events: none; }
   #city .jump { animation: help .8s ease-in-out infinite; } #city .good { background: #cdeec2; } #city button:not(.good) { box-shadow: 0 0 0 3px #f0761f; }
   #mode { display: grid; gap: 6px; flex: none; width: 100px; } #mode b { padding: 5px 2px; border-radius: 10px; color: #fff; font-size: 15px; line-height: 1.1; text-align: center; background: var(--mode); } #stop { height: 66px; font-size: 19px; background: #33304a; color: #fff; gap: 6px; }
-  #tray[data-mode=build] { --mode: #2f73c9; } #tray[data-mode=pick] { --mode: #7a5bd0; } #tray[data-mode=land] { --mode: #3c8f46; } #tray[data-mode=take] { --mode: #c2410c; }
+  #tray[data-mode=build] { --mode: #2f73c9; } #tray[data-mode=pick] { --mode: #7a5bd0; } #tray[data-mode=land] { --mode: #3c8f46; } #tray[data-mode=take] { --mode: #c2410c; } #tray[data-mode=draw] { --mode: #0b7f8c; }
   #tray:not([data-mode=look], [data-mode=mission]) { box-shadow: 0 5px 0 rgba(40, 36, 80, .22), inset 0 0 0 5px var(--mode); }
   #tray:not([data-mode=look]) #menu, #tray:not([data-mode=look]) #city, #tray:not([data-mode=mission]) #tools, #tray:is([data-mode=look], [data-mode=mission]) #mode { display: none; }
-  #tray[data-mode=look] :is(#tabs, #pieces, #colours, #materials), #tray:is([data-mode=take], [data-mode=pick], [data-mode=land]) #tabs, #tray[data-mode=take] :is(#colours, #materials) { display: none; }
+  #tray[data-mode=look] :is(#tabs, #pieces, #colours, #materials), #tray:is([data-mode=take], [data-mode=pick], [data-mode=land], [data-mode=draw]) #tabs, #tray[data-mode=take] :is(#colours, #materials) { display: none; }
   #pieces p { margin: auto; font-size: 24px; font-weight: bold; }
   #any-size img { height: 62px; } #any-size span { font-size: 14px; line-height: 1; } #any-size { gap: 2px; }
   #studs { display: grid; grid-template-columns: repeat(12, 1fr); width: 552px; height: 368px; margin: 4px auto 8px; touch-action: none; cursor: pointer; }
@@ -241,6 +241,7 @@
     <div id="menu">
       <button id="go-build" data-es="Construir"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M6 34 21 19M14 9l6-5q8 0 13 8l3 1-5 6-4-3-5 4-6-6 2-4z"/></svg><span>Build</span></button>
       <button id="pick" data-es="Cambiar"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M20 4v32M4 20h32M15 9l5-5 5 5M15 31l5 5 5-5M9 15l-5 5 5 5M31 15l5 5-5 5"/></svg><span>Change</span></button>
+      <button id="go-draw" data-es="Dibujar"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M5 35q9-1 9-8t9-6M20 21 31 6l5 4-12 14-5 1z"/></svg><span>Draw</span></button>
       <button id="go-hills" data-es="Montañas"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M3 33 15 12l7 10 5-7 10 18z"/></svg><span>Hills</span></button>
       <button id="go-take" data-es="Quitar"><svg viewBox="0 0 38 38" width="38" height="38"><path d="M7 33 24 16M17 9q9-8 18 4l-5 1-4 4-4 4-1 5Q13 18 17 9"/></svg><span>Take away</span></button>
     </div>
@@ -275,6 +276,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["7.0", "2026-12-26", tr("Draw with your finger! Roads, fast roads, train tracks, tram roads, rivers, lava, forests and new paths for the Bips. They turn, cross, go over water and through mountains by themselves. Putting them one by one is still there.", "¡Dibuja con el dedo! Carreteras, autopistas, vías de tren y de tranvía, ríos, lava, bosques y caminos nuevos para los Bips. Giran, se cruzan, pasan sobre el agua y atraviesan montañas ellos solos. También se pueden poner uno a uno, como antes.")],
   ["6.2", "2026-12-26", tr("Fire engines and police cars drive out of their station to the road and come home again. Buildings have a way to the street, also to a fast road. A road over a train track gets a crossing with gates by itself. Lava can go two ways, with a gate that you tap, and a cold wall stops it.", "Los camiones de bomberos y los coches de policía salen de su edificio a la carretera y vuelven. Los edificios tienen un camino hasta la calle, también a la autopista. Una carretera que cruza una vía de tren tiene un paso a nivel ella sola. La lava puede ir por dos caminos, con una compuerta que se toca, y un muro frío la para.")],
   ["6.1", "2026-12-26", tr("One button for complete silence: no music, no voice and no sounds.", "Un botón para el silencio total: sin música, sin voz y sin sonidos.")],
   ["6.0", "2026-12-26", tr("Castles, dragons and horses. A castle with a bridge, and towers, walls and a gate to build your own. A friendly dragon that takes the Bips for a flight. A stable with horses to ride.", "Castillos, dragones y caballos. Un castillo con puente, y torres, muros y una puerta para construir el tuyo. Un dragón simpático que lleva a los Bips a volar. Un establo con caballos para montar.")],
@@ -510,9 +512,13 @@ const MORE = {
   lavagate: [{ name: "Lava gate", w: 9, d: 6, h: 1, kind: "v", bare: () => true, fork: true, shut: 2, turns: "lavagate2", ports: [[0, -1, 0, 0, -3], [0, 1, 0, -3, 3], [0, 1, 0, 3, 3]] }, "Compuerta de lava"],
   lavagate2: [{ name: "Lava gate", w: 9, d: 6, h: 1, kind: "v", bare: () => true, fork: true, shut: 1, turns: "lavagate", ports: [[0, -1, 0, 0, -3], [0, 1, 0, -3, 3], [0, 1, 0, 3, 3]] }, "Compuerta de lava"],
   lavawall: [{ name: "Lava wall", w: 6, d: 2, h: 4, bare: () => true, first: 5, solid: [[0, 0.8, 0, 5.95, 1.6, 1.4]] }, "Muro contra la lava"],
+  /* A path for the Bips (kind p), and half a fast road, so that a drawn road can have any length. */
+  path: [{ name: "Path", w: 3, d: 3, h: 1, kind: "p", bare: () => true, ports: [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]] }, "Camino"],
+  fasthalf: [{ ...SHAPES.fast, name: "Short fast road", d: 3 }, "Autopista corta"],
 };
 for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
 const TREES = ["tree", "pine"], WOODS = [["tree", 0, 0], ["pine", 4, 0], ["tree", 7, 1], ["pine", 2, 2], ["tree", 5, 3], ["pine", 0, 4], ["tree", 3, 5], ["pine", 7, 4], ["tree", 1, 7], ["pine", 4, 7], ["tree", 7, 7]];
+const LIGHT = new Set([...TREES, "flowers", "lamp"]);   // they go up and down with the land
 const plain = (s) => SHAPES[s] && KNOWN[`${SHAPES[s].w} ${SHAPES[s].d} ${SHAPES[s].h}`] === s;   // a block that can be longer or shorter
 const SHAPE_IDS = Object.keys(SHAPES);
 const COLOURS = [
@@ -827,7 +833,7 @@ function findFalling(blocks, near, added) {
 
 /* ---------- places: what belongs together (no drawing here, town.test.js runs it) ---------- */
 /* Homes along one street are a neighbourhood. It grows from a village to a big city when it gets what it needs. */
-const NEAR_STREET = 4;   // squares between a home and its street
+const NEAR_STREET = 5;   // squares between a home and its street
 const HOMES = { house: 1, flats: 1, skyscraper: 6 };
 /* What counts for each need. The first one is the picture in the wish. */
 const NEEDS = {
@@ -1449,6 +1455,7 @@ function band(m, line, s0, s1, up, colour, low, wall = "#b9b4a8") {
   }
   return m;
 }
+const SAND = "#ecd8a8", PEBBLES = ["#d9c08a", "#f6ead0", "#cdb48a"];
 const FAST = "#474a66", EDGE = "#ffd23f";
 /* A normal road along the line of a piece. low: how far down its walls go. */
 function roadway(m, s, low, steps) {
@@ -1929,7 +1936,7 @@ function drawBlocks() {
         P.copy(middle(b)); Q.copy(turned(b.r)); S3.copy(SCALE1);
         const start = landing.get(b.id);
         if (start !== undefined) {
-          const t = (now - start) / 1000;
+          const t = Math.max(0, now - start) / 1000;
           if (t < 0.11) P.y += 1.1 * (1 - (t / 0.11) ** 2);
           else { const squash = 0.22 * Math.exp(-(t - 0.11) * 11) * Math.cos((t - 0.11) * 32); S3.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5); P.y -= squash * SHAPES[b.s].h * HALF * 0.5; }
         }
@@ -3219,6 +3226,9 @@ Object.assign(THINGS, {
   fast: { body: (m) => fastway(m, "fast", 0, null, 0.05), parts: [] },
   fastcurve: { body: (m) => fastway(m, "fastcurve", 0), parts: [] },
   fastclimb: { body: (m) => fastway(m, "fastclimb", 0), parts: [] },
+  fasthalf: { body: (m) => fastway(m, "fasthalf", 0, null, 0.05), parts: [] },
+  /* The middle of a path. Its arms to the next ones depend on what is there, so drawStreets() draws them. */
+  path: { body: (m) => { m.add(new L.CylinderGeometry(1.12, 1.18, 0.1, 14), SAND, [0, 0.04, 0]); [[0, 0], [0.62, 0.3], [-0.55, 0.42], [0.1, -0.66], [-0.62, -0.36], [0.68, -0.42], [0.05, 0.72]].forEach(([x, z], i) => m.add(new L.CylinderGeometry(0.25 + (i % 3) * 0.04, 0.29 + (i % 3) * 0.04, 0.08, 7), PEBBLES[i % 3], [x, 0.1, z])); return m; }, parts: [] },
   fasthill: { body: (m) => fastway(m, "fasthill", 0), parts: [] },
   faststep: { body: (m) => fastway(m, "faststep", 0), parts: [] },
   /* The same pieces on the road grid. */
@@ -3433,7 +3443,7 @@ function baseOf(b) {
   if (body) { P.copy(body.translation()); Q.copy(body.rotation()); } else if (b.p) { P.fromArray(b.p); Q.fromArray(b.q); } else {
     P.copy(middle(b)); Q.copy(turned(b.r));
     const start = landing.get(b.id);
-    if (start !== undefined) { const t = Math.min(1, (performance.now() - start) / 110); P.y += 1.1 * (1 - t * t); }
+    if (start !== undefined) { const t = Math.max(0, Math.min(1, (performance.now() - start) / 110)); P.y += 1.1 * (1 - t * t); }
   }
   return base.compose(P, Q, SCALE1).multiply(local.makeTranslation(0, -high, 0));
 }
@@ -3783,8 +3793,8 @@ function afterPut(b) {
     if (next) { tool = "road"; setGhost(next); showPieces(); trayLabels(); } else setGhost(null);
     return;
   }
-  /* After a crossing with gates, the road or the track goes on at the other side. */
-  if (b.s === "railcross" && !mission && (tool === "road" || tool === "rail")) {
+  /* After a crossing, the road or the track goes on at the other side. */
+  if (OVER[b.s] && !mission && ["road", "rail"].includes(tool)) {
     const free = new Set(openEnds(others()).map(portKey));
     for (const end of ports(b).reverse()) if (free.has(portKey(end)) && !!end.k === (tool === "rail")) { const next = roadOn(end, tool, turnNow); if (next) { setGhost(next); return; } }
     setGhost(null); return;
@@ -3835,6 +3845,7 @@ function landAhead(end, n) {
   return sum / 3;
 }
 function roadOn(end, s, first) {
+  if (hills && s === "path") return roadAt({ ...end, y: groundOf("path", 0, Math.floor(end.x + end.dx * 1.5 - 1), Math.floor(end.z + end.dz * 1.5 - 1)) }, s, first);
   if (hills && (s === "river" || s === "lava")) { const y = Math.round(landAhead(end, 2)); return roadAt(Math.abs(y - end.y) > 1 ? { ...end, y } : end, s, first); }
   const ramps = RAMPS[s], goes = (up) => (piece) => ports(piece).some((p) => Math.sign(p.y - end.y) === up), flat = () => roadAt(end, s, first);
   if (!ramps) return flat();
@@ -3913,11 +3924,15 @@ function comeDown(end, ramps) {
   return all.filter(([s, up]) => drop(SHAPES[s].d) >= up).map(([s]) => s);
 }
 /* A road piece that goes on from an open road end. Tries the turn the player chose first. good: says no to pieces that fit but aren't wanted. */
-/* A straight road that goes over a straight track, or a track over a road, becomes a crossing with gates in that place. */
+/* Two ways that cross: a straight road over a straight track (or the other way round) becomes a crossing with gates in that place,
+   and a path over a road a zebra crossing. */
 function gatesAt(s, r, x, y, z) {
-  const under = !mission && !carry && (s === "road" || s === "rail") && gridOf(others()).get(key(x, y, z));
-  if (!under || under.s !== (s === "road" ? "rail" : "road") || under.x !== x || under.y !== y || under.z !== z || (under.r + r) % 2 === 0) return null;
-  return { s: "railcross", r: (s === "rail" ? r : under.r) % 2, x, y, z, c: colour, m: 0 };
+  const under = !mission && !carry && (s === "road" || s === "rail" || s === "path") && gridOf(others()).get(key(x, y, z));
+  if (!under || under.x !== x || under.y !== y || under.z !== z) return null;
+  const piece = (id, turn) => ({ s: id, r: turn % 2, x, y, z, c: colour, m: 0 });
+  if (s === "path") return under.s === "road" ? piece("zebra", under.r) : null;
+  if (s === "road" && under.s === "path") return piece("zebra", r);
+  return under.s === (s === "road" ? "rail" : "road") && (under.r + r) % 2 ? piece("railcross", s === "rail" ? r : under.r) : null;
 }
 function roadAt(end, s, first, good = () => true) {
   const grid = gridOf(others());
@@ -3937,6 +3952,137 @@ const openEnds = (blocks) => {
   for (const b of blocks) for (const p of ports(b)) { const k = portKey(p); if (ends.has(k)) ends.delete(k); else ends.set(k, p); }
   return [...ends.values()];
 };
+/* ---- drawing a road with a finger ---- */
+/* A way is a list of squares of 3 x 3 on the road grid. bend: the curve. reach: how many squares before and after a corner the curve takes.
+   gap: how many squares there are at least from one corner to the next. */
+const LINES = {
+  road: { bend: "curve", reach: 0, gap: 2 }, fast: { bend: "fastcurve10", reach: 2, gap: 5, half: "fasthalf" }, rail: { bend: "railcurve6", reach: 1, gap: 3 }, tram: { bend: "tramcurve6", reach: 1, gap: 3 },
+  river: { bend: "riverbend6", reach: 1, gap: 3 }, lava: { bend: "lavabend", reach: 1, gap: 3 }, path: { reach: 0, gap: 1 },
+};
+const lineCell = (way, x, z) => [Math.floor((x - way.gx) / 3), Math.floor((z - way.gz) / 3)], lineMiddle = (way, [i, k]) => [way.gx + i * 3 + 1.5, way.gz + k * 3 + 1.5], sameCell = (a, b) => a[0] === b[0] && a[1] === b[1];
+/* What is there, for a way in this direction: "free", "join" (one like it, it can also turn there), "through" (only straight on), "water" (straight on, with a bridge) or null. */
+function lineGround(way, cell, [dx, dz], blocks) {
+  const { s } = way, grid = gridOf(blocks), [mx, mz] = lineMiddle(way, cell), side = SHAPES[s].w > 3 ? 2 : 1, cx = Math.floor(mx), cz = Math.floor(mz);
+  let found = "free", low = null;
+  for (let a = -1; a <= 1; a++) for (let b = -side; b <= side; b++) {
+    const x = cx + dx * a + (dx ? 0 : b), z = cz + dz * a + (dz ? 0 : b);
+    if (x < -edge || z < -edge || x >= WIDE + edge || z >= DEEP + edge) return null;
+    const g = groundAt(x, z), o = grid.get(key(x, g, z)), wet = !!hills && hills[landAt(x, z)] < 0;
+    if (wet && !RAMPS[s]) return null;
+    if (!o) { for (let y = g + 1; y < g + 4; y++) { const over = grid.get(key(x, y, z)); if (over && !LIGHT.has(over.s)) return null; } continue; }
+    if (LIGHT.has(o.s)) continue;
+    if (SHAPES[o.s].kind === "w" && RAMPS[s]) { found = "water"; continue; }
+    if (o.x !== cx - 1 || o.z !== cz - 1 || size(o.s, o.r)[0] !== 3 || size(o.s, o.r)[1] !== 3) return null;
+    low = o;
+  }
+  if (!low) return found;
+  if (s === "road" && SMALL.includes(low.s) || s === "path" && low.s === "path") return "join";
+  const along = (k) => openPorts(low).filter((p) => p.k === k && (p.dx * dx + p.dz * dz)).length === 2, kind = SHAPES[s].kind || "";
+  if (low.s === s || SHAPES[low.s].kind === kind && s !== "tram" || low.s === "railcross" || low.s === "zebra") return along(kind) || low.s === "zebra" && s === "path" && !along("") ? "through" : null;
+  const crossing = s === "road" ? low.s === "rail" && !along("r") || low.s === "path" : s === "rail" ? low.s === "road" && !along("") : s === "path" ? low.s === "road" && !along("") : false;
+  return crossing ? "through" : null;
+}
+/* The shortest way from the end of a way to a square, that can be built: the squares to add. When it can't get there, it goes as near as it can.
+   at: { cell, dir, run }, run: squares since the last corner. goal: how it must arrive, or nothing. */
+function lineTo(way, at, target, blocks, goal) {
+  const { reach } = LINES[way.s], gap = goal && !reach ? 1 : LINES[way.s].gap, wide = SHAPES[way.s].w > 3, most = Math.max(gap, 3), again = way.s === "road" || way.s === "path", own = new Set(way.cells.map(String)), older = new Set(way.cells.slice(0, -2).map(String));
+  const empty = (c, dir) => !own.has(String(c)) && lineGround(way, c, dir, blocks) === "free";
+  const start = { cell: at.cell, dir: at.dir, run: Math.min(most, at.run), cost: 0, before: null, now: at.now || "free" }, far = (c) => Math.abs(c[0] - target[0]) + Math.abs(c[1] - target[1]), limit = far(at.cell) * 1.7 + (goal ? 9 : 7), clear = (o) => { for (let n = 0; n <= reach && o; n++, o = o.before) if (o.now !== "free") return false; return true; };   // a curve needs free squares
+  /* Over a house the finger only passes: the way waits until it knows on which side to go round. */
+  if (!goal && !own.has(String(target)) && !lineGround(way, target, [0, 1], blocks) && !lineGround(way, target, [1, 0], blocks)) return [];
+  const seen = new Set(), todo = [start];
+  let best = start, near = far(at.cell);
+  for (let n = 0; todo.length && n < 1600; n++) {
+    let low = 0;
+    for (let i = 1; i < todo.length; i++) if (todo[i].cost + far(todo[i].cell) < todo[low].cost + far(todo[low].cell)) low = i;
+    const one = todo.splice(low, 1)[0], name = `${one.cell} ${one.dir} ${one.run}`;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const left = far(one.cell);
+    if (!left && one !== start && (!goal || !goal.dir || String(one.dir) === String(goal.dir) && one.run >= goal.run)) { best = one; near = -1; break; }
+    if (!goal && left < near) { near = left; best = one; }
+    for (const dir of SIDES) {
+      const turn = one.dir && (dir[0] !== one.dir[0] || dir[1] !== one.dir[1]);
+      if (turn && (dir[0] === -one.dir[0] && dir[1] === -one.dir[1] || one.run < gap || one.now === "through" || one.now === "water" || reach && !clear(one))) continue;
+      const cell = [one.cell[0] + dir[0], one.cell[1] + dir[1]], mine = own.has(String(cell)) && !(goal && sameCell(cell, target));
+      let twice = mine && !again;
+      for (let o = one; o && !twice; o = o.before) twice = sameCell(o.cell, cell) || (wide && o !== one && o !== one.before && Math.abs(o.cell[0] - cell[0]) + Math.abs(o.cell[1] - cell[1]) < 2);
+      if (twice) continue;
+      if (wide && [1, -1].some((e) => older.has(String([cell[0] + dir[1] * e, cell[1] + dir[0] * e])))) continue;   // no room for two side by side
+      if (turn && reach) { let room = true; for (let a = 1; a <= reach; a++) for (let b = 1; b <= reach; b++) room = room && empty([one.cell[0] - one.dir[0] * a + dir[0] * b, one.cell[1] - one.dir[1] * a + dir[1] * b], dir); if (!room) continue; }   // the inside of the curve
+      const now = mine ? "join" : lineGround(way, cell, dir, blocks), run = turn ? 1 : one.run + 1, cost = one.cost + 1 + (turn ? 0.4 : 0) + (mine ? 1 : 0);
+      if (!now || cost > limit || (run <= reach && now !== "free") || (now === "water" && one.now !== "water" && run < 3 && one.dir)) continue;
+      todo.push({ cell, dir, run: now === "water" ? Math.min(0, gap - 3) : Math.min(most, run), cost, before: one, now });
+    }
+  }
+  if (goal && near !== -1) return null;
+  const list = [];
+  for (let o = best; o.before; o = o.before) list.unshift({ cell: o.cell, dir: o.dir, run: o.run, now: o.now, cost: at.cost + o.cost });
+  return Object.assign(list, { left: near });
+}
+/* The finger is over another square: the way follows it. It may take back some of the last squares when that makes it shorter, so it has no needless bends. */
+function followLine(way, steps, target, blocks) {
+  if (sameCell(target, steps[steps.length - 1].cell)) return false;
+  const back = steps.findLastIndex((q) => sameCell(q.cell, target));   // back over the last squares: they go away again
+  if (back >= 0 && steps.length - back <= 9) steps.length = back + 1;
+  else {
+    let best = null, least = Infinity;
+    for (let n = 0; n < 5 && n < steps.length; n++) {
+      const keep = steps.length - n, at = steps[keep - 1], more = lineTo({ ...way, cells: way.cells.slice(0, keep) }, { cost: 0, ...at }, target, blocks);
+      if (!more.length) continue;
+      const cost = more[more.length - 1].cost + Math.max(0, more.left) * 9 + n * 0.1;
+      if (cost < least) { least = cost; best = [keep, more]; }
+    }
+    if (!best || (best[1].left > 0 && steps.length > best[0])) return false;
+    steps.length = best[0]; steps.push(...best[1]);
+  }
+  way.cells = steps.map((q) => q.cell);
+  return true;
+}
+/* Lays the pieces of a way, one after the other, each one as if he had put it there: ramps on hills, bridges over water, crossings.
+   put(piece): puts it in the town and gives the block. Where something is in the way, it ends there. */
+function layLine(way, put) {
+  const { s, first, joined: from } = way, { bend: curve, reach, half } = LINES[s], kind = SHAPES[s].kind || "", round = s === "road" && !first && !from && way.cells.length > 4 && sameCell(way.cells[0], way.cells[way.cells.length - 1]), list = round ? way.cells.slice(0, -1) : way.cells, n = list.length, laid = [], close = round && [list[0][0] - list[n - 1][0], list[0][1] - list[n - 1][1]];
+  const goes = (i) => (i === n - 1 && round ? close : i + 1 < n ? [list[i + 1][0] - list[i][0], list[i + 1][1] - list[i][1]] : comes(i)), comes = (i) => (i === 0 && round ? close : i ? [list[i][0] - list[i - 1][0], list[i][1] - list[i - 1][1]] : first ? [first.dx, first.dz] : n > 1 ? goes(0) : [0, 1]);
+  const corner = (i) => { const [a, b] = comes(i), [c, d] = goes(i); return a !== c || b !== d; }, turned2 = ([dx]) => (dx ? 1 : 0);
+  const edgeOf = (i, [dx, dz], y) => { const [x, z] = lineMiddle(way, list[i]); return { x: x + dx * 1.5, z: z + dz * 1.5, y, dx, dz, k: kind }; };
+  const groundIn = (i) => { const [x, z] = lineMiddle(way, list[i]); return groundAt(Math.floor(x), Math.floor(z)); };
+  let i = 0, end = first;
+  if (!end) { const [dx, dz] = comes(0); const back = edgeOf(0, [-dx, -dz], groundIn(0)); end = { ...back, dx, dz }; }
+  if (from) { i = 1; end = edgeOf(0, goes(0), from.y); if (n < 2) return laid; }
+  while (i < n) {
+    const dir = comes(i), [mx, mz] = lineMiddle(way, list[i]), there = gridOf(others()).get(key(Math.floor(mx), s === "path" ? groundIn(i) : end.y, Math.floor(mz)));
+    if (there && !LIGHT.has(there.s) && there.x === mx - 1.5 && there.z === mz - 1.5 && !gatesAt(s, turned2(dir), there.x, there.y, there.z)) {   // something like it stands here: go on at its other side
+      if (!(s === "road" && SMALL.includes(there.s) || (s === "path" && there.s === "path") || openPorts(there).some((p) => p.k === kind && p.dx === dir[0] && p.dz === dir[1]) || there.s === "zebra")) break;
+      end = edgeOf(i, goes(i), there.y); i++;
+      continue;
+    }
+    let m = i;
+    while (m < n && !corner(m)) m++;
+    if (m < n && m + reach >= n) m = n;   // no room for the curve: it stops before it
+    const straight = curve ? (m < n ? m - reach : n) - i : 1, onward = (piece) => s === "path" || ports(piece).some((p) => p.dx === dir[0] && p.dz === dir[1] && p.k === kind), long = (piece) => size(piece.s, piece.r)[dir[0] ? 0 : 1] / 3;
+    let piece = null, next = i;
+    if (straight > 0) {
+      const r = turned2(dir);
+      piece = roadOn(end, s, r);
+      if (piece && (!onward(piece) || long(piece) > straight)) piece = roadAt(end, s, r, onward);
+      if ((!piece || long(piece) > straight) && half) piece = roadAt(end, half, r, onward);
+      if (piece) next = i + long(piece);
+    } else {
+      const out = goes(m);
+      piece = roadAt(end, curve, 0, (o) => ports(o).some((p) => p.dx === out[0] && p.dz === out[1])); next = m + reach + 1;
+      if (piece) end = { dx: out[0], dz: out[1] };
+    }
+    if (!piece) break;
+    const b = put(piece);
+    if (!b) break;
+    laid.push(b);
+    const out = curve ? [end.dx, end.dz] : goes(i);
+    end = ports(piece).find((p) => p.dx === out[0] && p.dz === out[1] && p.k === kind) || edgeOf(next - 1, out, piece.y);
+    i = next;
+  }
+  return laid;
+}
 const inside = (n, last) => Math.max(-edge, Math.min(last + edge, n));   // keeps a piece on the island
 /* Puts the see-through piece near a place in the town. from: the height to start looking. ground: only on the grass, if there is room. */
 /* The first road end of the piece that is being placed, as if it stood in the corner. Of many carried pieces: of the first road. */
@@ -3962,11 +4108,11 @@ function tidy(grid, s, x, z, face) {
   return [x, z];
 }
 /* A roundabout goes in the place of a crossing: the small road pieces that it takes away, when all the roads around it still meet it. null when it can't. */
-const SWAPS = [...SMALL, "lights", "zebra"];
+const SWAPS = [...SMALL, "lights", "zebra"], OVER = { railcross: ["road", "rail"], zebra: ["road", "path"] };
 function swapped({ s, r, x, y, z }) {
-  if (!mission && s === "railcross") {   // a crossing with gates takes the place of the road or the track
+  if (!mission && OVER[s]) {   // a crossing with gates takes the place of the road or the track, a zebra crossing that of the road or the path
     const b = gridOf(town.blocks).get(key(x, y, z));
-    return b && (b.s === "road" || b.s === "rail") && b.x === x && b.y === y && b.z === z ? { away: new Set([b]), left: town.blocks.filter((o) => o !== b) } : null;
+    return b && OVER[s].includes(b.s) && b.x === x && b.y === y && b.z === z ? { away: new Set([b]), left: town.blocks.filter((o) => o !== b) } : null;
   }
   if (mission || !SHAPES[s].round) return null;
   const grid = gridOf(town.blocks), away = new Set(), w = SHAPES[s].w;
@@ -3978,9 +4124,9 @@ function swapped({ s, r, x, y, z }) {
 }
 let noRoom = 0;   // from when it can say again that there is no room
 function overCrossing(s, x, z, from) {
-  if (mission || carry || !SHAPES[s].round && !["road", "rail", "railcross"].includes(s)) return null;
+  if (mission || carry || !SHAPES[s].round && !["road", "rail", "path", ...Object.keys(OVER)].includes(s)) return null;
   const grid = gridOf(town.blocks), under = [from, from - 1, groundAt(Math.floor(x), Math.floor(z))].map((y) => grid.get(key(Math.floor(x), y, Math.floor(z)))).find(Boolean);
-  if (!SHAPES[s].round) return !under ? null : s !== "railcross" ? gatesAt(s, under.r + 1, under.x, under.y, under.z) : under.s === "road" || under.s === "rail" ? { s, r: (under.s === "rail" ? under.r : under.r + 1) % 2, x: under.x, y: under.y, z: under.z, c: colour, m: 0 } : null;
+  if (!SHAPES[s].round) return !under ? null : !OVER[s] ? gatesAt(s, s === "road" && under.s === "path" ? turnNow : under.r + 1, under.x, under.y, under.z) : OVER[s].includes(under.s) ? { s, r: (under.s === "road" && s === "railcross" ? under.r + 1 : under.s === "path" ? turnNow : under.r) % 2, x: under.x, y: under.y, z: under.z, c: colour, m: 0 } : null;
   if (!under || under.s === s || !(SWAPS.includes(under.s) || SHAPES[under.s].round)) return null;
   const off = (SHAPES[s].w - SHAPES[under.s].w) / 2, piece = { s, r: 0, x: under.x - off, y: under.y, z: under.z - off, c: colour, m: 0 };
   const ends = new Set(others().flatMap((b) => (b === under ? [] : ports(b).map(portKey))));
@@ -4131,7 +4277,7 @@ function warnFull(b) {
 
 /* ---------- making hills and lakes with a finger ---------- */
 /* Each stroke adds one hill where the finger is, and a ridge where it slides. Going over it again makes it higher. */
-const BRUSHES = [{ r: 3.6, up: 6 }, { r: 6.4, up: 13 }, { r: 10.5, up: 24 }], STAMPS = 15, LIGHT = new Set([...TREES, "flowers", "lamp"]);   // LIGHT: they go up and down with the land
+const BRUSHES = [{ r: 3.6, up: 6 }, { r: 6.4, up: 13 }, { r: 10.5, up: 24 }], STAMPS = 15;
 let shaping = "up", wideBrush = 1;
 const told = new Set();   // what was said about the land since the game was opened
 function startLand(x, y) {
@@ -4326,6 +4472,129 @@ function showLand() {
   for (const way of ["up", "down", "flat"]) on(`land-${way}`, () => { shaping = way; sound(way === "up" ? 300 : 420, way === "up" ? 480 : 280, 0.12, 0.09); trayLabels(); });
   on("land-size", () => { wideBrush = (wideBrush + 1) % 3; sound(360 + wideBrush * 90, 420 + wideBrush * 90, 0.08, 0.08); showPieces(); trayLabels(); });
   if (!mission || !mission.M.pieces.length) $("land-done").remove(); else on("land-done", () => choose(mission.M.pieces[0]));
+}
+
+/* ---------- drawing roads, tracks, rivers, lava, paths and forests with a finger ---------- */
+/* The finger goes over the land, and small flags show the way. When the finger goes up, lineTo() and layLine() have made it of normal pieces. One stroke is one Undo. */
+const DRAWN = ["road", "path", "rail", "river", "woods", "fast", "tram", "lava"], LINE_COLOURS = { road: "#5d6076", fast: "#ffb52e", rail: "#a87048", tram: "#8c69d6", river: "#3aa7e8", lava: "#ff6a2b", path: "#ecd08a", woods: "#3f9d54" };
+let lineOf = "road", stroke = null;
+const dots = new L.InstancedMesh(new L.CylinderGeometry(1.1, 1.25, 0.24, 14), new L.MeshLambertMaterial({ transparent: true, opacity: 0.9 }), 400);
+dots.frustumCulled = false; dots.count = 0; dots.setColorAt(0, WHITE); scene.add(dots);
+function chooseLine() {
+  if (lockedBy(lineOf)) lineOf = "road";
+  stopChoosing(); tool = "draw"; setGhost(null); showPieces(); trayLabels(); sound(420, 760, 0.2, 0.1, "triangle");
+  if (!told.has("draw")) { told.add("draw"); say(tr("Slide your finger on the grass to draw a road!", "¡Desliza el dedo por la hierba para dibujar una carretera!")); }
+}
+function showLines() {
+  const box = $("pieces");
+  $("colours").hidden = $("materials").hidden = true; box.dataset.page = "draw";
+  box.innerHTML = DRAWN.map((s) => `<button class="piece${lockedBy(s) ? " locked" : ""}" data-line="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="" src="${pieceUrl(s)}"></button>`).join("");
+  box.querySelectorAll("[data-line]").forEach((el) => el.addEventListener("click", () => {
+    const s = el.dataset.line;
+    if (lockedBy(s)) { sayLocked(s); return; }
+    lineOf = s; el.blur(); sound(600, 700, 0.06, 0.07); trayLabels();
+    if (!named.has(`draw ${s}`)) { named.add(`draw ${s}`); say(tr(`${SHAPES[s].name}!`, `¡${SPANISH_NAMES[s]}!`)); }
+  }));
+}
+const flowsOf = (s) => SHAPES[s].kind || "";
+function startLine(x, y) {
+  const at = onGrass(x, y);
+  if (!at || falling || stroke) return;
+  const s = lineOf, blocks = town.blocks;
+  if (s === "woods") { stroke = { s, trees: [], at }; moveLine(x, y); return; }
+  /* From the end of a road that is near, or from the side of one, or from a new place. */
+  const kind = flowsOf(s), ends = openEnds(blocks).filter((p) => p.k === kind && (s !== "path")).map((p) => [p, Math.hypot(p.x + p.dx * 0.6 - at[0], p.z + p.dz * 0.6 - at[1])]).sort((a, b) => a[1] - b[1]);
+  const end = ends.length && ends[0][1] < (kind === "v" ? 4.5 : 2.7) ? ends[0][0] : null, [gx, gz] = end ? offGrid(end) : gridNear(blocks, ...at), way = { s, gx, gz, cells: [], first: null, joined: null }, { reach, gap } = LINES[s];
+  const under = gridOf(blocks).get(key(Math.floor(at[0]), groundAt(Math.floor(at[0]), Math.floor(at[1])), Math.floor(at[1]))), like = under && (s === "road" ? SMALL.includes(under.s) : s === "path" && under.s === "path");
+  if (end && !(like && s === "road" && Math.hypot(under.x + 1.5 - at[0], under.z + 1.5 - at[1]) < 1)) {
+    const cell = lineCell(way, end.x + end.dx * 1.5, end.z + end.dz * 1.5), dir = [end.dx, end.dz];
+    if (lineGround(way, cell, dir, blocks)) { way.first = end; way.cells.push(cell); stroke = { s, way, blocks, steps: [{ cell, dir, run: gap - reach, cost: 0 }] }; }
+  }
+  if (!stroke) {
+    if (like) { way.joined = under; way.gx = ((under.x % 3) + 3) % 3; way.gz = ((under.z % 3) + 3) % 3; }
+    const cell = lineCell(way, ...at);
+    if (!like && !lineGround(way, cell, [0, 1], blocks)) { sound(240, 180, 0.12, 0.1, "triangle"); return; }
+    way.cells.push(cell); stroke = { s, way, blocks, steps: [{ cell, dir: null, run: gap - reach - (like ? 1 : 0), cost: 0 }] };
+  }
+  sound(520, 620, 0.06, 0.08);
+  showLine();
+}
+function moveLine(x, y) {
+  const at = stroke && onGrass(x, y);
+  if (!at) return;
+  if (stroke.trees) {   // a tree where there is room, all along the finger
+    const { trees } = stroke, from = stroke.at, n = Math.max(1, Math.ceil(Math.hypot(at[0] - from[0], at[1] - from[1]) / 1.2));
+    for (let i = 1; i <= n; i++) for (let k = 0; k < 2; k++) {
+      const a = Math.random() * Math.PI * 2, far = Math.random() * 3.2, px = Math.round(from[0] + ((at[0] - from[0]) * i) / n + Math.cos(a) * far - 1), pz = Math.round(from[1] + ((at[1] - from[1]) * i) / n + Math.sin(a) * far - 1);
+      if (trees.length >= 150 || trees.some((q) => Math.max(Math.abs(q[1] - px), Math.abs(q[2] - pz)) < 3)) continue;
+      const s = Math.random() < 0.5 ? "tree" : "pine", grid = gridOf(town.blocks), base = groundOf(s, 0, px, pz);
+      if (offLand(px, pz) || offLand(px + 1, pz + 1) || (hills && hills[landAt(px, pz)] < 0) || !fits(grid, s, 0, px, base, pz) || !stands(grid, s, 0, px, base, pz)) continue;
+      trees.push([s, px, pz]); sound(500 + trees.length * 4, 640 + trees.length * 4, 0.05, 0.06);
+    }
+    stroke.at = at; showLine(); return;
+  }
+  const { way, steps, blocks } = stroke;
+  if (steps.length > 300 || !followLine(way, steps, lineCell(way, ...at), blocks)) return;
+  sound(440 + (steps.length % 12) * 30, 480 + (steps.length % 12) * 30, 0.05, 0.06);
+  showLine();
+}
+function showLine() {
+  let n = 0;
+  const add = (x, z, size) => { if (n < 400) dots.setMatrixAt(n++, M.compose(P.set(x - WIDE / 2, Math.max(0, landY(Math.floor(x), Math.floor(z))) + 0.62, z - DEEP / 2), Q.identity(), S3.set(size, 1, size))); };
+  if (stroke) { dots.material.color.set(LINE_COLOURS[stroke.s]); if (stroke.trees) stroke.trees.forEach(([, x, z]) => add(x + 1, z + 1, 0.7)); else stroke.way.cells.forEach((c, i, all) => add(...lineMiddle(stroke.way, c), i === all.length - 1 ? 1.15 : 0.85)); }
+  dots.count = n; dots.instanceMatrix.needsUpdate = true; dirty = true;
+}
+/* When the end of a stroke is near another end, or near its own start, it goes there by itself. */
+function joinLine() {
+  const { way, steps, blocks } = stroke, last = steps[steps.length - 1], { reach, gap } = LINES[way.s], kind = flowsOf(way.s), here = lineMiddle(way, last.cell);
+  if (way.s === "path" || steps.length < 2) return;
+  const goals = openEnds(blocks).filter((p) => p.k === kind && (!way.first || portKey(p) !== portKey(way.first))).map((p) => ({ cell: lineCell(way, p.x + p.dx * 1.5, p.z + p.dz * 1.5), dir: [-p.dx, -p.dz], run: reach + 1, far: Math.hypot(p.x + p.dx * 1.5 - here[0], p.z + p.dz * 1.5 - here[1]), fits: offGrid(p).every((v, i) => v === [way.gx, way.gz][i]) })).filter((g) => g.fits && g.far < 7);
+  if (!way.first && !way.joined && steps.length > 6) { const [a, b] = lineMiddle(way, steps[0].cell); goals.push({ cell: steps[0].cell, dir: reach ? steps[1].dir : null, run: reach + 1, far: Math.hypot(a - here[0], b - here[1]), own: true }); }
+  for (const goal of goals.sort((a, b) => a.far - b.far)) {
+    if (goal.far > 13 || sameCell(goal.cell, last.cell)) continue;
+    const more = lineTo(way, last, goal.cell, blocks, goal);
+    if (!more) continue;
+    if (goal.own) { if (LINES[way.s].half && (steps.length + more.length) % 2) continue; if (reach) more.pop(); }
+    steps.push(...more); way.cells = steps.map((q) => q.cell);
+    return;
+  }
+}
+function endLine(cancelled) {
+  if (!stroke) return;
+  const { s, way, trees } = stroke;
+  if (!cancelled && way) joinLine();
+  stroke = null; showLine();
+  if (cancelled) return;
+  const had = town, land = hills, fresh = [], full = () => town.blocks.length >= MOST_BLOCKS;
+  if (trees) {
+    for (const [id, x, z] of trees) { if (full()) break; const b = { id: ++lastId, s: id, x, y: groundOf(id, 0, x, z), z, r: 0, c: colourOf(id), m: 0 }; town = { blocks: [...town.blocks, b], loose: had.loose }; fresh.push(b); }
+  } else {
+    /* Trees and flowers make room for it. */
+    const side = SHAPES[s].w > 3 ? 2 : 1, taken = new Set(way.cells.flatMap((c) => { const [x, z] = lineMiddle(way, c), list = []; for (let a = -side; a <= side; a++) for (let b = -side; b <= side; b++) list.push(`${Math.floor(x) + a} ${Math.floor(z) + b}`); return list; }));
+    if (way.cells.length === 1 && !way.first && !way.joined && s !== "path") way.cells.push([way.cells[0][0], way.cells[0][1] + 1]);   // only a tap: a short piece
+    town = { blocks: town.blocks.filter((b) => !(LIGHT.has(b.s) && cells(b.s, b.r).some((c) => c.y === 0 && taken.has(`${b.x + c.x} ${b.z + c.z}`)))), loose: had.loose };
+    layLine(way, (piece) => {
+      if (full()) return null;
+      const swap = swapped(piece), b = { id: ++lastId, ...piece, c: colourOf(piece.s) }, left = swap ? swap.left : town.blocks;
+      if (!fits(gridOf(left), b.s, b.r, b.x, b.y, b.z)) return null;
+      const blocks = [...left, b];
+      if (hills) hills = levelled([b], blocks);
+      town = { blocks: withJunctions(blocks, b), loose: had.loose }; fresh.push(b);
+      return b;
+    });
+  }
+  const next = town, ground = hills;
+  town = had; hills = land;
+  if (!fresh.length) { sound(240, 180, 0.12, 0.1, "triangle"); say(tr("No room here. Try next to it!", "Aquí no cabe. ¡Prueba al lado!")); return; }
+  past.push(snap()); if (past.length > MOST_UNDO) past.shift();
+  future = []; beforeFall = null;
+  town = next; hills = ground;
+  const now = performance.now(), wait = Math.min(45, 1400 / fresh.length), old = new Set(had.blocks);
+  town.blocks.forEach((b) => { if (!old.has(b)) landing.set(b.id, now); });
+  fresh.forEach((b, i) => { landing.set(b.id, now + i * wait); if (i % 2 === 0 || fresh.length < 12) setTimeout(() => { plonk(i % 9); burst(middle(b).setY(b.y * HALF + 0.3), 4, ["#ffffff", LINE_COLOURS[s]], 2.2, 0.2); }, i * wait); });
+  refresh(); persist(); pictureSoon();
+  checkFall(fresh.filter((b) => town.blocks.includes(b)), true); bipsArrive(!!mission);
+  if (full()) say(tr("Wow! Your town is full.", "¡Hala! Tu ciudad está llena."));
 }
 
 /* ---------- falling ---------- */
@@ -5461,6 +5730,7 @@ const bipsWanted = () => Math.min(MOST_BIPS, town.blocks.length ? 1 + Math.floor
 function bipFloor(x, z) {
   if (x < -edge || z < -edge || x >= WIDE + edge || z >= DEEP + edge) return null;
   const g = groundAt(x, z), grid = gridOf(town.blocks), low = grid.get(key(x, g, z));
+  if (low && low.s === "path") return landY(x, z) + 0.12;
   if (hills && hills[landAt(x, z)] < 0) return null;   // a lake
   if (grid.has(key(x, g + 1, z)) || grid.has(key(x, g + 2, z)) || (low && (oneLook(low.s) || low.m === 1))) return null;
   for (const b of town.loose) if (Math.hypot(b.p[0] + WIDE / 2 - x - 0.5, b.p[2] + DEEP / 2 - z - 0.5) < 1.6 && b.p[1] < g * HALF + 2) return null;
@@ -5921,7 +6191,13 @@ function moveBips(dt) {
         if (b.wants && far(b.x, b.z) < 6.5) { if (!getOn(b, want)) b.wants = null; }
         else if (!ways.length) b.wait = 1;
         else if (b.wants && Math.random() < 0.8) { go(b, ways.reduce((p, q) => (far(...q) < far(...p) ? q : p)), 0.22, 0.36); }
-        else go(b, ahead && Math.random() < 0.7 ? ahead : pick(ways), 0.22, 0.42);
+        else {
+          /* On a path it mostly stays on it, and where the path crosses a road it takes the zebra crossing. */
+          const nice = pathNear.size ? ways.filter(([x, z]) => pathNear.has(key(x, 0, z))) : [], cross = nice.length && Math.random() < 0.3 && [...rides.values()].find((o) => o.s === "zebra" && Math.hypot(o.x + 1.5 - b.x - 0.5, o.z + 1.5 - b.z - 0.5) < 3.4);
+          if (cross && alive) b.wants = cross.id, b.tries = 8;
+          else if (nice.length && Math.random() < 0.93) go(b, ahead && nice.includes(ahead) && Math.random() < 0.8 ? ahead : pick(nice), 0.22, 0.34);
+          else go(b, ahead && Math.random() < 0.7 ? ahead : pick(ways), 0.22, 0.42);
+        }
       } else { b.p.copy(place(b.x, b.z)); squash = 1 + Math.sin(performance.now() / 260 + b.seed) * 0.025; }
     }
     /* A bath in lava makes a Bip red and hot. Afterwards it steams until it is cool. */
@@ -6230,9 +6506,10 @@ canvas.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" && e.button) e.preventDefault();
   canvas.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size > 1) { drawFrame(); endLand(true); gesture = { kind: "pinch" }; pinch = 0; return; }
+  if (fingers.size > 1) { drawFrame(); endLand(true); endLine(true); gesture = { kind: "pinch" }; pinch = 0; return; }
   if (e.pointerType === "mouse" && (e.button || e.shiftKey)) { gesture = { kind: "slide" }; return; }   // the right or the middle button moves the map
   if (tool === "land") { startLand(e.clientX, e.clientY); gesture = { kind: "land" }; return; }
+  if (tool === "draw") { startLine(e.clientX, e.clientY); gesture = { kind: "draw" }; return; }
   let kind = "wait";
   if (ghost) { const [x, y] = onScreen(ghostBox.position); if (Math.hypot(e.clientX - x, e.clientY - y) < 62) kind = "maybe carry"; }
   else if (tool === "pick" && many) kind = "maybe frame";
@@ -6254,6 +6531,7 @@ canvas.addEventListener("pointermove", (e) => {
   }
   if (gesture.kind === "slide") { slide(dx, dy); return; }
   if (gesture.kind === "land") { const hit = brush && !brush.up && spot(e.clientX, e.clientY); if (hit) { brush.x = hit.x; brush.z = hit.z; showRing(); } return; }
+  if (gesture.kind === "draw") { moveLine(e.clientX, e.clientY); return; }
   if (gesture.kind === "wait" || gesture.kind === "maybe carry" || gesture.kind === "maybe frame") {
     if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 14) return;   // a small shake of the finger is still a tap
     if (gesture.kind === "maybe frame") { gesture.kind = "frame"; gesture.from = onGrass(gesture.x, gesture.y); }
@@ -6276,6 +6554,7 @@ const lift = (e, cancelled) => {
   if (kind === "pinch") { if (!fingers.size) gesture = null; return; }
   gesture = null;
   if (kind === "land") { if (cancelled) endLand(true); else if (brush && brush.stamps < 5) { brush.up = true; brush.owed = Math.max(0, brush.owed); } else endLand(); return; }
+  if (kind === "draw") { endLine(cancelled); return; }
   if (!cancelled && kind === "frame" && from && to) { const more = inFrame(from, to); chooseMany([...new Set([...chosen, ...more])]); if (!more.length) sound(240, 180, 0.12, 0.1, "triangle"); return; }
   if (!cancelled && (kind === "wait" || kind === "maybe carry" || kind === "maybe frame")) tap(e.clientX, e.clientY);
 };
@@ -6342,8 +6621,8 @@ on("go-back", () => {
   takePicture(); townNow = -1; home();
 });
 /* What he is doing: nothing ("look"), or building, changing, making hills or taking away. Stop always goes back to nothing in the hand. */
-const modeNow = () => (mission ? "mission" : tool === "look" || tool === "none" ? "look" : ["pick", "take", "land"].includes(tool) ? tool : "build");
-const MODE_NAMES = { build: tr("Building", "Construir"), pick: tr("Changing", "Cambiar"), land: tr("Hills", "Montañas"), take: tr("Taking away", "Quitar") };
+const modeNow = () => (mission ? "mission" : tool === "look" || tool === "none" ? "look" : ["pick", "take", "land", "draw"].includes(tool) ? tool : "build");
+const MODE_NAMES = { build: tr("Building", "Construir"), pick: tr("Changing", "Cambiar"), land: tr("Hills", "Montañas"), draw: tr("Drawing", "Dibujar"), take: tr("Taking away", "Quitar") };
 function lookOnly(quiet) {
   if (carry) choosePieces([], true);
   stopChoosing(); tool = "look"; setGhost(null); showPieces(); trayLabels();
@@ -6354,6 +6633,7 @@ on("stop", () => lookOnly());
 on("drop", () => { if (carry) { const was = [...carry.from]; choosePieces([], true); chosen = was; drawChosen(); showPieces(); trayLabels(); } else setGhost(null); sound(420, 260, 0.1, 0.08, "triangle"); });
 on("go-build", () => { choose(PAGES[page][2].includes(lastPiece) || SHAPES[lastPiece].sized ? lastPiece : PAGES[page][2].find((s) => !lockedBy(s))); });
 on("go-hills", chooseLand);
+on("go-draw", chooseLine);
 on("go-take", () => { tool = "take"; setGhost(null); showPieces(); trayLabels(); sound(500, 300, 0.1, 0.09); say(tr("Tap what you want to take away!", "¡Toca lo que quieres quitar!")); });
 on("pick", startChoosing);
 on("go-boom", () => {
@@ -6368,7 +6648,7 @@ on("take", () => { stopChoosing(); tool = "take"; setGhost(null); showPieces(); 
 /* The groups in the tray: name, picture, pieces. The last ones come when the first steps are done. */
 const PAGES = {
   blocks: [tr("Blocks", "Bloques"), "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]],
-  roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "circle", "cross", "bridge15", "climb", "minicircle", "duckcircle", "circle15", "tee", "hill", "spiral6", "tunnel", "fork", "sideroad", "sideroad2", "lights", "zebra", "works", "parking", "busstop", "fast", "fastcurve10", "fastclimb", "exit7"]],
+  roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "circle", "cross", "bridge15", "climb", "minicircle", "duckcircle", "circle15", "tee", "hill", "spiral6", "tunnel", "fork", "sideroad", "sideroad2", "lights", "zebra", "works", "parking", "busstop", "path", "fast", "fastcurve10", "fastclimb", "exit7"]],
   tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve6", "railclimb", "railbridge15", "railtunnel", "railcross", "station", "tram", "tramcurve6", "tramstop", "airport", "helipad", "rocket"]],
   city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "mall", "playground", "school", "market", "firestation", "townhall", "skyscraper", "police", "officer", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
   fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
@@ -6394,7 +6674,7 @@ function choose(s) {
   const change = tool !== s, kind = (id) => (ready(id) ? 1 : oneLook(id) ? 2 : 0), other = kind(tool) !== kind(s);
   tool = s;
   colour = colourOf(s);
-  if (["pick", "land", "take"].includes($("pieces").dataset.page) || $("tray").dataset.mode === "look") showPieces();
+  if (["pick", "land", "take", "draw"].includes($("pieces").dataset.page) || $("tray").dataset.mode === "look") showPieces();
   if (other && !falling) showPiece();
   else if (ghost && change) {
     const [w, d] = size(ghost.s, ghost.r), old = ghost;
@@ -6458,6 +6738,7 @@ function showPieces() {
   if (modeNow() === "take") { $("pieces").dataset.page = "take"; $("pieces").innerHTML = `<p>👆 ${tr("Tap what you want to take away!", "¡Toca lo que quieres quitar!")}</p>`; return; }
   if (tool === "pick") { showActions(); return; }
   if (tool === "land") { showLand(); return; }
+  if (tool === "draw") { showLines(); return; }
   const list = PAGES[page][2], box = $("pieces");
   const land = !!(mission && mission.M.brush);   // the button to make hills
   if (!list.length && !land) { box.innerHTML = ""; box.dataset.page = ""; $("colours").hidden = $("materials").hidden = true;  return; }
@@ -6495,7 +6776,7 @@ function trayLabels() {
   $("shrink").hidden = townNow < 0 || !!mission || !save.towns[townNow].grown;
   const mark = (box, test) => box.querySelectorAll("button").forEach((el) => el.classList.toggle("on", test(el)));
   mark($("tabs"), (el) => el.dataset.page === page);
-  mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1 || el.id === "act-many" && many || tool === "land" && el.id === `land-${shaping}`);
+  mark($("pieces"), (el) => el.dataset.s === tool || el.id === "any-size" && !!(SHAPES[tool] && SHAPES[tool].sized) || el.id === "act-all" && chosen.length > 1 || el.id === "act-many" && many || tool === "land" && el.id === `land-${shaping}` || tool === "draw" && el.dataset.line === lineOf);
   mark($("colours"), (el) => Number(el.dataset.c) === colour);
   mark($("materials"), (el) => Number(el.dataset.m) === material);
   $("take").classList.toggle("on", tool === "take");
@@ -6514,7 +6795,7 @@ function labels() {
   $("undo").parentNode.hidden = !past.length && !future.length;
   $("undo").disabled = !past.length; $("redo").style.visibility = future.length ? "visible" : "hidden";
   $("take").disabled = !town.blocks.length && !town.loose.length;
-  $("pick").hidden = $("go-hills").hidden = save.step < LEARNED;
+  $("pick").hidden = $("go-hills").hidden = $("go-draw").hidden = save.step < LEARNED;
   $("pick").disabled = $("go-take").disabled = $("take").disabled;
   $("mode").hidden = save.step < 3 && town.blocks.length < 3;
   $("life").hidden = !alive && !roadList.length && !rides.size;
@@ -6964,6 +7245,7 @@ function slab(m, x, y, z, w, h, d, colour) {
   m.face([a, b, c, e].map(([i, k]) => [i, y + h, k]), o, colour);
   [[a, b], [b, c], [c, e], [e, a]].forEach(([p, q]) => m.face([[p[0], y, p[1]], [q[0], y, q[1]], [q[0], y + h, q[1]], [p[0], y + h, p[1]]], [x, y + h / 2, z], "#cbbf9f"));
 }
+const pathNear = new Set();   // the squares of the paths that he laid
 function drawStreets() {
   const stones = new Maker(), lamps = new Maker(), light = new Maker(), grid = gridOf(town.blocks);
   pathSquares.clear();
@@ -6983,6 +7265,22 @@ function drawStreets() {
     stones.face([at(-1.75, 0, 0.022), at(1.75, 0, 0.022), at(1.75, -0.3, 0.022), at(-1.75, -0.3, 0.022)], [E.x, E.y - 5, E.z], ROAD);
     for (const [x, z] of squares) for (let i = -1; i < 2; i++) for (let k = -1; k < 2; k++) pathSquares.add(key(x + i, 0, z + k));
   }
+  /* The paths that he laid: an arm to each path or road next to it, and houses near a path get their own way to it. */
+  const pathWays = new Map(places.squares);
+  pathNear.clear();
+  for (const b of town.blocks) if (b.s === "path") {
+    const x = b.x + 1.5 - WIDE / 2, z = b.z + 1.5 - DEEP / 2, y = b.y * HALF;
+    for (const c of cells("path", 0)) { pathWays.set(key(b.x + c.x, 0, b.z + c.z), b); pathNear.add(key(b.x + c.x, 0, b.z + c.z)); }
+    const nextTo = ([dx, dz]) => [0, 1, -1].map((up) => grid.get(key(b.x + 1 + dx * 2, b.y + up, b.z + 1 + dz * 2))).find(Boolean), isPath = (d) => (nextTo(d) || {}).s === "path", alone = !SIDES.some(isPath);
+    for (const [dx, dz] of SIDES) {
+      const o = nextTo([dx, dz]), low = o && o.s === "path" ? (o.y - b.y) * HALF / 2 : 0;
+      if (!o || !(o.s === "path" || SHAPES[o.s].ports && !SHAPES[o.s].kind && (alone || isPath([-dx, -dz])))) continue;   // to a road only where the path goes to it, not all along it
+      const line = [[0.7, 0], [1.5, low]].map(([far, up]) => ({ x: x + dx * far, y: y + 0.085 + up, z: z + dz * far, sx: dz, sz: -dx }));
+      strip(line, 0.98, 0, SAND, y + Math.min(0, low));
+      if (o.s !== "path") slab(stones, x + dx * 1.35, y + 0.01, z + dz * 1.35, dx ? 0.3 : 1.7, 0.27, dz ? 0.3 : 1.7, "#f8f1dd");
+      for (let i = 0; i < 3; i++) stones.add(new L.CylinderGeometry(0.22, 0.26, 0.06, 7), PEBBLES[(i + b.id) % 3], [x + dx * (0.95 + (i % 2) * 0.32) + dz * (i - 1) * 0.55, y + 0.115 + low * 0.8, z + dz * (0.95 + (i % 2) * 0.32) + dx * (i - 1) * 0.55]);
+    }
+  }
   for (const b of town.blocks) {
     if (!grounded(b) || !(FRONT.has(b.s) || isRide(b.s))) continue;
     const court = PAVED[b.s] && forecourt(b, grid, places.squares);
@@ -6993,10 +7291,10 @@ function drawStreets() {
       strip(line, half, 0, "#f8f1dd", floor);
       continue;
     }
-    const way = footpath(b, grid, places.squares, places.street.has(b) ? 12 : 7);
+    const way = footpath(b, grid, pathWays, places.street.has(b) ? 12 : HOMES[b.s] ? NEAR_STREET : 7);
     if (!way || !way.length || way.some(([x, z]) => pathSquares.has(key(x, 0, z)) && drives.has(b.id))) continue;
     /* a step up to the street */
-    const [lx, lz] = way[way.length - 1], [ux, uz] = [DOOR[b.r], ...DOOR].find(([x, z]) => places.squares.has(key(lx + x, 0, lz + z)));
+    const [lx, lz] = way[way.length - 1], [ux, uz] = [DOOR[b.r], ...DOOR].find(([x, z]) => pathWays.has(key(lx + x, 0, lz + z)));
     slab(stones, lx + 0.5 - WIDE / 2 + ux * 0.32, landY(lx, lz) + 0.01, lz + 0.5 - DEEP / 2 + uz * 0.32, ux ? 0.34 : 0.9, 0.27, uz ? 0.34 : 0.9, "#f8f1dd");
     way.forEach(([x, z], i) => { const k = key(x, 0, z); if (!pathSquares.has(k)) { pathSquares.add(k); slab(stones, x + 0.5 - WIDE / 2 + (rnd3(x * 7 + z) - 0.5) * 0.12, landY(x, z) + 0.015, z + 0.5 - DEEP / 2 + (rnd3(z * 5 + x) - 0.5) * 0.12, 0.84, 0.05, 0.8, i % 2 ? "#e9dfc6" : "#f3ead3"); } });
     /* a lamp next to the path, where there is room */
@@ -7280,6 +7578,7 @@ const LESSONS = [
   { id: "sign", icon: "🏘️", name: ["Village sign", "Cartel del pueblo"], at: signSpotNow, when: () => true, line: ["Tap the sign. Then look here below: what is missing?", "Toca el cartel. Luego mira aquí abajo: ¿qué falta?"], more: ["Put 3 homes on one street. Then you have a village!", "Pon 3 casas en una calle. ¡Y tendrás un pueblo!"] },
   { id: "album", icon: "📖", name: ["Stickers", "Pegatinas"], at: () => $("album"), when: () => true, line: ["Your stickers are in this book!", "¡Tus pegatinas están en este libro!"], more: ["Make a village, a camp or a forest to get a sticker!", "¡Haz un pueblo, un campamento o un bosque y tendrás una pegatina!"] },
   { id: "hills", icon: HILLS_ICON, name: ["Hills and lakes", "Montañas y lagos"], at: () => $("go-hills"), when: () => town.blocks.length > 5, go: () => lookOnly(true), line: ["Make hills and lakes with your finger!", "¡Haz montañas y lagos con el dedo!"] },
+  { id: "draw", icon: $("go-draw").querySelector("svg").outerHTML, name: ["Draw", "Dibujar"], at: () => $("go-draw"), when: () => town.blocks.filter((b) => SHAPES[b.s].ports).length > 3, go: () => lookOnly(true), line: ["Draw a road with your finger!", "¡Dibuja una carretera con el dedo!"] },
   { id: "move", icon: "🏝️", name: ["Move the map", "Mover el mapa"], at: () => $("pad"), when: () => town.blocks.length > 9, line: ["These arrows move the map.", "Estas flechas mueven el mapa."] },
   { id: "pick", icon: $("pick").querySelector("svg").outerHTML, name: ["Change", "Cambiar"], at: () => $("pick"), when: () => town.blocks.length > 8, go: () => lookOnly(true), line: ["Tap here. Then you can move or copy a thing!", "Toca aquí. ¡Así puedes mover o copiar una cosa!"], more: ["First build something!", "¡Primero construye algo!"] },
   { id: "size", icon: "📏", name: ["Any size", "Cualquier tamaño"], at: () => $("any-size"), when: () => page === "blocks" && town.blocks.length > 22, go: () => tab("blocks"), line: ["Make a big block or a small one here!", "¡Haz aquí un bloque grande o pequeño!"] },
@@ -7643,7 +7942,7 @@ function lightShadows(on) {
 function frame(now) {
   requestAnimationFrame(frame);
   if (testing || document.hidden) return;
-  const busy = falling || cars.length || trains.length || gesture || brush || push || landing.size || eruptions.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
+  const busy = falling || stroke || cars.length || trains.length || gesture || brush || push || landing.size || eruptions.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
   /* When only the Bips walk around, or nobody touches anything for a minute, half the pictures are enough. That keeps the laptop cool. */
   if (!busy && !skipped) { skipped = true; return; }
   skipped = false;
