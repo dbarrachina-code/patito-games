@@ -138,6 +138,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Plonk Town
 
+- **5.1** (2026-12-26): A shopping mall with an escalator, a cinema and a slide.
 - **5.0** (2026-12-26): A volcano that sleeps until you wake it, with paths and a bath for its lava. Without a path, the lava burns what it touches, and Undo brings it back. Also forests, pine trees and five volcano missions.
 - **4.6** (2026-12-26): A town opens with nothing in the hand: tap to play, and see what your village needs. A Stop button leaves building, changing, hills and taking away.
 - **4.5** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
