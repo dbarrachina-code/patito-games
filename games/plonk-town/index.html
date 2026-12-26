@@ -283,6 +283,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["9.0", "2026-12-26", tr("Beach, palm trees, port with boats, fishing spots and a water park. Rivers run softly down the mountains and into the lakes.", "Playa, palmeras, puerto con barcos, zonas de pesca y parque acuático. Los ríos bajan suavemente por las montañas hasta los lagos.")],
   ["8.0", "2026-12-26", tr("Missions give prizes for the towns: 16 special things, such as a giant robot, a happy whale, a flying saucer and a garage with silly cars. And weather: rain, snow, wind and rainbows that come by themselves, or the one that you choose.", "Las misiones dan premios para las ciudades: 16 cosas especiales, como un robot gigante, una ballena feliz, un platillo volante y un taller de coches locos. Y el tiempo: lluvia, nieve, viento y arcoíris que vienen solos, o el que tú elijas.")],
   ["7.0", "2026-12-26", tr("Draw with your finger! Roads, fast roads, train tracks, tram roads, rivers, lava, forests and new paths for the Bips. They turn, cross, go over water and through mountains by themselves. Putting them one by one is still there.", "¡Dibuja con el dedo! Carreteras, autopistas, vías de tren y de tranvía, ríos, lava, bosques y caminos nuevos para los Bips. Giran, se cruzan, pasan sobre el agua y atraviesan montañas ellos solos. También se pueden poner uno a uno, como antes.")],
   ["6.2", "2026-12-26", tr("Fire engines and police cars drive out of their station to the road and come home again. Buildings have a way to the street, also to a fast road. A road over a train track gets a crossing with gates by itself. Lava can go two ways, with a gate that you tap, and a cold wall stops it.", "Los camiones de bomberos y los coches de policía salen de su edificio a la carretera y vuelven. Los edificios tienen un camino hasta la calle, también a la autopista. Una carretera que cruza una vía de tren tiene un paso a nivel ella sola. La lava puede ir por dos caminos, con una compuerta que se toca, y un muro frío la para.")],
@@ -540,9 +541,15 @@ const MORE = {
   ufo: [{ name: "Flying saucer", w: 7, d: 7, h: 18, bare: () => true, first: 6, seats: 2, empty: (x, y, z) => y > 0 && y < 11 && Math.hypot(x - 3, z - 3) > 1.6, solid: [[0, 0.2, 0, 5.4, 0.4, 5.4], [0, 6.9, 0, 5.4, 1.4, 5.4]] }, "Platillo volante"],
   penguins: [{ name: "Penguins", w: 6, d: 6, h: 4, bare: () => true, first: 5, solid: [[0, 0.3, 0, 5.4, 0.6, 5.4]] }, "Pingüinos"],
   iceslide: [{ name: "Ice slide", w: 11, d: 10, h: 17, bare: () => true, first: 5, seats: 3, empty: (x, y, z) => y > 1 && (z > 4 || (x < 3 && y > 11)), solid: [[0, 0.2, 0, 10.8, 0.4, 9.8], [0.6, 2.8, -2.8, 6, 5, 3.6]] }, "Tobogán de hielo"],
+  /* At the water. The front of these looks at a lake (SHORE): their piers, boats and sand go on over it. */
+  palm: [{ name: "Palm tree", w: 2, d: 2, h: 11, bare: () => true, first: 3, solid: [[0, 2.2, 0, 0.6, 4.4, 0.6], [0.3, 4.9, 0, 2.6, 0.8, 2.6]] }, "Palmera"],
+  beach: [{ name: "Beach", w: 12, d: 6, h: 6, bare: () => true, first: 0, seats: 5, empty: (x, y, z) => y > 0 && z > 2, solid: [[0, 0.08, 0, 11.9, 0.16, 5.9]] }, "Playa"],
+  port: [{ name: "Port", w: 9, d: 6, h: 9, bare: () => true, first: 0, seats: 4, empty: (x, y, z) => y > 0 && (x > 4 || z > 3), solid: [[0, 0.2, 0, 8.9, 0.4, 5.9], [-2.4, 1.8, -1, 3.4, 3, 3]] }, "Puerto"],
+  jetty: [{ name: "Fishing spot", w: 3, d: 3, h: 5, bare: () => true, first: 5, seats: 2, empty: (x, y, z) => y > 0 && z > 0, solid: [[0, 0.15, 0, 2.9, 0.3, 2.9]] }, "Zona de pesca"],
+  waterpark: [{ name: "Water park", w: 15, d: 12, h: 17, bare: () => true, first: 5, seats: 6, empty: (x, y, z) => y > 0 && (z > 6 || x < 5 || x > 9), solid: [[0, 0.15, 0, 14.9, 0.3, 11.9], [0, 2.7, -3.4, 4, 5.2, 3.2]] }, "Parque acuático"],
 };
 for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
-const TREES = ["tree", "pine"], WOODS = [["tree", 0, 0], ["pine", 4, 0], ["tree", 7, 1], ["pine", 2, 2], ["tree", 5, 3], ["pine", 0, 4], ["tree", 3, 5], ["pine", 7, 4], ["tree", 1, 7], ["pine", 4, 7], ["tree", 7, 7]];
+const TREES = ["tree", "pine", "palm"], WOODS = [["tree", 0, 0], ["pine", 4, 0], ["tree", 7, 1], ["pine", 2, 2], ["tree", 5, 3], ["pine", 0, 4], ["tree", 3, 5], ["pine", 7, 4], ["tree", 1, 7], ["pine", 4, 7], ["tree", 7, 7]];
 const LIGHT = new Set([...TREES, "flowers", "lamp"]);   // they go up and down with the land
 const plain = (s) => SHAPES[s] && KNOWN[`${SHAPES[s].w} ${SHAPES[s].d} ${SHAPES[s].h}`] === s;   // a block that can be longer or shorter
 const SHAPE_IDS = Object.keys(SHAPES);
@@ -866,7 +873,7 @@ const NEAR_STREET = 5;   // squares between a home and its street
 const HOMES = { house: 1, flats: 1, skyscraper: 6 };
 /* What counts for each need. The first one is the picture in the wish. */
 const NEEDS = {
-  homes: Object.keys(HOMES), shop: ["shop", "mall"], green: [...TREES, "flowers", "fountain"], play: ["playground", "pool", "trampoline", "football", "slide", "carousel", "banana"],
+  homes: Object.keys(HOMES), shop: ["shop", "mall"], green: [...TREES, "flowers", "fountain"], play: ["playground", "pool", "trampoline", "football", "slide", "carousel", "banana", "beach", "waterpark"],
   school: ["school"], busstop: ["busstop", "tramstop"], market: ["market"], firestation: ["firestation"], townhall: ["townhall"], skyscraper: ["skyscraper"],
 };
 /* The steps: what it is then, what it needs, and the new pieces that come with it. */
@@ -1055,6 +1062,66 @@ function forecourt(b, grid, squares, most = 5) {
     if (!line.every(([x, z]) => !grid.has(key(x, groundAt(x, z), z)) && !offLand(x, z) && groundAt(x, z) === b.y && !(hills && hills[landAt(x, z)] < 0))) return null;
   }
   return null;
+}
+/* ---------- the shore ---------- */
+/* What looks at a lake, and where its pier is, from the middle of the piece. */
+const SHORE = { port: { x: 2.4, lake: [8, 6.5] }, jetty: { x: 0, lake: [5, 4] }, beach: { x: 0, lake: [8, 5] } };
+/* How high the water is in a square, or null. Water under a bridge, and the shore of a ready-made lake, don't count. */
+function waterAt(x, z, grid) {
+  if (offLand(x, z)) return null;
+  if (hills && hills[landAt(x, z)] < 0) return [0, 1, 2, 3].some((y) => grid.has(key(x, y, z))) ? null : -0.16;
+  const o = grid.get(key(x, groundAt(x, z), z));
+  return o && o.s === "lake" && Math.hypot(o.x + 4 - x, o.z + 4 - z) < 4 ? o.y * HALF + 0.36 : null;
+}
+/* Is there water in front of this piece? { n: squares until the water, y: how high it is, from the floor of the piece, dock, way }.
+   dock: where a boat stops, from the edge of the piece. way: the trip of the boats round the lake, or null when there is no room. */
+function shoreOf(b, grid) {
+  const { x } = SHORE[b.s], d = SHAPES[b.s].d / 2, wet = (a, c) => { const [p, q] = spotIn(b, a, c); return waterAt(Math.floor(p), Math.floor(q), grid); };
+  let n = 0;
+  while (n < 4 && wet(x, d + n + 0.5) === null) n++;
+  if (n > 3) return null;
+  const high = wet(x, d + n + 0.5), out = { n, y: high - b.y * HALF, dock: n + 2.6, way: null };
+  if (Math.abs(out.y) > 1.3) return null;
+  if (b.s !== "port") return out;
+  /* How far each square of the lake is from the shore. */
+  const [sx, sz] = spotIn(b, x, d + n + 0.5).map(Math.floor), first = key(sx, 0, sz), lake = new Map([[first, [sx, sz]]]);
+  for (const [a, c] of lake.values()) if (lake.size < 1500) for (const [i, k] of DOOR) { const name = key(a + i, 0, c + k); if (!lake.has(name) && waterAt(a + i, c + k, grid) === high) lake.set(name, [a + i, c + k]); }
+  const deep = new Map();
+  let rim = [...lake.keys()], left = new Set(rim), level = 0;
+  while (left.size && level < 14) { level++; rim = [...left].filter((name) => { const [a, c] = lake.get(name); return [-1, 0, 1].some((i) => [-1, 0, 1].some((k) => !left.has(key(a + i, 0, c + k)))); }); for (const name of rim) { deep.set(name, level); left.delete(name); } if (!rim.length) break; }
+  const far = (a, c) => { const [p, q] = spotIn(b, a, c); return deep.get(key(Math.floor(p), 0, Math.floor(q))) || 0; };
+  let dock = null;
+  for (let m = n + 1; m < n + 10 && dock === null; m++) if (far(x, d + m + 0.5) > 1) dock = m + 0.5;
+  const mid = [...deep].sort((p, q) => q[1] - p[1])[0];
+  if (dock === null || mid[1] < 3) return out;
+  out.dock = dock;
+  let [cx, cz] = lake.get(mid[0]).map((k) => k + 0.5); cx -= b.x + size(b.s, b.r)[0] / 2; cz -= b.z + size(b.s, b.r)[1] / 2;
+  for (let i = 0; i < b.r; i++) [cx, cz] = [cz, -cx];   // from the middle of the piece
+  const start = Math.atan2(d + dock - cz, x - cx), points = [[x, out.y, d + dock, 0.6]];
+  for (let k = 1; k < 12; k++) {
+    const a = start + (k * Math.PI) / 6;
+    let long = 0.5;
+    while (long < 26 && far(cx + Math.cos(a) * (long + 0.5), cz + Math.sin(a) * (long + 0.5)) > 1) long += 0.5;
+    points.push([cx + Math.cos(a) * long * 0.9, out.y, cz + Math.sin(a) * long * 0.9, k === 1 || k === 11 ? 1.4 : 2.3]);
+  }
+  out.way = circuit(points, 7, Math.atan2(points[1][0] - points[11][0], points[1][2] - points[11][2]));
+  return out;
+}
+/* A place at the water makes its own little lake when there is none in front of it and there is room: the new shape of the land. */
+function dugFor(b, blocks, land) {
+  if (!SHORE[b.s] || b.y !== 0) return land;
+  const grid = gridOf(blocks), d = SHAPES[b.s].d / 2, [rx, rz] = SHORE[b.s].lake, next = land ? land.slice() : new Int8Array(LAND * LAND), dug = [];
+  let all = 0;
+  for (let a = -rx; a <= rx; a++) for (let c = 0; c <= rz * 2; c++) {
+    const near = Math.hypot(a / rx, (c - rz) / rz) + Math.sin(a * 1.7 + c * 1.1) * 0.05;
+    if (near > 1) continue;
+    all++;
+    const [x, z] = spotIn(b, a + 0.01, d + 1.2 + c).map(Math.floor), free = [-1, 0, 1].every((i) => [-1, 0, 1].every((k) => { const o = grid.get(key(x + i, 0, z + k)); return !offLand(x + i * 2, z + k * 2) && (!o || o === b) && !grid.has(key(x + i, 1, z + k)); }));
+    if (free && next[landAt(x, z)] < 3) dug.push([landAt(x, z), near < 0.72 ? -4 : -2]);
+  }
+  if (dug.length < all * 0.6) return land;
+  for (const [i, h] of dug) next[i] = Math.min(next[i], h);
+  return next;
 }
 /* ---------- end of places ---------- */
 
@@ -1686,7 +1753,7 @@ function drawIsland() {
 /* The grass, the hills and the lakes. Each corner of a square is as high as the squares around it, so the steps between the squares
    become slopes. A square with something on it stays flat. Steep land is rock, high land is snow, and the ground of a lake is sand. */
 let drawnLand = null, corner = null, lakeSquares = [];   // corner: the heights of the corners, in half blocks
-const GRASSY = [new L.Color("#ffffff"), new L.Color("#dfeccb")], EARTHS = { rock: ["#a89d92", "#978c83", "#b5aa9c"], snow: ["#ffffff", "#eef4ff", "#f7faff"], sand: ["#f1dfa9", "#ead596", "#f6e6b8"], deep: ["#b9d3b0", "#a7cbb4", "#c3d8b2"] };
+const GRASSY = [new L.Color("#ffffff"), new L.Color("#dfeccb")], EARTHS = { beach: ["#f6e3b0"], rock: ["#a89d92", "#978c83", "#b5aa9c"], snow: ["#ffffff", "#eef4ff", "#f7faff"], sand: ["#f1dfa9", "#ead596", "#f6e6b8"], deep: ["#b9d3b0", "#a7cbb4", "#c3d8b2"] };
 for (const k in EARTHS) EARTHS[k] = EARTHS[k].map((c) => new L.Color(c));
 /* The squares that can't change, because something stands there, and how high the land may come under a roof. */
 function standing(blocks, light) {
@@ -1694,35 +1761,145 @@ function standing(blocks, light) {
   for (const b of blocks) if (!(light && light.has(b)) && !inside3(b.s, b.r, b.x, b.y, b.z)) for (const c of cells(b.s, b.r)) if (c.low) { const i = landAt(b.x + c.x, b.z + c.z); if (b.y + c.y < low[i]) low[i] = b.y + c.y; }
   return low;
 }
+/* ---------- water that goes smoothly from one place to the next ---------- */
+/* The pieces of a river, and of lava, stand on different heights, but they are drawn as one soft way: where two of them meet, both bend, and the land
+   under them too. A river that ends near a lake in the land runs down into it, and one that just stops ends in a little round pool.
+   bent: how far the two ends of a piece go up or down, in half blocks, and how steep they are there. Nothing of it is saved. */
+const BENDS = new Set(["river", "riverbend", "riverbend6", "lava", "lavabend"]), STEEPEST = 16;
+const bent = new Map(), joinedEnds = new Set();
+let streams = [], anyWater = false;   // streams: the water that is drawn between a river and a lake, and at the end of a river
+function readBends() {
+  bent.clear(); joinedEnds.clear(); streams = [];
+  const spots = new Map();
+  for (const b of town.blocks) if (flows(b.s)) ports(b).forEach((p, i) => { const k = `${p.x * 2},${p.z * 2},${p.k}`; if (!spots.has(k)) spots.set(k, []); spots.get(k).push({ b, p, i }); });
+  anyWater = spots.size > 0;
+  for (const list of spots.values()) for (const { b, p, i } of list) {
+    const next = list.filter((o) => o.b !== b && o.p.dx === -p.dx && o.p.dz === -p.dz && Math.abs(o.p.y - p.y) <= STEEPEST).sort((o, q) => Math.abs(o.p.y - p.y) - Math.abs(q.p.y - p.y))[0];
+    if (!next) continue;
+    joinedEnds.add(`${b.id} ${i}`);
+    const up = next.p.y - p.y;
+    if (!up || !BENDS.has(b.s)) continue;
+    if (!bent.has(b.id)) bent.set(b.id, [0, 0, 0, 0]);
+    const both = BENDS.has(next.b.s);
+    bent.get(b.id).splice(i * 2, 2, both ? up / 2 : up, both ? (i ? up : -up) : 0);
+  }
+}
+/* How far along a piece a place is, from 0 to 1, and how much the piece is higher or lower there. */
+function wayAt(b, x, z) {
+  const [low, high] = ports(b);
+  let t;
+  if (SHAPES[b.s].arc) {
+    const [cx, cz] = turnMiddle(low, high), a = Math.atan2(low.z - cz, low.x - cx), c = Math.atan2(z - cz, x - cx), whole = Math.atan2(high.z - cz, high.x - cx), way = (n) => Math.atan2(Math.sin(n - a), Math.cos(n - a));
+    t = way(c) / way(whole);
+  } else t = ((x - low.x) * (high.x - low.x) + (z - low.z) * (high.z - low.z)) / ((high.x - low.x) ** 2 + (high.z - low.z) ** 2);
+  return Math.max(0, Math.min(1, t));
+}
+function bendUp(b, t) {
+  const k = bent.get(b.id);
+  if (!k) return 0;
+  const [u, a, v, c] = k, q = t * t, w = q * t;
+  return u * (2 * w - 3 * q + 1) + a * (w - 2 * q + t) + v * (3 * q - 2 * w) + c * (w - q);
+}
+/* The middle line of a piece that stands in the town. sx, sz: to its side. */
+function lineOn(b, steps) {
+  const [w, d] = size(b.s, b.r);
+  return roadLine(b.s, steps).map(({ t, x, z, sx, sz }) => {
+    for (let i = 0; i < b.r; i++) { [x, z] = [-z, x]; [sx, sz] = [-sz, sx]; }
+    return { t, x: b.x + w / 2 - WIDE / 2 + x, z: b.z + d / 2 - DEEP / 2 + z, y: (b.y + bendUp(b, t)) * HALF, sx, sz };
+  });
+}
+const lakeRim = (a) => { const out = 4.49 / (Math.abs(Math.cos(a)) ** 5 + Math.abs(Math.sin(a)) ** 5) ** 0.2; return [out, 0.012 + 0.39 * Math.max(0, 1 - (out - 4.49) * 2)]; };   // the outer edge of the ready-made lake: how far and how high
+/* The land beside the rivers. grass(points) and sand(points) draw it, low says what stands on a square. */
+function drawShores(shape, low, grass, sand) {
+  const mine = new Map();
+  for (const b of town.blocks) if (SHAPES[b.s].arc && BENDS.has(b.s)) for (const c of cells(b.s, b.r)) mine.set(landAt(b.x + c.x, b.z + c.z), b);
+  const open = (X, Z, b) => { const x = Math.floor(X + WIDE / 2), z = Math.floor(Z + DEEP / 2); return !offLand(x, z) && (low[landAt(x, z)] === 999 || (!!b && mine.get(landAt(x, z)) === b)); }, soil = (X, Z) => landRaw(X, Z) + 0.015;
+  for (const b of town.blocks) if (BENDS.has(b.s) && SHAPES[b.s].kind === "w") {
+    const line = lineOn(b, SHAPES[b.s].arc ? 9 : 3);
+    for (const e of [-1, 1]) for (let i = 1; i < line.length; i++) {
+      const p = line[i - 1], q = line[i], on = (k, far) => [k.x + k.sx * e * far, k.z + k.sz * e * far];
+      if (![0.1, 0.9].every((n) => open(p.x + (q.x - p.x) * n + p.sx * e * 1.9, p.z + (q.z - p.z) * n + p.sz * e * 1.9, b))) continue;
+      const [a, c] = [on(p, 1.48), on(q, 1.48)], [f, g] = [on(p, 2.3), on(q, 2.3)];
+      grass([[a[0], p.y + 0.48, a[1]], [c[0], q.y + 0.48, c[1]], [g[0], soil(...g), g[1]], [f[0], soil(...f), f[1]]]);
+    }
+  }
+  for (const b of town.blocks) if (b.s === "lake") {
+    const rim = (n) => { const a = (n / 48) * Math.PI * 2, [out, high] = lakeRim(a); return [[out, high], [out + 0.05 + high * 1.9, 0]].map(([k, y]) => { const X = b.x + 4.5 - WIDE / 2 + Math.cos(a) * k, Z = b.z + 4.5 - DEEP / 2 + Math.sin(a) * k; return [X, y ? b.y * HALF + y : Math.min(b.y * HALF + high, soil(X, Z)), Z]; }); };
+    for (let n = 0; n < 48; n++) { const [a, c] = rim(n), [d, e] = rim(n + 1); if (a[1] - b.y * HALF > 0.05 && open(c[0], c[2]) && open(e[0], e[2])) grass([a, d, e, c]); }
+  }
+  for (const b of town.blocks) if (SHAPES[b.s].kind === "w") ports(b).forEach((p, i) => {
+    if (joinedEnds.has(`${b.id} ${i}`)) return;
+    const X = p.x - WIDE / 2, Z = p.z - DEEP / 2, y0 = p.y * HALF + 0.36, wetAt = (n) => { const x = Math.floor(p.x + p.dx * (n + 0.5)), z = Math.floor(p.z + p.dz * (n + 0.5)); return !!shape && !offLand(x, z) && shape[landAt(x, z)] < 0; };
+    const free = (n) => [-1, 0, 1].every((k) => open(X + p.dx * (n + 0.5) + p.dz * k, Z + p.dz * (n + 0.5) + p.dx * k));
+    let n = 0;
+    while (n < 8 && free(n) && !wetAt(n) && landRaw(X + p.dx * (n + 0.5), Z + p.dz * (n + 0.5)) < y0 - 0.2) n++;
+    const lake = n < 8 && wetAt(n) && free(n), rows = [];   // rows: how far, how wide, how high, how clear
+    if (lake) {
+      const long = n + 2.8, steps = Math.ceil(long * 3);
+      for (let k = 0; k <= steps; k++) {
+        const f = (long * k) / steps, u = Math.min(1, f / 1.7), soft = u * u * (3 - 2 * u), wide = 1.24 + 1.25 * Math.max(0, (f - n) / 2.8) ** 1.4, dry = Math.max(...[-0.6, 0, 0.6].map((e) => landRaw(X + p.dx * f + p.dz * e * wide, Z + p.dz * f + p.dx * e * wide)));
+        rows.push([f, wide, y0 + (Math.max(-0.135, dry + 0.06) - y0) * soft, Math.min(1, Math.max(0, (long - f) / 1.7))]);
+      }
+    } else if (b.s === "lake" || !free(0) || !free(1) || landRaw(X + p.dx * 1.5, Z + p.dz * 1.5) < y0 - 1) return;
+    else for (let k = 0; k <= 9; k++) { const a = (k / 9) * Math.PI / 2; rows.push([1.75 * Math.sin(a), (1.24 + 0.5 * Math.sin(2 * a)) * Math.cos(a), y0, 1]); }
+    joinedEnds.add(`${b.id} ${i}`);
+    const at = (f, side, y) => [X + p.dx * f + p.dz * side, y, Z + p.dz * f + p.dx * side];
+    streams.push({ rows, at });
+    for (const e of [-1, 1]) {
+      const shore = rows.map(([f, wide, y], k) => {
+        const [f0, w0] = rows[Math.max(0, k - 1)], [f1, w1] = rows[Math.min(rows.length - 1, k + 1)], far = Math.hypot(f1 - f0, w1 - w0) || 1, nf = k || !lake ? -(w1 - w0) / far : 0, nw = k ? (f1 - f0) / far : 1, crest = y + 0.12 - (lake ? 0.4 * Math.max(0, (f - n) / 2.8) : 0), out = (o) => [f + nf * o, e * (wide + nw * o)], foot = out(1.06), ground = at(...foot, 0);
+        return [at(f, e * wide, y - 0.05), at(...out(0.24), crest), [ground[0], Math.min(crest, soil(ground[0], ground[2])), ground[2]]];
+      });
+      for (let k = 1; k < shore.length; k++) for (const j of [0, 1]) { const face = [shore[k - 1][j], shore[k][j], shore[k][j + 1], shore[k - 1][j + 1]]; (lake && shore[k][1][1] < 0.16 ? sand : grass)(face); }
+    }
+  });
+}
+/* The sand of a beach goes over the land round it, and down into the water. */
+function drawSand(b, low, sand) {
+  const { n } = shores.get(b.id) || { n: -2 }, back = -3.6, front = 6.5 + n, mid = (back + front) / 2, deep = (front - back) / 2;
+  const size4 = (x, z) => (((x / 7.8) ** 4 + ((z - mid) / deep) ** 4) * (1 + Math.sin(x * 1.3 + z * 0.8) * 0.18)) ** 0.25, inside = (x, z) => size4(x, z) < 1.04;
+  for (let x = -8; x < 8; x++) for (let z = -5; z < 13; z++) for (const h of [0, 0.5]) for (const k of [0, 0.5]) {
+    const [p, q] = spotIn(b, x + h + 0.26, z + k + 0.26), i = landAt(Math.floor(p), Math.floor(q));
+    if (!inside(x + h + 0.25, z + k + 0.25) || offLand(Math.floor(p), Math.floor(q)) || (low[i] !== 999 && !(Math.abs(x + 0.5) < 6 && Math.abs(z + 0.5) < 3))) continue;
+    sand([[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]].map(([e, f]) => { const X = x + h + e, Z = z + k + f, far = Math.max(1, size4(X, Z)); return spotIn(b, X / far, mid + (Z - mid) / far); }).map(([X, Z]) => [X - WIDE / 2, landRaw(X - WIDE / 2, Z - DEEP / 2) + 0.03, Z - DEEP / 2]));
+  }
+}
 /* shape: other heights than the ones of the town, while a finger is making a hill. */
 function drawLand(shape = hills) {
   const now = `${edge} ${shape ? 1 : 0}`;
-  if (drawnLand && drawnLand.now === now && drawnLand.shape === shape && (!shape || drawnLand.blocks === town.blocks)) return;
+  if (drawnLand && drawnLand.now === now && drawnLand.shape === shape && (drawnLand.blocks === town.blocks || (!shape && !anyWater && !town.blocks.some((b) => flows(b.s) || b.s === "beach")))) return;
+  readBends();
   drawnLand = { now, shape, blocks: town.blocks };
   const w = WIDE + edge * 2, d = DEEP + edge * 2, x0 = -edge - WIDE / 2, z0 = -edge - DEEP / 2;
   lawnMesh.geometry.dispose(); hillMesh.geometry.dispose(); lakeMesh.geometry.dispose();
   lakeSquares = []; corner = null; hillMesh.visible = lakeMesh.visible = false;
   const flat = [], flatUp = [], flatUv = [], flatTint = [], hill = [], hillUp = [], hillTint = [], lake = [], solid = [];
   const uvAt = (x, z) => flatUv.push((x - x0) / w, 1 - (z - z0) / d);
+  const E1 = new V(), E2 = new V();
+  const facet = (points, colour) => {
+    const [p, q, t] = points; E1.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); E2.set(t[0] - p[0], t[1] - p[1], t[2] - p[2]); E1.cross(E2).normalize();
+    for (const o of points) { hill.push(...o); hillUp.push(E1.x, E1.y, E1.z); hillTint.push(colour.r, colour.g, colour.b); solid.push(...o); }
+  };
   const flatRow = (a, b, z) => { for (const [x, e] of [[a, 0], [a, 1], [b, 1], [a, 0], [b, 1], [b, 0]]) { flat.push(x0 + x, 0.012, z0 + z + e); flatUp.push(0, 1, 0); uvAt(x0 + x, z0 + z + e); flatTint.push(1, 1, 1); } };
   if (!shape) for (const [x, e] of [[0, 0], [0, d], [w, d], [0, 0], [w, d], [w, 0]]) { flat.push(x0 + x, 0.012, z0 + e); flatUp.push(0, 1, 0); uvAt(x0 + x, z0 + e); flatTint.push(1, 1, 1); }
   else {
     const W = w + 1, low = standing(town.blocks), pier = new Set(), high = new Float32Array(w * d), fixed = new Uint8Array(w * d);
     for (let z = 0; z < d; z++) for (let x = 0; x < w; x++) { const i = landAt(x - edge, z - edge), h = shape[i]; high[x + z * w] = h; fixed[x + z * w] = h < 0 ? 0 : low[i] <= h ? 1 : 0; if (h < 0 && low[i] < 3) pier.add(i); }
+    /* Under a river that bends, the four corners of a square have their own heights. */
+    const tilt = new Map();
+    for (const b of town.blocks) if (bent.has(b.id)) for (const c of cells(b.s, b.r)) {
+      const x = b.x + c.x, z = b.z + c.z, i = x + edge + (z + edge) * w;
+      if (c.low && !offLand(x, z) && fixed[i] && high[i] === b.y) tilt.set(i, [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, e]) => b.y + bendUp(b, wayAt(b, x + a, z + e))));
+    }
     corner = new Float32Array(W * (d + 1));
     for (let z = 1; z < d; z++) for (let x = 1; x < w; x++) {
       let sum = 0, n = 0, all = 0;
-      for (const i of [x - 1 + (z - 1) * w, x + (z - 1) * w, x - 1 + z * w, x + z * w]) { all += high[i]; if (fixed[i]) { sum += high[i]; n++; } }
+      for (const [i, k] of [[x - 1 + (z - 1) * w, 3], [x + (z - 1) * w, 2], [x - 1 + z * w, 1], [x + z * w, 0]]) { all += high[i]; if (fixed[i]) { const t = tilt.get(i); sum += t ? t[k] : high[i]; n++; } }
       corner[x + z * W] = n ? sum / n : all / 4;
     }
     const slope = (x, z) => { const g = (a, b) => corner[Math.max(0, Math.min(w, a)) + Math.max(0, Math.min(d, b)) * W]; return [(g(x - 1, z) - g(x + 1, z)) * HALF / 2, 1, (g(x, z - 1) - g(x, z + 1)) * HALF / 2]; };
     /* the four corners of a square: back left, back right, front left, front right */
-    const four = (x, z) => { if (x < 0 || z < 0 || x >= w || z >= d) return [0, 0, 0, 0]; const i = x + z * w; if (fixed[i]) return [high[i], high[i], high[i], high[i]]; const k = x + z * W; return [corner[k], corner[k + 1], corner[k + W], corner[k + W + 1]]; };
-    const E1 = new V(), E2 = new V();
-    const facet = (points, colour) => {
-      const [p, q, t] = points; E1.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); E2.set(t[0] - p[0], t[1] - p[1], t[2] - p[2]); E1.cross(E2).normalize();
-      for (const o of points) { hill.push(...o); hillUp.push(E1.x, E1.y, E1.z); hillTint.push(colour.r, colour.g, colour.b); solid.push(...o); }
-    };
+    const four = (x, z) => { if (x < 0 || z < 0 || x >= w || z >= d) return [0, 0, 0, 0]; const i = x + z * w; if (fixed[i]) return tilt.get(i) || [high[i], high[i], high[i], high[i]]; const k = x + z * W; return [corner[k], corner[k + 1], corner[k + W], corner[k + W + 1]]; };
     for (let z = 0; z < d; z++) {
       let from = -1;
       for (let x = 0; x <= w; x++) {
@@ -1754,22 +1931,29 @@ function drawLand(shape = hills) {
       }
     }
   }
+  if (anyWater || town.blocks.some((b) => b.s === "beach")) {
+    const low = standing(town.blocks), face = (draw) => (q) => { for (let three of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { const [a, b, c] = three; if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) three = [a, c, b]; draw(three); } };
+    const up = new V();
+    drawShores(shape, low, face((three) => { const [a, b, c] = three.map((o) => E1.set(...o).clone()); up.copy(b).sub(a).cross(c.sub(a)).normalize(); up.y += 0.6; up.normalize(); for (const o of three) { flat.push(...o); flatUp.push(up.x, up.y, up.z); uvAt(o[0], o[2]); flatTint.push(1, 1, 1); } }), face((three) => facet(three, EARTHS.sand[0])));
+    for (const b of town.blocks) if (b.s === "beach" && grounded(b)) drawSand(b, low, face((three) => facet(three, EARTHS.beach[0])));
+  }
   const mesh = (m, p, n, more) => { const g = new L.BufferGeometry(); g.setAttribute("position", new L.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new L.Float32BufferAttribute(n, 3)); for (const [k, list, size] of more) g.setAttribute(k, new L.Float32BufferAttribute(list, size)); m.geometry = g; m.visible = p.length > 0; };
   mesh(lawnMesh, flat, flatUp, [["uv", flatUv, 2], ["color", flatTint, 3]]);
   mesh(hillMesh, hill, hillUp, [["color", hillTint, 3]]);
-  mesh(lakeMesh, lake, lake.map((_, i) => (i % 3 === 1 ? 1 : 0)), []);
+  mesh(lakeMesh, lake, lake.map((_, i) => (i % 3 === 1 ? 1 : 0)), [["uv", lake.filter((_, i) => i % 3 !== 1).map((k) => k / 3), 2]]);
   lawnMesh.castShadow = hillMesh.castShadow = !!shape;   // flat grass has no shadow, and that saves time
   slopeShape = new Float32Array(solid);
   if (!brush && physics) addSlopes();
   renderer.shadowMap.needsUpdate = true; dirty = true;
 }
+const landRaw = (X, Z) => (corner ? cornerAt(X, Z) : 0);
 /* The height of the land in the middle of a square, as it is drawn. */
 function landY(x, z) {
   if (!corner || x < -edge || z < -edge || x >= WIDE + edge || z >= DEEP + edge) return 0;
   const W = WIDE + edge * 2 + 1, k = x + edge + (z + edge) * W;
   return (corner[k] + corner[k + 1] + corner[k + W] + corner[k + W + 1]) * HALF / 4;
 }
-const lawnLook = snowy(new L.MeshLambertMaterial({ map: lawnPicture, vertexColors: true })), lakeLook = new L.MeshPhongMaterial({ color: "#4db9ee", transparent: true, opacity: 0.74, shininess: 90, specular: "#ffffff", depthWrite: false });
+const lawnLook = snowy(new L.MeshLambertMaterial({ map: lawnPicture, vertexColors: true })), lakeLook = new L.MeshPhongMaterial({ color: "#4cc3f0", transparent: true, opacity: 0.8, shininess: 90, specular: "#ffffff", depthWrite: false });
 const lawnMesh = new L.Mesh(new L.BufferGeometry(), lawnLook), hillMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), lakeMesh = new L.Mesh(new L.BufferGeometry(), lakeLook);
 for (const m of [lawnMesh, hillMesh]) { m.castShadow = m.receiveShadow = true; }
 for (const m of [lawnMesh, hillMesh, lakeMesh]) m.frustumCulled = false;
@@ -1974,7 +2158,8 @@ function drawBlocks() {
     list.forEach((b, i) => {
       if (b.p) crowd.movers.push([i, b]);
       const body = bodies.get(b.id);
-      if (body) { P.copy(body.translation()); Q.copy(body.rotation()); S3.copy(SCALE1); }
+      if (bent.has(b.id) && !b.p) { P.set(0, -99, 0); Q.identity(); S3.setScalar(0.0001); }   // drawStreams() draws it
+      else if (body) { P.copy(body.translation()); Q.copy(body.rotation()); S3.copy(SCALE1); }
       else if (b.p) { P.fromArray(b.p); Q.fromArray(b.q); S3.copy(SCALE1); }
       else {
         P.copy(middle(b)); Q.copy(turned(b.r)); S3.copy(SCALE1);
@@ -2271,10 +2456,16 @@ function rocketAt(t) {
 const fromPad = (t) => { const r = rocketAt(t); return at(r.shake > 0.01 ? Math.sin(t * 60) * 0.04 : r.shake ? Math.sin(t) * 0.3 * Math.min(1, r.y / 4) : 0, r.y, 0); };
 const tilted = (t) => Math.sin(t * 1.5) * 0.85, NOD = (t, n) => Math.sin(t * 0.9 + n) * 0.1 + Math.max(0, Math.sin(t * 0.33 + n) - 0.8) * -1.6;
 /* A river between two green banks. */
-function riverbed(m, s, bed = "#3aa7d8", bank = "#8ed872", side = "#7bc462") {
-  const line = roadLine(s), flat = (y) => line.map((p) => ({ ...p, y }));
-  band(m, flat(0.1), -1.48, 1.48, 0, bed, 0);
-  for (const e of [-1.36, 1.36]) band(m, flat(0.48), e - 0.13, e + 0.13, 0, bank, 0, side);
+function riverbed(m, s, bed = "#3aa7d8", bank = "#8ed872", side = "#7bc462", on = null) {
+  const line = on || roadLine(s).map((p) => ({ ...p, y: 0 })), up = (y) => line.map((p) => ({ ...p, y: p.y + y, foot: p.y })), foot = (p) => p.foot - (on ? 0.1 : 0);
+  band(m, up(0.1), -1.48, 1.48, 0, bed, foot);
+  for (const e of [-1.36, 1.36]) band(m, up(0.48), e - 0.13, e + 0.13, 0, bank, foot, side);
+  return m;
+}
+/* A piece of the soft round shore of the ready-made lake, from one angle to another: sand at the water, then grass that goes down to the lawn. */
+function lakeShore(m, from, to, n) {
+  const row = (a) => { const c = Math.cos(a), s = Math.sin(a), [out, high] = lakeRim(a), near = 3.86 + Math.sin(a * 3 + 1) * 0.12; return [[near, 0.1], [near + 0.24, 0.42], [near + 0.5, 0.48], [Math.max(near + 0.52, out), high], [Math.max(near + 0.53, out), 0]].map(([k, y]) => [c * k, y, s * k]); };
+  for (let i = 0; i < n; i++) { const p = row(from + ((to - from) * i) / n), q = row(from + ((to - from) * (i + 1)) / n); for (let k = 0; k < 4; k++) m.face([p[k], q[k], q[k + 1], p[k + 1]], [0, k ? -30 : -6, 0], k ? "#8ed872" : "#f1dfa9"); }
   return m;
 }
 const water = (m, s, colour = WATER) => band(m, roadLine(s).map((p) => ({ ...p, y: 0.36 })), -1.24, 1.24, 0, colour);
@@ -2580,16 +2771,19 @@ Object.assign(THINGS, {
   riverbend: { body: (m) => riverbed(m, "riverbend"), parts: [{ make: (m) => water(m, "riverbend"), look: "water" }] },
   lake: {
     body(m) {
-      m.box(0, 0.06, 0, 8.96, 0.12, 8.96, "#3aa7d8", 0.02);
-      for (const [x, z] of POLES) for (const [a, b, w] of [[3.7, 3.7, 1.54], [2.6, 4.1, 0.8], [4.1, 2.6, 0.8], [2.1, 4.2, 0.6], [4.2, 2.1, 0.6]]) m.box(x * a, 0.25, z * b, a > b ? 8.97 - 2 * a : w * 1.02, 0.5, b > a ? 8.97 - 2 * b : w * 1.02, "#8ed872", 0.05);
+      m.add(new L.CylinderGeometry(4.2, 4.3, 0.1, 40), "#3aa7d8", [0, 0.06, 0]); for (const [x, z] of [[4.18, 0], [-4.18, 0], [0, 4.18], [0, -4.18]]) m.box(x, 0.06, z, z ? 2.9 : 0.56, 0.1, z ? 0.56 : 2.9, "#3aa7d8", 0.01);
+      for (let q = 0; q < 4; q++) lakeShore(m, q * Math.PI / 2 + 0.355, (q + 1) * Math.PI / 2 - 0.355, 12);
+      for (const e of [-1, 1]) for (const k of [-1, 1]) m.box(e * 4.19, 0.24, k * 1.42, 0.6, 0.48, 0.36, "#8ed872", 0.03).box(k * 1.42, 0.24, e * 4.19, 0.36, 0.48, 0.6, "#8ed872", 0.03);
       for (const [x, z, k] of [[3.4, 3.5, 1], [-3.5, 3.3, 0.8], [-3.3, -3.6, 1.1]]) for (let i = 0; i < 4; i++) m.box(x + rnd3(i + k) * 0.7 - 0.3, 0.5 + 0.4 * k, z + rnd3(i * 3 + k) * 0.6 - 0.3, 0.07, 0.9 * k, 0.07, "#4a9a48", 0.01).box(x + rnd3(i + k) * 0.7 - 0.3, 0.5 + 0.85 * k, z + rnd3(i * 3 + k) * 0.6 - 0.3, 0.13, 0.3, 0.13, "#8a5a34", 0.04);
       return m;
     },
     parts: [
-      { make: (m) => sheet(m, 8.94, 8.94, 0.36), look: "water" },
+      { make: (m) => { m.add(new L.CylinderGeometry(4.2, 4.2, 0.01, 40), WATER, [0, 0.36, 0]); for (const e of [-1, 1]) { sheet(m, 2.5, 0.68, 0.36, e * 4.12); m.face([[e * 3.78, 0.36, -1.24], [e * 3.78, 0.36, 1.24], [e * 4.46, 0.36, 1.24], [e * 4.46, 0.36, -1.24]], [0, -9, 0], WATER); } return m; }, look: "water" },
+      /* A side without a river has a shore too. ends: which end of the lake each of the four is. */
+      { many: 4, make: (m) => lakeShore(m, Math.PI / 2 - 0.37, Math.PI / 2 + 0.37, 4), move: (t, i, n, b) => { at(0, 0, 0, UP, i * Math.PI / 2); return b && joinedEnds.has(`${b.id} ${[2, 1, 0, 3][i]}`) ? stretch(0.0001, 0.0001, 0.0001) : local; } },
       /* ducks */
       { many: 3, make: (m) => m.box(0, 0.12, 0, 0.42, 0.3, 0.62, "#ffe27a", 0.12).box(0, 0.42, 0.24, 0.3, 0.3, 0.3, "#ffe27a", 0.1).box(0, 0.4, 0.44, 0.14, 0.07, 0.16, "#ff9636", 0.02).box(0.1, 0.48, 0.38, 0.06, 0.07, 0.06, "#22202e", 0.01).box(-0.1, 0.48, 0.38, 0.06, 0.07, 0.06, "#22202e", 0.01),
-        move: (t, i, n) => { const a = t * 0.22 + i * 0.42 + n, r = 1.0 + (i % 2) * 0.3; return at(Math.cos(a) * r, 0.34 + Math.sin(t * 2 + i) * 0.03, Math.sin(-a) * r, UP, a + Math.PI); } },
+        move: (t, i, n) => { const a = t * 0.22 + i * 0.9 + n, r = 1.0 + (i % 2) * 0.3; return at(Math.cos(a) * r, 0.34 + Math.sin(t * 2 + i) * 0.03, Math.sin(-a) * r, UP, a + Math.PI); } },
     ],
   },
   waterfall: {
@@ -3646,6 +3840,163 @@ Object.assign(THINGS, {
     seat: (t, i) => { const [x, y, z, yaw] = iceAt(t, i + 1); return [x, y, z, yaw]; },
   },
 });
+/* ---------- palm trees, the beach, the port and the fishing spot ---------- */
+/* What a piece knows about the water in front of it. In the hand and in the pictures it has a little pier. */
+const DRY = { n: 0, y: -0.16, dock: 3.4, way: null }, shoreFor = (b) => (b && b.id && !b.p ? shores.get(b.id) : DRY), atWater = (b) => !!shoreFor(b), HIDE = () => local.makeScale(0, 0, 0);
+const PADDLES = ["#ea4f5c", "#3b86dd", "#ffd23f"].map((c) => new L.Color(c)), CATCH = 13;
+/* The boats of the port go round one after the other. */
+function ferryAt(t, i, b) {
+  const { way, dock, y } = shoreFor(b);
+  if (!way) return i ? { x: SHORE.port.x - 4.6, y, z: 3 + dock + 0.4, yaw: Math.PI / 2, off: !!(b && b.id) } : { x: SHORE.port.x, y, z: 3 + dock, yaw: Math.PI / 2 };
+  return way.at(t + i * way.total * 0.5);
+}
+function onFerry(t, i, b, side = 0, up = 0, ahead = 0) {
+  const p = ferryAt(t, i, b);
+  if (p.off) return HIDE();
+  at(p.x + Math.cos(p.yaw) * side + Math.sin(p.yaw) * ahead, p.y + 0.02 + up + Math.sin(t * 1.7 + i * 2) * 0.03, p.z - Math.sin(p.yaw) * side + Math.cos(p.yaw) * ahead, UP, p.yaw);
+  return turnZ(Math.sin(t * 1.3 + i) * 0.03);
+}
+/* One plank after the other, until the pier is long enough. */
+const pierPart = (x, z0, wide, short) => ({ many: 14, only: atWater, make: (m) => { m.box(0, 0.33, 0, wide, 0.12, 0.98, "#b98352", 0.03); for (const e of [-1, 1]) m.box(e * (wide / 2 - 0.12), -0.5, 0.2, 0.2, 1.9, 0.2, "#8a5a34", 0.03); return m; }, move: (t, i, n, b) => (z0 + i + 0.5 > z0 + shoreFor(b).dock - short + 0.3 ? HIDE() : at(x, 0, z0 + i + 0.5)) });
+/* Fishing: the float dips, and up comes a fish, a boot, a duck, a sock or a star. */
+const rodAt = (i, b) => [i ? 0.75 : -0.75, 1.5 + shoreFor(b).dock - 1.1];
+const caught = (t, i) => { const u = (t + i * 6.3) % CATCH; return { u, kind: Math.floor((t + i * 6.3) / CATCH) + i * 2, up: u < 9.4 ? 0 : u < 10.2 ? (u - 9.4) / 0.8 : u < 12.2 ? 1 : Math.max(0, 1 - (u - 12.2) / 0.5) }; };
+const CAUGHT = [
+  (m) => m.add(new L.SphereGeometry(0.24, 12, 9).scale(0.55, 1.35, 1), "#ff9636", [0, -0.3, 0]).add(new L.CylinderGeometry(0.03, 0.26, 0.26, 4).scale(0.4, 1, 1), "#ffb870", [0, -0.72, 0]).box(0.1, -0.12, 0.14, 0.06, 0.08, 0.08, "#22202e", 0.02),
+  (m) => m.box(0, -0.35, 0, 0.26, 0.6, 0.3, "#7a5236", 0.06).box(0, -0.62, 0.16, 0.28, 0.2, 0.5, "#7a5236", 0.06).box(0, -0.08, 0, 0.3, 0.1, 0.34, "#ffd23f", 0.03),
+  (m) => m.box(0, -0.4, 0, 0.36, 0.28, 0.5, "#ffd94a", 0.1).box(0, -0.16, 0.16, 0.26, 0.26, 0.26, "#ffd94a", 0.08).box(0, -0.18, 0.33, 0.14, 0.07, 0.14, "#ff9636", 0.02),
+  (m) => { for (let i = 0; i < 4; i++) m.box(0, -0.14 - i * 0.14, 0, 0.24, 0.145, 0.24, i % 2 ? "#ffffff" : "#8c69d6", 0.02); return m.box(0, -0.62, 0.1, 0.24, 0.2, 0.44, "#8c69d6", 0.05); },
+  (m) => { for (let i = 0; i < 5; i++) m.add(new L.CylinderGeometry(0.02, 0.13, 0.32, 4).translate(0, 0.16, 0).rotateX((i * Math.PI * 2) / 5), "#ffc93c", [0, -0.35, 0]); return m; },
+];
+/* A soft line through points: where it is at u, from 0 to 1, and which way it looks. */
+function softWay(points) {
+  const n = points.length - 1, ease = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
+  const spot = (u) => { const s = Math.max(0, Math.min(n - 0.0001, u * n)), k = Math.floor(s), [a, b, c, d] = [points[Math.max(0, k - 1)], points[k], points[k + 1], points[Math.min(n, k + 2)]]; return [0, 1, 2].map((i) => ease(a[i], b[i], c[i], d[i], s - k)); };
+  return (u) => { const p = spot(u), q = spot(Math.min(1, u + 0.02)), o = spot(Math.max(0, u - 0.02)); return [...p, Math.atan2(q[0] - o[0], q[2] - o[2])]; };
+}
+/* The three slides of the water park. */
+const CHUTES = [
+  [[-1.3, 5.3, -3.2], [-3, 5, -3.9], [-5.2, 4.4, -3.4], [-6.3, 3.8, -1.6], [-5.2, 3.3, 0.1], [-3.5, 2.8, -0.6], [-3.4, 2.3, -2.4], [-5, 1.7, -2.8], [-6.2, 1.1, -1], [-5.6, 0.6, 1], [-4.6, 0.42, 2.6]],
+  [[0, 5.3, -2.2], [0, 5.1, -1.5], [0, 3.6, -0.3], [0, 3.2, 0.5], [0, 1.5, 1.8], [0, 0.55, 3], [0, 0.42, 3.9]],
+  [[1.3, 5.3, -3.2], [3, 5, -3.9], [5.2, 4.5, -3.2], [6.2, 3.9, -1.3], [4.8, 3.3, 0.2], [3.3, 2.7, -0.8], [3.5, 2, -2.3], [5.2, 1.4, -2.2], [6, 0.8, 0.2], [5, 0.42, 2.4]],
+].map(softWay), CHUTE_COLOURS = ["#ffd23f", "#ff8bb0", "#57bf66"], BUCKET = 9;
+function chute(m, way, colour, wet) {
+  const n = 44, row = (k) => { const [x, y, z, yaw] = way(k / n), c = Math.cos(yaw), s = Math.sin(yaw); return (wet ? [[-0.42, 0.09], [0.42, 0.09]] : [[-0.6, 0.5], [-0.46, 0.06], [0.46, 0.06], [0.6, 0.5]]).map(([a, up]) => [x + c * a, y + up, z - s * a]); };
+  for (let k = 0; k < n; k++) { const p = row(k), q = row(k + 1); for (let i = 1; i < p.length; i++) { const face = [p[i - 1], p[i], q[i], q[i - 1]], mid = [(p[0][0] + p[p.length - 1][0]) / 2, p[0][1], (p[0][2] + p[p.length - 1][2]) / 2]; if (wet) m.face(face, [mid[0], mid[1] - 9, mid[2]], WATER); else { m.face(face, [mid[0], mid[1] - 3, mid[2]], colour); m.face(face, [mid[0], mid[1] + 3, mid[2]], colour); } } }
+  return m;
+}
+/* The bucket fills slowly, tips over, and swings back. */
+const bucketTips = (t) => { const u = t % BUCKET; return u < 6 ? u * 0.03 : u < 6.5 ? 0.18 + (u - 6) * 3.6 : u < 8 ? 2 : 2 * (BUCKET - u); };
+const crabAt = (t, n) => { const u = Math.sin(t * 0.35 + n), wait = Math.max(0, Math.sin(t * 0.8 + n * 2)); at(u * 4.6, 0.16 + wait * Math.abs(Math.sin(t * 9)) * 0.05, 1.7 + Math.sin(t * 0.21 + n) * 0.7, UP, 0); return local; };
+const BALLWAY = (t, n) => { const u = (t * 0.35 + n) % 2, k = u < 1 ? u : 2 - u; return [0.6 + k * 3, 0.5 + Math.abs(Math.sin(k * Math.PI)) * 1.7, 0.3]; };
+Object.assign(THINGS, {
+  palm: {
+    body(m) {
+      m.add(new L.SphereGeometry(0.8, 12, 7).scale(1, 0.24, 1), "#f1dfa9", [0, 0.05, 0]);
+      for (let i = 0; i < 9; i++) m.add(new L.CylinderGeometry(0.2 - i * 0.007, 0.27 - i * 0.009, 0.54, 9).rotateZ(-0.03 - i * 0.012), i % 2 ? "#a87b4f" : "#b98a5b", [i * i * 0.0105, 0.3 + i * 0.5, 0]);
+      return m;
+    },
+    parts: [
+      { make(m) {
+        for (let k = 0; k < 9; k++) { const a = k * 0.698, long = k % 2 ? 1 : 0.86; for (let i = 0; i < 5; i++) { const u = (i + 0.5) / 5, r = u * 1.95 * long; m.add(new L.BoxGeometry(0.46, 0.07, (0.62 - Math.abs(u - 0.4) * 0.5) * (i > 3 ? 0.7 : 1)).rotateZ(-0.55 + u * 1.9 * -1 + 0.95).rotateY(-a), i % 2 ? "#e4f3dc" : "#ffffff", [Math.cos(a) * r, 0.3 + Math.sin(u * 2.3) * 0.42 - u * u * 0.95, Math.sin(a) * r]); } }
+        return m;
+      }, tint: true, move: (t, i, n) => at(0.85, 4.75, 0, AZ, sway(t, n, 0.05)) },
+      { make: (m) => { for (const [x, z] of [[0.25, 0.1], [-0.2, 0.2], [0, -0.25]]) m.add(new L.SphereGeometry(0.2, 10, 8), "#7a5236", [x, -0.12, z]); return m; }, move: (t, i, n) => at(0.85, 4.75, 0, AZ, sway(t, n, 0.05)) },
+    ],
+  },
+  beach: {
+    body(m) {
+      m.add(new L.CylinderGeometry(1, 1.04, 0.13, 40).scale(5.7, 1, 2.8), "#f6e3b0", [0, 0.065, 0]);
+      for (const [x, z, a, h, d] of [[-4.4, -2.2, 2.6, 0.5, 1.2], [3.9, -2.3, 3, 0.62, 1], [0.2, -2.6, 3.2, 0.36, 0.7]]) m.add(new L.SphereGeometry(1, 14, 8).scale(a / 2, h, d / 2), "#f3dca2", [x, 0.1, z]);
+      /* a sand castle, towels, a bucket and a sign */
+      for (const [x, z] of [[-0.55, 0.9], [0.55, 0.9], [-0.55, -0.1], [0.55, -0.1]]) m.add(new L.CylinderGeometry(0.22, 0.26, 0.8, 10), "#e6c983", [x - 0.9, 0.5, z + 0.3]).add(new L.CylinderGeometry(0.01, 0.28, 0.34, 10), "#dcbc72", [x - 0.9, 1.06, z + 0.3]);
+      m.box(-0.9, 0.42, 0.7, 1.1, 0.56, 1, "#ecd193", 0.05).box(-0.9, 0.34, 1.22, 0.3, 0.42, 0.06, "#b99653", 0.02);
+      for (const [x, z, c, e] of [[-4.6, 0.2, "#ff8bb0", "#ffffff"], [-2.9, 0.2, "#8fd8ff", "#ffffff"], [4.7, -0.2, "#a4e38f", "#ffffff"]]) for (let i = 0; i < 5; i++) m.box(x, 0.17, z - 0.8 + i * 0.4, 1, 0.05, 0.4, i % 2 ? e : c, 0.01);
+      m.add(new L.CylinderGeometry(0.22, 0.16, 0.36, 10), "#ea4f5c", [0.5, 0.32, 1.5]).box(0.9, 0.2, 1.6, 0.14, 0.08, 0.5, "#3b86dd", 0.02);
+      return m.add(new L.CylinderGeometry(0.05, 0.05, 2.1, 7), "#fff8ea", [-5.4, 1.1, -2.1]).box(-5.4, 2, -2.1, 0.9, 0.5, 0.1, "#ffd23f", 0.03).add(new L.SphereGeometry(0.14, 9, 7).scale(1, 1, 0.5), "#ff9636", [-5.4, 2, -2.03]);
+    },
+    parts: [
+      { many: 3, only: atWater, make: (m) => { const z = (i) => Math.sin(i * 0.4) * 0.24, w = (i) => 0.02 + 0.13 * Math.sin((i / 24) * Math.PI) ** 0.6; for (let i = 0; i < 24; i++) { const x = -5 + i * 0.417; m.face([[x, 0, z(i) - w(i)], [x + 0.417, 0, z(i + 1) - w(i + 1)], [x + 0.417, 0, z(i + 1) + w(i + 1)], [x, 0, z(i) + w(i)]], [0, -9, 0], "#ffffff"); } return m; }, look: "drop", move: (t, i, n, b) => { const u = (t * 0.13 + i / 3) % 1, s = shoreFor(b), k = Math.sin(u * Math.PI); at(Math.sin(i * 2 + n) * 0.3, s.y + 0.03, 3 + s.n + 3.6 - u * 2.6); return stretch(0.8 + u * 0.2, k, k); } },
+      { many: 3, make: (m) => { m.add(new L.CylinderGeometry(0.05, 0.05, 2.3, 7), "#fff8ea", [0, 1.2, 0]); for (let i = 0; i < 8; i++) m.add(new L.CylinderGeometry(0.03, 1.15, 0.55, 3, 1, true, (i * Math.PI) / 4, Math.PI / 4), i % 2 ? "#ffffff" : "#ff8b94", [0, 2.35, 0]); return m; }, move: (t, i, n) => { at([-3.75, 4.7, 2.5][i], 0.1, [-0.9, -1.3, -1.5][i], UP, i); return turnZ([0.12, -0.1, 0.08][i] + sway(t, n + i, 0.02)); }, look: "wing" },
+      { make: (m) => m.add(new L.SphereGeometry(0.34, 14, 10), "#ffffff").add(new L.SphereGeometry(0.345, 14, 10, 0, 1.05), "#ea4f5c").add(new L.SphereGeometry(0.345, 14, 10, 2.1, 1.05), "#ffd23f").add(new L.SphereGeometry(0.345, 14, 10, 4.2, 1.05), "#3b86dd"), move: (t, i, n) => { const [x, y, z] = BALLWAY(t, n); return at(x, y, z, UP, t * 2); } },
+      { make: (m) => m.box(0.3, 0.35, 0, 0.6, 0.36, 0.03, "#ffffff", 0.01).box(0, 0.25, 0, 0.05, 0.6, 0.05, "#a06c42", 0.01), tint: true, move: (t, i, n) => at(-0.9, 1, 0.7, UP, Math.sin(t * 2 + n) * 0.4) },
+      /* a crab, always sideways */
+      { make: (m) => { m.add(new L.SphereGeometry(0.27, 12, 8).scale(1.25, 0.7, 0.9), "#ff6b57", [0, 0.2, 0]); for (const e of [-1, 1]) { m.add(new L.SphereGeometry(0.12, 8, 6), "#ff6b57", [e * 0.44, 0.34, 0.16]).box(e * 0.1, 0.46, 0.14, 0.09, 0.16, 0.09, "#ffffff", 0.03).box(e * 0.1, 0.5, 0.19, 0.05, 0.07, 0.04, "#22202e", 0.01); for (const z of [-0.14, 0, 0.14]) m.box(e * 0.36, 0.1, z, 0.22, 0.05, 0.05, "#e2543f", 0.01); } return m; }, move: (t, i, n) => crabAt(t, n) },
+    ],
+    seat: (t, i) => [[-4.6, 0.2, 0.2, 0], [-2.9, 0.2, 0.2, 0], [4.7, 0.2, -0.2, 0], [0, 0.2, 2, 0], [2, 0.2, 2, 0]][i],
+  },
+  port: {
+    body(m) {
+      m.box(0, 0.18, 0, 8.96, 0.36, 5.96, "#c9ccd6", 0.05).box(0, 0.38, 2.7, 8.9, 0.06, 0.5, "#ffd23f", 0.01);
+      /* the harbour house, with a lifebuoy and a big anchor */
+      m.box(-2.4, 1.5, -1, 3.4, 2.3, 3, "#fffdf7", 0.06); for (let i = 0; i < 4; i++) m.box(-2.4, 0.7 + i * 0.56, -1, 3.44, 0.2, 3.04, "#8fcdf0", 0.02);
+      m.box(-2.4, 2.72, -1, 3.8, 0.2, 3.4, "#33415f", 0.04).box(-1.9, 1.05, 0.52, 0.8, 1.5, 0.1, "#33415f", 0.03);
+      m.box(-2.4, 3.35, -1.4, 1.7, 1.2, 1.6, "#fffdf7", 0.06).box(-2.4, 4.02, -1.4, 2, 0.16, 1.9, "#33415f", 0.04);
+      for (let i = 0; i < 12; i++) m.add(new L.SphereGeometry(0.11, 7, 6), i % 3 ? "#ffffff" : "#ea4f5c", [-3.3 + Math.cos(i * 0.524) * 0.33, 1.5 + Math.sin(i * 0.524) * 0.33, 0.56]);
+      /* crates, barrels and bollards */
+      for (const [x, y, z, k, c] of [[0.2, 0.75, -2.1, 0.8, "#c98f5a"], [1.05, 0.7, -2.2, 0.7, "#b57a49"], [0.5, 1.45, -2.1, 0.6, "#d9a56a"]]) m.box(x, y, z, k, k, k, c, 0.04).box(x, y, z + k / 2, k * 0.8, 0.1, 0.04, "#8a5a34", 0.01);
+      for (const [x, z, c] of [[3.9, -2.3, "#ea4f5c"], [3.2, -2.4, "#3b86dd"]]) m.add(new L.CylinderGeometry(0.3, 0.3, 0.8, 12), c, [x, 0.76, z]).add(new L.CylinderGeometry(0.315, 0.315, 0.1, 12), "#fff8ea", [x, 0.8, z]);
+      for (const x of [-3.9, -0.9, 0.7, 4]) m.add(new L.CylinderGeometry(0.14, 0.18, 0.4, 10), "#55566b", [x, 0.55, 2.4]).add(new L.CylinderGeometry(0.22, 0.2, 0.12, 10), "#55566b", [x, 0.78, 2.4]);
+      return m.add(new L.CylinderGeometry(0.07, 0.09, 3.4, 8), "#fff8ea", [4, 2, 0.6]).box(-0.4, 0.4, 1.3, 1.1, 0.06, 0.7, "#e4c98a", 0.02);
+    },
+    parts: [
+      { make: (m) => m.box(-3.4, 1.6, 0.53, 0.01, 0.01, 0.01, "#ffffff", 0.001).box(-2.4, 3.4, -0.58, 1.3, 0.6, 0.06, "#ffffff", 0.02).box(-1.52, 3.4, -1.4, 0.06, 0.6, 1.1, "#ffffff", 0.02).box(-3.28, 3.4, -1.4, 0.06, 0.6, 1.1, "#ffffff", 0.02), look: "window" },
+      { make: (m) => m.box(0.62, 0, 0, 1.1, 0.7, 0.05, "#ffffff", 0.02), tint: true, move: (t, i, n) => at(4, 3.3, 0.6, UP, Math.sin(t * 1.6 + n) * 0.35) },
+      pierPart(SHORE.port.x, 3, 1.7, 1.1),
+      /* the boats: hull, cabin and captain */
+      { many: 2, only: atWater, make: (m) => m.box(0, 0.22, -0.2, 1.5, 0.6, 3.2, "#ffffff", 0.16).box(0, 0.26, 1.5, 1.0, 0.54, 0.6, "#ffffff", 0.16).box(0, 0.3, 1.95, 0.5, 0.42, 0.5, "#ffffff", 0.14).add(new L.CylinderGeometry(0.2, 0.2, 0.36, 12), "#ffffff", [0, 2.28, 0.3]), tint: (b, i) => (i ? PADDLES[1] : PADDLES[0]), move: (t, i, n, b) => onFerry(t, i, b) },
+      { many: 2, only: atWater, make: (m) => {
+        m.box(0, 0.5, -0.2, 1.3, 0.1, 3, "#e4c98a", 0.03).box(0, 0.42, -0.2, 1.56, 0.08, 3.24, "#ffffff", 0.02).box(0, 1.1, 0.5, 1.1, 1.1, 1, "#fffdf7", 0.08).box(0, 1.72, 0.5, 1.3, 0.12, 1.25, "#fff8ea", 0.04).box(0, 2.0, 0.3, 0.3, 0.4, 0.3, "#fffdf7", 0.04);
+        m.box(0, 1.25, 1.02, 0.8, 0.42, 0.04, "#7fc4de", 0.02); for (const e of [-1, 1]) m.box(e * 0.56, 1.25, 0.55, 0.04, 0.42, 0.6, "#7fc4de", 0.02).box(e * 0.62, 0.86, -0.95, 0.06, 0.06, 1.7, "#fff8ea", 0.01); for (const z of [-1.7, -0.9]) m.box(0, 0.68, z, 1.1, 0.12, 0.32, "#b98352", 0.03);
+        return m.add(new L.SphereGeometry(0.24, 12, 9), "#ffb36b", [0, 1.28, 0.88]).box(0, 1.52, 0.86, 0.36, 0.12, 0.36, "#33415f", 0.03);
+      }, move: (t, i, n, b) => onFerry(t, i, b) },
+      { many: 6, only: atWater, look: "drop", make: (m) => m.add(new L.SphereGeometry(0.2, 8, 6).scale(1, 0.4, 1), "#ffffff"), move: (t, i, n, b) => { const { way } = shoreFor(b), k = i % 2; if (!way || way.waits(t + k * way.total * 0.5)) return HIDE(); const u = (t * 0.8 + i / 6) % 1; onFerry(t, k, b, ((i >> 1) - 1) * (0.3 + u * 0.5), 0, -2 - u * 1.5); return stretch(1.3 - u, 1.3 - u, 1.3 - u); } },
+    ],
+    seat: (t, i) => [2.4, 0.4, 0, 0],
+  },
+  waterpark: {
+    body(m) {
+      m.box(0, 0.1, 0, 14.94, 0.2, 11.94, "#f6ead0", 0.06);
+      for (let i = 0; i < 15; i++) m.box(-7 + i, 0.21, -5.5, 0.9, 0.03, 0.8, i % 2 ? "#ffffff" : "#ffd9e4", 0.01);
+      /* the pool */
+      m.box(0, 0.22, 3.4, 13.6, 0.1, 4.6, "#7fd4f5", 0.03); for (const e of [-1, 1]) m.box(0, 0.32, 3.4 + e * 2.35, 14, 0.36, 0.36, "#ffffff", 0.1).box(e * 6.85, 0.32, 3.4, 0.36, 0.36, 4.8, "#ffffff", 0.1);
+      /* the tower and its stairs */
+      for (const [x, z] of [[-1.8, -4.6], [1.8, -4.6], [-1.8, -2.4], [1.8, -2.4]]) m.box(x, 3.6, z, 0.26, 7, 0.26, "#fffdf7", 0.05);
+      m.box(0, 5.2, -3.5, 4.1, 0.22, 2.7, "#c9a878", 0.04).box(0, 5.75, -4.75, 4, 0.12, 0.1, "#ea4f5c", 0.03); for (const e of [-1, 1]) m.box(e * 0.72, 5.75, -2.25, 0.36, 0.12, 0.1, "#ea4f5c", 0.03);
+      for (let i = 0; i < 13; i++) m.box(4.3 - i * 0.32, 0.4 + i * 0.4, -5.2, 0.42, 0.14, 0.9, i % 2 ? "#ea4f5c" : "#fffdf7", 0.02);
+      bar(m, 4.5, 0.2, 0.3, 5.3, -4.76, 0.14, "#fffdf7");
+      for (const [x, y, z] of [[-6.3, 3.8, -1.6], [-3.4, 2.3, -2.4], [6.2, 3.9, -1.3], [3.4, 2.3, -1.6], [-5.2, 3.3, 0.1], [4.8, 3.3, 0.2]]) m.box(x, y / 2, z, 0.2, y, 0.2, "#dfe3ee", 0.03);
+      CHUTES.forEach((way, i) => chute(m, way, CHUTE_COLOURS[i]));
+      /* the pole of the bucket, a shower like a mushroom, and sun beds */
+      m.box(6.2, 2.6, 5.3, 0.26, 5.2, 0.26, "#fffdf7", 0.05).box(5.3, 5.15, 5.3, 2.1, 0.22, 0.22, "#fffdf7", 0.04);
+      m.box(-4.6, 1.3, 4.4, 0.2, 2.2, 0.2, "#fffdf7", 0.04).add(new L.SphereGeometry(1.05, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.6, 1), "#ea4f5c", [-4.6, 2.3, 4.4]); for (let i = 0; i < 6; i++) m.add(new L.SphereGeometry(0.16, 8, 6), "#ffffff", [-4.6 + Math.cos(i * 1.05) * 0.7, 2.72, 4.4 + Math.sin(i * 1.05) * 0.7]);
+      for (const [x, c] of [[-6.4, "#8fd8ff"], [-5.2, "#ff8bb0"]]) m.box(x, 0.42, -5.1, 0.7, 0.12, 1.3, c, 0.04).box(x, 0.62, -5.7, 0.7, 0.5, 0.12, c, 0.04);
+      return m;
+    },
+    parts: [
+      { make: (m) => { sheet(m, 13.4, 4.4, 0.42, 3.4); CHUTES.forEach((way) => chute(m, way, "", true)); return m; }, look: "water" },
+      { make: (m) => m.add(new L.CylinderGeometry(0.02, 2.9, 1.5, 4, 1).rotateY(Math.PI / 4).scale(1.1, 1, 0.8), "#ffffff", [0, 7.7, -3.5]).box(0, 8.5, -3.5, 0.08, 0.7, 0.08, "#ffffff", 0.01), tint: true },
+      { make: (m) => m.add(new L.CylinderGeometry(0.62, 0.42, 0.95, 14, 1, true), "#3b86dd", [0, -0.35, 0]).add(new L.CylinderGeometry(0.42, 0.42, 0.06, 14), "#3b86dd", [0, -0.8, 0]).add(new L.CylinderGeometry(0.66, 0.66, 0.12, 14, 1, true), "#ffd23f", [0, 0.08, 0]), look: "wing", move: (t) => at(4.5, 4.5, 5.3, AZ, bucketTips(t)) },
+      { many: 18, look: "drop", make: (m) => m.add(new L.SphereGeometry(0.17, 8, 6), "#d6f2ff"), move: (t, i) => { const u = (t % BUCKET) - 6.4 - i * 0.05; if (u < 0 || u > 0.95) return HIDE(); at(3.9 - u * 1.2 + (rnd3(i) - 0.5) * 0.9, 4.4 - u * u * 4.4, 4.6 + (rnd3(i + 5) - 0.5) * 1.2); return stretch(1.3, 1.6, 1.3); } },
+      { many: 14, look: "drop", make: (m) => m.box(0, 0, 0, 0.07, 0.34, 0.07, "#d6f2ff", 0.02), move: (t, i) => { const a = i * 0.449, u = (t * 0.9 + rnd3(i)) % 1; return at(-4.6 + Math.cos(a) * 1.02, 2.2 - u * 1.8, 4.4 + Math.sin(a) * 1.02); } },
+      { many: 3, make: (m) => { for (let i = 0; i < 12; i++) m.add(new L.SphereGeometry(0.2, 8, 6), i % 3 ? "#ffffff" : "#d8d8d8", [Math.cos(i * 0.5236) * 0.5, 0, Math.sin(i * 0.5236) * 0.5]); return m; }, tint: (b, i) => CABINS[i], move: (t, i, n) => at(Math.sin(t * 0.13 + i * 2.1 + n) * 5.2, 0.46 + Math.sin(t * 1.8 + i) * 0.04, 3.5 + Math.sin(t * 0.21 + i * 1.7) * 1.4, UP, t * 0.3 + i) },
+    ],
+    seat: (t, i) => [Math.sin(t * 0.2 + i) * 3, 0.2, 3.6, t * 0.4],
+  },
+  jetty: {
+    body: (m) => m.box(0, 0.12, 0, 2.94, 0.24, 2.94, "#c9a878", 0.05).box(0, 0.27, 0.4, 1.7, 0.1, 2.1, "#b98352", 0.03).add(new L.CylinderGeometry(0.26, 0.2, 0.44, 12), "#8fcdf0", [1.1, 0.45, 0.3]).add(new L.SphereGeometry(0.13, 8, 6).scale(0.6, 1.4, 1), "#ff9636", [1.1, 0.72, 0.3]).box(-1.1, 0.46, 0.1, 0.5, 0.36, 0.7, "#57bf66", 0.05).box(-1.1, 0.66, 0.1, 0.16, 0.06, 0.4, "#fff8ea", 0.02).box(0, 0.9, -1.1, 0.12, 1.3, 0.12, "#8a5a34", 0.02),
+    parts: [
+      { make: (m) => m.box(0, 1.7, -1.06, 1.7, 0.9, 0.12, "#ffffff", 0.06), tint: true },
+      { make: (m) => m.add(new L.SphereGeometry(0.26, 12, 9).scale(1.45, 0.9, 0.3), "#fff8ea", [0.1, 1.7, -0.98]).add(new L.CylinderGeometry(0.02, 0.24, 0.3, 3).rotateZ(-Math.PI / 2).scale(1, 1, 0.3), "#fff8ea", [-0.42, 1.7, -0.98]).box(0.3, 1.76, -0.88, 0.07, 0.07, 0.04, "#33304a", 0.01) },
+      pierPart(0, 1.5, 2.1, 0.9),
+      { many: 2, only: atWater, make: (m) => m.add(new L.CylinderGeometry(0.025, 0.045, 2.1, 6).translate(0, 1.05, 0).rotateX(0.85), "#a06c42").box(0, 0.05, 0.02, 0.11, 0.3, 0.11, "#33304a", 0.03), move: (t, i, n, b) => { const [x, z] = rodAt(i, b), { u, up } = caught(t + n, i); at(x, 0.75, z - 0.2, UP, 0); return turnX(-up * 0.5 + (u > 8.2 && u < 9.4 ? Math.sin(t * 22) * 0.05 : 0)); } },
+      { many: 2, only: atWater, make: (m) => m.box(0, -0.5, 0, 0.018, 1, 0.018, "#ffffff", 0.001), move: (t, i, n, b) => { const [x, z] = rodAt(i, b), { up } = caught(t + n, i), a = 0.85 - up * 0.5, y = 0.75 + Math.cos(a) * 2.1, Z = z - 0.2 + Math.sin(a) * 2.1; at(x, y, Z); return stretch(1, up ? y - (shoreFor(b).y + up * 1.5) : y - shoreFor(b).y, 1); } },
+      { many: 2, only: atWater, make: (m) => m.add(new L.SphereGeometry(0.13, 10, 8), "#ffffff").add(new L.SphereGeometry(0.135, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#ea4f5c"), move: (t, i, n, b) => { const [x, z] = rodAt(i, b), { u, up } = caught(t + n, i); if (up) return HIDE(); return at(x, shoreFor(b).y + Math.sin(t * 2 + i) * 0.03 - (u > 8.2 ? 0.12 * Math.abs(Math.sin(t * 9)) : 0), z - 0.2 + Math.sin(0.85) * 2.1); } },
+      ...CAUGHT.map((make, k) => ({ many: 2, only: atWater, make, move: (t, i, n, b) => { const [x, z] = rodAt(i, b), { up, kind } = caught(t + n, i); if (!up || kind % CAUGHT.length !== k || !(b && b.id)) return HIDE(); const a = 0.85 - up * 0.5; return at(x, shoreFor(b).y + up * 1.5, z - 0.2 + Math.sin(a) * 2.1, UP, Math.sin(t * 5) * 0.7); } })),
+    ],
+    seat: (t, i) => [i ? 0.75 : -0.75, 0.42, 1.9, 0],
+  },
+});
 /* The robot rocks from one foot to the other, more when it dances. */
 function danced(t, b) { const wild = b && rush.has(b.id); at(0, wild ? Math.abs(Math.sin(t * 2.4)) * 0.3 : 0, 0); return turnZ(Math.sin(t * (wild ? 2.4 : 1.3)) * (wild ? 0.09 : 0.03)); }
 function saucer(t, n) { at(Math.sin(t * 0.5 + n) * 0.25, 6.7 + Math.sin(t * 1.1 + n) * 0.2, 0, UP, t * 0.8); return turnZ(Math.sin(t * 0.9) * 0.05); }
@@ -3668,6 +4019,7 @@ const PART_LOOKS = {
   light: new L.MeshBasicMaterial({ map: paint(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, "#ffd98a"); r.addColorStop(0.5, "#7a5a2c"); r.addColorStop(1, "#000000"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), transparent: true, opacity: 0, blending: 2, depthWrite: false }),
 };
 PART_LOOKS.light.visible = false;
+lakeLook.map = wave; lakeLook.needsUpdate = true;
 /* One geometry with the body and all its parts, for the see-through piece and the pictures in the tray. */
 const wholeCache = {};
 function wholeThing(s, c) {
@@ -3738,7 +4090,7 @@ function moveParts(all) {
     list.forEach((b, k) => {
       baseOf(b);
       for (let i = 0; i < many; i++) {
-        if (part.only && !part.only(b)) local.makeScale(0, 0, 0);
+        if (part.only && !part.only(b) || (bent.has(b.id) && !b.p)) local.makeScale(0, 0, 0);
         else if (part.move) part.move(b.p ? 0 : clockOf(b), i, b.id % 7, b); else at(0, 0, 0);
         part.crowd.setMatrixAt(k * many + i, M.multiplyMatrices(base, local));
       }
@@ -3949,6 +4301,37 @@ function drawLegs() {
   }
   legCrowd.count = n; legCrowd.instanceMatrix.needsUpdate = true;
 }
+/* The pieces that bend, and the water at the ends of the rivers. */
+const streamMesh = new L.Mesh(new L.BufferGeometry(), PART_LOOKS.water), bentMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), hotMesh = new L.Mesh(new L.BufferGeometry(), PART_LOOKS.lava);
+for (const m of [streamMesh, bentMesh, hotMesh]) { m.frustumCulled = m.visible = false; scene.add(m); }
+bentMesh.receiveShadow = true;
+function drawStreams() {
+  const bed = new Maker(), water = [[], [], [], []], hot = [[], [], [], []], one = new L.Color(), foam = new L.Color("#ffffff"), wet = new L.Color(WATER);
+  const strip = ([p, n, c, u], line) => {   // line: points with x, y, z, a side, half a width, how far along, how steep, how clear
+    for (let i = 1; i < line.length; i++) for (const [k, e] of (line[0].sx * (line[1].z - line[0].z) > line[0].sz * (line[1].x - line[0].x) ? [[i - 1, -1], [i, -1], [i, 1], [i - 1, -1], [i, 1], [i - 1, 1]] : [[i - 1, -1], [i, 1], [i, -1], [i - 1, -1], [i - 1, 1], [i, 1]])) {
+      const q = line[k];
+      p.push(q.x + q.sx * e * q.w, q.y, q.z + q.sz * e * q.w); n.push(0, 1, 0); u.push(e * q.w / 2, q.far / 2);
+      if (q.hot) one.set("#ffffff"); else one.copy(wet).lerp(foam, Math.min(0.75, Math.max(0, q.steep - 0.35) * 0.7));
+      c.push(one.r, one.g, one.b, q.clear);
+    }
+  };
+  for (const b of town.blocks) if (bent.has(b.id)) {
+    const line = lineOn(b, SHAPES[b.s].arc ? 18 : 10), fire = SHAPES[b.s].kind === "v", down = line[0].y >= line[line.length - 1].y ? 1 : -1;
+    if (fire) riverbed(bed, b.s, "#c9431c", ROCK[1], ROCK[2], line); else riverbed(bed, b.s, undefined, undefined, undefined, line);
+    let far = 0;
+    strip(fire ? hot : water, line.map((p, i) => { const o = line[Math.max(0, i - 1)], q = line[Math.min(line.length - 1, i + 1)]; if (i) far += Math.hypot(p.x - o.x, p.z - o.z, p.y - o.y); return { ...p, y: p.y + 0.36, w: 1.24, far: far * down, steep: Math.abs(q.y - o.y) / Math.hypot(q.x - o.x, q.z - o.z), clear: 1, hot: fire }; }));
+  }
+  for (const { rows, at } of streams) strip(water, rows.map(([f, w, y, clear], i) => {
+    const [x, , z] = at(f, 0, 0), [a, , c] = at(f, 1, 0), o = rows[Math.max(0, i - 1)], q = rows[Math.min(rows.length - 1, i + 1)];
+    return { x, y, z, sx: a - x, sz: c - z, w, far: f, steep: Math.abs(q[2] - o[2]) / Math.max(0.1, q[0] - o[0]), clear };
+  }));
+  bentMesh.geometry.dispose(); bentMesh.geometry = bed.done(); bentMesh.visible = bed.p.length > 0;
+  for (const [m, [p, n, c, u]] of [[streamMesh, water], [hotMesh, hot]]) {
+    const g = new L.BufferGeometry();
+    for (const [k, list, wide] of [["position", p, 3], ["normal", n, 3], ["color", c, 4], ["uv", u, 2]]) g.setAttribute(k, new L.Float32BufferAttribute(list, wide));
+    m.geometry.dispose(); m.geometry = g; m.visible = p.length > 0;
+  }
+}
 /* Where a road goes into a mountain there is a gate, and where a river ends high up its water falls down. */
 const gateCrowd = new L.InstancedMesh(new Maker().box(-1.62, 1.55, 0.6, 0.62, 3.1, 1.7, "#cbbfae", 0.1).box(1.62, 1.55, 0.6, 0.62, 3.1, 1.7, "#cbbfae", 0.1).box(0, 3.25, 0.6, 3.86, 0.8, 1.7, "#d8cdbd", 0.12).box(0, 3.3, -0.3, 0.6, 0.9, 0.2, "#f0e6d6", 0.05).box(0, 1.55, 0.25, 2.8, 2.9, 0.1, "#2b2838", 0.01).done(), LOOKS[0], 240);
 gateCrowd.frustumCulled = false; gateCrowd.castShadow = gateCrowd.receiveShadow = true; gateCrowd.count = 0; scene.add(gateCrowd);
@@ -3956,6 +4339,7 @@ const fallMeshes = ["water", "lava"].map((look) => { const m = new L.Mesh(new L.
 let falls = [], hisses = [];   // where water splashes, and where lava meets water
 function drawTunnels() {
   let n = 0;
+  drawStreams();
   falls = []; hisses = [];
   const sheets = [new Maker(), new Maker()], grid = gridOf(town.blocks);
   if (hills || edge || town.blocks.some((b) => flows(b.s))) {
@@ -3966,7 +4350,8 @@ function drawTunnels() {
       if (landAhead(p, 1) >= p.y + TUNNEL && at.get(portKey(p)).length < 2) continue;   // it stops inside the mountain
       gateCrowd.setMatrixAt(n++, M.compose(P.set(p.x - WIDE / 2, p.y * HALF, p.z - DEEP / 2), Q.setFromAxisAngle(UP, Math.atan2(-p.dx, -p.dz)), SCALE1));
     }
-    for (const b of roads) if (flows(b.s) && !b.p) for (const p of ports(b)) {
+    for (const b of roads) if (flows(b.s) && !b.p) for (const [i, p] of ports(b).entries()) {
+      if (joinedEnds.has(`${b.id} ${i}`)) continue;   // it goes on, or it ends in a pool
       const hot = p.k === "v", sheet = sheets[hot ? 1 : 0];
       if (p.k !== SHAPES[b.s].kind || at.get(portKey(p)).length > 1) continue;
       const x = p.x + p.dx * 0.5, z = p.z + p.dz * 0.5, off = x < -edge || z < -edge || x > WIDE + edge || z > DEEP + edge;
@@ -3982,8 +4367,17 @@ function drawTunnels() {
   gateCrowd.count = n; gateCrowd.instanceMatrix.needsUpdate = true;
   fallMeshes.forEach((m, i) => { m.geometry.dispose(); m.geometry = sheets[i].done(); m.visible = sheets[i].p.length > 0; });
 }
+const shores = new Map();   // what looks at a lake: id to shoreOf()
+let shoresFrom = null;
+function readShores() {
+  if (shoresFrom && shoresFrom[0] === town.blocks && shoresFrom[1] === hills) return;
+  shoresFrom = [town.blocks, hills]; shores.clear();
+  const list = town.blocks.filter((b) => SHORE[b.s] && grounded(b)), grid = list.length && gridOf(town.blocks);
+  for (const b of list) { const shore = shoreOf(b, grid); if (shore) shores.set(b.id, shore); }
+}
 function refresh() {
   checkChosen();
+  readShores();
   drawLand();
   matchPhysics();
   readDrives();
@@ -3996,12 +4390,13 @@ function refresh() {
   drawLifts(); drawFair();
   labels();
 }
-function change(blocks, loose) {
+function change(blocks, loose, more) {   // more: something else that happens to the land
   past.push(snap());
   if (past.length > MOST_UNDO) past.shift();
   future = [];
   beforeFall = null;
   if (hills) { const had = new Set(town.blocks); hills = levelled(blocks.filter((b) => !had.has(b)), blocks); }
+  if (more) hills = more(hills);
   town = { blocks, loose: loose || town.loose };
   $("undo").classList.remove("help");
   refresh();
@@ -4028,7 +4423,9 @@ function put() {
   if (mission) clearHelp();
   let b = { id: ++lastId, s: ghost.s, x: ghost.x, y: ghost.y, z: ghost.z, r: ghost.r, c: ghost.c, m: ghost.m };
   landing.set(b.id, performance.now());
-  change(withJunctions([...(swap ? swap.left : town.blocks), b], b));
+  const dry = SHORE[b.s] && !mission && !shoreOf(b, gridOf([...town.blocks, b]));   // no lake here: it makes one
+  change(withJunctions([...(swap ? swap.left : town.blocks), b], b), null, dry ? (land) => dugFor(b, town.blocks.concat(b), land) : null);
+  if (dry) say(shores.has(b.id) ? tr("Splash! A new lake!", "¡Splash! ¡Un lago nuevo!") : tr("This wants to be next to a lake!", "¡Esto quiere estar al lado de un lago!"));
   b = town.blocks[town.blocks.length - 1];   // it can be a crossing now
   plonk(b.y);
   const at = middle(b), grass = pick(PARTY);
@@ -4131,6 +4528,7 @@ function landAhead(end, n) {
 }
 function roadOn(end, s, first) {
   if (hills && s === "path") return roadAt({ ...end, y: groundOf("path", 0, Math.floor(end.x + end.dx * 1.5 - 1), Math.floor(end.z + end.dz * 1.5 - 1)) }, s, first);
+  if (hills && s === "river" && (wetAhead(end, 1) === "lake" || wetAhead(end, 2) === "lake")) return null;   // it runs into the lake by itself
   if (hills && (s === "river" || s === "lava")) { const y = Math.round(landAhead(end, 2)); return roadAt(Math.abs(y - end.y) > 1 ? { ...end, y } : end, s, first); }
   const ramps = RAMPS[s], goes = (up) => (piece) => ports(piece).some((p) => Math.sign(p.y - end.y) === up), flat = () => roadAt(end, s, first);
   if (!ramps) return flat();
@@ -5630,15 +6028,9 @@ const joined = (p) => { const ends = roadEnds.get(portKey(p)); return ends && en
 const turnMiddle = (from, to) => { const r = Math.abs((to.x - from.x) * to.dx + (to.z - from.z) * to.dz); return [from.x + to.dx * r, from.z + to.dz * r]; };
 /* Height of the road surface under a point. */
 function roadHeight(b, x, z) {
-  const base = (b.y + 1) * HALF, { deck, arc } = SHAPES[b.s];
-  if (!deck) return base;
-  const [low, high] = ports(b);
-  let t;
-  if (arc) {
-    const [cx, cz] = turnMiddle(low, high), a = Math.atan2(low.z - cz, low.x - cx), c = Math.atan2(z - cz, x - cx), whole = Math.atan2(high.z - cz, high.x - cx), way = (n) => Math.atan2(Math.sin(n - a), Math.cos(n - a));
-    t = way(c) / way(whole);
-  } else t = ((x - low.x) * (high.x - low.x) + (z - low.z) * (high.z - low.z)) / ((high.x - low.x) ** 2 + (high.z - low.z) ** 2);
-  return base + deck(Math.max(0, Math.min(1, t))) * HALF;
+  const base = (b.y + 1) * HALF, { deck } = SHAPES[b.s];
+  if (!deck) return bent.has(b.id) ? base + bendUp(b, wayAt(b, x, z)) * HALF : base;
+  return base + deck(wayAt(b, x, z)) * HALF;
 }
 /* Cuts the corners of a line, so that it bends softly. The ends stay. */
 function soften(list, times = 2) {
@@ -6119,6 +6511,31 @@ const PLANS = {
     if (hasCastle()) { steps[0].helmet = true; steps[3].helmet = true; }
     return steps;
   },
+  /* A boat trip round the lake. Without a lake it only looks at the boats. */
+  port(thing, i) {
+    const s = shores.get(thing.id);
+    if (!s || !s.way) return goIn([-1.9, 0.4, 1], [-1.9, 0.4, -0.4], 0.8);
+    const z = 3 + s.dock - 1.6, seat = (t) => { const p = ferryAt(t, 0, thing), a = i < 2 ? -1.7 : -0.9, e = i % 2 ? 0.3 : -0.3; return [p.x + Math.cos(p.yaw) * e + Math.sin(p.yaw) * a, p.y + 0.6, p.z - Math.sin(p.yaw) * e + Math.cos(p.yaw) * a, p.yaw]; }, [, ...trip] = aboard(thing, [SHORE.port.x + (i % 2 ? 0.4 : -0.4), 0.42, z - (i >> 1) * 0.7, 0], s.way, seat);
+    return [{ to: [SHORE.port.x, 0.4, 1, 0], jump: 1.4, long: 0.6 }, { to: trip[0].to, long: 1.6, hop: 6 }, ...trip];
+  },
+  jetty(thing, i) {
+    const s = shores.get(thing.id), x = i ? 0.75 : -0.75, z = s ? 1.5 + s.dock - 1.6 : 1, spot = [x, 0.42, z, 0];
+    return [{ to: [x * 0.5, 0.34, 0.2, 0], jump: 1.4, long: 0.6 }, { to: spot, long: 1.2, hop: 4 }, { seat: (t) => { const { up } = s ? caught(t + (thing.id % 7), i) : { up: 0 }; return [x, 0.42 + (up > 0.9 ? Math.abs(Math.sin(t * 6)) * 0.4 : 0), z, 0]; }, long: 22 + Math.random() * 16, stay: true }, { to: [x * 0.5, 0.34, 0.2, Math.PI], long: 1.2, hop: 4 }];
+  },
+  /* Up the stairs, down one of the slides, and round the pool with a ring. */
+  waterpark(thing, i) {
+    const way = CHUTES[i % 3], [x, , z] = way(0), side = i % 3 === 1 ? 0 : 1, size = 0.8, swim = (t) => [Math.sin(t * 0.17 + i * 1.3) * 5, 0.14 + Math.sin(t * 2 + i) * 0.05, 3.5 + Math.sin(t * 0.29 + i * 2) * 1.4, t * 0.5 + i];
+    return [{ to: [4.7, 0.2, -5.2, -Math.PI / 2], jump: 1.8, long: 0.7 }, { to: [0.3, 5.3, -5, -Math.PI / 2], long: 3.2, hop: 11, size }, { to: [side ? Math.sign(x) * 0.7 : 0, 5.32, -3.6, 0], long: 0.6, hop: 2, size }, { to: [x, 5.4, z, side ? Math.sign(x) * Math.PI / 2 : 0], long: 0.5, hop: 2, size },
+      { slide: (u) => { const p = way(u * u * 0.35 + u * 0.65); p[1] += 0.12; return p; }, long: side ? 4.2 : 1.9, size, ring: "swim" }, { seat: swim, jump: 0.5, long: 1, size }, { seat: swim, long: 9 + Math.random() * 9, stay: true, size }, { to: [0, 0.3, 6.4, 0], long: 0.9, jump: 1, size, ring: null }];
+  },
+  /* Some lie on a towel, the others play in the sand or swim with a ring. */
+  beach(thing, i) {
+    const s = shores.get(thing.id), spot = THINGS.beach.seat(0, i), long = 14 + Math.random() * 12;
+    if (i < 3) return [{ to: spot, jump: 1.6, long: 0.7 }, { seat: (t) => [spot[0], 0.2 + Math.max(0, Math.sin(t * 0.7 + i)) * 0.05, spot[2], Math.sin(t * 0.3 + i) * 0.4], long, stay: true }];
+    if (!s) return [{ to: spot, jump: 1.6, long: 0.7 }, { seat: (t) => [spot[0] + Math.sin(t + i) * 0.8, 0.16 + Math.abs(Math.sin(t * 5 + i)) * 0.4, spot[2], t], long, stay: true }];
+    const z = 3 + s.n + 3.4, swim = (t) => [(i > 3 ? 2.6 : -2) + Math.sin(t * 0.4 + i) * 1.5, s.y - 0.3 + Math.sin(t * 2 + i) * 0.05, z + Math.cos(t * 0.3 + i) * 0.8, Math.sin(t * 0.4) * 2 + i];
+    return [{ to: [spot[0], 0.16, 2.4, 0], jump: 1.6, long: 0.7, ring: "swim" }, { to: [spot[0], s.y - 0.1, 3 + s.n + 1.6, 0], long: 1.1, hop: 4 }, { seat: swim, jump: 0.7, long: 0.7 }, { seat: swim, long, stay: true }, { to: [spot[0], 0.16, 2.2, Math.PI], long: 1.6, hop: 5, ring: null }];
+  },
   mushroom: () => goIn([0, 0.2, 2.2], [0, 0.2, 0.8], 0.8),
   /* Round and round up the leaves, a dance on the cloud, and a long way down. */
   beanstalk: (thing, i) => { const leaf = (k) => [Math.cos(k * 1.25) * 1.5, 1.25 + k * 1.08, Math.sin(k * 1.25) * 1.5, -k * 1.25], seat = (t) => THINGS.beanstalk.seat(t, i); return [...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ to: leaf(k), jump: k ? 0.7 : 1.4, long: 0.75, size: 0.8 })), { to: [2.6, 12.6, 1.2, 0], jump: 1.4, long: 0.9, size: 0.8 }, { seat, long: 9 + Math.random() * 6, stay: true }, { to: [3.4, 12.4, 1.4, 1], long: 0.8, hop: 2, size: 0.8 }, { to: [5, 0, 2.4, 1], jump: 2.4, long: 1.8 }]; },
@@ -6137,7 +6554,7 @@ const PLANS = {
     { seat: (t) => [0.1, 9.32 + Math.abs(Math.sin(t * 5)) * 0.6, 0.1, t * 3], long: 5, stay: true }, { to: [3.4, 2.4, 1.2, 1.2], long: 1, jump: 0.4 }, { to: [5.6, 0, 1.6, 1.2], long: 0.6, jump: 0.6 }],
   any: (thing, i) => { const seat = (t) => THINGS[thing.s].seat(t, i); return [{ seat, jump: 2.4, long: 0.8 }, { seat, long: 14 + Math.random() * 12, stay: true }]; },
 };
-const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85, coaster: 0.74, ship: 0.85, airport: 0.62, helipad: 0.7, dino: 0.8, castle: 0.85, dragon: 0.8, stable: 0.72, beanstalk: 0.8, whale: 0.72, robot: 0.8, cake: 0.75, ufo: 0.75, iceslide: 0.75, jelly: 0.8, mushroom: 0.8 };
+const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85, coaster: 0.74, ship: 0.85, airport: 0.62, helipad: 0.7, dino: 0.8, castle: 0.85, dragon: 0.8, stable: 0.72, beanstalk: 0.8, whale: 0.72, robot: 0.8, cake: 0.75, ufo: 0.75, iceslide: 0.75, jelly: 0.8, mushroom: 0.8, beach: 0.85, port: 0.72, jetty: 0.85, waterpark: 0.8 };
 function getOn(b, thing) {
   const used = new Set(bips.filter((o) => o !== b && o.ride && o.ride.id === thing.id).map((o) => o.ride.i));
   let i = 0;
@@ -6168,7 +6585,7 @@ function rideOn(b, dt) {
   if (step.board) { const bus = busAt(thing); if (bus) { b.trip = { car: bus, t: 0, from: b.p.clone(), seat: bus.segs ? seatIn(bus) : null }; b.ride = null; b.home = false; sound(520, 780, 0.1, 0.06); } else getOff(b); return 0; }
   if (step.hold && r.t === 0 && step.hold() && (r.held = (r.held || 0) + dt) < (step.most || 6)) { b.p.copy(r.from); b.turn = step.to[3] - (thing.r * Math.PI) / 2; return Math.abs(Math.sin(r.held * 3)) * 0.06; }
   r.t += dt / step.long;
-  const u = Math.min(1, r.t), [x, y, z, turn] = step.slide ? [...slideAt(u), 0] : step.seat ? step.seat(t) : step.to;
+  const u = Math.min(1, r.t), [x, y, z, turn] = step.slide ? (step.slide === true ? [...slideAt(u), 0] : step.slide(u)) : step.seat ? step.seat(t) : step.to;
   baseOf(thing);
   const to = new V(x, y, z).applyMatrix4(base);
   if (step.stay || step.slide || (step.seat && !step.jump)) b.p.copy(to); else b.p.lerpVectors(r.from, to, u);
@@ -6179,6 +6596,7 @@ function rideOn(b, dt) {
   if (step.bag) b.bag = true;
   if (step.crown !== undefined) b.crown = step.crown;
   if (step.helmet) b.helmet = true;
+  if (step.ring !== undefined) b.ring = step.ring;
   if (step.home && thing.s === "house" && Math.floor(before * 5) !== Math.floor(u * 5)) burst(new V(1, 4.6, -0.7).applyMatrix4(base), 3, ["#ffffff", "#e9e4f2"], 0.7, 0.42, -2);   // smoke from the chimney
   if (step.slide && Math.floor(before * 8) !== Math.floor(u * 8)) burst(b.p, 2, SPLASH, 1.4, 0.16);
   if (r.t >= 1 && !(step.until && !step.until())) {
@@ -6228,7 +6646,7 @@ function wish(b) {
   return pick(free).id;
 }
 /* The day of a Bip: at home, at work or at school, to the shop, and then something nice. */
-const DAY = [["house", "flats", "skyscraper", "tent", "caravan", "camper", "cabin"], ["school", "firestation", "police", "townhall", "market"], ["shop", "market", "icecream", "mall"], ["playground", "fountain", "football", "campfire", "skilift", "wheel", "carousel", "pool", "slide", "trampoline", "ship", "banana", "coaster", "lavapool", "castle", "dragon", "stable", "beanstalk", "whale", "jelly", "robot", "cake", "ufo", "iceslide"]];
+const DAY = [["house", "flats", "skyscraper", "tent", "caravan", "camper", "cabin"], ["school", "firestation", "police", "townhall", "market"], ["shop", "market", "icecream", "mall"], ["playground", "fountain", "football", "campfire", "skilift", "wheel", "carousel", "pool", "slide", "trampoline", "ship", "banana", "coaster", "lavapool", "castle", "dragon", "stable", "beanstalk", "whale", "jelly", "robot", "cake", "ufo", "iceslide", "beach", "port", "jetty", "waterpark"]];
 /* What it carries afterwards: a bag from the shop until it is home, and a school bag on the way to school. */
 function afterVisit(b, s) {
   const now = DAY.findIndex((l) => l.includes(s));
@@ -6250,9 +6668,11 @@ const CARRIED = {   // what Bips carry, drawn on top of them
 };
 /* How high the land is at any point, smooth. x, z: in the world. */
 function landSmooth(X, Z) {
-  if (!corner) return 0;
+  return corner ? Math.max(0, cornerAt(X, Z)) : 0;
+}
+function cornerAt(X, Z) {
   const W = WIDE + edge * 2 + 1, x = Math.max(0, Math.min(W - 1.01, X + WIDE / 2 + edge)), z = Math.max(0, Math.min(DEEP + edge * 2 - 0.01, Z + DEEP / 2 + edge)), i = Math.floor(x), k = Math.floor(z), u = x - i, v = z - k, c = (a, b) => corner[a + b * W];
-  return Math.max(0, ((c(i, k) * (1 - u) + c(i + 1, k) * u) * (1 - v) + (c(i, k + 1) * (1 - u) + c(i + 1, k + 1) * u) * v) * HALF);
+  return ((c(i, k) * (1 - u) + c(i + 1, k) * u) * (1 - v) + (c(i, k + 1) * (1 - u) + c(i + 1, k + 1) * u) * v) * HALF;
 }
 const cableMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), chairCrowd = crowdOf(new Maker().box(0, -0.75, 0, 0.09, 1.5, 0.09, "#8b8fa3", 0.02).box(0, -1.52, 0.05, 1.15, 0.12, 0.7, "#ffffff", 0.04).box(0, -1.2, -0.3, 1.15, 0.62, 0.1, "#ffffff", 0.04).box(0, -1.05, 0.42, 1.15, 0.07, 0.07, "#8b8fa3", 0.02).done(), 160);
 cableMesh.visible = false; cableMesh.castShadow = chairCrowd.castShadow = true; cableMesh.frustumCulled = false; scene.add(cableMesh);
@@ -6519,7 +6939,7 @@ function moveBips(dt) {
       } else { b.p.copy(place(b.x, b.z)); squash = 1 + Math.sin(performance.now() / 260 + b.seed) * 0.025; }
     }
     /* A bath in lava makes a Bip red and hot. Afterwards it steams until it is cool. */
-    const bath = b.ring && b.ride && b.ride.n > 0;
+    const bath = b.ring === true && b.ride && b.ride.n > 0;
     if (bath || b.heat) b.heat = Math.max(0, Math.min(1, (b.heat || 0) + dt * (bath ? 0.3 : -0.16)));
     if (b.heat > 0.15 && !b.home && Math.random() < dt * (bath ? 1.5 : 7)) burst(b.p.clone().add(new V(0, height + (bath ? 1.3 : 0.4), 0)), 1, ["#ffffff", "#f1eef4"], 0.6, 0.34, -2.5);
     P.copy(b.p); P.y += height;
@@ -6879,6 +7299,21 @@ function play(x, y, hit) {
   rush.set(b.id, performance.now() + (TREES.includes(b.s) || b.s === "flowers" ? 1300 : 4500));
   if (TREES.includes(b.s)) { burst(at(3), 14, [colour, "#dff5d8"], 2.6, 0.26, 4); sound(260, 180, 0.2, 0.12, "triangle"); }
   else if (b.s === "flowers") { burst(at(0.8), 10, [colour, "#ffffff"], 2, 0.18, 3); [0, 1, 2].forEach((i) => sound(noteAt(12 + i * 2), noteAt(12 + i * 2), 0.25, 0.07, "sine", i * 0.07)); }
+  else if (b.s === "beach") { giggle(); burst(at(0.6), 26, ["#f6e3b0", "#ffd23f", "#ffffff"], 4, 0.24); [0, 0.5].forEach((d) => sound(900, 300, 0.7, 0.04, "sawtooth", d)); say(pick([tr("Sand in my socks!", "¡Tengo arena en los calcetines!"), tr("The crab wants an ice cream!", "¡El cangrejo quiere un helado!"), tr("Last one in the water is a wet towel!", "¡Al agua, patos!")])); }
+  else if (b.s === "waterpark") {   // the bucket tips over now
+    giggle(); rush.delete(b.id); extra.set(b.id, (extra.get(b.id) || 0) + ((6 - (clockOf(b) % BUCKET) + BUCKET) % BUCKET)); sound(500, 900, 0.4, 0.07, "sine"); sound(900, 200, 0.7, 0.12, "sawtooth", 0.7); setTimeout(() => burst(new V(3.6, 0.8, 4.6).applyMatrix4(baseOf(b)), 34, SPLASH, 5.5, 0.28), 1400);
+    say(pick([tr("Watch out! The bucket!", "¡Cuidado con el cubo!"), tr("Wheee! All wet!", "¡Yujuuu! ¡Todos al agua!"), tr("Who peed in the pool? Oh. A duck.", "¿Quién ha hecho pipí en la piscina? Ah. Un pato.")])); return true;
+  }
+  else if (b.s === "port") {   // toot! The boat leaves at once
+    const s = shores.get(b.id); [0, 0.5].forEach((d) => { sound(150, 146, 0.42, 0.13, "sawtooth", d); sound(225, 220, 0.42, 0.07, "triangle", d); }); burst(at(4), 16, ["#ffffff", "#eef4ff"], 2.4, 0.4, -1); rush.delete(b.id);
+    if (s && s.way) { const now = clockOf(b) % s.way.total; if (now < s.way.rest) extra.set(b.id, (extra.get(b.id) || 0) + s.way.rest - now); say(pick([tr("All on board!", "¡Todos a bordo!"), tr("Toot toot! Off we go!", "¡Tuuut, tuuut! ¡Zarpamos!"), tr("The captain is a potato. A good one!", "El capitán es una patata. ¡De las buenas!")])); }
+    else say(tr("The boats need a bigger lake!", "¡Los barcos necesitan un lago más grande!"));
+  }
+  else if (b.s === "jetty") {   // something bites
+    const s = shores.get(b.id); rush.delete(b.id); [0, 0.1, 0.2].forEach((d) => sound(500, 900, 0.09, 0.07, "sine", d));
+    if (s) { const now = (clockOf(b) + (b.id % 7)) % CATCH; if (now < 8) extra.set(b.id, (extra.get(b.id) || 0) + 8 - now); say(pick([tr("Something is pulling!", "¡Algo está tirando!"), tr("Is it a fish? Is it a sock?", "¿Es un pez? ¿Es un calcetín?")])); }
+    else say(tr("Fish need water. Put it at a lake!", "Los peces necesitan agua. ¡Ponlo en un lago!"));
+  }
   else if (b.s === "fountain" || b.s === "pool" || b.s === "slide") { burst(at(b.s === "slide" ? 3.6 : 1), 24, SPLASH, 5, 0.26); sound(700, 200, 0.3, 0.09); }
   else if (b.s === "house") { burst(new V(1, 4.6, -0.7).applyMatrix4(base), 10, ["#ffffff", "#e9e4f2"], 1.2, 0.5, -2); sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); }   // ding dong
   else if (b.s === "disco" || b.s === "spots") {   // everybody dances
@@ -7124,10 +7559,10 @@ const PAGES = {
   roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "circle", "cross", "bridge15", "climb", "minicircle", "duckcircle", "circle15", "tee", "hill", "spiral6", "tunnel", "fork", "sideroad", "sideroad2", "lights", "zebra", "works", "parking", "busstop", "path", "fast", "fastcurve10", "fastclimb", "exit7"]],
   tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve6", "railclimb", "railbridge15", "railtunnel", "railcross", "station", "tram", "tramcurve6", "tramstop", "airport", "helipad", "rocket"]],
   city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "mall", "playground", "school", "market", "firestation", "townhall", "skyscraper", "police", "officer", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
-  fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
+  fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "waterpark", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
   castle: [tr("Castles, dragons and horses", "Castillos, dragones y caballos"), "castle", ["castle", "dragon", "stable", "horse", "keep", "castlewall", "castlegate"]],
   mission: ["", "", []],   // the pieces of the mission that is open
-  nature: [tr("Water, trees and fire", "Agua, árboles y fuego"), "mountain", ["tree", "pine", "woods", "flowers", "river", "riverbend6", "lake", "waterfall", "volcano", "lava", "lavabend", "lavafork", "lavagate", "lavawall", "lavapool", "skilift", "cabin", "snowman"]],
+  nature: [tr("Water, trees and fire", "Agua, árboles y fuego"), "mountain", ["tree", "pine", "woods", "flowers", "river", "riverbend6", "lake", "waterfall", "palm", "beach", "port", "jetty", "volcano", "lava", "lavabend", "lavafork", "lavagate", "lavawall", "lavapool", "skilift", "cabin", "snowman"]],
   prizes: [tr("Prizes of the missions", "Premios de las misiones"), "robot", PRIZE_LIST],
 };
 const noColours = () => page === "roads" || page === "tracks" || (page === "mission" && PAGES.mission[2].every((s) => SHAPES[s].ports || !SHAPES[s].name || s === "rocket"));
@@ -8055,6 +8490,12 @@ const FRONT = new Set(["house", "flats", "shop", "mall", "school", "market", "fi
 let turnedByHand = false;
 /* The turn that brings the front of a piece to the nearest street, or null. */
 function faceStreet(s, x, z) {
+  if (SHORE[s] && !turnedByHand) {   // it looks at the nearest water
+    const grid = gridOf(town.blocks);
+    let best = null, near = 90;
+    for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) if (a * a + b * b < near && waterAt(Math.floor(x) + a, Math.floor(z) + b, grid) !== null) { near = a * a + b * b; best = [a, b]; }
+    return best && (Math.abs(best[0]) > Math.abs(best[1]) ? (best[0] > 0 ? 3 : 1) : best[1] > 0 ? 0 : 2);
+  }
   if (turnedByHand || !FRONT.has(s) || !likeTown() || !places.squares.size) return null;
   let best = null, near = 100;
   for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) if (a * a + b * b < near && places.squares.has(key(Math.floor(x) + a, 0, Math.floor(z) + b))) { near = a * a + b * b; best = [a, b]; }
