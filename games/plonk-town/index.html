@@ -72,10 +72,10 @@
   .piece { position: relative; } .piece u { position: absolute; right: 4px; top: 3px; min-width: 26px; background: #f0761f; color: #fff; border-radius: 13px; font: bold 17px/26px sans-serif; text-decoration: none; }
   .playing #count, .playing #topleft, .playing #tabs { display: none !important; } .playing #sweep { top: 88px; }
   #missions { margin: auto auto 0; width: min(1040px, calc(100vw - 372px)); background: rgba(255, 253, 247, .94); border-radius: 28px; padding: 8px 18px 14px; display: grid; gap: 7px; }
-  #missions h2 { margin: 0; text-align: center; font-size: 34px; line-height: 1.25; } #missions h2 span { font-size: 26px; }
+  #missions .turn { width: 92px; height: 54px; padding: 0; background: #f0761f; color: #fff; } #missions .turn svg { width: 38px; height: 38px; stroke: currentColor; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; } #missions h2 { display: flex; align-items: center; justify-content: space-between; margin: 0; text-align: center; font-size: 34px; line-height: 1.25; } #missions h2 span { font-size: 26px; }
   #missions section { display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)) 62px 62px; gap: 9px; align-items: center; }
   #missions h3 { margin: 0; font-size: 21px; line-height: 1.1; } #missions .won { position: relative; height: 50px; padding: 0; background: none; box-shadow: none; } #missions .won img { width: 60px; height: 50px; object-fit: contain; } #missions .won.no img { opacity: .5; filter: grayscale(.4); } #missions .won.no { filter: none; opacity: 1; } #missions em { position: absolute; right: -8px; bottom: -3px; font-style: normal; font-size: 23px; line-height: 1; } #missions .no { filter: grayscale(1); opacity: .25; }
-  .mission { height: clamp(48px, calc((100dvh - 160px) / 8 - 8px), 84px); padding: 0; position: relative; background: #ece7da; box-shadow: 0 4px 0 rgba(40, 36, 80, .18); border-radius: 18px; }
+  .mission { height: clamp(48px, calc((100dvh - 170px) / 5 - 8px), 100px); padding: 0; position: relative; background: #ece7da; box-shadow: 0 4px 0 rgba(40, 36, 80, .18); border-radius: 18px; }
   .mission img { height: 84%; width: 78px; margin-top: 4px; object-fit: contain; } .mission i { position: absolute; left: 11px; top: 7px; font: bold 23px sans-serif; } .mission b { position: absolute; right: 7px; top: 5px; font-size: 26px; }
   .mission.done { background: #ffe9a8; } .mission:disabled img { opacity: .3; } .mission:disabled { color: #a9a394; }
   .world .best { font-size: 58px; flex-direction: column; line-height: 1; background: linear-gradient(#ffcf5c, #ff9d5c); } .world .best small { font-size: 23px; font-weight: bold; }
@@ -283,6 +283,7 @@ document.documentElement.lang = tr("en", "es");
 
 /* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
+  ["10.0", "2026-12-26", tr("A ski station with cabins and a ski path, a farm, vegetable gardens, a bouncy castle, hot-air balloons that travel, a hospital with an ambulance, a bank with a silly robber for the police to catch, and a strike. Many new lights for the night, 10 new missions and 4 new prizes.", "Una estación de esquí con cabinas y una pista, una granja, huertos, un castillo hinchable, globos que viajan, un hospital con ambulancia, un banco con un ladrón muy torpe que la policía atrapa, y una huelga. Muchas luces nuevas para la noche, 10 misiones nuevas y 4 premios nuevos.")],
   ["9.0", "2026-12-26", tr("Beach, palm trees, port with boats, fishing spots and a water park. Rivers run softly down the mountains and into the lakes.", "Playa, palmeras, puerto con barcos, zonas de pesca y parque acuático. Los ríos bajan suavemente por las montañas hasta los lagos.")],
   ["8.0", "2026-12-26", tr("Missions give prizes for the towns: 16 special things, such as a giant robot, a happy whale, a flying saucer and a garage with silly cars. And weather: rain, snow, wind and rainbows that come by themselves, or the one that you choose.", "Las misiones dan premios para las ciudades: 16 cosas especiales, como un robot gigante, una ballena feliz, un platillo volante y un taller de coches locos. Y el tiempo: lluvia, nieve, viento y arcoíris que vienen solos, o el que tú elijas.")],
   ["7.0", "2026-12-26", tr("Draw with your finger! Roads, fast roads, train tracks, tram roads, rivers, lava, forests and new paths for the Bips. They turn, cross, go over water and through mountains by themselves. Putting them one by one is still there.", "¡Dibuja con el dedo! Carreteras, autopistas, vías de tren y de tranvía, ríos, lava, bosques y caminos nuevos para los Bips. Giran, se cruzan, pasan sobre el agua y atraviesan montañas ellos solos. También se pueden poner uno a uno, como antes.")],
@@ -547,6 +548,28 @@ const MORE = {
   port: [{ name: "Port", w: 9, d: 6, h: 9, bare: () => true, first: 0, seats: 4, empty: (x, y, z) => y > 0 && (x > 4 || z > 3), solid: [[0, 0.2, 0, 8.9, 0.4, 5.9], [-2.4, 1.8, -1, 3.4, 3, 3]] }, "Puerto"],
   jetty: [{ name: "Fishing spot", w: 3, d: 3, h: 5, bare: () => true, first: 5, seats: 2, empty: (x, y, z) => y > 0 && z > 0, solid: [[0, 0.15, 0, 2.9, 0.3, 2.9]] }, "Zona de pesca"],
   waterpark: [{ name: "Water park", w: 15, d: 12, h: 17, bare: () => true, first: 5, seats: 6, empty: (x, y, z) => y > 0 && (z > 6 || x < 5 || x > 9), solid: [[0, 0.15, 0, 14.9, 0.3, 11.9], [0, 2.7, -3.4, 4, 5.2, 3.2]] }, "Parque acuático"],
+  /* A ski station with cabins: two of them get a cable, like the chair lifts. The ski path is laid like a river (kind s) and can be drawn. */
+  skistation: [{ name: "Ski station", w: 6, d: 6, h: 14, bare: () => true, first: 0, seats: 6, empty: (x, y, z) => y > 2 && y < 11, solid: [[0, 0.75, 0, 5.8, 1.5, 5.8], [0, 6.3, 0, 5.6, 0.6, 5.6]] }, "Estación de esquí"],
+  piste: [{ ...SHAPES.river, name: "Ski path", kind: "s" }, "Pista de esquí"],
+  pistebend: [{ ...SHAPES.riverbend, ...bend(6), name: "Ski path, bend", kind: "s" }, "Curva de la pista de esquí"],
+  farm: [{ name: "Farm", w: 12, d: 12, h: 13, bare: () => true, first: 0, seats: 4, empty: (x, y, z) => y > 0 && (z > 5 || x > 7) && y > 3, solid: [[0, 0.06, 0, 11.9, 0.12, 11.9], [-3, 2, -3.4, 5.2, 4, 4], [1, 2.4, -4.4, 1.8, 4.8, 1.8]] }, "Granja"],
+  garden: [{ name: "Vegetable garden", w: 6, d: 6, h: 6, bare: () => true, first: 3, seats: 2, empty: (x, y, z) => y > 1 && !(x === 2 || x === 3) , solid: [[0, 0.1, 0, 5.9, 0.2, 5.9]] }, "Huerto"],
+  bouncy: [{ name: "Bouncy castle", w: 9, d: 8, h: 13, bare: () => true, first: 6, seats: 5, empty: (x, y, z) => y > 2 && z > 1 && !(z < 6 && (x < 1 || x > 7)), solid: [[0, 0.5, -0.7, 8.6, 1, 6.2], [0, 2.6, -3.4, 8.6, 3.2, 0.8]] }, "Castillo hinchable"],
+  balloonport: [{ name: "Balloon trip", w: 6, d: 6, h: 3, bare: () => true, first: 0, seats: 3, empty: (x, y) => y > 0, solid: [[0, 0.1, 0, 5.9, 0.2, 5.9]] }, "Viaje en globo"],
+  hospital: [{ name: "Hospital", w: 9, d: 7, h: 12, bare: () => true, first: 8, seats: 4, empty: (x, y, z) => z > 3 && y > 1, solid: [[0, 0.1, 0, 8.9, 0.2, 6.9], [0, 2.4, -1.4, 8, 4.6, 3.8]] }, "Hospital"],
+  /* Lights for the night. */
+  neon: [{ name: "Neon sign", w: 3, d: 1, h: 10, bare: () => true, first: 7, solid: [[0, 1.2, 0, 0.3, 2.4, 0.3], [0, 3.6, 0, 2.8, 2.6, 0.4]] }, "Cartel de neón"],
+  lighttree: [{ name: "Tree of lights", w: 3, d: 3, h: 12, bare: () => true, first: 3, solid: [[0, 0.5, 0, 0.5, 1, 0.5], [0, 2.6, 0, 2.2, 3.8, 2.2]] }, "Árbol de luces"],
+  lanterns: [{ name: "Flying lanterns", w: 3, d: 3, h: 6, bare: () => true, first: 1, solid: [[0, 0.1, 0, 2.9, 0.2, 2.9]] }, "Farolillos voladores"],
+  glowshroom: [{ name: "Glowing mushrooms", w: 3, d: 3, h: 6, bare: () => true, first: 6, solid: [[0, 1.1, 0, 1.6, 2.2, 1.6]] }, "Setas brillantes"],
+  lightarch: [{ name: "Tunnel of lights", w: 5, d: 3, h: 9, twin: true, bare: () => true, first: 5, empty: (x, y) => x > 0 && x < 4 && y < 7, solid: [[-2, 1.8, 0, 0.4, 3.6, 2.8], [2, 1.8, 0, 0.4, 3.6, 2.8], [0, 4, 0, 4.4, 0.4, 2.8]] }, "Túnel de luces"],
+  searchlight: [{ name: "Big lights", w: 3, d: 2, h: 4, bare: () => true, first: 8, solid: [[0, 0.7, 0, 2.7, 1.4, 1.6]] }, "Focos gigantes"],
+  bank: [{ name: "Bank", w: 8, d: 7, h: 15, bare: () => true, first: 3, seats: 3, empty: (x, y, z) => (z > 5 && y > 1) || (y > 9 && (x < 2 || x > 5)), solid: [[0, 0.2, 0, 7.9, 0.4, 6.9], [0, 2.4, -1, 7, 4.2, 4]] }, "Banco"],
+  strike: [{ name: "Strike", w: 6, d: 6, h: 9, bare: () => true, first: 0, seats: 8, empty: (x, y) => y > 0, solid: [[0, 0.08, 0, 5.9, 0.16, 5.9]] }, "Huelga"],
+  yeti: [{ name: "Dancing yeti", w: 5, d: 5, h: 11, bare: () => true, first: 8, empty: (x, y, z) => y > 1 && (x < 1 || x > 3 || z < 1 || z > 3), solid: [[0, 0.2, 0, 4.8, 0.4, 4.8], [0, 2.4, 0, 2.8, 4, 2.2]] }, "Yeti bailarín"],
+  pirates: [{ name: "Pirate ship", w: 7, d: 14, h: 19, bare: () => true, first: 0, seats: 4, empty: (x, y, z) => y > 4 && (x < 2 || x > 4 || z < 3 || z > 10), solid: [[0, 0.3, 0, 6.8, 0.6, 13.8], [0, 1.6, 0, 4, 2, 10]] }, "Barco pirata"],
+  hen: [{ name: "Giant hen", w: 7, d: 7, h: 13, bare: () => true, first: 8, empty: (x, y, z) => y > 1 && (x < 1 || x > 5 || z < 1), solid: [[0, 0.2, 0, 6.8, 0.4, 6.8], [0, 2.6, 0, 4, 4, 4.4]] }, "Gallina gigante"],
+  moon: [{ name: "Moon swing", w: 8, d: 5, h: 17, bare: () => true, first: 2, seats: 3, empty: (x, y) => y > 0 && (x < 1 || x > 6), solid: [[0, 0.2, 0, 7.8, 0.4, 4.8], [0, 5.6, 0, 5, 5, 1.2]] }, "Columpio de la luna"],
 };
 for (const [id, [shape, name]] of Object.entries(MORE)) { SHAPES[id] = shape; SPANISH_NAMES[id] = name || SPANISH_NAMES[id.replace(/\d+$/, "")]; if (shape.fork) shape.empty = onFork(id); }
 const TREES = ["tree", "pine", "palm"], WOODS = [["tree", 0, 0], ["pine", 4, 0], ["tree", 7, 1], ["pine", 2, 2], ["tree", 5, 3], ["pine", 0, 4], ["tree", 3, 5], ["pine", 7, 4], ["tree", 1, 7], ["pine", 4, 7], ["tree", 7, 7]];
@@ -662,7 +685,7 @@ const undermines = (grid, s, r, x, y, z) => !!hills && !inside3(s, r, x, y, z) &
   if (h > y + c.y) for (let k = Math.max(0, y + c.y - TUNNEL); k <= h; k++) if (grid.has(key(x + c.x, k, z + c.z))) return true;   // also the roof of a tunnel
   return false;
 });
-const flows = (s) => SHAPES[s].kind === "w" || SHAPES[s].kind === "v";   // water and lava
+const flows = (s) => ["w", "v", "s"].includes(SHAPES[s].kind);   // water and lava
 const floats = (s) => !!SHAPES[s].ports && !flows(s);   // a road goes over a lake on legs
 /* The land under new pieces is made flat: hills are cut, and small holes and lakes are filled. */
 function levelled(added, blocks) {
@@ -862,9 +885,10 @@ function findFalling(blocks, near, added) {
   return falling;
 }
 /* What a finished group of missions gives to the towns: a little thing after three missions, and a big one after all five. */
-const PRIZES = { a: ["balloons", "beanstalk"], b: ["rainbowroad", "garage"], c: ["lighthouse", "whale"], d: ["cannon", "jelly"], e: ["statue", "robot"], f: ["gumball", "cake"], g: ["mushroom", "ufo"], h: ["penguins", "iceslide"] };
+const PRIZES = { a: ["balloons", "beanstalk"], b: ["rainbowroad", "garage"], c: ["lighthouse", "whale"], d: ["cannon", "jelly"], e: ["statue", "robot"], f: ["gumball", "cake"], g: ["mushroom", "ufo"], h: ["penguins", "iceslide"], i: ["yeti", "pirates"], j: ["hen", "moon"] };
 const PRIZE_LIST = Object.values(PRIZES).flat(), needFor = (s) => (PRIZE_LIST.indexOf(s) % 2 ? 5 : 3);
 
+const BENDS = new Set(["river", "riverbend", "riverbend6", "lava", "lavabend", "piste", "pistebend"]);   // these lie softly on the hills
 /* ---------- end of pieces and rules ---------- */
 
 /* ---------- places: what belongs together (no drawing here, town.test.js runs it) ---------- */
@@ -873,7 +897,7 @@ const NEAR_STREET = 5;   // squares between a home and its street
 const HOMES = { house: 1, flats: 1, skyscraper: 6 };
 /* What counts for each need. The first one is the picture in the wish. */
 const NEEDS = {
-  homes: Object.keys(HOMES), shop: ["shop", "mall"], green: [...TREES, "flowers", "fountain"], play: ["playground", "pool", "trampoline", "football", "slide", "carousel", "banana", "beach", "waterpark"],
+  homes: Object.keys(HOMES), shop: ["shop", "mall"], green: [...TREES, "flowers", "fountain"], play: ["playground", "pool", "trampoline", "football", "slide", "carousel", "banana", "beach", "waterpark", "bouncy"],
   school: ["school"], busstop: ["busstop", "tramstop"], market: ["market"], firestation: ["firestation"], townhall: ["townhall"], skyscraper: ["skyscraper"],
 };
 /* The steps: what it is then, what it needs, and the new pieces that come with it. */
@@ -982,8 +1006,8 @@ function spillOver(blocks, end) {
   return out;
 }
 /* Chair lifts go in pairs, each with the nearest one that is free: [the lower one, the higher one]. */
-function liftPairs(blocks) {
-  const free = blocks.filter((b) => b.s === "skilift"), pairs = [];
+function liftPairs(blocks, s = "skilift") {
+  const free = blocks.filter((b) => b.s === s), pairs = [];
   while (free.length > 1) {
     const a = free.shift(), near = free.map((b) => [b, Math.hypot(a.x - b.x, a.z - b.z)]).filter(([, far]) => far >= 9 && far <= 90).sort((p, q) => p[1] - q[1])[0];
     if (!near) continue;
@@ -1019,7 +1043,7 @@ function footpath(b, grid, squares, most = 12) {
   return null;
 }
 /* Buildings with a car of their own. x, z: where its front wheels stand, from the middle of the piece. inside: it lives in a garage and comes out forwards. */
-const GATES = { firestation: { x: -1, z: -2.2, floor: 1.02, car: "fire", inside: true }, police: { x: 2, z: 1.5, floor: 3.2, car: "police" } };
+const GATES = { firestation: { x: -1, z: -2.2, floor: 1.02, car: "fire", inside: true }, police: { x: 2, z: 1.5, floor: 3.2, car: "police" }, hospital: { x: 3, z: 1.5, floor: 3.2, car: "ambulance" } };
 /* The squares of all flat, straight roads: a drive can come in at their sides. */
 const sideways = (b) => { const { ports: p, kind, deck, noway, w } = SHAPES[b.s]; return !!p && !kind && !deck && !noway && p.length === 2 && p[0].length === 3 && p[0][1] === -1 && p[1][1] === 1 && (w === 3 || !!SHAPES[b.s].wide) && !SHAPES[b.s].seats; };
 function kerbsOf(blocks) {
@@ -1052,7 +1076,7 @@ function driveway(b, grid, kerbs, most = 14) {
   return null;
 }
 /* A wide path straight from the front of a big building to its street: how many squares it is long, how wide, and the road. */
-const PAVED = { shop: 4, mall: 8, market: 6, school: 4, townhall: 4, site: 4, castle: 2, stable: 2, garage: 6, station: 0, playground: 2, airport: 6, disco: 4, football: 2, coaster: 4, pool: 2 };
+const PAVED = { shop: 4, mall: 8, market: 6, school: 4, townhall: 4, site: 4, castle: 2, stable: 2, garage: 6, station: 0, playground: 2, airport: 6, disco: 4, football: 2, coaster: 4, pool: 2, hospital: 4, bank: 6, farm: 4, waterpark: 4 };
 function forecourt(b, grid, squares, most = 5) {
   const wide = PAVED[b.s], [w, d] = size(b.s, b.r), [dx, dz] = DOOR[b.r], across = dx ? d : w, from = (across - wide - ((across - wide) % 2)) / 2, n = across - from * 2;
   const row = (k) => Array.from({ length: n }, (_, i) => (dx ? [dx > 0 ? b.x + w + k : b.x - 1 - k, b.z + from + i] : [b.x + from + i, dz > 0 ? b.z + d + k : b.z - 1 - k]));
@@ -1391,7 +1415,7 @@ const TUNE = [
 const BASS = [0, 7, 9, 0, 5, 0, 7, 0];   // one chord per bar
 /* Each town plays the tune in its own key and speed, and it gets livelier when the town comes to life. */
 const MOODS = [{ key: 0, beat: 0.3 }, { key: 5, beat: 0.34 }, { key: -3, beat: 0.27 }];
-const MISSION_MOODS = [{ key: 2, beat: 0.28 }, { key: -5, beat: 0.25 }, { key: 7, beat: 0.36 }, { key: -2, beat: 0.23 }, { key: 4, beat: 0.31 }, { key: 0, beat: 0.26 }, { key: -7, beat: 0.33 }, { key: 5, beat: 0.24 }];   // one for each group of missions
+const MISSION_MOODS = [{ key: 2, beat: 0.28 }, { key: -5, beat: 0.25 }, { key: 7, beat: 0.36 }, { key: -2, beat: 0.23 }, { key: 4, beat: 0.31 }, { key: 0, beat: 0.26 }, { key: -7, beat: 0.33 }, { key: 5, beat: 0.24 }, { key: 3, beat: 0.29 }, { key: -3, beat: 0.25 }];   // one for each group of missions
 let musicOut, tick = 0, nextTime = 0;
 function bell(step, t, volume, length) {
   const f = 261.63 * 2 ** (step / 12);
@@ -1765,7 +1789,7 @@ function standing(blocks, light) {
 /* The pieces of a river, and of lava, stand on different heights, but they are drawn as one soft way: where two of them meet, both bend, and the land
    under them too. A river that ends near a lake in the land runs down into it, and one that just stops ends in a little round pool.
    bent: how far the two ends of a piece go up or down, in half blocks, and how steep they are there. Nothing of it is saved. */
-const BENDS = new Set(["river", "riverbend", "riverbend6", "lava", "lavabend"]), STEEPEST = 16;
+const STEEPEST = 16;
 const bent = new Map(), joinedEnds = new Set();
 let streams = [], anyWater = false;   // streams: the water that is drawn between a river and a lake, and at the end of a river
 function readBends() {
@@ -1810,17 +1834,17 @@ function lineOn(b, steps) {
 }
 const lakeRim = (a) => { const out = 4.49 / (Math.abs(Math.cos(a)) ** 5 + Math.abs(Math.sin(a)) ** 5) ** 0.2; return [out, 0.012 + 0.39 * Math.max(0, 1 - (out - 4.49) * 2)]; };   // the outer edge of the ready-made lake: how far and how high
 /* The land beside the rivers. grass(points) and sand(points) draw it, low says what stands on a square. */
-function drawShores(shape, low, grass, sand) {
+function drawShores(shape, low, grass, sand, snow) {
   const mine = new Map();
   for (const b of town.blocks) if (SHAPES[b.s].arc && BENDS.has(b.s)) for (const c of cells(b.s, b.r)) mine.set(landAt(b.x + c.x, b.z + c.z), b);
   const open = (X, Z, b) => { const x = Math.floor(X + WIDE / 2), z = Math.floor(Z + DEEP / 2); return !offLand(x, z) && (low[landAt(x, z)] === 999 || (!!b && mine.get(landAt(x, z)) === b)); }, soil = (X, Z) => landRaw(X, Z) + 0.015;
-  for (const b of town.blocks) if (BENDS.has(b.s) && SHAPES[b.s].kind === "w") {
-    const line = lineOn(b, SHAPES[b.s].arc ? 9 : 3);
+  for (const b of town.blocks) if (BENDS.has(b.s) && SHAPES[b.s].kind !== "v") {
+    const cold = SHAPES[b.s].kind === "s", top = cold ? 0.15 : 0.48, line = lineOn(b, SHAPES[b.s].arc ? 9 : 3);
     for (const e of [-1, 1]) for (let i = 1; i < line.length; i++) {
       const p = line[i - 1], q = line[i], on = (k, far) => [k.x + k.sx * e * far, k.z + k.sz * e * far];
       if (![0.1, 0.9].every((n) => open(p.x + (q.x - p.x) * n + p.sx * e * 1.9, p.z + (q.z - p.z) * n + p.sz * e * 1.9, b))) continue;
       const [a, c] = [on(p, 1.48), on(q, 1.48)], [f, g] = [on(p, 2.3), on(q, 2.3)];
-      grass([[a[0], p.y + 0.48, a[1]], [c[0], q.y + 0.48, c[1]], [g[0], soil(...g), g[1]], [f[0], soil(...f), f[1]]]);
+      (cold ? snow : grass)([[a[0], p.y + top, a[1]], [c[0], q.y + top, c[1]], [g[0], soil(...g), g[1]], [f[0], soil(...f), f[1]]]);
     }
   }
   for (const b of town.blocks) if (b.s === "lake") {
@@ -1934,7 +1958,7 @@ function drawLand(shape = hills) {
   if (anyWater || town.blocks.some((b) => b.s === "beach")) {
     const low = standing(town.blocks), face = (draw) => (q) => { for (let three of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { const [a, b, c] = three; if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0) three = [a, c, b]; draw(three); } };
     const up = new V();
-    drawShores(shape, low, face((three) => { const [a, b, c] = three.map((o) => E1.set(...o).clone()); up.copy(b).sub(a).cross(c.sub(a)).normalize(); up.y += 0.6; up.normalize(); for (const o of three) { flat.push(...o); flatUp.push(up.x, up.y, up.z); uvAt(o[0], o[2]); flatTint.push(1, 1, 1); } }), face((three) => facet(three, EARTHS.sand[0])));
+    drawShores(shape, low, face((three) => { const [a, b, c] = three.map((o) => E1.set(...o).clone()); up.copy(b).sub(a).cross(c.sub(a)).normalize(); up.y += 0.6; up.normalize(); for (const o of three) { flat.push(...o); flatUp.push(up.x, up.y, up.z); uvAt(o[0], o[2]); flatTint.push(1, 1, 1); } }), face((three) => facet(three, EARTHS.sand[0])), face((three) => facet(three, EARTHS.snow[0])));
     for (const b of town.blocks) if (b.s === "beach" && grounded(b)) drawSand(b, low, face((three) => facet(three, EARTHS.beach[0])));
   }
   const mesh = (m, p, n, more) => { const g = new L.BufferGeometry(); g.setAttribute("position", new L.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new L.Float32BufferAttribute(n, 3)); for (const [k, list, size] of more) g.setAttribute(k, new L.Float32BufferAttribute(list, size)); m.geometry = g; m.visible = p.length > 0; };
@@ -2011,7 +2035,7 @@ function setDark(on, atOnce) {
 function showNight() {
   air.color.lerpColors(DAY_AIR, NIGHT_AIR, night); air.intensity = 2.3 - night * 0.95 - sky.grey * 0.25;
   sun.color.lerpColors(DAY_SUN, NIGHT_SUN, night); sun.intensity = (2.5 - night * 1.75) * (1 - sky.grey * 0.5);
-  PART_LOOKS.window.color.lerpColors(DAY_PANE, NIGHT_PANE, night); PART_LOOKS.glow.emissiveIntensity = 0.12 + night * 0.75;
+  PART_LOOKS.window.color.lerpColors(DAY_PANE, NIGHT_PANE, night); PART_LOOKS.glow.emissiveIntensity = 0.12 + night * 0.75; PART_LOOKS.lantern.emissiveIntensity = 0.12 + night * 0.7;
   PART_LOOKS.light.opacity = night * 0.8; PART_LOOKS.light.visible = night > 0.03; PART_LOOKS.beam.opacity = 0.2 + night * 0.06;
   LOOKS[1].emissive.set("#ffb84d"); LOOKS[1].emissiveIntensity = night * 0.42;
   for (const c of clouds) c.material.emissiveIntensity = (0.5 - night * 0.42) * (1 - sky.grey * 0.7);
@@ -2466,6 +2490,13 @@ function riverbed(m, s, bed = "#3aa7d8", bank = "#8ed872", side = "#7bc462", on 
 function lakeShore(m, from, to, n) {
   const row = (a) => { const c = Math.cos(a), s = Math.sin(a), [out, high] = lakeRim(a), near = 3.86 + Math.sin(a * 3 + 1) * 0.12; return [[near, 0.1], [near + 0.24, 0.42], [near + 0.5, 0.48], [Math.max(near + 0.52, out), high], [Math.max(near + 0.53, out), 0]].map(([k, y]) => [c * k, y, s * k]); };
   for (let i = 0; i < n; i++) { const p = row(from + ((to - from) * i) / n), q = row(from + ((to - from) * (i + 1)) / n); for (let k = 0; k < 4; k++) m.face([p[k], q[k], q[k + 1], p[k + 1]], [0, k ? -30 : -6, 0], k ? "#8ed872" : "#f1dfa9"); }
+  return m;
+}
+/* Snow with soft sides, the tracks of the skis, and a red and a blue pole. */
+function pisteBed(m, s, on) {
+  const line = on || roadLine(s).map((p) => ({ ...p, y: 0 })), up = (y) => line.map((p) => ({ ...p, y: p.y + y, foot: p.y - (on ? 0.1 : 0) })), foot = (p) => p.foot, mid = up(0)[line.length >> 1];
+  band(m, up(0.15), -1.49, 1.49, 0, "#fbfdff", foot, "#e3eefa"); for (const e of [-0.75, -0.35, 0.4, 0.8]) band(m, up(0.16), e - 0.06, e + 0.06, 0, "#d5e6f7");
+  for (const e of [-1, 1]) { const x = mid.x + mid.sx * e * 1.3, z = mid.z + mid.sz * e * 1.3; m.box(x, mid.y + 0.75, z, 0.12, 1.3, 0.12, e > 0 ? "#ea4f5c" : "#3b86dd", 0.03).add(new L.SphereGeometry(0.12, 8, 6), "#ffffff", [x, mid.y + 1.42, z]); }
   return m;
 }
 const water = (m, s, colour = WATER) => band(m, roadLine(s).map((p) => ({ ...p, y: 0.36 })), -1.24, 1.24, 0, colour);
@@ -3996,7 +4027,395 @@ Object.assign(THINGS, {
     ],
     seat: (t, i) => [i ? 0.75 : -0.75, 0.42, 1.9, 0],
   },
+  yeti: {
+    body(m) { m.box(0, 0.2, 0, 4.9, 0.4, 4.9, "#e6f4fc", 0.16).box(0, 0.42, 0, 4.4, 0.2, 4.4, "#ffffff", 0.1).box(-1.9, 0.75, -1.8, 0.8, 0.6, 0.8, "#cfeafa", 0.12).box(1.9, 0.62, 1.8, 0.5, 0.36, 0.5, "#cfeafa", 0.08); return m; },
+    parts: [
+      { make(m) {
+        for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.55, 12, 9).scale(1, 0.9, 1.25), "#dfeef8", [e * 0.65, 0.35, 0.1]).add(new L.SphereGeometry(0.16, 8, 6), "#7fb8dc", [e * 0.4, 0.3, 0.75]).add(new L.SphereGeometry(0.16, 8, 6), "#7fb8dc", [e * 0.75, 0.3, 0.78]);
+        m.add(new L.SphereGeometry(1.35, 18, 13).scale(1, 1.2, 0.85), "#ffffff", [0, 1.95, 0]).add(new L.SphereGeometry(0.8, 14, 10).scale(1, 1.1, 0.5), "#dfeef8", [0, 1.7, 0.85]).add(new L.SphereGeometry(0.72, 14, 10).scale(1.1, 0.8, 0.5), "#8fc7e8", [0, 2.95, 0.88]);
+        for (let i = 0; i < 9; i++) m.add(new L.SphereGeometry(0.3, 8, 6), "#ffffff", [Math.cos(i * 0.7) * 1.15, 1.1 + (i % 3) * 0.9, Math.sin(i * 0.7) * 0.8]);
+        m.box(0, 2.6, 1.22, 0.7, 0.1, 0.06, "#8c2f45", 0.02); for (const e of [-1, 1]) m.box(e * 0.2, 2.5, 1.25, 0.14, 0.16, 0.05, "#ffffff", 0.02).add(new L.CylinderGeometry(0.03, 0.16, 0.5, 8).rotateZ(e * -0.5), "#e8d9a8", [e * 0.7, 3.65, 0.1]);
+        return eyes(m, 0.32, 3.1, 1.16, 2.4);
+      }, move: (t, i, n, b) => yetiStep(t, b) },
+      { many: 2, make: (m) => m.add(new L.SphereGeometry(0.42, 10, 8).scale(0.9, 2, 0.9), "#ffffff", [0, -0.7, 0]).add(new L.SphereGeometry(0.4, 10, 8), "#8fc7e8", [0, -1.5, 0]), move: (t, i, n, b) => { yetiStep(t, b); local.multiply(M4.makeTranslation(i ? 1.25 : -1.25, 2.6, 0)); return turnZ((i ? 1 : -1) * (1.5 + Math.sin(t * (b && rush.has(b.id) ? 11 : 4.4) + i * 1.5) * 0.9)); } },
+      { make: (m) => m.add(new L.CylinderGeometry(0.98, 1.1, 0.36, 18), "#ffffff", [0, 2.28, 0]).box(0.7, 1.75, 0.85, 0.34, 1, 0.14, "#ffffff", 0.04), tint: true, move: (t, i, n, b) => yetiStep(t, b) },
+      { many: 3, make: (m) => m.add(new L.SphereGeometry(0.3, 10, 8), "#ffffff"), move: (t, i) => { const u = (t * 0.45 + i / 3) % 1, a = u * Math.PI; at(Math.cos(a) * 1.9, 3.4 + Math.sin(a) * 2, 0.5); return local; } },
+    ],
+  },
+  pirates: {
+    body(m) {
+      m.box(0, 0.2, 0, 6.9, 0.4, 13.9, "#5cc3ea", 0.14).box(0, 0.38, 0, 6.4, 0.1, 13.4, "#8fdcf5", 0.04);
+      for (let i = 0; i < 9; i++) m.add(new L.SphereGeometry(0.42, 10, 7).scale(1.4, 0.5, 1), "#ffffff", [i % 2 ? 2.7 : -2.7, 0.44, -5.6 + i * 1.4]);
+      return m;
+    },
+    parts: [
+      { make(m) {
+        for (const [y, w, d, c] of [[0.4, 2.6, 8.4, "#8a5a34"], [0.95, 3.3, 9.4, "#a06c42"], [1.5, 3.8, 10, "#8a5a34"]]) m.box(0, y, 0, w, 0.58, d, c, 0.2);
+        m.box(0, 1.82, 0, 3.4, 0.12, 9.4, "#d9b98a", 0.03).box(0, 2.5, -3.9, 3.7, 1.3, 2.3, "#a06c42", 0.12).box(0, 3.18, -3.9, 3.9, 0.14, 2.5, "#d9b98a", 0.03).box(0, 2.1, 4.4, 2.9, 0.6, 1.4, "#a06c42", 0.14);
+        for (const e of [-1, 1]) { m.box(e * 1.85, 2.15, 0.3, 0.14, 0.5, 6.2, "#c9924f", 0.04).box(e * 1.86, 3.5, -3.9, 0.12, 0.5, 2.4, "#c9924f", 0.03); for (const z of [-1.4, 0.4, 2.2]) m.add(new L.CylinderGeometry(0.2, 0.2, 0.5, 12).rotateZ(Math.PI / 2), "#4a4458", [e * 2, 1.35, z]).add(new L.CylinderGeometry(0.28, 0.28, 0.08, 12).rotateZ(Math.PI / 2), GOLD, [e * 1.95, 1.35, z]); }
+        m.add(new L.CylinderGeometry(0.06, 0.14, 2.2, 8).rotateX(1.2), "#8a5a34", [0, 2.7, 5.9]).add(new L.CylinderGeometry(0.12, 0.16, 6.6, 10), "#8a5a34", [0, 5.1, 0.6]).add(new L.CylinderGeometry(0.45, 0.36, 0.5, 14), "#a06c42", [0, 7.9, 0.6]).box(0, 6.9, 0.6, 3.8, 0.12, 0.12, "#8a5a34", 0.02).box(0, 4, 0.6, 3.8, 0.12, 0.12, "#8a5a34", 0.02);
+        m.box(0, 2.25, -2.72, 0.8, 1, 0.06, "#6b4226", 0.02).box(0.9, 2.1, 2.7, 0.8, 0.5, 0.6, "#a06c42", 0.06).box(0.9, 2.42, 2.7, 0.74, 0.2, 0.54, GOLD, 0.08);
+        return joinShapes(m, bipFigure(new Maker(), 0, 3.24, -4.2, 0, "#c5a8ff", "crown").done());
+      }, move: (t, i, n, b) => sailing(t, b) },
+      { make: (m) => { for (let i = 0; i < 6; i++) { const y = 4.15 + i * 0.44, z = (k) => 0.75 + Math.sin(((k - 4.15) / 2.64) * Math.PI) * 0.7; m.face([[-1.75, y, z(y)], [1.75, y, z(y)], [1.75, y + 0.44, z(y + 0.44)], [-1.75, y + 0.44, z(y + 0.44)]], [0, 5, -9], i % 2 ? "#ffffff" : "#fff3dc").face([[-1.75, y, z(y) - 0.04], [1.75, y, z(y) - 0.04], [1.75, y + 0.44, z(y + 0.44) - 0.04], [-1.75, y + 0.44, z(y + 0.44) - 0.04]], [0, 5, 9], i % 2 ? "#ffffff" : "#fff3dc"); } return m; }, tint: true, move: (t, i, n, b) => sailing(t, b) },
+      /* the flag, with a smiling banana */
+      { make: (m) => { m.box(0.72, 0, 0, 1.4, 0.9, 0.05, "#33304a", 0.02); for (let i = 0; i < 7; i++) { const a = -0.9 + i * 0.3; m.add(new L.SphereGeometry(0.11, 8, 6), "#ffd23f", [0.72 + Math.sin(a) * 0.42, 0.24 - Math.cos(a) * 0.36, 0]); } return m.box(0.6, 0.14, 0, 0.09, 0.09, 0.1, "#ffffff", 0.02).box(0.84, 0.14, 0, 0.09, 0.09, 0.1, "#ffffff", 0.02); }, move: (t, i, n, b) => { sailing(t, b); local.multiply(M4.makeTranslation(0, 8.75, 0.6)); return local.multiply(M4.makeRotationY(Math.sin(t * 2.4) * 0.5 - 0.4)); } },
+    ],
+    seat: (t, i) => [[0.7, 1.9, 1.6], [-0.7, 1.9, 0.2], [0, 1.9, 3.2], [0.8, 1.9, -1]][i].map((k, j) => (j === 1 ? k + Math.sin(t * 0.9) * 0.05 + Math.abs(Math.sin(t * 3 + i)) * 0.25 : k)).concat(Math.sin(t * 0.7 + i) * 1.6),
+  },
+  /* She lays an egg, it rolls out, and a chick jumps out of it. */
+  hen: {
+    body(m) {
+      m.add(new L.CylinderGeometry(3.35, 3.4, 0.2, 28), "#a9d27c", [0, 0.1, 0]).add(new L.CylinderGeometry(2.3, 2.5, 0.8, 24), "#d9b144", [0, 0.5, -0.4]).add(new L.CylinderGeometry(2.35, 2.3, 0.2, 24), "#f0d06a", [0, 0.95, -0.4]);
+      for (let i = 0; i < 18; i++) m.add(new L.BoxGeometry(0.08, 0.08, 1.1).rotateY(i * 1.3), i % 2 ? "#f0d06a" : "#c79a2e", [Math.cos(i * 0.349) * 2.4, 0.5 + (i % 3) * 0.2, Math.sin(i * 0.349) * 2.4 - 0.4]);
+      return m;
+    },
+    parts: [
+      { make: (m) => { m.add(new L.SphereGeometry(1.75, 20, 14).scale(1, 0.95, 1.2), "#ffffff", [0, 2.4, -0.4]).add(new L.SphereGeometry(0.95, 16, 12).scale(1, 1.35, 1), "#ffffff", [0, 4.1, 0.95]); for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.9, 12, 9).scale(0.35, 0.8, 1.2), "#f1f1f1", [e * 1.7, 2.4, -0.5]); for (let i = 0; i < 4; i++) m.add(new L.SphereGeometry(0.6, 10, 8).scale(0.4, 1.5, 0.5).rotateX(-0.6).rotateZ((i - 1.5) * 0.35), "#f1f1f1", [(i - 1.5) * 0.45, 3.4, -2.4]); return m; }, tint: true, move: (t, i, n, b) => clucking(t, n, b) },
+      { make: (m) => { for (const [y, z, k] of [[5.35, 1.35, 0.32], [5.55, 0.95, 0.38], [5.35, 0.55, 0.3]]) m.add(new L.SphereGeometry(k, 10, 8).scale(0.5, 1.2, 1), "#ea4f5c", [0, y, z]); m.add(new L.CylinderGeometry(0.02, 0.26, 0.7, 10).rotateX(Math.PI / 2), "#ff9636", [0, 4.2, 2.15]).add(new L.SphereGeometry(0.22, 10, 8).scale(0.7, 1.4, 0.7), "#ea4f5c", [0, 3.7, 1.85]); return eyes(m, 0.45, 4.55, 1.72, 2.4); }, move: (t, i, n, b) => clucking(t, n, b) },
+      { many: 3, make: (m) => m.add(new L.SphereGeometry(0.42, 14, 10).scale(1, 1.25, 1), "#ffffff").add(new L.CylinderGeometry(0.425, 0.425, 0.12, 16), "#f0f0f0"), tint: (b, i) => CABINS[(i * 2 + 1) % 6], move: (t, i, n) => { const u = (t * 0.1 + i / 3 + n * 0.1) % 1; if (u > 0.62) return HIDE(); const k = Math.min(1, u * 8), a = -0.6 + i * 0.6; at(Math.sin(a) * (1 + k * 1.9), 1.5 - Math.min(1, u * 5) * 0.8, 0.6 + Math.cos(a) * (0.4 + k * 1.7) - 0.3, UP, a); if (u > 0.45) local.multiply(M4.makeRotationZ(Math.sin(t * 24) * 0.16)); return local.multiply(M4.makeRotationX(k < 1 ? k * 6.28 : 0)); } },
+      { many: 3, make: (m) => eyes(m.add(new L.SphereGeometry(0.3, 12, 9), "#ffe066", [0, 0.3, 0]).add(new L.SphereGeometry(0.21, 10, 8), "#ffe066", [0, 0.64, 0.1]).add(new L.CylinderGeometry(0.01, 0.06, 0.14, 6).rotateX(Math.PI / 2), "#ff9636", [0, 0.62, 0.36]), 0.09, 0.7, 0.27, 0.8), move: (t, i, n) => { const u = (t * 0.1 + i / 3 + n * 0.1) % 1; if (u < 0.62) return HIDE(); const a = -0.6 + i * 0.6, q = (u - 0.62) / 0.38; at(Math.sin(a) * 2.9 + Math.sin(t * 1.4 + i) * 0.3, 0.2 + Math.abs(Math.sin(t * 6 + i)) * 0.4, 0.3 + Math.cos(a) * 2.1 + Math.cos(t * 1.1) * 0.2, UP, a + Math.sin(t * 2) * 0.8); return local.scale(LS.setScalar(Math.min(1, (1 - q) * 7))); } },
+    ],
+  },
+  moon: {
+    body(m) {
+      m.add(new L.CylinderGeometry(2.3, 2.4, 0.3, 30).scale(1.65, 1, 1), "#4a4f8c", [0, 0.15, 0]); for (let i = 0; i < 9; i++) m.add(new L.SphereGeometry(0.4, 10, 8).scale(1.3, 0.8, 1), "#ffffff", [Math.cos(i * 0.7) * 3.1, 0.35, Math.sin(i * 0.7) * 1.9]);
+      for (const e of [-1, 1]) m.add(new L.CylinderGeometry(0.1, 0.13, 7.8, 10).rotateZ(e * 0.12), "#6a70b8", [e * 3.3, 4.1, 0]);
+      return m.box(0, 7.95, 0, 5.9, 0.18, 0.18, "#6a70b8", 0.04);
+    },
+    parts: [
+      { look: "lantern", tint: true, make: (m) => { for (let i = 0; i <= 26; i++) { const u = i / 26, a = Math.PI * (1.12 + u * 0.76 - 0.0) + (u - 0.5) * 1.5, k = 0.12 + Math.sin(u * Math.PI) * 0.78; m.add(new L.SphereGeometry(k, 12, 9).scale(1, 1, 0.8), "#ffffff", [Math.cos(a) * 2.35, -2.6 + Math.sin(a) * 2.35 + 0.9, 0]); } return m; }, move: (t, i, n, b) => rocking(t, b) },
+      { make: (m) => { for (const e of [-1, 1]) m.box(e * 2.35, -1.2, 0, 0.06, 2.4, 0.06, "#fff8ea", 0.01); m.add(new L.SphereGeometry(0.09, 8, 6).scale(2.2, 0.6, 1), "#33304a", [-0.42, -3.35, 0.72]).add(new L.SphereGeometry(0.09, 8, 6).scale(2.2, 0.6, 1), "#33304a", [0.42, -3.35, 0.72]); for (let i = 0; i < 7; i++) { const a = -0.8 + i * 0.27; m.add(new L.SphereGeometry(0.05, 6, 5), "#33304a", [Math.sin(a) * 0.4, -3.5 - Math.cos(a) * 0.25, 0.74]); } return m; }, move: (t, i, n, b) => rocking(t, b) },
+      { many: 12, look: "lit", make: (m) => m.add(starShape.clone().scale(0.3, 0.3, 0.3), "#fff3a6"), tint: (b, i) => (i % 3 ? WHITE : SWEETS[3]), move: (t, i) => { at(-3 + (i % 6) * 1.2 + Math.sin(i * 5) * 0.4, 5.6 + Math.sin(t * 0.8 + i) * 0.2 + (i > 5 ? 1.5 : 0.2) + Math.cos(i * 3) * 0.4, i % 2 ? 0.9 : -0.9, UP, t * 0.8 + i); return local.scale(LS.setScalar(0.5 + Math.abs(Math.sin(t * 1.4 + i * 1.7)) * 0.7)); } },
+      { look: "light", tint: () => glowOf("#b9c4ff"), make: () => shineOf(11, 9, 0.34) },
+    ],
+    seat(t, i) { const a = Math.sin(t * 1.5) * 0.28, x = (i - 1) * 1.1, y = -3.15 + (i === 1 ? -0.05 : 0.25); return [x * Math.cos(a) - y * Math.sin(a), 7.9 + x * Math.sin(a) + y * Math.cos(a), 0, Math.sin(t * 0.5 + i) * 0.5]; },
+  },
+  /* The wheel of the cable is high above the platform, so that the cabins can come in from every side. */
+  piste: { body: (m) => pisteBed(m, "piste"), parts: [] },
+  pistebend: { body: (m) => pisteBed(m, "pistebend"), parts: [] },
+  skistation: {
+    body(m) {
+      m.box(0, 0.75, -0.2, 5.8, 1.5, 5.4, "#8b8fa3", 0.08).box(0, 1.54, -0.2, 5.86, 0.12, 5.46, "#f4f8ff", 0.05).box(0, 3.6, 0, 0.6, 4.4, 0.6, "#6a6d85", 0.08).box(0, 5.62, 0, 2.6, 0.3, 0.9, "#6a6d85", 0.06);
+      for (let i = 0; i < 4; i++) m.box(0, 0.2 + i * 0.4, 2.86 - i * 0.12, 1.9, 0.4, 0.3, "#dfe3ee", 0.03);
+      for (const e of [-1, 1]) m.box(e * 2.7, 2.1, 1.6, 0.12, 0.12, 1.7, "#ea4f5c", 0.03).box(e * 2.7, 1.85, 0.85, 0.12, 0.6, 0.12, "#ea4f5c", 0.03).box(e * 2.7, 1.85, 2.35, 0.12, 0.6, 0.12, "#ea4f5c", 0.03).box(e * 1.9, 1.1, 2.52, 1.3, 0.7, 0.06, "#8fd8ff", 0.02);
+      for (const [x, c] of [[-2.2, "#3b86dd"], [-1.95, "#ffd23f"], [2, "#ea4f5c"], [2.25, "#57bf66"]]) m.box(x, 0.95, 2.68, 0.13, 1.9, 0.07, c, 0.02);
+      return m;
+    },
+    parts: [
+      { make: (m) => { m.box(0, 6.3, 0, 5.7, 0.3, 5.7, "#ffffff", 0.1).box(0, 6.6, 0, 4.2, 0.3, 4.2, "#ffffff", 0.1); for (const e of [-1, 1]) m.box(0, 6.05, e * 2.8, 5.7, 0.3, 0.12, "#ffffff", 0.04); return m; }, tint: true },
+      { make: (m) => { for (const [x, y, w, h] of [[-0.9, 7.05, 0.9, 0.5], [0, 7.15, 1.3, 0.8], [0.9, 7.05, 0.9, 0.5]]) m.box(x, y, 0, w, h, 2.6 * w, "#ffffff", 0.2); return m; } },
+      { make: (m) => { m.add(new L.CylinderGeometry(1.15, 1.15, 0.24, 20), "#ffffff", [0, 0, 0]); for (let i = 0; i < 4; i++) m.add(new L.BoxGeometry(0.2, 0.27, 2.1).rotateY(i * 0.785), "#ffffff", [0, 0, 0]); return m; }, tint: true, move: (t) => at(0, 5, 0, UP, t * 1.1) },
+      { many: 4, look: "lit", make: (m) => m.add(new L.SphereGeometry(0.13, 8, 6), "#ffe9a8"), move: (t, i) => at(i % 2 ? 2.6 : -2.6, 5.9, i < 2 ? 2.6 : -2.6) },
+      { look: "light", make: () => shineOf(9, 9, 1.63) },
+    ],
+  },
+  farm: {
+    body(m) {
+      m.box(0, 0.06, 0, 11.96, 0.12, 11.96, "#a9d27c", 0.04).box(3.9, 0.13, 0, 3.9, 0.06, 11.4, "#c79a6a", 0.02).box(-2, 0.13, 4.6, 1.6, 0.05, 2.6, "#d9b98a", 0.02);
+      /* the big door, windows and trims of the barn */
+      m.box(-3, 1.35, -1.36, 2.2, 2.5, 0.1, "#8c2f33", 0.03); for (const e of [-1, 1]) m.add(new L.BoxGeometry(0.16, 3.1, 0.06).rotateZ(e * 0.7), "#ffffff", [-3, 1.35, -1.29]).box(-3 + e * 1.12, 1.35, -1.32, 0.16, 2.6, 0.12, "#ffffff", 0.02).box(-3 + e * 2.62, 2, -1.36, 0.14, 3.9, 0.14, "#ffffff", 0.02);
+      m.box(-3, 2.66, -1.32, 2.4, 0.16, 0.12, "#ffffff", 0.02).box(-3, 3.45, -1.34, 0.9, 0.8, 0.12, "#5a3a2a", 0.03).box(-3, 3.2, -1.26, 0.8, 0.34, 0.2, "#f0d06a", 0.08);
+      m.box(-3, 4.12, -3.4, 5.7, 0.3, 4.5, "#5f6680", 0.06).box(-3, 4.5, -3.4, 4.7, 0.6, 4.46, "#6d7591", 0.08).box(-3, 4.95, -3.4, 3.1, 0.44, 4.42, "#5f6680", 0.08).box(-3, 5.24, -3.4, 1.4, 0.3, 4.38, "#6d7591", 0.08);
+      /* silo */
+      m.add(new L.CylinderGeometry(0.92, 0.92, 4.6, 18), "#dfe3ee", [1, 2.4, -4.6]); for (const y of [1.2, 2.4, 3.6]) m.add(new L.CylinderGeometry(0.95, 0.95, 0.1, 18), "#b5bacb", [1, y, -4.6]);
+      /* fence, trough, hay, and corn in the field */
+      for (const [x, z, w, d] of [[-5.8, 2.3, 0.1, 6.6], [1.7, 2.3, 0.1, 6.6], [-4.35, 5.65, 2.9, 0.1], [0.3, 5.65, 2.8, 0.1]]) for (const y of [0.45, 0.8]) m.box(x, y, z, w, 0.1, d, "#fff8ea", 0.02);
+      for (const [x, z] of [[-5.8, -1], [-5.8, 1.2], [-5.8, 3.4], [-5.8, 5.65], [-2.9, 5.65], [-1.1, 5.65], [1.7, 5.65], [1.7, 3.4], [1.7, 1.2], [1.7, -1]]) m.box(x, 0.55, z, 0.18, 1, 0.18, "#fff8ea", 0.03);
+      m.box(-4.9, 0.36, -0.4, 1.4, 0.44, 0.6, "#a06c42", 0.05).box(-4.9, 0.56, -0.4, 1.2, 0.08, 0.42, "#7fcdf0", 0.02);
+      for (const [x, y, z] of [[0.6, 0.45, -1.4], [0.6, 0.45, -2.3], [0.6, 1.1, -1.85]]) m.add(new L.CylinderGeometry(0.36, 0.36, 0.8, 14).rotateX(Math.PI / 2), "#f0d06a", [x, y, z]).add(new L.CylinderGeometry(0.2, 0.2, 0.82, 10).rotateX(Math.PI / 2), "#d9b144", [x, y, z]);
+      for (let i = 0; i < 12; i++) for (const e of [-0.42, 0, 0.42]) m.box(3.9 + e, 0.5, -3.6 + i * 0.655, 0.12, 0.8, 0.12, "#69b554", 0.02).box(3.9 + e, 0.98, -3.6 + i * 0.655, 0.17, 0.34, 0.17, "#ffd23f", 0.05);
+      return m;
+    },
+    parts: [
+      { make: (m) => m.box(-3, 2, -3.4, 5.2, 4, 4, "#ffffff", 0.05).add(new L.SphereGeometry(0.94, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#ffffff", [1, 4.68, -4.6]), tint: true },
+      { make: (m) => { for (const e of [-1, 1]) m.box(-3 + e * 1.85, 2.2, -1.36, 0.7, 0.7, 0.08, "#ffffff", 0.03); return m; }, look: "window" },
+      { many: 2, make: cowShape, move: (t, i, n, b) => grazing(t, i, n, b) },
+      { many: 2, make: pigShape, move: (t, i, n, b) => grazing(t, i + 2, n, b) },
+      { many: 2, make: sheepShape, move: (t, i, n, b) => grazing(t, i + 4, n, b) },
+      { many: 4, make: henShape, move: (t, i, n, b) => { grazing(t * 1.6, i + 6, n, b); return turnX(Math.max(0, Math.sin(t * 3 + i * 2)) * 0.5); } },
+      { make: (m) => tractor(m, false), tint: true, move: (t) => ploughing(t) },
+      { make: (m) => tractor(m, true), move: (t) => ploughing(t) },
+      { many: 4, make: (m) => m.box(0, 0, 0, 0.4, 0.4, 0.4, "#ffffff", 0.12), move: (t, i) => { ploughing(t); const u = (t * 0.6 + i / 4) % 1; local.multiply(M4.makeTranslation(0.22, 1.5 + u * 1.1, 0.72 - u * 0.5)); return local.scale(LS.setScalar(Math.sin(u * Math.PI) * 0.6)); } },
+      { make: (m) => { for (let i = 0; i < 4; i++) m.add(new L.BoxGeometry(0.1, 0.62, 0.02).translate(0, 0.42, 0).rotateZ(i * 1.571), "#ffffff", [0, 0, 0]); return m.add(new L.SphereGeometry(0.1, 8, 6), "#ea4f5c"); }, move: (t) => at(-3, 5.75, -1.1, AZ, t * 1.3) },
+    ],
+    seat: (t, i) => [-4 + i * 1.3, 0.12, 3.4, 0],
+  },
+  garden: {
+    body(m) {
+      m.box(0, 0.06, 0, 5.96, 0.12, 5.96, "#a9d27c", 0.04);
+      for (const z of [-1.7, -0.1, 1.5]) m.box(0, 0.2, z, 4.9, 0.26, 1, "#8a5a34", 0.08).box(0, 0.32, z, 4.7, 0.08, 0.8, "#6e4526", 0.03);
+      for (const [x, z, w, d] of [[-2.9, 0, 0.08, 5.8], [2.9, 0, 0.08, 5.8], [0, -2.9, 5.8, 0.08], [-1.85, 2.9, 2.1, 0.08], [1.85, 2.9, 2.1, 0.08]]) m.box(x, 0.42, z, w, 0.1, d, "#c9a878", 0.02);
+      for (const [x, z] of [[-2.9, -2.9], [0, -2.9], [2.9, -2.9], [-2.9, 0], [2.9, 0], [-2.9, 2.9], [-0.8, 2.9], [0.8, 2.9], [2.9, 2.9]]) m.box(x, 0.36, z, 0.16, 0.62, 0.16, "#c9a878", 0.03);
+      /* sticks for the tomatoes, a watering can */
+      for (let i = 0; i < 5; i++) m.box(-2 + i, 0.95, -0.1, 0.06, 1.3, 0.06, "#c9a878", 0.01);
+      return m.add(new L.CylinderGeometry(0.22, 0.24, 0.4, 12), "#3b86dd", [2.3, 0.33, 2.4]).add(new L.CylinderGeometry(0.04, 0.07, 0.4, 8).rotateZ(0.9), "#3b86dd", [1.98, 0.42, 2.4]).box(2.52, 0.4, 2.4, 0.06, 0.3, 0.06, "#3b86dd", 0.02);
+    },
+    parts: [
+      { many: 7, make: (m) => { m.add(new L.CylinderGeometry(0.17, 0.05, 0.42, 9), "#ff8a2e", [0, 0.02, 0]); for (const a of [-0.4, 0, 0.4]) m.add(new L.BoxGeometry(0.06, 0.42, 0.05).translate(0, 0.2, 0).rotateZ(a), "#57bf66", [0, 0.2, 0]); return m; }, move: (t, i, n, b) => growing(t, i, n, b, -2.1 + i * 0.7, 0.36, 1.5) },
+      { many: 5, make: (m) => { m.add(new L.SphereGeometry(0.26, 8, 6).scale(1, 1.8, 0.9), "#5cae52", [0, 0.5, 0]); for (const [x, y, z] of [[0.2, 0.3, 0.14], [-0.2, 0.5, 0.12], [0.1, 0.72, 0.18], [-0.08, 0.2, -0.22], [0.2, 0.62, -0.12]]) m.add(new L.SphereGeometry(0.11, 8, 6), "#ea4f5c", [x, y, z]); return m; }, move: (t, i, n, b) => growing(t, i + 7, n, b, -2 + i, 0.34, -0.1) },
+      { many: 3, make: (m) => { for (let i = 0; i < 6; i++) m.add(new L.SphereGeometry(0.2, 8, 7).scale(0.8, 0.85, 1.2).rotateY(i * 1.047).translate(Math.sin(i * 1.047) * 0.14, 0, Math.cos(i * 1.047) * 0.14), i % 2 ? "#ff9636" : "#f5842a", [0, 0.17, 0]); return m.box(0, 0.38, 0, 0.08, 0.16, 0.08, "#4f9e4a", 0.02); }, move: (t, i, n, b) => growing(t, i + 12, n, b, -2 + i * 0.95, 0.34, -1.7) },
+      { many: 3, make: (m) => { for (let i = 0; i < 5; i++) m.add(new L.SphereGeometry(0.2, 8, 6).scale(1, 1.1, 0.5).rotateX(-0.4).rotateY(i * 1.257).translate(Math.sin(i * 1.257) * 0.17, 0, Math.cos(i * 1.257) * 0.17), i % 2 ? "#a4e38f" : "#7fd06a", [0, 0.16, 0]); return m.add(new L.SphereGeometry(0.16, 8, 6), "#c9f0a8", [0, 0.18, 0]); }, move: (t, i, n, b) => growing(t, i + 15, n, b, 0.9 + i * 0.62, 0.34, -1.7) },
+      /* the scarecrow, and the bird that is not afraid */
+      { make: (m) => m.box(0, 0.9, 0, 0.12, 1.8, 0.12, "#a06c42", 0.02).box(0, 1.35, 0, 1.7, 0.1, 0.1, "#a06c42", 0.02).add(new L.SphereGeometry(0.3, 12, 9), "#f6e3b0", [0, 1.95, 0]).add(new L.CylinderGeometry(0.02, 0.24, 0.5, 10), "#d9b144", [0, 2.42, 0]).add(new L.CylinderGeometry(0.46, 0.46, 0.05, 14), "#d9b144", [0, 2.18, 0]).box(-0.1, 2, 0.28, 0.07, 0.07, 0.05, "#33304a", 0.01).box(0.1, 2, 0.28, 0.07, 0.07, 0.05, "#33304a", 0.01).add(new L.CylinderGeometry(0.01, 0.06, 0.2, 6).rotateX(Math.PI / 2), "#ff8a2e", [0, 1.92, 0.36]), move: (t, i, n, b) => scare(t, b) },
+      { make: (m) => m.box(0, 1.2, 0, 0.6, 0.7, 0.34, "#ffffff", 0.08).box(-0.55, 1.34, 0, 0.6, 0.24, 0.26, "#ffffff", 0.05).box(0.55, 1.34, 0, 0.6, 0.24, 0.26, "#ffffff", 0.05), tint: true, move: (t, i, n, b) => scare(t, b) },
+      { make: (m) => m.add(new L.SphereGeometry(0.15, 10, 8).scale(1, 0.9, 1.3), "#3a4163").add(new L.SphereGeometry(0.1, 8, 6), "#3a4163", [0, 0.14, 0.14]).add(new L.CylinderGeometry(0.005, 0.04, 0.12, 6).rotateX(Math.PI / 2), "#ffd23f", [0, 0.14, 0.28]), move: (t, i, n, b) => { const wild = b && rush.has(b.id); at(-0.7 + (wild ? Math.sin(t * 3) * 1.6 : 0), 1.62 + (wild ? 1 + Math.sin(t * 5) * 0.4 : Math.max(0, Math.sin(t * 1.1)) * 0.06), -2.55 + (wild ? Math.cos(t * 3) : 0), UP, wild ? t * 3 : Math.sin(t * 0.6) * 0.8); return local; } },
+    ],
+    seat: (t, i) => [i ? 1.6 : -1.6, 0.12, 0.7, Math.PI],
+  },
+  bouncy: {
+    body(m) {
+      m.box(0, 0.06, 0, 8.9, 0.12, 7.9, "#a9d27c", 0.03).box(0, 0.42, -0.7, 8.4, 0.7, 6.1, "#3b86dd", 0.24);
+      for (const y of [1.3, 2, 2.7]) { m.add(new L.CylinderGeometry(0.38, 0.38, 6.9, 12).rotateZ(Math.PI / 2), y === 2 ? "#ffd23f" : "#ea4f5c", [0, y, -3.4]); if (y < 2.4) for (const e of [-1, 1]) m.add(new L.CylinderGeometry(0.36, 0.36, 5, 12).rotateX(Math.PI / 2), y === 2 ? "#ffd23f" : "#ea4f5c", [e * 3.75, y, -0.8]); }
+      for (let i = 0; i < 5; i++) m.add(new L.CylinderGeometry(0.22, 0.22, 2.6, 10).rotateZ(Math.PI / 2), i % 2 ? "#ffd23f" : "#57bf66", [0, 0.72 - i * 0.13, 2.5 + i * 0.32]);
+      return m.box(3.6, 0.4, 3.3, 0.7, 0.6, 0.6, "#8b8fa3", 0.08).add(new L.CylinderGeometry(0.12, 0.12, 0.9, 8).rotateX(Math.PI / 2), "#6a6d85", [3.6, 0.3, 2.7]);
+    },
+    parts: [
+      { make: (m) => { m.box(0, 0, 0, 7.2, 0.4, 5.1, "#ffffff", 0.18); for (let i = -3; i < 4; i++) m.box(i, 0.2, 0, 0.07, 0.06, 4.9, "#e2e2e2", 0.02); return m; }, tint: true, move: (t, i, n, b) => { at(0, 0.86, -0.6); return stretch(1, 1 + Math.sin(t * 6.6) * (b && rush.has(b.id) ? 0.35 : 0.14), 1); } },
+      { many: 4, make: (m) => { m.add(new L.CylinderGeometry(0.72, 0.8, 3.4, 14), "#ffffff", [0, 1.7, 0]); for (const y of [0.9, 1.9, 2.9]) m.add(new L.CylinderGeometry(0.8, 0.8, 0.24, 14), "#f2f2f2", [0, y, 0]); return m; }, tint: (b, i) => CABINS[(i * 2) % 6], move: (t, i, n, b) => wobbly(t, i, b) },
+      { many: 4, make: (m) => m.add(new L.CylinderGeometry(0.02, 0.95, 1.3, 14), "#ffffff", [0, 4.02, 0]).add(new L.SphereGeometry(0.16, 8, 6), "#ffffff", [0, 4.72, 0]), tint: (b, i) => CABINS[(i * 2 + 3) % 6], move: (t, i, n, b) => wobbly(t, i, b) },
+      /* the smiling face over the door */
+      { make: (m) => { m.add(new L.CylinderGeometry(0.42, 0.42, 6.3, 12).rotateZ(Math.PI / 2), "#57bf66", [0, 0, 0]).add(new L.SphereGeometry(1.05, 18, 12).scale(1, 0.95, 0.5), "#ffd23f", [0, 0.5, 0]); for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.24, 10, 8), "#ffffff", [e * 0.36, 0.78, 0.4]).add(new L.SphereGeometry(0.12, 8, 6), "#22202e", [e * 0.33, 0.78, 0.6]); for (let i = 0; i < 17; i++) { const a = -1 + i * 0.125; m.add(new L.SphereGeometry(0.07, 6, 5), "#8c2f45", [Math.sin(a) * 0.56, 0.56 - Math.cos(a) * 0.42, 0.47]); } return m; }, move: (t, i, n, b) => { at(0, 3.5 + Math.sin(t * 3.3) * 0.08, 1.7); return turnZ(Math.sin(t * 1.7) * (b && rush.has(b.id) ? 0.14 : 0.03)); } },
+    ],
+    seat: (t, i) => [-2.6 + i * 1.3, 1.06 + Math.abs(Math.sin(t * 3.3 + i * 0.7)) * 2, -0.9 + Math.sin(t * 0.7 + i * 2) * 0.9, t * (i % 2 ? 1.2 : -1) + i],
+  },
+  /* The basket stands in the middle. Its way through the sky is in balloonAt(). */
+  balloonport: {
+    body(m) {
+      m.box(0, 0.1, 0, 5.94, 0.2, 5.94, "#cfe8b4", 0.05).add(new L.CylinderGeometry(2.3, 2.3, 0.06, 28), "#ffffff", [0, 0.21, 0]).add(new L.CylinderGeometry(1.75, 1.75, 0.07, 28), "#ea4f5c", [0, 0.22, 0]).add(new L.CylinderGeometry(1.15, 1.15, 0.08, 24), "#ffffff", [0, 0.225, 0]);
+      for (const [x, z] of [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]]) m.box(x, 0.9, z, 0.12, 1.5, 0.12, "#a06c42", 0.02).add(new L.SphereGeometry(0.14, 8, 6), GOLD, [x, 1.7, z]);
+      for (const [x, z] of [[2.3, 0.4], [2.5, -0.2], [2.2, -0.5]]) m.add(new L.SphereGeometry(0.24, 8, 6).scale(1, 0.75, 1.2), "#d9b98a", [x, 0.36, z]);
+      return m.box(-2.5, 0.7, 0, 0.1, 1, 0.1, "#a06c42", 0.02).box(-2.5, 1.35, 0, 0.12, 0.8, 1.1, "#fff8ea", 0.04).add(new L.SphereGeometry(0.22, 10, 8), "#ff7a7a", [-2.42, 1.42, 0]).box(-2.4, 1.12, 0, 0.06, 0.12, 0.14, "#a06c42", 0.02);
+    },
+    parts: [
+      { make: (m) => gores(m, 0), look: "lantern", tint: true, move: (t, i, n, b) => inBasket(b, 0, 0, 0) },
+      { make: (m) => gores(m, 1), look: "lantern", move: (t, i, n, b) => inBasket(b, 0, 0, 0) },
+      { make: (m) => { m.box(0, 0.3, 0, 1.7, 0.14, 1.7, "#a06c42", 0.03); for (const e of [-1, 1]) m.box(e * 0.8, 0.68, 0, 0.12, 0.72, 1.7, "#c9924f", 0.04).box(0, 0.68, e * 0.8, 1.7, 0.72, 0.12, "#c9924f", 0.04).box(e * 0.8, 1.07, 0, 0.2, 0.12, 1.8, "#8a5a34", 0.04).box(0, 1.07, e * 0.8, 1.8, 0.12, 0.2, "#8a5a34", 0.04); for (const x of [-1, 1]) for (const z of [-1, 1]) m.box(x * 0.74, 2, z * 0.74, 0.05, 1.8, 0.05, "#fff8ea", 0.01).add(new L.SphereGeometry(0.17, 8, 6).scale(1, 1.3, 1), "#d9b98a", [x * 0.95, 0.62, z * 0.4]); return m.box(0, 2.46, 0, 0.5, 0.16, 0.5, "#6a6d85", 0.04); }, move: (t, i, n, b) => inBasket(b, 0, 0, 0) },
+      { look: "lit", make: (m) => m.add(new L.CylinderGeometry(0.02, 0.2, 0.9, 8), "#ffb347", [0, 0.4, 0]).add(new L.CylinderGeometry(0.01, 0.11, 0.6, 8), "#fff3b8", [0, 0.3, 0.08]), move: (t, i, n, b) => { inBasket(b, 0, 2.5, 0); const hot = b && b.id && balloonAt(b).rising ? 1 : 0.35; return stretch(hot, hot * (1 + Math.sin(t * 23) * 0.2), hot); } },
+    ],
+    seat: (t, i) => [i - 1, 0.24, 2.2, Math.PI],
+  },
+  hospital: {
+    body(m) {
+      m.box(0, 0.08, 0, 8.96, 0.16, 6.96, STONE, 0.03).box(0, 2.4, -1.4, 8, 4.5, 3.8, "#ffffff", 0.08).box(0, 0.5, -1.4, 8.06, 0.7, 3.86, "#8fdcd0", 0.05).box(-1, 1.2, 0.55, 2, 2, 0.1, "#7fcdf0", 0.03).box(-1, 1.2, 0.62, 0.1, 2, 0.06, "#ffffff", 0.01);
+      m.box(-1, 2.5, 1.1, 2.7, 0.16, 1.4, "#ffffff", 0.04).box(-2.2, 1.3, 1.65, 0.12, 2.4, 0.12, "#ffffff", 0.02).box(0.2, 1.3, 1.65, 0.12, 2.4, 0.12, "#ffffff", 0.02).box(3, 0.18, 1.5, 2.1, 0.04, 3.7, "#565a73", 0.01).box(3, 1.4, 0.55, 1.9, 2.3, 0.08, "#5b6b80", 0.03);
+      heart(m, -1, 3.35, 0.62, 0.5);
+      return m.box(-3.6, 0.42, 2.2, 0.9, 0.12, 0.5, "#c9924f", 0.03).box(-3.6, 0.27, 2.2, 0.7, 0.3, 0.1, "#8b8fa3", 0.02);
+    },
+    parts: [
+      { make: (m) => m.box(0, 4.75, -1.4, 8.3, 0.3, 4.1, "#ffffff", 0.08).box(3, 2.72, 1, 2.3, 0.2, 1.9, "#ffffff", 0.04), tint: true },
+      { make: (m) => { for (const x of [-3.2, 1.2, 3]) for (const y of [1.4, 3.4]) if (!(x === 3 && y < 2)) m.box(x, y, 0.53, 0.95, 0.9, 0.06, "#ffffff", 0.02); for (const e of [-1, 1]) for (const z of [-2.4, -0.6]) for (const y of [1.5, 3.4]) m.box(e * 4.02, y, z, 0.06, 0.9, 1, "#ffffff", 0.02); return m; }, look: "window" },
+      { make: (m) => heart(m, 0, 0, 0, 0.9), look: "lantern", move: (t, i, n, b) => { at(0, 5.75, -1.4, UP, Math.sin(t * 0.6) * 0.5); const k = 1 + Math.max(0, Math.sin(t * (b && rush.has(b.id) ? 9 : 3.4))) ** 4 * 0.18; return stretch(k, k, k); } },
+      { make: (m) => { const [a, b] = VEHICLES.ambulance.draw(); return joinShapes(m, a, b); }, only: (b) => !drives.has(b.id), move: (t) => at(3, 0.2, 1.7 + Math.max(0, Math.sin(t * 0.5) - 0.75) * 2.4) },
+    ],
+    seat: (t, i) => [-2 + i, 0.16, 2.4, 0],
+  },
+  neon: {
+    body: (m) => m.box(0, 0.1, 0, 1.5, 0.2, 0.9, "#5b5e78", 0.05).box(0, 1.5, 0, 0.24, 2.8, 0.24, "#5b5e78", 0.04).box(0, 3.6, 0, 2.8, 2.3, 0.26, "#33304a", 0.1),
+    parts: [
+      { look: "lit", tint: true, make: (m) => { for (const f of [-1, 1]) { let last = null; for (let i = 0; i <= 10; i++) { const a = i * 0.6283 + Math.PI / 2, q = i % 2 ? 0.36 : 0.78, p = [Math.cos(a) * q, 3.62 + Math.sin(a) * q]; if (last) tube(m, last, p, f * 0.17, "#ffffff"); last = p; } } return m; } },
+      { many: 14, look: "lit", make: (m) => m.add(new L.SphereGeometry(0.1, 8, 6).scale(1, 1, 1.9), "#ffffff"), tint: (b, i) => SWEETS[i % 6], move: (t, i) => { const [x, y] = i < 5 ? [-1.24 + i * 0.62, 4.62] : i < 10 ? [1.24 - (i - 5) * 0.62, 2.58] : [i % 2 ? 1.28 : -1.28, i < 12 ? 3.94 : 3.26]; at(x, y, 0); return local.scale(LS.setScalar((Math.floor(t * 4) + i) % 3 ? 1 : 0.45)); } },
+      { many: 2, look: "light", tint: () => glowOf("#ff9ed8"), make: () => shineOf(6, 5, 0.24), move: (t, i) => at(0, 0, i ? 1.6 : -1.6) },
+    ],
+  },
+  lighttree: {
+    body(m) {
+      m.add(new L.CylinderGeometry(1.4, 1.45, 0.16, 20), "#f4f8ff", [0, 0.08, 0]).add(new L.CylinderGeometry(0.1, 0.24, 5.2, 10), "#8a5a34", [0, 2.6, 0]);
+      for (let i = 0; i < 5; i++) for (let k = 0; k < 6; k++) { const a = k * 1.047 + i * 0.5, long = 1.32 - i * 0.24, y = 1.3 + i * 0.86; m.add(new L.CylinderGeometry(0.03, 0.05, long, 6).rotateX(Math.PI / 2 - 0.25).translate(0, 0, long / 2).rotateY(a), "#a06c42", [0, y, 0]); }
+      return m;
+    },
+    parts: [
+      { many: 48, look: "lit", make: (m) => m.add(new L.SphereGeometry(0.115, 7, 6), "#ffffff"), tint: (b, i) => (b ? [...SWEETS.slice(0, 6), TINTS[b.c]][i % 7] : SWEETS[i % 6]), move: (t, i, n, b) => { const u = i / 48, a = i * 2.4, k = 1.4 * (1 - u) + 0.12; at(Math.cos(a) * k, 1.35 + u * 3.9, Math.sin(a) * k); return local.scale(LS.setScalar(0.55 + 0.6 * Math.max(0, Math.sin(t * (b && rush.has(b.id) ? 11 : 2.2) + i * 1.9)))); } },
+      { look: "lit", make: (m) => m.add(starShape.clone().scale(0.5, 0.5, 0.5), "#ffe066"), move: (t) => at(0, 5.6, 0, UP, t * 0.9) },
+      { look: "light", make: () => shineOf(9, 9, 0.2) },
+    ],
+  },
+  /* Paper lanterns fly up when it is dark. By day they wait on the table. */
+  lanterns: {
+    body(m) { m.add(new L.CylinderGeometry(1.4, 1.45, 0.16, 20), STONE, [0, 0.08, 0]).add(new L.CylinderGeometry(1.1, 1.1, 0.12, 18), "#a06c42", [0, 0.72, 0]).add(new L.CylinderGeometry(0.2, 0.3, 0.6, 10), "#8a5a34", [0, 0.4, 0]); for (const e of [-1, 1]) m.box(e * 1.25, 1.2, 0, 0.1, 2.2, 0.1, "#8a5a34", 0.02); return m.box(0, 2.3, 0, 2.7, 0.1, 0.1, "#8a5a34", 0.02); },
+    parts: [
+      { many: 12, look: "lit", make: (m) => paperLamp(m), tint: (b, i) => LANTERNS[i % 4], move: (t, i, n) => {
+        if (i < 4) { at(-0.9 + i * 0.6, 2.02, 0); return stretch(0.8, 0.8, 0.8); }
+        if (night < 0.4) { if (i > 6) return HIDE(); return at(-0.55 + (i - 4) * 0.55, 0.8, i % 2 ? 0.2 : -0.25); }
+        const u = (t * 0.028 + i / 8 + n * 0.13) % 1, k = Math.min(1, u * 9) * Math.min(1, (1 - u) * 6); at(Math.sin(t * 0.4 + i * 2) * (0.4 + u * 2) + Math.sin(i * 5) * u * 4, 0.9 + u * 15, Math.cos(t * 0.33 + i * 3) * (0.3 + u * 2) + Math.cos(i * 5) * u * 4); return local.scale(LS.setScalar(k * 1.15));
+      } },
+      { look: "light", make: () => shineOf(7, 7, 0.2) },
+    ],
+  },
+  glowshroom: {
+    body(m) { for (const [x, z, h, k] of SHROOMS) m.add(new L.CylinderGeometry(0.16 * k, 0.24 * k, h, 10), "#fff3dc", [x, h / 2, z]); return m; },
+    parts: [
+      { many: 3, look: "lantern", tint: (b, i) => (i === 0 && b ? TINTS[b.c] : [SWEETS[4], SWEETS[5], SWEETS[3]][i]), make: (m) => m.add(new L.SphereGeometry(0.8, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.8, 1), "#ffffff").add(new L.CylinderGeometry(0.8, 0.5, 0.12, 18), "#fbe9ff", [0, -0.05, 0]), move: (t, i, n, b) => { const [x, z, h, k] = SHROOMS[i], q = k * (1 + Math.sin(t * (b && rush.has(b.id) ? 9 : 1.5) + i * 2) * (b && rush.has(b.id) ? 0.12 : 0.04)); at(x, h, z); return stretch(q, q, q); } },
+      { many: 15, look: "lit", make: (m) => m.add(new L.SphereGeometry(0.12, 8, 6).scale(1, 0.6, 1), "#fffbe0"), move: (t, i) => { const [x, z, h, k] = SHROOMS[i % 3], a = i * 1.257 * 1.3, q = i < 3 ? 0 : 0.5; return at(x + Math.cos(a) * q * k, h + (q ? 0.5 : 0.64) * k, z + Math.sin(a) * q * k); } },
+      { many: 8, look: "lit", make: (m) => m.add(new L.SphereGeometry(0.07, 6, 5), "#d8ffe9"), move: (t, i, n) => { if (night < 0.4) return HIDE(); const u = (t * 0.12 + i / 8 + n) % 1; at(Math.sin(i * 2.6 + t * 0.4) * 1.2, 1 + u * 2.6, Math.cos(i * 3.1 + t * 0.3) * 1.2); return local.scale(LS.setScalar(Math.sin(u * Math.PI) * 1.4)); } },
+      { look: "light", tint: () => glowOf("#b9a4ff"), make: () => shineOf(7, 7, 0.14) },
+    ],
+  },
+  lightarch: {
+    body(m) { for (const z of [-1.2, 0, 1.2]) for (let i = 0; i < 11; i++) { const [x0, y0] = archAt(i / 11), [x1, y1] = archAt((i + 1) / 11); bar(m, x0, y0, x1, y1, z, 0.12, "#6a6d85"); } return m; },
+    parts: [
+      { many: 39, look: "lit", make: (m) => m.add(new L.SphereGeometry(0.15, 8, 6), "#ffffff"), tint: (b, i) => SWEETS[i % 6], move: (t, i, n, b) => { const [x, y] = archAt((i % 13) / 12), row = Math.floor(i / 13); at(x * 0.95, y * 0.97, row * 1.2 - 1.2); return local.scale(LS.setScalar((Math.floor(t * (b && rush.has(b.id) ? 14 : 4)) + i + row) % 4 ? 0.8 : 1.35)); } },
+      { look: "light", make: () => shineOf(7, 6, 0.12) },
+    ],
+  },
+  searchlight: {
+    body(m) { m.box(0, 0.12, 0, 2.8, 0.24, 1.8, "#5b5e78", 0.06); for (const e of [-1, 1]) m.add(new L.CylinderGeometry(0.4, 0.46, 0.3, 14), "#8b8fa3", [e * 0.75, 0.38, 0]); return m; },
+    parts: [
+      { many: 2, tint: true, make: (m) => m.add(new L.CylinderGeometry(0.46, 0.34, 0.8, 16), "#ffffff", [0, 0.2, 0]), move: (t, i, n) => sweeping(t, i, n) },
+      { many: 2, look: "lit", make: (m) => m.add(new L.CylinderGeometry(0.4, 0.4, 0.05, 16), "#fffbe0", [0, 0.62, 0]), move: (t, i, n) => sweeping(t, i, n) },
+      { many: 2, look: "ray", tint: (b, i) => (i ? WHITE : TINTS[b ? b.c : 8]), make: (m) => m.add(new L.CylinderGeometry(1.5, 0.4, 24, 18, 1, true), "#8f8f8f", [0, 12.6, 0]), move: (t, i, n) => sweeping(t, i, n) },
+    ],
+  },
+  bank: {
+    body(m) {
+      m.box(0, 0.1, 0, 7.94, 0.2, 6.94, STONE, 0.03).box(0, 0.3, -0.3, 7.4, 0.24, 5.8, "#f4efe2", 0.03).box(0, 2.5, -1, 7, 4.2, 4, "#fbf6ea", 0.06).box(0, 1.5, 1.02, 2.1, 2.2, 0.1, "#6b4226", 0.03);
+      for (const x of [-3, -1.5, 1.5, 3]) m.add(new L.CylinderGeometry(0.25, 0.3, 3.5, 14), "#ffffff", [x, 2.3, 1.9]).box(x, 0.55, 1.9, 0.76, 0.26, 0.76, "#ece5d4", 0.03).box(x, 4.1, 1.9, 0.76, 0.24, 0.76, "#ece5d4", 0.03);
+      m.box(0, 4.42, 0.4, 7.4, 0.42, 4.2, "#ffffff", 0.05).box(0, 4.55, -1.6, 7.2, 0.3, 3, "#e8dfca", 0.04);
+      m.face([[-3.7, 4.62, 2.3], [3.7, 4.62, 2.3], [0, 6, 2.3]], [0, 5, -9], "#fbf6ea");
+      for (const y of [0.9]) for (const e of [-1, 1]) m.box(e * 0.3, y + 0.6, 1.1, 0.12, 0.12, 0.1, GOLD, 0.02);
+      return m.box(0, 0.22, 3, 2.6, 0.1, 0.8, "#ea4f5c", 0.02);
+    },
+    parts: [
+      { make: (m) => m.face([[-3.8, 4.6, 2.36], [0, 6.05, 2.36], [0, 6.05, 0.9], [-3.8, 4.6, 0.9]], [0, 0, 1.6], "#ffffff").face([[3.8, 4.6, 2.36], [0, 6.05, 2.36], [0, 6.05, 0.9], [3.8, 4.6, 0.9]], [0, 0, 1.6], "#ffffff").box(0, 3.4, 1.06, 2.5, 0.3, 0.14, "#ffffff", 0.03), tint: true },
+      { make: (m) => { for (const x of [-2.25, 2.25]) m.box(x, 2.3, 1.02, 0.9, 1.7, 0.06, "#ffffff", 0.02); for (const e of [-1, 1]) for (const z of [-2.2, -0.4]) m.box(e * 3.52, 2.4, z, 0.06, 1.5, 0.9, "#ffffff", 0.02); return m; }, look: "window" },
+      { make: (m) => coin(m, 0.5, 0.12), move: (t) => at(0, 5.12, 2.36, UP, Math.sin(t * 0.8) * 0.4) },
+      /* the pig on the roof, which eats coins */
+      { make: piggy, move: (t, i, n, b) => { const u = (t * 0.25 + n) % 1, wild = b && rush.has(b.id); at(0, 4.7 + (wild ? Math.abs(Math.sin(t * 8)) * 0.5 : 0), -1.4); return stretch(1 + (u > 0.9 ? 0.06 : 0), 1 - (u > 0.9 ? 0.08 : 0), 1); } },
+      { make: (m) => coin(m, 0.36, 0.1), move: (t, i, n) => { const u = (t * 0.25 + n) % 1; if (u > 0.9) return HIDE(); at(0, 7.25 + (1 - (u / 0.9) ** 2) * 1.3, -1.4, UP, t * 5 * (1 - u)); return local; } },
+    ],
+    seat: (t, i) => [i - 1, 0.24, 2.9, 0],
+  },
+  /* A strike: a Bip with a megaphone on a box, a banner, and the others march round it with their signs. */
+  strike: {
+    body(m) {
+      m.add(new L.CylinderGeometry(2.92, 2.96, 0.14, 30), "#e4dfd2", [0, 0.07, 0]).add(new L.CylinderGeometry(1.35, 1.35, 0.05, 24), "#d3ccba", [0, 0.15, 0]).box(0, 0.5, 0, 1.2, 0.7, 1.2, "#c9924f", 0.05);
+      for (const y of [0.34, 0.66]) m.box(0, y, 0, 1.24, 0.08, 1.24, "#a06c42", 0.02);
+      for (const e of [-1, 1]) m.box(e * 2.2, 2, -1.7, 0.12, 4, 0.12, "#a06c42", 0.02).add(new L.SphereGeometry(0.13, 8, 6), GOLD, [e * 2.2, 4.06, -1.7]);
+      return m;
+    },
+    parts: [
+      { make: (m) => { for (let i = 0; i < 8; i++) { const a = -2.15 + i * 0.5375, y = (x) => 3.3 + Math.cos(x * 0.7) * -0.16; m.face([[a, y(a) - 0.5, -1.62], [a + 0.5375, y(a + 0.5375) - 0.5, -1.62], [a + 0.5375, y(a + 0.5375) + 0.55, -1.62], [a, y(a) + 0.55, -1.62]], [0, 3, -9], "#ffffff").face([[a, y(a) - 0.5, -1.66], [a + 0.5375, y(a + 0.5375) - 0.5, -1.66], [a + 0.5375, y(a + 0.5375) + 0.55, -1.66], [a, y(a) + 0.55, -1.66]], [0, 3, 9], "#ffffff"); } return m; }, tint: true },
+      { make: (m) => { wantPicture(m, 0, -1.2, 3.2, -1.55, 0.75); wantPicture(m, 1, -0.4, 3.15, -1.55, 0.75); wantPicture(m, 2, 0.4, 3.15, -1.55, 0.75); wantPicture(m, 3, 1.2, 3.2, -1.55, 0.75); return m; } },
+      { make: (m) => bipFigure(m, 0, 0, 0, 0, "#ffd23f", "work", true).add(new L.CylinderGeometry(0.3, 0.07, 0.6, 12).rotateX(Math.PI / 2), "#ea4f5c", [0, 0.56, 0.85]).box(0.16, 0.44, 0.62, 0.08, 0.22, 0.08, "#ffffff", 0.02), move: (t, i, n, b) => { const wild = b && rush.has(b.id); at(0, 0.86 + Math.abs(Math.sin(t * (wild ? 7 : 2.6))) * (wild ? 0.6 : 0.14), 0, UP, Math.sin(t * 0.5) * 1.2); return local; } },
+    ],
+    seat: (t, i) => { const a = t * 0.42 + i * 0.7854; return [Math.cos(a) * 2.25, 0.16 + Math.abs(Math.sin(t * 3.2 + i * 1.57)) * 0.22, Math.sin(a) * 2.25, -a]; },
+  },
 });
+/* ---------- drawings for the farm, the garden, the lights, the bank and the strike ---------- */
+function yetiStep(t, b) { const wild = b && rush.has(b.id), k = wild ? 5.5 : 2.2; at(Math.sin(t * k) * 0.3, 0.5 + Math.abs(Math.sin(t * k)) * (wild ? 0.7 : 0.2), 0, UP, Math.sin(t * k * 0.5) * 0.5); return turnZ(Math.sin(t * k) * 0.13); }
+function sailing(t, b) { const wild = b && rush.has(b.id) ? 2.4 : 1; at(0, 0.5 + Math.sin(t * 0.9) * 0.1, 0, AZ, Math.sin(t * 0.8) * 0.05 * wild); return turnX(Math.sin(t * 0.6 + 1) * 0.035 * wild); }
+function clucking(t, n, b) { const u = ((t * 0.3 + n * 0.3) % 1), lay = Math.max(0, 1 - Math.abs(u - 0.06) * 14), wild = b && rush.has(b.id); at(0, wild ? Math.abs(Math.sin(t * 9)) * 0.5 : 0, 0, UP, Math.sin(t * 0.5) * 0.12); return stretch(1 + lay * 0.06, 1 - lay * 0.08 + Math.sin(t * 1.6) * 0.012, 1 + lay * 0.05); }
+function rocking(t, b) { at(0, 7.9, 0); return turnZ(Math.sin(t * 1.5) * 0.28); }
+/* A round spot of light on the ground, and its colour. */
+const shineOf = (w, d, y) => ({ done: () => new L.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(0, y, 0) }), glowOf = (c) => (glowOf[c] ??= new L.Color(c).multiplyScalar(1.5));
+/* Four legs, a body and a head. The head looks to +z. */
+function legs(m, x, z, h, c) { for (const a of [-x, x]) for (const b of [-z, z]) m.box(a, h / 2, b, 0.15, h, 0.15, c, 0.03); return m; }
+function eyes(m, x, y, z, k = 1) { for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.075 * k, 8, 6), "#ffffff", [e * x, y, z]).add(new L.SphereGeometry(0.04 * k, 6, 5), "#22202e", [e * x, y, z + 0.055 * k]); return m; }
+function cowShape(m) {
+  legs(m, 0.24, 0.42, 0.45, "#fffdf7").box(0, 0.72, 0, 0.74, 0.62, 1.3, "#fffdf7", 0.16).box(0.36, 0.8, 0.2, 0.05, 0.36, 0.42, "#4a4458", 0.02).box(-0.36, 0.72, -0.25, 0.05, 0.4, 0.5, "#4a4458", 0.02).box(0.1, 1.02, -0.3, 0.44, 0.05, 0.42, "#4a4458", 0.02).box(0, 0.36, -0.3, 0.3, 0.14, 0.3, "#ffb3cd", 0.05);
+  m.box(0, 1.04, 0.78, 0.5, 0.5, 0.46, "#fffdf7", 0.12).box(0, 0.92, 1.02, 0.44, 0.24, 0.16, "#ffb3cd", 0.07); for (const e of [-1, 1]) m.box(e * 0.33, 1.14, 0.72, 0.2, 0.12, 0.08, "#4a4458", 0.03).box(e * 0.17, 1.34, 0.76, 0.07, 0.16, 0.07, "#e8d9a8", 0.02);
+  return eyes(m, 0.14, 1.12, 1.0).box(0, 0.72, -0.7, 0.06, 0.5, 0.06, "#fffdf7", 0.02);
+}
+function pigShape(m) {
+  legs(m, 0.2, 0.28, 0.26, "#f78dba").add(new L.SphereGeometry(0.42, 14, 10).scale(0.9, 0.85, 1.25), "#ffb3cd", [0, 0.52, 0]).add(new L.SphereGeometry(0.3, 12, 9), "#ffb3cd", [0, 0.62, 0.46]).add(new L.CylinderGeometry(0.13, 0.13, 0.12, 12).rotateX(Math.PI / 2), "#f78dba", [0, 0.58, 0.76]);
+  for (const e of [-1, 1]) m.box(e * 0.18, 0.92, 0.42, 0.16, 0.18, 0.06, "#f78dba", 0.03).box(e * 0.05, 0.58, 0.83, 0.04, 0.06, 0.02, "#8c2f45", 0.005);
+  return eyes(m, 0.13, 0.74, 0.7).add(new L.SphereGeometry(0.07, 6, 5), "#f78dba", [0, 0.6, -0.55]);
+}
+function sheepShape(m) {
+  legs(m, 0.2, 0.28, 0.36, "#4a4458"); for (const [x, y, z, k] of [[0, 0.68, 0, 0.42], [0.2, 0.74, -0.25, 0.3], [-0.2, 0.74, -0.25, 0.3], [0.2, 0.74, 0.22, 0.3], [-0.2, 0.74, 0.22, 0.3], [0, 0.92, 0, 0.3], [0, 0.66, -0.42, 0.24]]) m.add(new L.SphereGeometry(k, 10, 8), "#fffdf7", [x, y, z]);
+  m.add(new L.SphereGeometry(0.2, 10, 8).scale(0.9, 1.15, 1), "#4a4458", [0, 0.78, 0.56]).add(new L.SphereGeometry(0.15, 8, 6), "#fffdf7", [0, 1, 0.48]); return eyes(m, 0.09, 0.84, 0.72, 0.85);
+}
+function henShape(m) { m.add(new L.SphereGeometry(0.2, 10, 8).scale(0.85, 0.9, 1.2), "#fffdf7", [0, 0.26, 0]).add(new L.SphereGeometry(0.12, 8, 6), "#fffdf7", [0, 0.48, 0.17]).box(0, 0.6, 0.16, 0.04, 0.12, 0.14, "#ea4f5c", 0.02).add(new L.CylinderGeometry(0.005, 0.04, 0.1, 6).rotateX(Math.PI / 2), "#ffb347", [0, 0.47, 0.32]).add(new L.SphereGeometry(0.12, 8, 6).scale(0.6, 1.2, 0.6), "#f1e9d6", [0, 0.38, -0.24]); for (const e of [-1, 1]) m.box(e * 0.07, 0.05, 0, 0.03, 0.1, 0.03, "#ffb347", 0.01); return m; }
+/* The animals walk slowly round their field. When the farm is tapped, they jump. */
+function grazing(t, i, n, b) {
+  const a = 0.13 + (i % 3) * 0.02, c = 0.095 + (i % 4) * 0.013, p = i * 2.4 + n, x = -2 + Math.sin(t * a + p) * 2.9, z = 2.3 + Math.sin(t * c + p * 1.7) * 2.4, wild = b && rush.has(b.id);
+  return at(x, 0.13 + Math.abs(Math.sin(t * (wild ? 8 : 4) + i)) * (wild ? 0.8 : 0.05), z, UP, Math.atan2(Math.cos(t * a + p) * a * 2.9, Math.cos(t * c + p * 1.7) * c * 2.4));
+}
+function tractor(m, rest) {
+  if (!rest) return m.box(0, 0.8, 0.42, 0.56, 0.46, 1, "#ffffff", 0.08).box(0, 0.66, -0.42, 0.7, 0.3, 0.7, "#ffffff", 0.06).box(0, 1.78, -0.4, 0.86, 0.1, 0.86, "#ffffff", 0.04);
+  for (const e of [-1, 1]) m.add(new L.CylinderGeometry(0.5, 0.5, 0.26, 18).rotateZ(Math.PI / 2), "#33304a", [e * 0.52, 0.5, -0.45]).add(new L.CylinderGeometry(0.26, 0.26, 0.28, 12).rotateZ(Math.PI / 2), "#ffd23f", [e * 0.52, 0.5, -0.45]).add(new L.CylinderGeometry(0.28, 0.28, 0.2, 14).rotateZ(Math.PI / 2), "#33304a", [e * 0.4, 0.28, 0.66]).add(new L.CylinderGeometry(0.13, 0.13, 0.22, 10).rotateZ(Math.PI / 2), "#ffd23f", [e * 0.4, 0.28, 0.66]).box(e * 0.38, 1.3, -0.76, 0.06, 0.9, 0.06, "#6a6d85", 0.01).box(e * 0.38, 1.3, -0.04, 0.06, 0.9, 0.06, "#6a6d85", 0.01).add(new L.SphereGeometry(0.08, 8, 6), "#fff3b8", [e * 0.17, 0.82, 0.94]);
+  return m.box(0.22, 1.2, 0.72, 0.09, 0.5, 0.09, "#6a6d85", 0.02).box(0, 0.86, 0.94, 0.3, 0.26, 0.04, "#4a4458", 0.01);
+}
+/* Round and round the corn. */
+function ploughing(t) {
+  const far = (t * 0.9) % 23.4, [x, z, a] = far < 8.6 ? [5.2, 4.3 - far, Math.PI] : far < 11.7 ? turnRound(far - 8.6, -4.3, 1) : far < 14.8 + 5.5 ? [2.6, -4.3 + (far - 11.7), 0] : turnRound(far - 20.3, 4.3, -1);
+  return at(x, 0.14 + Math.abs(Math.sin(t * 9)) * 0.02, z, UP, a);
+}
+function turnRound(d, z, way) { const u = Math.min(1, d / 3.1) * Math.PI; return way > 0 ? [3.9 + Math.cos(u) * 1.3, z - Math.sin(u) * 1.1, Math.PI + u] : [3.9 - Math.cos(u) * 1.3, z + Math.sin(u) * 1.1, u]; }
+/* Vegetables grow, are ripe for a while, and start again. A tap makes them jump out of the earth. */
+function growing(t, i, n, b, x, y, z) {
+  const u = b && b.id ? ((t + n * 9) * 0.018 + rnd3(i * 3.3 + n)) % 1 : 0.7, wild = b && rush.has(b.id), k = u > 0.96 ? (1 - u) * 25 : Math.min(1, 0.15 + u * 1.7);
+  at(x, y + (wild ? Math.abs(Math.sin(t * 7 + i)) * 0.9 : 0), z, UP, wild ? t * 6 + i : i); return stretch(k, k, k);
+}
+function scare(t, b) { at(0, 0.12, -2.5, UP, Math.sin(t * 0.5) * 0.25); return turnZ(Math.sin(t * (b && rush.has(b.id) ? 7 : 1.2)) * (b && rush.has(b.id) ? 0.25 : 0.05)); }
+function wobbly(t, i, b) { const wild = b && rush.has(b.id) ? 0.2 : 0.045; at(i % 2 ? 3.6 : -3.6, 0.7, i < 2 ? 1.7 : -3.1, AZ, Math.sin(t * 3.3 + i) * wild); return turnX(Math.cos(t * 2.9 + i) * wild); }
+/* Half of the stripes of a balloon. */
+function gores(m, odd) {
+  for (let i = odd; i < 12; i += 2) m.add(new L.SphereGeometry(2.6, 4, 12, i * 0.5236, 0.5236, 0, 2.05), "#ffffff", [0, 5.9, 0]).add(new L.CylinderGeometry(2.307, 0.75, 2.1, 4, 1, true, i * 0.5236 - Math.PI / 2, 0.5236), "#ffffff", [0, 3.65, 0]);
+  return m;
+}
+function heart(m, x, y, z, k) {
+  const one = new Maker();
+  for (const e of [-1, 1]) one.add(new L.SphereGeometry(0.5, 18, 14).scale(1, 1.62, 0.66).rotateZ(e * -0.68), "#ea4f5c", [e * 0.3, 0, 0]);
+  return joinShapes(m, one.done().scale(k, k, k).translate(x, y, z));
+}
+function tube(m, [x0, y0], [x1, y1], z, c) { const long = Math.hypot(x1 - x0, y1 - y0); return m.add(new L.CylinderGeometry(0.055, 0.055, long + 0.06, 7).rotateZ(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2), c, [(x0 + x1) / 2, (y0 + y1) / 2, z]); }
+const paperLamp = (m) => m.add(new L.CylinderGeometry(0.24, 0.17, 0.46, 10), "#ffffff", [0, 0.23, 0]).add(new L.CylinderGeometry(0.1, 0.24, 0.12, 10), "#ffe9c9", [0, 0.52, 0]).box(0, 0.02, 0, 0.2, 0.05, 0.2, "#ff9d4d", 0.01), LANTERNS = ["#ffb347", "#ff8a5c", "#ffd76a", "#ff9ec0"].map((c) => new L.Color(c));
+const SHROOMS = [[0, -0.2, 1.7, 1.15], [0.95, 0.75, 0.9, 0.7], [-0.9, 0.7, 1.1, 0.8]];
+const archAt = (u) => { const a = Math.PI * (1 - u); return [Math.cos(a) * 2.15, Math.sin(a) ** 0.72 * 4]; };
+function sweeping(t, i, n) { at(i ? 0.75 : -0.75, 0.6, 0, UP, t * 0.35 * (i ? 1 : -1) + n + i * 2); return turnX(0.42 + Math.sin(t * 0.3 + i) * 0.16); }
+const coin = (m, k, thick) => m.add(new L.CylinderGeometry(k, k, thick, 20).rotateX(Math.PI / 2), "#ffc93c").add(new L.CylinderGeometry(k * 0.78, k * 0.78, thick * 1.25, 20).rotateX(Math.PI / 2), "#ffe07a").add(new L.CylinderGeometry(k * 0.42, k * 0.42, thick * 1.5, 5).rotateX(Math.PI / 2), "#ffb01f");
+function piggy(m) {
+  for (const x of [-0.6, 0.6]) for (const z of [-0.5, 0.5]) m.add(new L.CylinderGeometry(0.2, 0.17, 0.5, 10), "#f78dba", [z * 1.3, 0.25, x * 0.8]);
+  m.add(new L.SphereGeometry(1.15, 18, 13).scale(1.05, 0.95, 1.15), "#ffb3cd", [0, 1.35, 0]).add(new L.CylinderGeometry(0.36, 0.36, 0.3, 16).rotateX(Math.PI / 2), "#f78dba", [0, 1.35, 1.4]).box(0, 2.42, 0, 0.8, 0.08, 0.18, "#8c2f45", 0.02);
+  for (const e of [-1, 1]) m.box(e * 0.13, 1.35, 1.56, 0.1, 0.16, 0.04, "#8c2f45", 0.01).add(new L.CylinderGeometry(0.02, 0.3, 0.5, 8).rotateZ(-e * 0.4), "#f78dba", [e * 0.6, 2.35, 0.55]);
+  return eyes(m, 0.38, 1.8, 1.05, 2);
+}
+/* What the Bips of a strike want: more ice cream, more sleep, more music, or fewer smelly socks. */
+function wantPicture(m, kind, x, y, z, k) {
+  const one = new Maker();
+  if (kind === 0) one.add(new L.CylinderGeometry(0.26, 0.03, 0.6, 12), "#e0a45c", [0, -0.2, 0]).add(new L.SphereGeometry(0.28, 12, 9), "#ff8bb0", [0, 0.2, 0]).add(new L.SphereGeometry(0.2, 10, 8), "#fff3dc", [0, 0.46, 0]);
+  else if (kind === 1) one.box(0, -0.1, 0, 0.9, 0.2, 0.1, "#3b86dd", 0.04).box(-0.36, 0.06, 0, 0.26, 0.18, 0.12, "#ffffff", 0.05).box(-0.44, -0.1, 0, 0.08, 0.5, 0.12, "#8a5a34", 0.02).box(0.44, -0.18, 0, 0.08, 0.3, 0.12, "#8a5a34", 0.02).add(new L.SphereGeometry(0.13, 10, 8), "#a4e38f", [-0.2, 0.12, 0.04]).add(new L.SphereGeometry(0.2, 12, 8).scale(1, 1, 0.3), "#ffd23f", [0.26, 0.42, 0]);
+  else if (kind === 2) one.add(new L.SphereGeometry(0.15, 10, 8).scale(1.2, 0.9, 0.6), "#8c69d6", [-0.24, -0.3, 0]).add(new L.SphereGeometry(0.15, 10, 8).scale(1.2, 0.9, 0.6), "#8c69d6", [0.24, -0.22, 0]).box(-0.1, 0.05, 0, 0.07, 0.7, 0.07, "#8c69d6", 0.02).box(0.38, 0.13, 0, 0.07, 0.7, 0.07, "#8c69d6", 0.02).add(new L.BoxGeometry(0.55, 0.14, 0.08).rotateZ(0.17), "#8c69d6", [0.14, 0.44, 0]);
+  else one.box(-0.06, 0.16, 0, 0.3, 0.62, 0.14, "#57bf66", 0.05).box(0.1, -0.22, 0, 0.6, 0.28, 0.14, "#57bf66", 0.08).box(-0.06, 0.38, 0, 0.34, 0.1, 0.18, "#ffffff", 0.03).box(-0.06, 0.12, 0, 0.32, 0.08, 0.16, "#ffd23f", 0.02);
+  return joinShapes(m, one.done().scale(k, k, k * 0.6).translate(x, y, z));
+}
+/* ---------- hot-air balloons ---------- */
+/* All balloons follow one timetable: they stand still together, and then each one flies to the next place. So two of them are never at the same place.
+   A town with only one gets a trip round the houses. Nothing of it is saved. */
+const BALLOON_REST = 9;
+let ballons = { list: [], fly: 30, high: 14 }, balloonSkip = 0;
+function readBalloons() {
+  const list = town.blocks.filter((b) => b.s === "balloonport"), places = list.map(middle);
+  const far = list.length < 2 ? 90 : Math.max(...places.map((p, i) => p.distanceTo(places[(i + 1) % places.length]))), top = town.blocks.reduce((h, b) => Math.max(h, b.y + (SHAPES[b.s].h || 1)), 0) * HALF;
+  let x = 0, z = 0; for (const b of town.blocks) { const p = middle(b); x += p.x; z += p.z; }
+  ballons = { list, places, fly: Math.max(20, far / 3.3), high: Math.max(12, Math.min(26, top + 2)), mid: new V(x / (town.blocks.length || 1), 0, z / (town.blocks.length || 1)) };
+}
+const BALLOON = { x: 0, y: 0, z: 0, waits: true, left: 0, leg: 0, rising: false };
+/* Where the balloon of this place is now, in the world. */
+function balloonAt(b) {
+  const { list, places, fly, high, mid } = ballons, i = list.indexOf(b), k = list.length, all = BALLOON_REST + fly, now = rideTime + balloonSkip, leg = Math.floor(now / all), time = now - leg * all, out = BALLOON;
+  const a = i < 0 ? middle(b) : places[(i + leg) % k], floor = (p, n) => (n < 0 ? b.y : list[n].y) * HALF;
+  out.waits = i < 0 || time < BALLOON_REST; out.left = BALLOON_REST - time; out.leg = leg; out.x = a.x; out.z = a.z; out.y = floor(a, i < 0 ? -1 : (i + leg) % k); out.rising = false;
+  if (out.waits) return out;
+  const u = (time - BALLOON_REST) / fly, up = Math.min(1, u * 4.2, (1 - u) * 4.2), soft = up * up * (3 - 2 * up), s = u * u * (3 - 2 * u);
+  out.rising = u < 0.3 || Math.floor(time) % 7 < 2;
+  if (k < 2) {
+    let dx = mid.x - a.x, dz = mid.z - a.z; const long = Math.hypot(dx, dz) || 1; if (long < 2) { dx = 0; dz = -1; } else { dx /= long; dz /= long; }
+    const w = s * Math.PI * 2, R = Math.max(11, Math.min(20, long)); out.x += dx * R * (1 - Math.cos(w)) - dz * R * Math.sin(w); out.z += dz * R * (1 - Math.cos(w)) + dx * R * Math.sin(w);
+  } else {
+    const n = (i + leg + 1) % k, c = places[n], dx = c.x - a.x, dz = c.z - a.z, long = Math.hypot(dx, dz) || 1, side = Math.sin(s * Math.PI) * 4.5;
+    out.x += dx * s - (dz / long) * side; out.z += dz * s + (dx / long) * side; out.y += (floor(c, n) - out.y) * s;
+  }
+  out.y += soft * (high + (i % 3) * 1.5 - 0) + Math.sin(rideTime * 0.7 + i) * 0.3 * soft;
+  return out;
+}
+/* A point in the basket, seen from its place on the ground. */
+function basketAt(b, x, y, z) {
+  const p = balloonAt(b), m = middle(b), dx = p.x - m.x, dz = p.z - m.z, a = (b.r * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a);
+  return [dx * c + dz * s + x, p.y - b.y * HALF + y, -dx * s + dz * c + z];
+}
+function inBasket(b, x, y, z) { if (!b || !b.id || b.p) return at(x, y, z); at(...basketAt(b, x, y, z)); return balloonAt(b).waits ? local : turnZ(Math.sin(rideTime * 0.8) * 0.03); }
 /* The robot rocks from one foot to the other, more when it dances. */
 function danced(t, b) { const wild = b && rush.has(b.id); at(0, wild ? Math.abs(Math.sin(t * 2.4)) * 0.3 : 0, 0); return turnZ(Math.sin(t * (wild ? 2.4 : 1.3)) * (wild ? 0.09 : 0.03)); }
 function saucer(t, n) { at(Math.sin(t * 0.5 + n) * 0.25, 6.7 + Math.sin(t * 1.1 + n) * 0.2, 0, UP, t * 0.8); return turnZ(Math.sin(t * 0.9) * 0.05); }
@@ -4010,6 +4429,7 @@ const PART_LOOKS = {
   wing: new L.MeshLambertMaterial({ vertexColors: true, side: L.DoubleSide }),
   glow: new L.MeshLambertMaterial({ vertexColors: true, emissive: "#ffffff", emissiveIntensity: 0.15 }),
   drop: new L.MeshBasicMaterial({ vertexColors: true, color: "#ffffff" }),
+  lantern: new L.MeshLambertMaterial({ vertexColors: true, emissive: "#ffffff", emissiveIntensity: 0.15 }),   // like glow, but it shines in its own colour
   lit: new L.MeshBasicMaterial({ vertexColors: true }),   // bright by day and by night
   beam: new L.MeshBasicMaterial({ transparent: true, opacity: 0.2, blending: 2, depthWrite: false, side: L.DoubleSide }),
   ray: new L.MeshBasicMaterial({ transparent: true, opacity: 0.05, blending: 2, depthWrite: false, side: L.DoubleSide }),   // the lighthouse, much brighter at night
@@ -4019,6 +4439,7 @@ const PART_LOOKS = {
   light: new L.MeshBasicMaterial({ map: paint(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, "#ffd98a"); r.addColorStop(0.5, "#7a5a2c"); r.addColorStop(1, "#000000"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), transparent: true, opacity: 0, blending: 2, depthWrite: false }),
 };
 PART_LOOKS.light.visible = false;
+PART_LOOKS.lantern.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance *= vColor.rgb;"); };
 lakeLook.map = wave; lakeLook.needsUpdate = true;
 /* One geometry with the body and all its parts, for the see-through piece and the pictures in the tray. */
 const wholeCache = {};
@@ -4054,7 +4475,7 @@ function sortParts() {
   for (const list of [town.blocks, town.loose]) for (const b of list) if (THINGS[b.s] && THINGS[b.s].parts.length) { if (!kinds.has(b.s)) kinds.set(b.s, []); kinds.get(b.s).push(b); }
   movers = []; rides.clear();
   for (const b of town.blocks) if (SHAPES[b.s].seats) rides.set(b.id, b);
-  wheels = town.blocks.filter((b) => SHAPES[b.s].seats || b.s === "windmill" || b.s === "fountain" || ["duckcircle", "horse", "keep", "castlegate", "balloons", "rainbowroad", "garage", "lighthouse", "cannon", "statue", "gumball", "penguins"].includes(b.s)).length;
+  wheels = town.blocks.filter((b) => SHAPES[b.s].seats || b.s === "windmill" || b.s === "fountain" || ["duckcircle", "horse", "keep", "castlegate", "neon", "lighttree", "lanterns", "glowshroom", "lightarch", "searchlight", "yeti", "hen", "balloons", "rainbowroad", "garage", "lighthouse", "cannon", "statue", "gumball", "penguins"].includes(b.s)).length;
   for (const s of Object.keys(THINGS)) for (const part of THINGS[s].parts) {
     const list = kinds.get(s) || [], many = part.many || 1;
     if (part.crowd) part.crowd.count = 0;
@@ -4296,6 +4717,7 @@ function drawLegs() {
   const grid = gridOf(town.blocks);
   let n = 0;
   for (const b of town.blocks) if (SHAPES[b.s].ports) for (const l of legsOf(b, grid)) {
+    if (bent.has(b.id) && groundAt(Math.floor(l.x), Math.floor(l.z)) <= l.to && !(l.to < 0)) continue;   // it lies softly on the land
     P.set(l.x - WIDE / 2, l.to * HALF, l.z - DEEP / 2);
     legCrowd.setMatrixAt(n++, M.compose(P, Q.identity(), S3.set(1, (l.from - l.to) * HALF, 1)));
   }
@@ -4316,7 +4738,8 @@ function drawStreams() {
     }
   };
   for (const b of town.blocks) if (bent.has(b.id)) {
-    const line = lineOn(b, SHAPES[b.s].arc ? 18 : 10), fire = SHAPES[b.s].kind === "v", down = line[0].y >= line[line.length - 1].y ? 1 : -1;
+    const line = lineOn(b, SHAPES[b.s].arc ? 18 : 10), fire = SHAPES[b.s].kind === "v", snow = SHAPES[b.s].kind === "s", down = line[0].y >= line[line.length - 1].y ? 1 : -1;
+    if (snow) { pisteBed(bed, b.s, line); continue; }
     if (fire) riverbed(bed, b.s, "#c9431c", ROCK[1], ROCK[2], line); else riverbed(bed, b.s, undefined, undefined, undefined, line);
     let far = 0;
     strip(fire ? hot : water, line.map((p, i) => { const o = line[Math.max(0, i - 1)], q = line[Math.min(line.length - 1, i + 1)]; if (i) far += Math.hypot(p.x - o.x, p.z - o.z, p.y - o.y); return { ...p, y: p.y + 0.36, w: 1.24, far: far * down, steep: Math.abs(q.y - o.y) / Math.hypot(q.x - o.x, q.z - o.z), clear: 1, hot: fire }; }));
@@ -4351,7 +4774,7 @@ function drawTunnels() {
       gateCrowd.setMatrixAt(n++, M.compose(P.set(p.x - WIDE / 2, p.y * HALF, p.z - DEEP / 2), Q.setFromAxisAngle(UP, Math.atan2(-p.dx, -p.dz)), SCALE1));
     }
     for (const b of roads) if (flows(b.s) && !b.p) for (const [i, p] of ports(b).entries()) {
-      if (joinedEnds.has(`${b.id} ${i}`)) continue;   // it goes on, or it ends in a pool
+      if (p.k === "s" || joinedEnds.has(`${b.id} ${i}`)) continue;   // it goes on, or it ends in a pool
       const hot = p.k === "v", sheet = sheets[hot ? 1 : 0];
       if (p.k !== SHAPES[b.s].kind || at.get(portKey(p)).length > 1) continue;
       const x = p.x + p.dx * 0.5, z = p.z + p.dz * 0.5, off = x < -edge || z < -edge || x > WIDE + edge || z > DEEP + edge;
@@ -4377,7 +4800,7 @@ function readShores() {
 }
 function refresh() {
   checkChosen();
-  readShores();
+  readShores(); readBalloons();
   drawLand();
   matchPhysics();
   readDrives();
@@ -4462,11 +4885,23 @@ function plantWoods({ x, y, z, c, r }) {
 const leftOf = (s) => mission.M.most[s] - [...town.blocks, ...town.loose].filter((b) => b.s === s && (b.p || !mission.fixed.has(spotOf(b)))).length;
 const happyThings = new Set();
 /* The next piece already waits on top of the last one, or at the end of the road. So a tower or a road is quick to build. */
+/* What to try with a new piece, said once after it was put. */
+const TIPS = { bank: ["Now tap the bank. Who runs out?", "Ahora toca el banco. ¿Quién sale corriendo?"], strike: ["Tap the strike three times!", "¡Toca la huelga tres veces!"], balloonport: ["Tap the balloon and fly with it! With two places, the Bips can travel.", "¡Toca el globo y vuela con él! Con dos sitios, los Bips pueden viajar."], hospital: ["Tap the hospital! The ambulance needs a road.", "¡Toca el hospital! La ambulancia necesita una carretera."], piste: ["The Bips ski down here from the station!", "¡Los Bips bajan esquiando por aquí desde la estación!"] }, tipped = new Set();
 function afterPut(b) {
   /* The path for its lava waits at its mouth. */
   if (b.s === "volcano") {
     tool = "lava"; setGhost(roadOn(ports(b)[0], "lava", turnNow)); showPieces(); trayLabels();
     say(tr("Shh! The volcano sleeps. Make a path for its lava!", "¡Chsss! El volcán duerme. ¡Haz un camino para su lava!"));
+    return;
+  }
+  if (TIPS[b.s] && !mission && !tipped.has(b.s)) { tipped.add(b.s); say(tr(...TIPS[b.s])); }
+  /* A ski station needs another one, up on the mountain or down below. */
+  if (b.s === "skistation" && !mission && !lifts.some((l) => l.low === b || l.top === b)) {
+    let best = null, most = b.y + 5;
+    const [w, d] = size(b.s, b.r);
+    if (hills) for (let x = -edge; x <= WIDE + edge - w; x++) for (let z = -edge; z <= DEEP + edge - d; z++) { const h = hills[landAt(x + 3, z + 3)], far = Math.hypot(x - b.x, z - b.z); if (h > most && far > 11 && far < 85) { most = h; best = [x, z]; } }
+    if (best) { aim(best[0] + w / 2, best[1] + d / 2, most); follow(); say(tr("Now one more, on top of the mountain!", "¡Ahora otra, arriba en la montaña!")); }
+    else { setGhost(null); say(b.y > 5 ? tr("Now put one more down below!", "¡Ahora pon otra abajo!") : tr("Make a mountain with Hills, and put one more on top!", "¡Haz una montaña con Colinas y pon otra arriba!")); }
     return;
   }
   /* From a roundabout the roads go on. */
@@ -4484,7 +4919,7 @@ function afterPut(b) {
   if (SHAPES[b.s].ports) {
     /* He chose a road and the land made it a ramp: it goes on as a road. */
     if ((hills || !mission) && RAMPS[tool] && tool === wayOf(b.s)) for (const end of ports(b).reverse()) { const next = roadOn(end, tool, turnNow); if (next) { setGhost(next); return; } }
-    if (hills && (b.s === "river" || b.s === "lava")) { setGhost(null); return; }
+    if (hills && BENDS.has(b.s)) { setGhost(null); return; }
     for (const end of ports(b).reverse()) {
       /* A ramp that went up goes on up, and a ramp that went down goes on down. */
       const start = ports(b).find((p) => portKey(p) !== portKey(end)), up = start ? Math.sign(end.y - start.y) : 0, same = (piece) => ports(piece).some((p) => Math.sign(p.y - end.y) === up);
@@ -4529,7 +4964,7 @@ function landAhead(end, n) {
 function roadOn(end, s, first) {
   if (hills && s === "path") return roadAt({ ...end, y: groundOf("path", 0, Math.floor(end.x + end.dx * 1.5 - 1), Math.floor(end.z + end.dz * 1.5 - 1)) }, s, first);
   if (hills && s === "river" && (wetAhead(end, 1) === "lake" || wetAhead(end, 2) === "lake")) return null;   // it runs into the lake by itself
-  if (hills && (s === "river" || s === "lava")) { const y = Math.round(landAhead(end, 2)); return roadAt(Math.abs(y - end.y) > 1 ? { ...end, y } : end, s, first); }
+  if (hills && BENDS.has(s)) { const y = Math.round(landAhead(end, 2)); return roadAt(Math.abs(y - end.y) > 1 ? { ...end, y } : end, s, first); }
   const ramps = RAMPS[s], goes = (up) => (piece) => ports(piece).some((p) => Math.sign(p.y - end.y) === up), flat = () => roadAt(end, s, first);
   if (!ramps) return flat();
   if (hills || !mission) {
@@ -4640,7 +5075,7 @@ const openEnds = (blocks) => {
    gap: how many squares there are at least from one corner to the next. */
 const LINES = {
   road: { bend: "curve", reach: 0, gap: 2 }, fast: { bend: "fastcurve10", reach: 2, gap: 5, half: "fasthalf" }, rail: { bend: "railcurve6", reach: 1, gap: 3 }, tram: { bend: "tramcurve6", reach: 1, gap: 3 },
-  river: { bend: "riverbend6", reach: 1, gap: 3 }, lava: { bend: "lavabend", reach: 1, gap: 3 }, path: { reach: 0, gap: 1 },
+  river: { bend: "riverbend6", reach: 1, gap: 3 }, lava: { bend: "lavabend", reach: 1, gap: 3 }, piste: { bend: "pistebend", reach: 1, gap: 3 }, path: { reach: 0, gap: 1 },
 };
 const lineCell = (way, x, z) => [Math.floor((x - way.gx) / 3), Math.floor((z - way.gz) / 3)], lineMiddle = (way, [i, k]) => [way.gx + i * 3 + 1.5, way.gz + k * 3 + 1.5], sameCell = (a, b) => a[0] === b[0] && a[1] === b[1];
 /* What is there, for a way in this direction: "free", "join" (one like it, it can also turn there), "through" (only straight on), "water" (straight on, with a bridge) or null. */
@@ -5159,7 +5594,7 @@ function showLand() {
 
 /* ---------- drawing roads, tracks, rivers, lava, paths and forests with a finger ---------- */
 /* The finger goes over the land, and small flags show the way. When the finger goes up, lineTo() and layLine() have made it of normal pieces. One stroke is one Undo. */
-const DRAWN = ["road", "path", "rail", "river", "woods", "fast", "tram", "lava"], LINE_COLOURS = { road: "#5d6076", fast: "#ffb52e", rail: "#a87048", tram: "#8c69d6", river: "#3aa7e8", lava: "#ff6a2b", path: "#ecd08a", woods: "#3f9d54" };
+const DRAWN = ["road", "path", "rail", "river", "woods", "fast", "tram", "piste", "lava"], LINE_COLOURS = { piste: "#ffffff", road: "#5d6076", fast: "#ffb52e", rail: "#a87048", tram: "#8c69d6", river: "#3aa7e8", lava: "#ff6a2b", path: "#ecd08a", woods: "#3f9d54" };
 let lineOf = "road", stroke = null;
 const dots = new L.InstancedMesh(new L.CylinderGeometry(1.1, 1.25, 0.24, 14), new L.MeshLambertMaterial({ transparent: true, opacity: 0.9 }), 400);
 dots.frustumCulled = false; dots.count = 0; dots.setColorAt(0, WHITE); scene.add(dots);
@@ -5866,6 +6301,11 @@ const VEHICLES = {
     for (const e of [-1, 1]) rest.box(e * 0.47, 0.94, -0.12, 0.04, 0.3, 0.84, PANE, 0.02);
     return [body.done(), lampsOn(wheelsOn(rest, 0.48, [-0.66, 0.66]), 0.36, 0.5, 1.08, -1.09).done()];
   } },
+  ambulance: { long: 2.6, base: 1.5, draw() {   // with a heart
+    const body = new Maker().box(0, 1.62, 0.3, 0.2, 0.1, 0.24, "#ffffff", 0.03), rest = new Maker().box(0, 0.94, -0.3, 1.1, 1.14, 1.9, "#ffffff", 0.12).box(0, 0.72, 0.86, 1.08, 0.7, 0.8, "#ffffff", 0.14).box(0, 0.6, -0.05, 1.13, 0.16, 2.5, "#ea4f5c", 0.03).box(0, 1.16, 0.74, 0.92, 0.4, 0.12, PANE, 0.03).box(0.26, 1.6, 0.3, 0.28, 0.18, 0.24, "#3a86dc", 0.05).box(-0.26, 1.6, 0.3, 0.28, 0.18, 0.24, "#ea4f5c", 0.05);
+    for (const e of [-1, 1]) joinShapes(rest, heart(new Maker(), 0, 0, 0, 0.3).done().rotateY((e * Math.PI) / 2).translate(e * 0.55, 1.12, -0.35)).box(e * 0.55, 0.98, 0.9, 0.04, 0.3, 0.44, PANE, 0.02);
+    return [body.done(), lampsOn(wheelsOn(rest, 0.52, [-0.8, 0.8], 0.27), 0.38, 0.52, 1.29, -1.28).done()];
+  } },
   ice: { long: 2.4, base: 1.4, draw() {   // an ice cream van
     const body = new Maker().box(0, 0.52, 0, 1.1, 0.5, 2.4, "#ffffff", 0.12), rest = new Maker().box(0, 1.02, -0.2, 1.08, 0.6, 1.9, "#fff8ea", 0.12).box(0, 0.98, 0.78, 0.9, 0.36, 0.08, PANE, 0.02);
     for (const e of [-1, 1]) { rest.box(e * 0.55, 1.04, -0.3, 0.05, 0.36, 0.9, "#7a4a5e", 0.02); for (let i = 0; i < 4; i++) rest.box(e * 0.66, 1.28, -0.64 + i * 0.23, 0.26, 0.06, 0.22, i % 2 ? "#ffffff" : "#ff8bb0", 0.02); }
@@ -6471,6 +6911,7 @@ const aboard = (thing, gate, way, seat) => {
   const waits = () => way.waits(clockOf(thing)), near = () => waits() && ((clockOf(thing) % way.total) < way.rest - 1.4);
   return [{ to: gate, jump: 1.8, long: 0.7 }, { to: gate, long: 0.1, hold: () => !near(), most: 90 }, { seat, jump: 1.2, long: 0.8 }, { seat, long: way.rest + 3, stay: true, until: waits }];
 };
+const wants = new Map();   // what each strike wants now, by the id of its place
 const PLANS = {
   slide: () => [{ to: [0, 0, -4.4, 0], jump: 2, long: 0.7 }, { to: [0, 3.2, -3.5, 0], long: 1.8, hop: 6 }, { to: [0, 3.28, -2, 0], long: 0.6, hop: 2 }, { slide: true, long: 1.9 }, { seat: (t) => [Math.sin(t) * 0.3, 0.1, 2.7, t * 2], long: 1.6 }],
   house: () => [{ to: [0, 0.1, 2.6, Math.PI], jump: 1.6, long: 0.6 }, { to: [0, 0.1, 1, Math.PI], long: 0.6, hop: 2, size: 0.8 }, { to: [0, 0.1, 0.6, 0], long: dark ? 12 : 4 + Math.random() * 5, home: true, size: 0.8 }, { to: [0, 0.1, 2.6, 0], long: 0.7, hop: 2, size: 0.8 }],
@@ -6542,6 +6983,24 @@ const PLANS = {
   school: () => goIn([0, 0.1, 2.4], [0, 0.1, 1], 0.85),
   police: () => goIn([0, 0.1, 2.2], [0, 0.1, 0], 0.8),
   cabin: () => goIn([0, 0.1, 2.2], [0, 0.1, 1], 0.85),
+  hospital: (thing, i) => { const steps = goIn([-1.6 + i * 0.4, 0.16, 2.4], [-1, 0.16, 0], 0.85); steps[3].bandage = true; return steps; },
+  bank: (thing, i) => { const steps = goIn([i - 1, 0.24, 2.9], [0, 0.3, 0.4], 0.85); steps[3].bag = true; return steps; },
+  skistation: (thing, i) => { const spot = [-1.75 + i * 0.7, 1.6, 1.9]; return [{ to: [i % 2 ? 0.5 : -0.5, 0.1, 3.1, Math.PI], jump: 1.2, long: 0.6 }, { to: [...spot, Math.PI], long: 1, hop: 4 }, { to: [...spot, 0], long: 90, until: () => false, chair: true }]; },
+  /* One drives the tractor, the others feed the animals. */
+  farm(thing, i) {
+    if (!i) return [{ to: [2, 0.13, 5.4, Math.PI], jump: 1.6, long: 0.7 }, ...[1, 0].map((k) => ({ seat: (t) => { ploughing(t); const e = local.elements; return [e[12] - e[8] * 0.42, 0.95, e[14] - e[10] * 0.42, Math.atan2(e[8], e[10])]; }, ...(k ? { jump: 1.2, long: 0.8 } : { long: 24 + Math.random() * 12, stay: true }) })), { to: [2, 0.13, 5.4, 0], jump: 1.2, long: 0.8 }];
+    const x = -4.6 + i * 1.3, feed = (t) => [x + Math.sin(t * 0.4 + i) * 0.8, 0.13 + Math.abs(Math.sin(t * 4 + i)) * 0.15, 2.4 + Math.cos(t * 0.33 + i * 2) * 1.6, t * 0.7 + i];
+    return [{ to: [-2, 0.13, 5.4, Math.PI], jump: 1.6, long: 0.7, bag: true }, { seat: feed, jump: 0.4, long: 1.6 }, { seat: feed, long: 10 + Math.random() * 9, stay: true }, { to: [-2, 0.13, 5.6, 0], long: 1.6, hop: 6 }];
+  },
+  /* Between the rows, and home with something in the bag. */
+  garden: (thing, i) => { const z = i ? 0.7 : -0.9, e = i ? 1 : -1, row = (t) => [e * 2.6 * Math.cos(t * 0.35), 0.13 + Math.max(0, Math.sin(t * 3)) * 0.12, z, Math.sin(t * 0.7) > 0 ? 0.6 : Math.PI + 0.6]; return [{ to: [0, 0.13, 2.7, Math.PI], jump: 1.4, long: 0.6 }, { to: [e * 2.6, 0.13, 2.4, 0], long: 1, hop: 4 }, { to: [e * 2.6, 0.13, z, 0], long: 0.8, hop: 3 }, { seat: row, long: 1, jump: 0.2 }, { seat: row, long: 10 + Math.random() * 8, stay: true }, { to: [e * 2.6, 0.13, 2.3, 0], long: 1.2, hop: 4, bag: true }, { to: [0, 0.13, 2.8, 0], long: 1, hop: 4 }]; },
+  bouncy: (thing, i, b) => { const seat = (t) => { if (!b.trick && Math.random() < 0.006) b.trick = 1; return THINGS.bouncy.seat(t, i); }; return [{ to: [i * 0.5 - 1, 0.13, 3.8, Math.PI], jump: 1.4, long: 0.6 }, { to: [i * 0.4 - 0.8, 1.06, 1.6, Math.PI], jump: 0.8, long: 0.6 }, { seat, jump: 1, long: 0.7 }, { seat, long: 12 + Math.random() * 10, stay: true }, { to: [0, 1.06, 1.7, 0], jump: 1.4, long: 0.6 }]; },
+  /* Gets in, flies to the next place, and gets off there. */
+  balloonport(thing, i) {
+    let leg = 0; const gate = [i - 1, 0.24, 2.4, Math.PI], seat = () => { const p = basketAt(thing, (i - 1) * 0.5, 0.42, i === 1 ? 0.3 : -0.2); p.push(i - 1); return p; };
+    return [{ to: gate, jump: 1.6, long: 0.7 }, { to: gate, long: 0.1, hold: () => { const p = balloonAt(thing), k = Math.max(1, ballons.list.length); leg = p.leg; return !p.waits || p.left < 1.6 || p.leg % k !== 0; }, most: 240 }, { seat, jump: 1.4, long: 0.8 }, { seat, long: BALLOON_REST + 3, stay: true, until: () => { const p = balloonAt(thing); return p.waits && p.leg !== leg; } }];
+  },
+  strike: (thing, i) => { const seat = (t) => THINGS.strike.seat(t, i); return [{ seat, jump: 1.4, long: 0.7, poster: (i + (wants.get(thing.id) || 0)) % 4 }, { seat, long: 16 + Math.random() * 14, stay: true }]; },
   skilift: () => [{ to: [0, 0.3, 1.5, Math.PI], jump: 1.4, long: 0.6 }, { to: [0, 0.3, 1.5, 0], long: 90, until: () => false, chair: true }],
   firestation: () => goIn([2.4, 0.1, 1.4], [2.4, 0.1, -1], 0.8),
   townhall: () => goIn([0, 0.75, 2], [0, 0.6, 0.8], 0.85),
@@ -6554,7 +7013,7 @@ const PLANS = {
     { seat: (t) => [0.1, 9.32 + Math.abs(Math.sin(t * 5)) * 0.6, 0.1, t * 3], long: 5, stay: true }, { to: [3.4, 2.4, 1.2, 1.2], long: 1, jump: 0.4 }, { to: [5.6, 0, 1.6, 1.2], long: 0.6, jump: 0.6 }],
   any: (thing, i) => { const seat = (t) => THINGS[thing.s].seat(t, i); return [{ seat, jump: 2.4, long: 0.8 }, { seat, long: 14 + Math.random() * 12, stay: true }]; },
 };
-const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85, coaster: 0.74, ship: 0.85, airport: 0.62, helipad: 0.7, dino: 0.8, castle: 0.85, dragon: 0.8, stable: 0.72, beanstalk: 0.8, whale: 0.72, robot: 0.8, cake: 0.75, ufo: 0.75, iceslide: 0.75, jelly: 0.8, mushroom: 0.8, beach: 0.85, port: 0.72, jetty: 0.85, waterpark: 0.8 };
+const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85, trampoline: 0.85, football: 0.85, campfire: 0.85, coaster: 0.74, ship: 0.85, airport: 0.62, helipad: 0.7, dino: 0.8, castle: 0.85, dragon: 0.8, stable: 0.72, beanstalk: 0.8, whale: 0.72, robot: 0.8, cake: 0.75, ufo: 0.75, iceslide: 0.75, jelly: 0.8, mushroom: 0.8, beach: 0.85, port: 0.72, jetty: 0.85, waterpark: 0.8, skistation: 0.85, farm: 0.8, garden: 0.85, bouncy: 0.85, balloonport: 0.72, hospital: 0.85, bank: 0.85, strike: 0.85, pirates: 0.85, moon: 0.85 };
 function getOn(b, thing) {
   const used = new Set(bips.filter((o) => o !== b && o.ride && o.ride.id === thing.id).map((o) => o.ride.i));
   let i = 0;
@@ -6568,7 +7027,7 @@ function getOn(b, thing) {
 }
 function getOff(b, jump = 1.8) {
   const near = freeSquare(Math.floor(b.p.x + WIDE / 2), Math.floor(b.p.z + DEEP / 2), 10) || freeSquare(WIDE / 2, DEEP / 2, 40);
-  b.ride = b.lift = b.band = b.skis = b.ring = b.crown = b.helmet = null; b.wait = 1; b.size = 1; b.home = false;
+  b.ride = b.lift = b.band = b.skis = b.ring = b.crown = b.helmet = b.poster0 = b.poster1 = b.poster2 = b.poster3 = null; b.wait = 1; b.size = 1; b.home = false;
   if (near) go(b, near, jump, 0.75); else bips.splice(bips.indexOf(b), 1);
 }
 function go(b, spot, jump, long) {
@@ -6596,6 +7055,8 @@ function rideOn(b, dt) {
   if (step.bag) b.bag = true;
   if (step.crown !== undefined) b.crown = step.crown;
   if (step.helmet) b.helmet = true;
+  if (step.bandage) b.bandage = true;
+  if (step.poster !== undefined) b["poster" + step.poster] = true;
   if (step.ring !== undefined) b.ring = step.ring;
   if (step.home && thing.s === "house" && Math.floor(before * 5) !== Math.floor(u * 5)) burst(new V(1, 4.6, -0.7).applyMatrix4(base), 3, ["#ffffff", "#e9e4f2"], 0.7, 0.42, -2);   // smoke from the chimney
   if (step.slide && Math.floor(before * 8) !== Math.floor(u * 8)) burst(b.p, 2, SPLASH, 1.4, 0.16);
@@ -6646,7 +7107,7 @@ function wish(b) {
   return pick(free).id;
 }
 /* The day of a Bip: at home, at work or at school, to the shop, and then something nice. */
-const DAY = [["house", "flats", "skyscraper", "tent", "caravan", "camper", "cabin"], ["school", "firestation", "police", "townhall", "market"], ["shop", "market", "icecream", "mall"], ["playground", "fountain", "football", "campfire", "skilift", "wheel", "carousel", "pool", "slide", "trampoline", "ship", "banana", "coaster", "lavapool", "castle", "dragon", "stable", "beanstalk", "whale", "jelly", "robot", "cake", "ufo", "iceslide", "beach", "port", "jetty", "waterpark"]];
+const DAY = [["house", "flats", "skyscraper", "tent", "caravan", "camper", "cabin"], ["school", "firestation", "police", "townhall", "market", "farm", "garden", "strike"], ["bank", "shop", "market", "icecream", "mall"], ["playground", "fountain", "football", "campfire", "skilift", "wheel", "carousel", "pool", "slide", "trampoline", "ship", "banana", "coaster", "lavapool", "castle", "dragon", "stable", "beanstalk", "pirates", "moon", "whale", "jelly", "robot", "cake", "ufo", "iceslide", "beach", "port", "jetty", "waterpark", "skistation", "bouncy", "balloonport", "hospital"]];
 /* What it carries afterwards: a bag from the shop until it is home, and a school bag on the way to school. */
 function afterVisit(b, s) {
   const now = DAY.findIndex((l) => l.includes(s));
@@ -6654,6 +7115,8 @@ function afterVisit(b, s) {
   if (s === "shop" || s === "market") b.bag = true; else if (DAY[0].includes(s)) { b.bag = null; b.pack = [...rides.values()].some((t) => t.s === "school") && Math.floor(b.seed * 7) % 2 ? b.c : null; } else if (s === "school") b.pack = null;
 }
 /* ---------- chair lifts, skis, the funfair and fireflies ---------- */
+/* A sign on a stick. */
+function posterCrowd(kind) { return crowdOf(wantPicture(new Maker().box(0.52, 0.95, 0.16, 0.08, 1.7, 0.08, "#c9a878", 0.02).box(0.52, 2.05, 0.18, 1.05, 1.05, 0.06, "#fffdf7", 0.04), kind, 0.52, 2.02, 0.26, 0.82).done(), MOST_BIPS + 2); }
 const CARRIED = {   // what Bips carry, drawn on top of them
   umbrella: crowdOf((() => { const m = new Maker().box(0.5, 1.35, 0.1, 0.07, 1.5, 0.07, "#fff8ea", 0.01); return m.add(new L.CylinderGeometry(0.1, 0.62, 0.22, 10), "#ffffff", [0.3, 2.2, 0.06]).add(new L.CylinderGeometry(0.62, 0.98, 0.26, 10), "#f2f2f2", [0.3, 1.97, 0.06]).box(0.3, 2.38, 0.06, 0.08, 0.2, 0.08, "#fff8ea", 0.01).done(); })(), 34 + 2),
   scarf: crowdOf(new Maker().add(new L.CylinderGeometry(0.44, 0.47, 0.17, 16), "#ffffff", [0, 0.42, 0]).box(0.2, 0.24, 0.42, 0.16, 0.36, 0.08, "#f0f0f0", 0.02).done(), 34 + 2),
@@ -6662,6 +7125,8 @@ const CARRIED = {   // what Bips carry, drawn on top of them
   bag: crowdOf(new Maker().box(0.62, 0.24, 0.16, 0.3, 0.36, 0.36, "#d9a566", 0.03).box(0.62, 0.48, 0.08, 0.1, 0.2, 0.1, "#6cc257", 0.03).box(0.62, 0.46, 0.24, 0.14, 0.14, 0.12, "#ea4f5c", 0.04).done(), MOST_BIPS + 2),
   pack: crowdOf(new Maker().box(0, 0.5, -0.52, 0.52, 0.56, 0.28, "#ffffff", 0.08).box(0, 0.4, -0.68, 0.34, 0.24, 0.08, "#ffd23f", 0.03).done(), MOST_BIPS + 2),
   ring: crowdOf((() => { const m = new Maker(); for (let i = 0; i < 12; i++) m.add(new L.SphereGeometry(0.24, 8, 6), i % 3 ? "#ffffff" : "#ea4f5c", [Math.cos(i * 0.5236) * 0.66, 0.3, Math.sin(i * 0.5236) * 0.66]); return m.done(); })(), MOST_BIPS + 2),
+  bandage: crowdOf(new Maker().add(new L.CylinderGeometry(0.45, 0.47, 0.2, 16), "#ffffff", [0, 0.86, 0]).box(0.2, 0.9, 0.42, 0.16, 0.16, 0.08, "#ffd9e4", 0.03).done(), MOST_BIPS + 2),
+  poster0: posterCrowd(0), poster1: posterCrowd(1), poster2: posterCrowd(2), poster3: posterCrowd(3),
   crown: crowdOf(crownOn(new Maker(), 1.1, 1.15).done(), MOST_BIPS + 2),
   helmet: crowdOf(new Maker().add(new L.SphereGeometry(0.5, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), "#c3cadb", [0, 0.86, 0]).add(new L.CylinderGeometry(0.53, 0.53, 0.09, 18), "#8f97ad", [0, 0.87, 0]).box(0, 1.5, -0.08, 0.14, 0.4, 0.62, "#ea4f5c", 0.07).done(), MOST_BIPS + 2),
   flag: crowdOf(new Maker().box(0.6, 0.95, 0.2, 0.08, 1.9, 0.08, "#fff8ea", 0.02).box(0.6, 1.6, -0.2, 0.06, 0.5, 0.75, "#ffffff", 0.02).done(), MOST_BIPS + 2),
@@ -6678,34 +7143,59 @@ const cableMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), chairCrowd = cro
 cableMesh.visible = false; cableMesh.castShadow = chairCrowd.castShadow = true; cableMesh.frustumCulled = false; scene.add(cableMesh);
 const SEAT_LOW = 1.42, CHAIR_GAP = 5.5, CHAIR_SPEED = 2.4;
 let lifts = [], liftsOf = null, chairTime = 0;
+/* A cabin with open windows, so that everybody can see who goes up. */
+const CABIN_GAP = 14, CABIN_LOW = 3.02, cabinCrowd = crowdOf((() => {
+  const m = new Maker().box(0, -0.45, 0, 0.12, 0.9, 0.12, "#8b8fa3", 0.02).box(0, -0.96, 0, 1.9, 0.2, 1.5, "#ffffff", 0.06).box(0, -2.96, 0, 1.8, 0.12, 1.4, "#e8e8ee", 0.03);
+  for (const e of [-1, 1]) { m.box(0, -2.6, e * 0.7, 1.86, 0.72, 0.1, "#ffffff", 0.03).box(e * 0.9, -2.6, 0, 0.1, 0.72, 1.4, "#ffffff", 0.03); for (const k of [-1, 1]) m.box(e * 0.88, -1.6, k * 0.68, 0.12, 1.4, 0.12, "#ffffff", 0.02); }
+  return m.done();
+})(), 60);
+cabinCrowd.castShadow = true;
+/* The ski path that starts near a station: points from the top to the bottom, or null. */
+function pisteFrom(top) {
+  const all = town.blocks.filter((b) => SHAPES[b.s].kind === "s"), at = new Map(), name = (p) => `${p.x * 2},${p.z * 2}`, m = middle(top);
+  for (const b of all) for (const p of ports(b)) { if (!at.has(name(p))) at.set(name(p), []); at.get(name(p)).push(b); }
+  let first = null, best = 0;
+  for (const b of all) for (const p of ports(b)) { const far = Math.hypot(p.x - WIDE / 2 - m.x, p.z - DEEP / 2 - m.z), good = p.y - far * 0.5 + 100; if (far < 15 && good > best) { best = good; first = [b, p]; } }
+  if (!first) return null;
+  const points = [], seen = new Set();
+  let [b, from] = first;
+  while (b && !seen.has(b)) {
+    seen.add(b);
+    const [a, z] = ports(b), line = lineOn(b, SHAPES[b.s].arc ? 10 : 5).map((p) => [p.x, p.z, p.y + 0.18]), back = name(z) === name(from), end = back ? a : z;
+    points.push(...(back ? line.reverse() : line)); from = end; b = at.get(name(end)).find((o) => !seen.has(o));
+  }
+  return points[0][2] - points[points.length - 1][2] > 1.4 ? points.filter((p, i) => !i || Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) > 0.05) : null;
+}
 /* The cable goes straight from one lift to the other, and over whatever is higher, with a pole there. */
 function drawLifts() {
   if (liftsOf && liftsOf[0] === town.blocks && liftsOf[1] === hills) return;
   liftsOf = [town.blocks, hills];
   const m = new Maker(), before = lifts, high = new Map();
   lifts = [];
-  const pairs = liftPairs(town.blocks);
-  if (pairs.length) for (const b of town.blocks) if (b.s !== "skilift") for (const c of cells(b.s, b.r)) { const k = `${b.x + c.x} ${b.z + c.z}`; if (b.y + c.y + 1 > (high.get(k) || 0)) high.set(k, b.y + c.y + 1); }
+  const pairs = [...liftPairs(town.blocks), ...liftPairs(town.blocks, "skistation")];
+  if (pairs.length) for (const b of town.blocks) if (b.s !== "skilift" && b.s !== "skistation") for (const c of cells(b.s, b.r)) { const k = `${b.x + c.x} ${b.z + c.z}`; if (b.y + c.y + 1 > (high.get(k) || 0)) high.set(k, b.y + c.y + 1); }
   for (const [low, top] of pairs) {
-    const from = middle(low), to = middle(top); from.y = low.y * HALF + 5.1; to.y = top.y * HALF + 5.1;
+    const cab = low.s === "skistation", room = cab ? 4.3 : 3.2, clear = cab ? 5 : 3, from = middle(low), to = middle(top); from.y = low.y * HALF + 5.1; to.y = top.y * HALF + 5.1;
     const flat = new V(to.x - from.x, 0, to.z - from.z), long = flat.length(), side = new V(flat.z / long, 0, -flat.x / long), n = Math.ceil(long / 1.5), points = [];
     for (let i = 0; i <= n; i++) {
       const u = i / n, x = from.x + flat.x * u, z = from.z + flat.z * u, k = `${Math.floor(x + WIDE / 2)} ${Math.floor(z + DEEP / 2)}`;
-      const y = i === 0 ? from.y : i === n ? to.y : u * long < 3 || (1 - u) * long < 3 ? -99 : Math.max(landSmooth(x, z), (high.get(k) || 0) * HALF) + 3.2, p = [u * long, y];
+      const y = i === 0 ? from.y : i === n ? to.y : u * long < clear || (1 - u) * long < clear ? -99 : Math.max(landSmooth(x, z), (high.get(k) || 0) * HALF) + room, p = [u * long, y];
       while (points.length > 1) { const [a, b] = points.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0) points.pop(); else break; }
       points.push(p);
     }
     const way = points.map(([s, y]) => new V(from.x + (flat.x / long) * s, y, from.z + (flat.z / long) * s)), ends = [0];
+    let stood = -9;
     for (let i = 1; i < way.length; i++) {
       const a = way[i - 1], b = way[i], len = a.distanceTo(b), q = new L.Quaternion().setFromUnitVectors(new V(0, 0, 1), b.clone().sub(a).normalize());
       ends.push(ends[i - 1] + len);
       for (const e of [-1, 1]) m.add(new L.BoxGeometry(0.09, 0.09, len).applyQuaternion(q), "#55566b", a.clone().lerp(b, 0.5).addScaledVector(side, e).toArray());
-      if (i < way.length - 1) {
+      if (i < way.length - 1 && ends[i] - stood > 6) {
+        stood = ends[i];
         const foot = Math.max(landSmooth(b.x, b.z), 0), q2 = new L.Quaternion().setFromUnitVectors(new V(1, 0, 0), side);
         m.add(new L.BoxGeometry(0.42, b.y - foot + 0.3, 0.42).applyQuaternion(q2), "#8b8fa3", [b.x, (b.y + foot) / 2 + 0.05, b.z]).add(new L.BoxGeometry(2.5, 0.2, 0.3).applyQuaternion(q2), "#8b8fa3", [b.x, b.y + 0.18, b.z]);
       }
     }
-    lifts.push({ low, top, way, ends, long: ends[ends.length - 1], side, chairs: Math.max(3, Math.floor((2 * ends[ends.length - 1]) / CHAIR_GAP)) });
+    lifts.push({ low, top, cab, way, ends, long: ends[ends.length - 1], side, piste: pisteFrom(top), chairs: cab ? Math.max(2, Math.floor((2 * ends[ends.length - 1]) / CABIN_GAP)) : Math.max(3, Math.floor((2 * ends[ends.length - 1]) / CHAIR_GAP)) });
   }
   cableMesh.geometry.dispose(); cableMesh.geometry = m.done(); cableMesh.visible = m.p.length > 0;
   for (const b of bips) if (b.lift) { const now = lifts.find((l) => l.low === b.lift.L.low && l.top === b.lift.L.top); if (now) b.lift.L = now; else if (before.includes(b.lift.L)) getOff(b, 2); }
@@ -6721,13 +7211,15 @@ function chairAt(l, k, out) {
   return { s, up, turn: Math.atan2(l.way[l.way.length - 1].x - l.way[0].x, l.way[l.way.length - 1].z - l.way[0].z) + (up ? 0 : Math.PI) };
 }
 function moveLifts(dt) {
-  if (!lifts.length) { chairCrowd.count = 0; return; }
+  if (!lifts.length) { chairCrowd.count = cabinCrowd.count = 0; return; }
   chairTime += dt * rideSpeed;
-  let n = 0;
+  let n = 0, c = 0;
   for (const l of lifts) for (let k = 0; k < l.chairs && n < 160; k++) {
     const { turn } = chairAt(l, k, P);
+    if (l.cab) { if (c < 60) { cabinCrowd.setMatrixAt(c, M.compose(P, Q.setFromAxisAngle(UP, turn + Math.sin(chairTime * 0.9 + k) * 0.03), SCALE1)); cabinCrowd.setColorAt(c++, CABINS[(k + l.low.c) % 6]); } continue; }
     chairCrowd.setMatrixAt(n, M.compose(P, Q.setFromAxisAngle(UP, turn), SCALE1)); chairCrowd.setColorAt(n++, TINTS[l.low.c]);
   }
+  cabinCrowd.count = c; cabinCrowd.instanceMatrix.needsUpdate = cabinCrowd.instanceColor.needsUpdate = true;
   chairCrowd.count = n; chairCrowd.instanceMatrix.needsUpdate = chairCrowd.instanceColor.needsUpdate = true;
 }
 /* A Bip waits on the platform and sits down on the next empty chair. */
@@ -6737,8 +7229,8 @@ function takeChair(b, thing) {
   const start = l.low === thing ? 0 : l.long;
   for (let k = 0; k < l.chairs; k++) {
     const { s } = chairAt(l, k, LP);
-    if (s < start + 0.3 || s > start + 1.4 || bips.some((o) => o.lift && o.lift.L === l && o.lift.k === k)) continue;
-    b.lift = { L: l, k, t: 0, end: start + l.long, from: b.p.clone(), up: start === 0 }; b.ride = null; b.size = 0.85; sound(520, 780, 0.1, 0.06);
+    if (s < start + 0.3 || s > start + 1.4 || bips.filter((o) => o.lift && !o.lift.way && o.lift.L === l && o.lift.k === k).length >= (l.cab ? 3 : 1)) continue;
+    b.lift = { L: l, k, t: 0, j: [0, -1, 1].find((j) => !bips.some((o) => o.lift && o.lift.L === l && o.lift.k === k && o.lift.j === j)) || 0, end: start + l.long, from: b.p.clone(), up: start === 0 }; b.ride = null; b.size = 0.85; sound(520, 780, 0.1, 0.06);
     return true;
   }
   return false;
@@ -6748,11 +7240,11 @@ function onLift(b, dt) {
   T.t += dt;
   if (T.way) return ski(b, dt);
   const { s, up, turn } = chairAt(T.L, T.k, LP);
-  LP.y -= SEAT_LOW;
+  if (T.L.cab) { LP.y -= CABIN_LOW; LP.x += Math.sin(turn) * T.j * 0.5; LP.z += Math.cos(turn) * T.j * 0.5; } else LP.y -= SEAT_LOW;
   b.p.lerpVectors(T.from, LP, Math.min(1, T.t / 0.5)); b.turn = turn;
   if (T.t > 1 && (up !== T.up || s > T.end - 1.2)) {   // there!
     const l = T.L, high = l.top.y - l.low.y;
-    if (T.up && high >= 6) {
+    if (T.up && (high >= 6 || l.piste)) {
       /* Down on skis, in soft curves, where the fewest things are in the way. */
       const a = middle(l.top), z = middle(l.low), n = 40, grid = gridOf(town.blocks);
       let best = null, least = Infinity;
@@ -6762,16 +7254,16 @@ function onLift(b, dt) {
         for (let i = 0; i <= n; i++) { const u = i / n, off = Math.sin(u * Math.PI) * wide * 1.6 + Math.sin(u * Math.PI * 5) * 1.5 * Math.sin(u * Math.PI), x = a.x + (z.x - a.x) * u + l.side.x * off, q = a.z + (z.z - a.z) * u + l.side.z * off, X = Math.floor(x + WIDE / 2), Z = Math.floor(q + DEEP / 2); way.push([x, q]); if (i > 2 && i < n - 2 && (grid.has(key(X, groundAt(X, Z), Z)) || (hills && hills[landAt(X, Z)] < 0))) hit++; }
         if (hit < least) { least = hit; best = way; }
       }
-      Object.assign(T, { way: best.slice(2, -2), s: 0, from: b.p.clone(), t: 0 }); b.skis = TINTS[b.c ? (Math.floor(b.seed * 9) % 8) : 0]; b.size = 1;
+      Object.assign(T, { way: l.piste ? [[b.p.x, b.p.z, b.p.y], ...l.piste] : best.slice(2, -2), s: 0, from: b.p.clone(), t: 0 }); b.skis = TINTS[b.c ? (Math.floor(b.seed * 9) % 8) : 0]; b.size = 1;
       if (Math.random() < 0.3) giggle();
     } else getOff(b, 1.6);
   }
   return 0;
 }
 function ski(b, dt) {
-  const T = b.lift, last = T.way.length - 1, i = Math.min(last - 1, Math.floor(T.s)), u = Math.min(1, T.s - i), [x0, z0] = T.way[i], [x1, z1] = T.way[i + 1], x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u;
+  const T = b.lift, last = T.way.length - 1, i = Math.min(last - 1, Math.floor(T.s)), u = Math.min(1, T.s - i), [x0, z0, y0] = T.way[i], [x1, z1, y1] = T.way[i + 1], x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u;
   T.s += (dt * 6.5) / Math.max(0.2, Math.hypot(x1 - x0, z1 - z0));
-  const y = landSmooth(x, z) + 0.06, turn = Math.atan2(x1 - x0, z1 - z0);
+  const y = y0 === undefined ? landSmooth(x, z) + 0.06 : y0 + (y1 - y0) * u, turn = Math.atan2(x1 - x0, z1 - z0);
   LP.set(x, y, z);
   if (T.t < 0.6) { b.p.lerpVectors(T.from, LP, T.t / 0.6); b.turn = turn; return Math.sin((T.t / 0.6) * Math.PI) * 1; }
   b.p.copy(LP); b.turn = turn;
@@ -6870,6 +7362,24 @@ function moveFireflies(now) {
     flies.setMatrixAt(n++, M.compose(P.set(x + 0.5 - WIDE / 2 + Math.sin(t * 0.5) * 1.2, landY(x, z) + 1.1 + Math.sin(t * 0.8) * 0.7, z + 0.5 - DEEP / 2 + Math.cos(t * 0.37) * 1.2), Q.identity(), S3.setScalar(blink)));
   }
   flies.count = n; flies.instanceMatrix.needsUpdate = true;
+}
+
+/* Small lights that come out at night by themselves: torches on the ski paths, mushrooms in the forest, jellyfish in the lakes. */
+const glimmers = crowdOf(new L.SphereGeometry(0.16, 8, 6), 150), TORCH = new L.Color("#ffb347"), SPORE = new L.Color("#8dffb0"), JELLY = ["#7fe9ff", "#ff9ee6", "#b9a4ff"].map((c) => new L.Color(c));
+glimmers.material = new L.MeshBasicMaterial();
+let glimmerOf = null, glimmerList = [];
+function moveGlimmers(now) {
+  if (night < 0.3) { glimmers.count = 0; return; }
+  if (!glimmerOf || glimmerOf[0] !== town.blocks || glimmerOf[1] !== hills) {
+    glimmerOf = [town.blocks, hills]; glimmerList = [];
+    for (const b of town.blocks) if (SHAPES[b.s].kind === "s") { const steps = lineOn(b, 5), p = steps[steps.length >> 1]; for (const e of [-1, 1]) glimmerList.push({ x: p.x + p.sx * e * 1.3, y: p.y + 1.45, z: p.z + p.sz * e * 1.3, c: TORCH, big: 1.5 }); }
+    if (hills) { const grid = gridOf(town.blocks); for (let x = -edge; x < WIDE + edge; x += 2) for (let z = -edge; z < DEEP + edge; z += 2) if (hills[landAt(x, z)] < -1 && !grid.has(key(x, 0, z)) && rnd3(x * 7.3 + z * 3.1) < 0.22) glimmerList.push({ x: x + 0.5 - WIDE / 2, y: -0.12, z: z + 0.5 - DEEP / 2, c: JELLY[Math.abs(x + z) % 3], big: 2.3, swim: 1 }); }
+    for (const [x, z] of forest.values()) if (rnd3(x * 13.7 + z * 5.3) < 0.1) glimmerList.push({ x: x + 0.3 + rnd3(x + z * 3) * 0.4 - WIDE / 2, y: landY(x, z) + 0.38, z: z + 0.3 + rnd3(x * 3 + z) * 0.4 - DEEP / 2, c: SPORE, big: 1.35 });
+    glimmerList = glimmerList.slice(0, 150); glimmerList.forEach((g, i) => glimmers.setColorAt(i, g.c)); glimmers.instanceColor.needsUpdate = true;
+  }
+  const t = now / 1000;
+  glimmerList.forEach((g, i) => { const swim = g.swim ? 0.7 : 0, k = g.big * night * (g.swim ? 0.55 + 0.45 * Math.sin(t * 0.9 + i * 1.7) : 0.92 + 0.12 * Math.sin(t * (g.c === TORCH ? 9 : 1.6) + i)); glimmers.setMatrixAt(i, M.compose(P.set(g.x + Math.sin(t * 0.3 + i) * swim, g.y, g.z + Math.cos(t * 0.24 + i * 2) * swim), Q.identity(), S3.set(k, k * (g.swim ? 0.35 : 1), k))); });
+  glimmers.count = glimmerList.length; glimmers.instanceMatrix.needsUpdate = true;
 }
 
 /* A Bip flies to the top of a very tall tower and dances there. */
@@ -6971,6 +7481,124 @@ function moveBips(dt) {
   dirty = true;
 }
 
+/* ---------- the balloon that the view follows ---------- */
+let watched = null;   // until the next touch, or until it lands
+function flyNow(b) {
+  const p = balloonAt(b);
+  if (p.waits) { balloonSkip += Math.max(0, p.left); say(pick([tr("Up, up and away!", "¡Arriba, arriba y a volar!"), tr("Wave to the clouds!", "¡Saluda a las nubes!"), tr("I can see my house from here!", "¡Desde aquí veo mi casa!")])); }
+  else giggle();
+  [0, 1, 2, 3, 4].forEach((i) => sound(noteAt(i * 2 + 4), noteAt(i * 2 + 4), 0.3, 0.07, "sine", i * 0.13)); sound(90, 140, 0.9, 0.08, "sawtooth");
+  if (!ghost && !mission) watched = { b, since: performance.now() };
+}
+for (const e of ["pointerdown", "wheel", "keydown"]) addEventListener(e, () => { watched = null; }, true);
+function watchBalloon() {
+  if (!watched) return;
+  const p = town.blocks.includes(watched.b) && !ghost && !stroke && !brush ? balloonAt(watched.b) : null;
+  if (!p || (p.waits && performance.now() - watched.since > 1500)) { watched = null; return; }
+  goal.x = p.x; goal.z = p.z; goal.y = p.y * 0.75; goal.far = Math.min(goal.far, 52); keepGoal();
+}
+
+/* ---------- a robbery ---------- */
+/* Only a tap on the bank starts it. A silly robber runs away with a sack that loses coins, and the police run behind. A tap on the robber helps.
+   In the end the robber always says sorry and brings everything back. Nothing changes in the town, and nothing is saved. */
+let robbery = null;
+const robberMesh = new L.Mesh(new L.BufferGeometry(), LOOKS[0]), copCrowd = crowdOf(bipFigure(new Maker(), 0, 0, 0, 0, "#8fd8ff", "police").done(), 3);
+robberMesh.visible = false; robberMesh.castShadow = true; copCrowd.castShadow = true;
+{
+  const m = new Maker().add(new L.SphereGeometry(0.42, 16, 12).scale(1, 1.18, 0.96), "#ffb36b", [0, 0.56, 0]);
+  for (const [y, c] of [[0.3, "#33304a"], [0.42, "#fffdf7"], [0.54, "#33304a"]]) m.add(new L.CylinderGeometry(0.44, 0.435, 0.12, 16), c, [0, y, 0]);
+  m.add(new L.CylinderGeometry(0.405, 0.43, 0.2, 16), "#33304a", [0, 0.78, 0]).add(new L.SphereGeometry(0.4, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#4a4458", [0, 0.88, 0]).add(new L.SphereGeometry(0.12, 8, 6), "#ea4f5c", [0, 1.3, 0]);
+  for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.115, 10, 8), "#ffffff", [e * 0.16, 0.78, 0.36]).add(new L.SphereGeometry(0.06, 8, 6), "#22202e", [e * 0.15, 0.78, 0.45]).add(new L.SphereGeometry(0.13, 8, 6).scale(1, 0.55, 1.4), "#33304a", [e * 0.17, 0.07, 0.07]);
+  m.add(new L.SphereGeometry(0.46, 12, 9).scale(1, 1.1, 0.9), "#d9b98a", [0.1, 0.72, -0.72]).add(new L.CylinderGeometry(0.2, 0.1, 0.22, 10), "#d9b98a", [0.1, 1.26, -0.66]);
+  robberMesh.geometry = joinShapes(m, coin(new Maker(), 0.24, 0.08).done().translate(0.1, 0.78, -1.13)).done(); scene.add(robberMesh);
+}
+const crying = () => { for (let i = 0; i < 6; i++) sound(i % 2 ? 1040 : 1320, i % 2 ? 1040 : 1320, 0.13, 0.05, "square", i * 0.14); };
+/* Squares in a line that a runner can use, from one square to another. */
+function clearWay(x0, z0, x1, z1) {
+  const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) * 1.5); let bad = 0;
+  for (let i = 1; i <= n; i++) if (bipFloor(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(z0 + ((z1 - z0) * i) / n)) === null) bad++;
+  return bad;
+}
+function rob(bank) {
+  const front = new V(0, 0.24, 3).applyMatrix4(baseOf(bank)), door = new V(0, 0.3, 1).applyMatrix4(baseOf(bank)), police = town.blocks.filter((b) => b.s === "police" && !b.p).sort((a, b) => middle(a).distanceTo(front) - middle(b).distanceTo(front))[0], man = town.blocks.find((b) => b.s === "officer" && !b.p);
+  const start = police ? new V(-1, 0.16, 3.2).applyMatrix4(baseOf(police)) : man ? middle(man).setY(man.y * HALF) : door.clone();
+  robbery = { bank, door, start, p: door.clone(), turn: 0, from: door.clone(), to: front, u: 0, long: 0.7, jump: 1.2, t: 0, hits: 0, trail: [], cops: [0, 1].map((i) => ({ p: start.clone(), turn: 0, late: 2.2 + i * 0.6, t: 0 })), runs: 0, sorry: 0, back: false };
+  if (police) callOut(police);
+  crying(); setTimeout(siren, 1300); burst(door, 16, [GOLD, "#ffffff"], 4, 0.24);
+  say(pick([tr("Stop! That is our money! Tap the robber!", "¡Alto! ¡Ese dinero es nuestro! ¡Toca al ladrón!"), tr("Oh no, a robber! Quick, tap!", "¡Oh, no! ¡Un ladrón! ¡Rápido, toca!")]));
+}
+/* He slips: coins fly, and the police come nearer. The third time they have him. */
+function trip() {
+  const R = robbery;
+  if (R.slip > 0 || R.sorry) return;
+  R.hits++; R.slip = 1.1; sound(700, 160, 0.4, 0.1, "sine"); sound(120, 60, 0.2, 0.16, "triangle", 0.35); burst(R.p.clone().setY(R.p.y + 0.8), 20, [GOLD, "#ffe07a"], 5, 0.24);
+  if (R.hits < 3) say(R.hits === 1 ? tr("Whoops! A banana!", "¡Uy! ¡Un plátano!") : tr("Ouch, my bottom! Again!", "¡Ay, mi culete! ¡Otra vez!"));
+}
+function nextRun(R) {
+  const x = Math.floor(R.p.x + WIDE / 2), z = Math.floor(R.p.z + DEEP / 2), cop = R.cops[0].p; let best = null, most = -Infinity;
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * Math.PI * 2, far = 4 + Math.random() * 7, X = Math.round(x + Math.cos(a) * far), Z = Math.round(z + Math.sin(a) * far);
+    if (bipFloor(X, Z) === null) continue;
+    const to = place(X, Z), bad = clearWay(x, z, X, Z), home = Math.hypot(to.x - R.door.x, to.z - R.door.z), good = Math.min(12, Math.hypot(to.x - cop.x, to.z - cop.z)) - bad * 2.4 - Math.max(0, home - 22) * 1.5 + Math.random() * 3;
+    if (good > most) { most = good; best = [to, bad]; }
+  }
+  if (!best) { R.sorry = 0.01; return; }
+  const long = best[0].distanceTo(R.p); Object.assign(R, { from: R.p.clone(), to: best[0], u: 0, long: Math.max(0.35, long / 5.4), jump: best[1] ? 3.4 : 0 }); R.runs++;
+  if (best[1]) sound(300, 800, 0.25, 0.07, "sine");
+}
+function moveRobbery(dt) {
+  const R = robbery;
+  if (!R) { if (robberMesh.visible) { robberMesh.visible = false; copCrowd.count = 0; dirty = true; } return; }
+  if (!town.blocks.includes(R.bank)) { robbery = null; return; }
+  R.t += dt;
+  let height = 0, tilt = 0, spin = 0, size = 1;
+  if (R.sorry && !R.back) {
+    R.sorry += dt; height = 0; tilt = Math.sin(R.sorry * 12) * 0.06;
+    if (R.sorry > 2.6) { R.back = true; Object.assign(R, { from: R.p.clone(), to: R.door.clone(), u: 0, long: Math.max(1.4, R.p.distanceTo(R.door) / 6), jump: 3.2 }); }
+  } else if (R.slip > 0) { R.slip -= dt; const u = 1 - Math.max(0, R.slip) / 1.1; height = Math.sin(Math.min(1, u * 1.6) * Math.PI) * 1.3; spin = Math.min(1, u * 1.6) * Math.PI * 2; }
+  else {
+    R.u = Math.min(1, R.u + dt / R.long); R.p.lerpVectors(R.from, R.to, R.u); height = R.jump ? Math.sin(R.u * Math.PI) * R.jump : Math.abs(Math.sin(R.t * 13)) * 0.22; tilt = Math.sin(R.t * 13) * 0.14;
+    const dx = R.to.x - R.from.x, dz = R.to.z - R.from.z; if (Math.hypot(dx, dz) > 0.1) R.turn = Math.atan2(dx, dz);
+    if (R.back) { size = R.u > 0.85 ? (1 - R.u) / 0.15 : 1; }
+    else if (Math.random() < dt * 5) burst(R.p.clone().setY(R.p.y + height + 0.6), 1, [GOLD], 1.6, 0.24, 5);
+    if (R.u >= 1) {
+      if (R.back) { burst(R.door.clone().setY(R.door.y + 1), 40, [GOLD, "#ffe07a", "#ffffff"], 5, 0.26); [0, 4, 7, 12].forEach((k, i) => sound(noteAt(k + 7), noteAt(k + 7), 0.22, 0.09, "triangle", i * 0.12)); say(pick([tr("All the money is back. Hooray!", "Todo el dinero ha vuelto. ¡Hurra!"), tr("Now the robber washes the police car!", "¡Ahora el ladrón limpia el coche de policía!")])); bipsCheer(null); robbery = null; if (mission) { mission.caught = 1; checkGoals(); } return; }
+      if (R.hits >= 3 || R.t > 26) { R.sorry = 0.01; }
+      else nextRun(R);
+    }
+  }
+  if (R.hits >= 3 && !R.sorry && !(R.slip > 0)) R.sorry = 0.01;
+  R.trail.push({ t: R.t, x: R.p.x, y: R.p.y + (R.slip > 0 ? 0 : height), z: R.p.z }); if (R.trail.length > 400) R.trail.shift();
+  Q.setFromAxisAngle(UP, R.turn).multiply(new L.Quaternion().setFromAxisAngle(AZ, tilt)).multiply(new L.Quaternion().setFromAxisAngle(AX, -spin));
+  robberMesh.visible = true; robberMesh.position.copy(R.p).setY(R.p.y + height + (1 - Math.cos(spin)) * 0.5); robberMesh.quaternion.copy(Q); robberMesh.scale.setScalar(1.15 * size);
+  /* The police run where the robber ran, and come nearer each time that he slips. */
+  R.cops.forEach((c, i) => {
+    c.late += ((R.sorry ? 0.25 + i * 0.1 : 1.5 + i * 0.5 - R.hits * 0.35) - c.late) * Math.min(1, dt * 0.7);
+    const want = R.t - c.late, old = c.p.clone(); let hop = Math.abs(Math.sin(R.t * 11 + i * 1.5)) * 0.24;
+    const spot = R.trail.find((q) => q.t >= want) || R.trail[R.trail.length - 1], join = Math.min(1, R.t / 2.6 - i * 0.12), side = (i ? 1 : -1) * (R.sorry ? 1.15 : 0.35), aim = P.set(spot.x + Math.cos(R.turn) * side, spot.y, spot.z - Math.sin(R.turn) * side);
+    if (join < 1) { const u = Math.max(0, join); c.p.lerpVectors(R.start, aim, u); hop = Math.abs(Math.sin(u * Math.PI * 3)) * 2.2; } else if (R.back) { c.p.copy(aim); } else c.p.lerp(aim, Math.min(1, dt * 14));
+    const dx = c.p.x - old.x, dz = c.p.z - old.z; if (R.sorry && !R.back) c.turn = Math.atan2(R.p.x - c.p.x, R.p.z - c.p.z); else if (Math.hypot(dx, dz) > dt) c.turn = Math.atan2(dx, dz);
+    copCrowd.setMatrixAt(i, M.compose(P.copy(c.p).setY(c.p.y + (R.sorry && !R.back ? 0 : hop)), Q.setFromAxisAngle(UP, c.turn), S3.setScalar(1.15 * size)));
+  });
+  copCrowd.count = 2; copCrowd.instanceMatrix.needsUpdate = true;
+  if (R.sorry && !R.said) { R.said = true; giggle(); burst(R.p.clone().setY(R.p.y + 1.6), 16, ["#8fd8ff", "#ffffff"], 3, 0.2); say(pick([tr("Got you! Sorry, sorry! I only wanted a sock for my piggy bank.", "¡Te tenemos! ¡Perdón, perdón! Solo quería un calcetín para mi hucha."), tr("Got you! Sorry! I will give it all back.", "¡Te tenemos! ¡Perdón! Lo devuelvo todo.")])); }
+  dirty = true;
+}
+
+/* ---------- a strike ---------- */
+/* Each tap: they shout. After three taps they get what they want, there is a party, and then they think of something new. */
+const WANTS = [["More ice cream! Now!", "¡Más helado! ¡Ya!"], ["We want a nap! We want a nap!", "¡Queremos la siesta! ¡Queremos la siesta!"], ["More music! Less mopping!", "¡Más música y menos fregona!"], ["No more smelly socks!", "¡No más calcetines apestosos!"]];
+const shouts = new Map();
+function shout(b, at) {
+  const n = (shouts.get(b.id) || 0) + 1, kind = (wants.get(b.id) || 0) % 4;
+  shouts.set(b.id, n % 3);
+  [0, 0.18, 0.36, 0.72, 0.9].forEach((d, i) => sound(i < 3 ? 110 : 150, 60, 0.12, 0.18, "triangle", d)); [0, 0.36, 0.72].forEach((d) => sound(520, 430, 0.2, 0.05, "sawtooth", d));
+  if (n < 3) { burst(at(2), 14, ["#ffffff", "#ffd23f", "#ea4f5c"], 4, 0.24); say(tr(...WANTS[(kind + n - 1) % 4])); return; }
+  burst(at(3.4), 44, PARTY, 6, 0.32); [0, 4, 7, 12, 16].forEach((k, i) => sound(noteAt(k + 7), noteAt(k + 7), 0.22, 0.09, "triangle", i * 0.11)); bipsCheer(null); say(tr("Yes! They get it! Hooray!", "¡Sí! ¡Lo han conseguido! ¡Hurra!"));
+  wants.set(b.id, kind + 1);
+  for (const o of bips) if (o.ride && o.ride.id === b.id && o.ride.n > 0) { o.trick = 1; for (let k = 0; k < 4; k++) o["poster" + k] = (o.ride.i + kind + 1) % 4 === k; }
+}
+
 /* ---------- what the prizes do when they are tapped ---------- */
 const PRIZE_LINES = {
   beanstalk: [["Who lives up there? Is it you?", "¿Quién vive ahí arriba? ¿Eres tú?"], ["Fee, fi, fo, fun!", "¡Pim, pam, pum, qué alto!"]],
@@ -6980,6 +7608,10 @@ const PRIZE_LINES = {
   robot: [["Beep boop! I can dance!", "¡Bip bup! ¡Sé bailar!"], ["Robot hungry. Robot wants socks.", "Robot con hambre. Robot quiere calcetines."]],
   cake: [["Cake for everybody!", "¡Tarta para todo el mundo!"], ["Whose birthday is it? Everybody's!", "¿De quién es el cumpleaños? ¡De todos!"]],
   ufo: [["Beep! We only want the sheep!", "¡Bip! ¡Solo queremos la oveja!"], ["Baa! I can fly!", "¡Beee! ¡Puedo volar!"]],
+  yeti: [["Dance with me! I am not cold!", "¡Baila conmigo! ¡Yo no tengo frío!"], ["Who took my big socks?", "¿Quién se ha llevado mis calcetines gigantes?"]],
+  pirates: [["Arr! Give me all your bananas!", "¡Al abordaje! ¡Dame todos tus plátanos!"], ["Captain, we are on the grass!", "¡Mi capitán, que estamos en la hierba!"]],
+  hen: [["Cluck! Mind the egg!", "¡Cocorocó! ¡Cuidado con el huevo!"], ["Breakfast for a hundred Bips!", "¡Desayuno para cien Bips!"]],
+  moon: [["Shh! The moon is asleep.", "¡Chsss! La luna está dormida."], ["Swing up to the stars!", "¡Columpio hasta las estrellas!"]],
   iceslide: [["Penguins first!", "¡Primero los pingüinos!"], ["On your tummy! Wheee!", "¡De barriga! ¡Yujuuu!"]],
 };
 function prizeTap(b, at) {
@@ -6998,6 +7630,10 @@ function prizeTap(b, at) {
   else if (b.s === "gumball") { [0, 1, 2, 3, 4, 5].forEach((i) => sound(900 - i * 70 + (i % 2) * 160, 700, 0.07, 0.07, "sine", i * 0.08)); burst(new V(0, 1, 1.4).applyMatrix4(base), 22, RAINBOW, 3.4, 0.3); }
   else if (b.s === "cake") { tune([7, 9, 7, 12, 11, 7, 12, 14], 0.15); burst(at(6), 34, PARTY, 6, 0.3); setTimeout(firework, 500); setTimeout(firework, 1200); bipsCheer(null); }
   else if (b.s === "mushroom") { sound(620, 620, 0.14, 0.1); sound(490, 490, 0.3, 0.1, "sine", 0.16); burst(at(5), 14, [COLOURS[b.c][1], "#ffffff"], 3, 0.24); }
+  else if (b.s === "yeti") { for (let i = 0; i < 10; i++) { sound(i % 2 ? 160 : 90, 50, 0.12, 0.16, "triangle", i * 0.2); if (i % 3 !== 2) sound(noteAt([0, 4, 7, 9][i % 4] + 7), noteAt([0, 4, 7, 9][i % 4] + 7), 0.12, 0.05, "square", i * 0.2); } bipsCheer(null); burst(at(4), 26, ["#ffffff", "#cfeafa"], 5, 0.32, 5); }
+  else if (b.s === "pirates") { [0, 0.35, 0.7].forEach((d) => sound(150, 40, 0.4, 0.2, "triangle", d)); [-1, 1].forEach((e, i) => setTimeout(() => burst(new V(e * 2.6, 2, 0.5).applyMatrix4(baseOf(b)), 26, PARTY, 6, 0.32), i * 350)); }
+  else if (b.s === "hen") { [0, 0.16, 0.32, 0.52].forEach((d, i) => sound(i === 3 ? 520 : 640, i === 3 ? 1050 : 520, i === 3 ? 0.4 : 0.1, 0.08, "sawtooth", d)); burst(at(3), 24, ["#ffffff", COLOURS[b.c][1], "#f0d06a"], 5, 0.3, 4); }
+  else if (b.s === "moon") { tune([12, 9, 7, 4, 7, 12], 0.24, "sine", 0.5); burst(at(6), 26, ["#fff3a6", "#ffffff", "#b9c4ff"], 4, 0.26, 2); }
   else if (b.s === "ufo") { for (let i = 0; i < 5; i++) sound(300 + i * 90, 700 + i * 90, 0.16, 0.06, "sine", i * 0.13); burst(at(6.6), 22, ["#b7ffcf", "#ffffff", "#ffd23f"], 5, 0.24, 2); }
   else { giggle(); [0, 0.14, 0.3].forEach((d) => sound(720, 480, 0.1, 0.06, "square", d)); burst(at(1.6), 18, ["#ffffff", "#c9e9f9"], 3.4, 0.26); }   // penguins
 }
@@ -7268,6 +7904,9 @@ function play(x, y, hit) {
   if (duck) { duck.userData.dive = 1; [0, 0.14, 0.3].forEach((t, i) => sound(420 - i * 20, 300, 0.1, 0.06, "sawtooth", t)); burst(duck.position.clone().setY(0.2), 8, ["#ffffff", "#bfe9ff"], 2, 0.16); return true; }
   const animal = animals.find((m) => m.visible && near(m.position.clone().setY(m.position.y + 0.8), 1.6) && front(m.position));
   if (animal) { animal.userData.happy = 1.4; animal.userData.to = null; animal.userData.wait = 1.5; giggle(); burst(animal.position.clone().setY(animal.position.y + 1.4), 8, ["#ff8bb0", "#ffffff"], 2, 0.2); return true; }
+  if (robbery && !robbery.back && near(robbery.p.clone().setY(robbery.p.y + 0.7), 2.4)) { trip(); return true; }
+  const flying = ballons.list.find((b) => { const p = balloonAt(b); return !p.waits && near(new V(p.x, p.y + 4, p.z), 6); });
+  if (flying) { flyNow(flying); return true; }
   const bip = bips.find((b) => !b.home && !b.sky && near(b.p.clone().setY(b.p.y + 0.6), 1.3) && front(b.p));
   if (bip) { if (!bip.trick) bip.trick = 1; giggle(); return true; }
   if (balloon.visible && near(balloon.position.clone().setY(balloon.position.y + 3), 5) && front(balloon.position)) {
@@ -7304,6 +7943,15 @@ function play(x, y, hit) {
     giggle(); rush.delete(b.id); extra.set(b.id, (extra.get(b.id) || 0) + ((6 - (clockOf(b) % BUCKET) + BUCKET) % BUCKET)); sound(500, 900, 0.4, 0.07, "sine"); sound(900, 200, 0.7, 0.12, "sawtooth", 0.7); setTimeout(() => burst(new V(3.6, 0.8, 4.6).applyMatrix4(baseOf(b)), 34, SPLASH, 5.5, 0.28), 1400);
     say(pick([tr("Watch out! The bucket!", "¡Cuidado con el cubo!"), tr("Wheee! All wet!", "¡Yujuuu! ¡Todos al agua!"), tr("Who peed in the pool? Oh. A duck.", "¿Quién ha hecho pipí en la piscina? Ah. Un pato.")])); return true;
   }
+  else if (b.s === "balloonport") { flyNow(b); }
+  else if (b.s === "bank") { if (robbery) { giggle(); burst(at(5), 12, [GOLD, "#ffffff"], 3, 0.24); } else rob(b); }
+  else if (b.s === "strike") { shout(b, at); }
+  else if (b.s === "farm") { const who = Math.floor(Math.random() * 4); [[[150, 120, 0.7], [145, 105, 0.6]], [[330, 190, 0.18], [300, 170, 0.2]], [[520, 440, 0.12], [500, 420, 0.3]], [[900, 1200, 0.07], [1000, 1500, 0.2]]][who].forEach(([f, g, long], i) => sound(f, g, long, 0.1, "sawtooth", i * 0.42)); burst(at(1), 16, ["#f0d06a", "#ffffff"], 4, 0.24); say([tr("Moo! That means more grass, please!", "¡Muuu! ¡Eso significa más hierba, por favor!"), tr("Oink! Who took my mud?", "¡Oinc! ¿Quién se ha llevado mi barro?"), tr("Baa! I need a haircut!", "¡Beee! ¡Necesito un corte de pelo!"), tr("Cluck! I lost an egg. Don't sit down!", "¡Cocó! He perdido un huevo. ¡No te sientes!")][who]); }
+  else if (b.s === "garden") { giggle(); [0, 2, 4, 7].forEach((k, i) => sound(noteAt(k + 8), noteAt(k + 12), 0.1, 0.08, "triangle", i * 0.09)); burst(at(0.8), 22, ["#ff8a2e", "#ea4f5c", "#7fd06a", "#8a5a34"], 4, 0.24); say(pick([tr("Jumping carrots!", "¡Zanahorias saltarinas!"), tr("The pumpkin tickles!", "¡La calabaza hace cosquillas!"), tr("Catch that tomato!", "¡Atrapa ese tomate!")])); }
+  else if (b.s === "bouncy") { giggle(); for (let i = 0; i < 6; i++) sound(180 + i * 30, 420 + i * 60, 0.16, 0.1, "sine", i * 0.17); for (const o of bips) if (o.ride && o.ride.id === b.id && !o.trick) o.trick = 1; burst(at(4), 22, PARTY, 5, 0.3); say(pick([tr("Boing! Boing! Higher!", "¡Boing! ¡Boing! ¡Más alto!"), tr("Shoes off! Phew, stinky!", "¡Fuera zapatos! ¡Puf, qué peste!")])); }
+  else if (b.s === "skistation") { [0, 1, 2, 3].forEach((i) => sound(noteAt(i * 2 + 10), noteAt(i * 2 + 10), 0.18, 0.08, "sine", i * 0.12)); burst(at(6.4), 22, ["#ffffff", "#e6f3ff", colour], 4, 0.3, 3); say(lifts.some((l) => l.low === b || l.top === b) ? pick([tr("Up we go! Hold your hat!", "¡Arriba! ¡Sujétate el gorro!"), tr("Who ate my snowball?", "¿Quién se ha comido mi bola de nieve?")]) : tr("It needs one more station, up on a mountain!", "¡Hace falta otra estación, arriba en una montaña!")); }
+  else if (b.s === "hospital") { siren(); callOut(b); burst(at(5.8), 18, ["#ff8bb0", "#ea4f5c", "#ffffff"], 4, 0.28); say(pick([tr("A tickle doctor is coming!", "¡Ya viene la doctora Cosquillas!"), tr("Two kisses and a bandage. All good!", "Dos besos y una tirita. ¡Como nuevo!"), tr("Nee-naw! Make way!", "¡Ninooo, ninooo! ¡Paso!")])); }
+  else if (["neon", "lighttree", "lanterns", "glowshroom", "lightarch", "searchlight"].includes(b.s)) { [0, 4, 7, 12].forEach((k, i) => sound(noteAt(k + 12), noteAt(k + 12), 0.22, 0.06, "sine", i * 0.08)); burst(at(SHAPES[b.s].h * 0.35), 20, PARTY, 4, 0.24); if (!dark && Math.random() < 0.6) say(tr("Tap the sun! It is prettier at night.", "¡Toca el sol! De noche es más bonito.")); }
   else if (b.s === "port") {   // toot! The boat leaves at once
     const s = shores.get(b.id); [0, 0.5].forEach((d) => { sound(150, 146, 0.42, 0.13, "sawtooth", d); sound(225, 220, 0.42, 0.07, "triangle", d); }); burst(at(4), 16, ["#ffffff", "#eef4ff"], 2.4, 0.4, -1); rush.delete(b.id);
     if (s && s.way) { const now = clockOf(b) % s.way.total; if (now < s.way.rest) extra.set(b.id, (extra.get(b.id) || 0) + s.way.rest - now); say(pick([tr("All on board!", "¡Todos a bordo!"), tr("Toot toot! Off we go!", "¡Tuuut, tuuut! ¡Zarpamos!"), tr("The captain is a potato. A good one!", "El capitán es una patata. ¡De las buenas!")])); }
@@ -7558,11 +8206,13 @@ const PAGES = {
   blocks: [tr("Blocks", "Bloques"), "short", ["cube", "short", "long", "flat", "ramp", "arch", "round", "column", "wall", "window", "fence"]],
   roads: [tr("Roads", "Carreteras"), "road", ["road", "curve", "circle", "cross", "bridge15", "climb", "minicircle", "duckcircle", "circle15", "tee", "hill", "spiral6", "tunnel", "fork", "sideroad", "sideroad2", "lights", "zebra", "works", "parking", "busstop", "path", "fast", "fastcurve10", "fastclimb", "exit7"]],
   tracks: [tr("Trains and planes", "Trenes y aviones"), "station", ["rail", "railcurve6", "railclimb", "railbridge15", "railtunnel", "railcross", "station", "tram", "tramcurve6", "tramstop", "airport", "helipad", "rocket"]],
-  city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "mall", "playground", "school", "market", "firestation", "townhall", "skyscraper", "police", "officer", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
-  fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "slide", "waterpark", "ship", "dino", "disco", "spots", "trampoline", "football", "banana", "carousel", "pool", "fountain"]],
-  castle: [tr("Castles, dragons and horses", "Castillos, dragones y caballos"), "castle", ["castle", "dragon", "stable", "horse", "keep", "castlewall", "castlegate"]],
+  city: [tr("Town", "Ciudad"), "house", ["house", "flats", "shop", "mall", "playground", "school", "market", "firestation", "townhall", "skyscraper", "hospital", "bank", "police", "officer", "strike", "site", "icecream", "lamp", "sign", "windmill", "tent", "campfire", "caravan", "camper"]],
+  fun: [tr("Fun", "Diversión"), "wheel", ["wheel", "coaster", "waterpark", "bouncy", "balloonport", "slide", "ship", "dino", "trampoline", "football", "banana", "carousel", "pool", "fountain", "disco", "spots"]],
+  castle: [tr("Farm, castles and dragons", "Granja, castillos y dragones"), "farm", ["farm", "garden", "horse", "stable", "castle", "dragon", "keep", "castlewall", "castlegate"]],
   mission: ["", "", []],   // the pieces of the mission that is open
-  nature: [tr("Water, trees and fire", "Agua, árboles y fuego"), "mountain", ["tree", "pine", "woods", "flowers", "river", "riverbend6", "lake", "waterfall", "palm", "beach", "port", "jetty", "volcano", "lava", "lavabend", "lavafork", "lavagate", "lavawall", "lavapool", "skilift", "cabin", "snowman"]],
+  water: [tr("Water and beach", "Agua y playa"), "beach", ["river", "riverbend6", "lake", "waterfall", "port", "beach", "palm", "jetty", "waterpark", "pool", "slide", "fountain"]],
+  nature: [tr("Trees, snow and fire", "Árboles, nieve y fuego"), "pine", ["tree", "pine", "palm", "woods", "flowers", "skistation", "piste", "pistebend", "skilift", "cabin", "snowman", "volcano", "lava", "lavabend", "lavafork", "lavagate", "lavawall", "lavapool"]],
+  lights: [tr("Lights for the night", "Luces para la noche"), "lighttree", ["lamp", "lighttree", "neon", "lanterns", "glowshroom", "lightarch", "searchlight", "campfire", "spots", "disco"]],
   prizes: [tr("Prizes of the missions", "Premios de las misiones"), "robot", PRIZE_LIST],
 };
 const noColours = () => page === "roads" || page === "tracks" || (page === "mission" && PAGES.mission[2].every((s) => SHAPES[s].ports || !SHAPES[s].name || s === "rocket"));
@@ -7852,6 +8502,31 @@ const GROUPS = [
       start: [["volcano", 0, 0, -3], ["volcano", 24, 0, -3], ["lavapool", 12, 0, 12], ...WOODS.map(([s, x, z]) => [s, x + 12, 0, z]), ["house", 3, 0, 20, 0, 0], ["house", 26, 0, 20, 0, 5]], goals: [["safe"], ["boom"]],
       solve: [["lava", 3, 0, 6, 0], ["lava", 3, 0, 9, 0], ["lavabend", 3, 0, 12, 0], ["lava", 9, 0, 15, 1], ["lava", 27, 0, 6, 0], ["lava", 27, 0, 9, 0], ["lavabend", 24, 0, 12, 3], ["lava", 21, 0, 15, 1], ["boom"]] },
   ] },
+  { id: "i", name: ["Water and snow", "Agua y nieve"], hat: "🥽", missions: [
+    { id: "i1", icon: "skistation", say: ["The Bips want to ski! Put a station on top of the mountain.", "¡Los Bips quieren esquiar! Pon una estación arriba en la montaña."], pieces: ["skistation"], land: [[25, 6, 13, 20]],
+      start: [["skistation", 3, 0, 13, 1], ["cabin", 2, 0, 3, 0, 4], ["pine", 13, 0, 20], ["pine", 28, 0, 20], ["snowman", 11, 0, 11]], goals: [["cabins"]], solve: [["skistation", 22, null, 3, 0, 0]] },
+    { id: "i2", icon: "piste", say: ["Now they need a ski path, from the top to the bottom!", "¡Ahora falta una pista de esquí, de arriba abajo!"], pieces: ["piste"], land: [[16.5, 3, 14, 18]],
+      start: [["skistation", 6, null, 0, 0, 5], ["skistation", 25, 0, 13, 0, 5], ["piste", 15, null, 3, 0], ["pine", 4, 0, 19], ["pine", 9, 0, 21], ["snowman", 22, 0, 19]], goals: [["down", 2, 9]], solve: line("piste", 4, 15, 6, 0, 3, 0, null) },
+    { id: "i3", icon: "river", say: ["No boats come to the lake! Bring the water down from the mountain.", "¡No llegan barcos al lago! Baja el agua desde la montaña."], pieces: ["river"], land: [[16.5, 1.5, 13, 12]],
+      start: [["river", 15, null, 3, 0], ["lake", 12, 0, 18], ["house", 21, 0, 17, 3, 6], ["house", 8, 0, 17, 1, 1], ["pine", 7, null, 11], ["pine", 25, null, 11]], goals: [["down", 0, 0, 1]], solve: line("river", 4, 15, 6, 0, 3, 0, null) },
+    { id: "i4", icon: "port", say: ["Dig a big lake. Then put a port and a fishing spot at the water!", "Cava un gran lago. ¡Luego pon un puerto y un sitio para pescar en el agua!"], pieces: ["port", "jetty", "palm"], brush: "down",
+      start: [["house", 1, 0, 3, 1, 1], ["tree", 3, 0, 19], ["tree", 29, 0, 4], ["flowers", 6, 0, 21]], goals: [["ducks", 7], ["shore", "port"], ["shore", "jetty"]], solve: [["land", 16, 14, 10, -3], ["port", 12, 0, -1, 0, 0], ["jetty", 14, 0, 22, 2, 0]] },
+    { id: "i5", icon: "beach", say: ["A hot day! Make a beach at the lake, 3 palm trees and a water park.", "¡Qué calor! Haz una playa en el lago, 3 palmeras y un parque acuático."], pieces: ["beach", "palm", "waterpark"], land: [[9, 14, 9, -3]],
+      start: [["icecream", 25, 0, 1, 0, 6], ["tree", 31, 0, 2], ["flowers", 28, 0, 21]], goals: [["shore", "beach"], ["count", "palm", 3], ["count", "waterpark", 1]], solve: [["beach", 4, 0, 1, 0, 0], ["palm", 2, 0, 5, 0, 3], ["palm", 17, 0, 3, 0, 3], ["palm", 17, 0, 20, 0, 3], ["waterpark", 18, 0, 7, 0, 5]] },
+  ] },
+  /* A step ["tap", ...] is a tap on something in the town. */
+  { id: "j", name: ["A busy town", "Una ciudad viva"], hat: "🚑", joins: true, missions: [
+    { id: "j1", icon: "farm", say: ["The Bips are hungry! Make a farm, 2 vegetable gardens and a market.", "¡Los Bips tienen hambre! Pon una granja, 2 huertos y un mercado."], pieces: ["farm", "garden", "market"],
+      start: [...line("road", 11, 0, 18, 3, 0, 1), ["house", 1, 0, 13, 0, 1], ["house", 7, 0, 13, 0, 4]], goals: [["count", "farm", 1], ["count", "garden", 2], ["count", "market", 1]], solve: [["farm", 19, 0, 4, 0, 0], ["garden", 2, 0, 1, 0, 3], ["garden", 10, 0, 1, 0, 3], ["market", 12, 0, 21, 2, 1]] },
+    { id: "j2", icon: "hospital", say: ["The ambulance can't drive out. Make a road to the hospital!", "La ambulancia no puede salir. ¡Haz una carretera hasta el hospital!"], pieces: ["road", "curve"], car: "ambulance",
+      start: [["road", 0, 0, 15, 1], ["road", 30, 0, 15, 1], ["hospital", 12, 0, 5, 0, 0], ["house", 2, 0, 9, 0, 5], ["house", 25, 0, 9, 0, 2], ["tree", 9, 0, 20], ["tree", 22, 0, 20]], goals: [["join", 0, 1], ["drive", "hospital"]], solve: line("road", 9, 3, 15, 3, 0, 1) },
+    { id: "j3", icon: "bank", say: ["Put a police station. Then tap the bank and catch the robber!", "Pon una comisaría. ¡Luego toca el banco y atrapa al ladrón!"], pieces: ["police", "officer"],
+      start: [...line("road", 11, 0, 12, 3, 0, 1), ["bank", 4, 0, 4, 0, 3], ["shop", 25, 0, 5, 0, 6], ["house", 6, 0, 16, 2, 1], ["house", 22, 0, 16, 2, 4], ["tree", 14, 0, 19]], goals: [["count", "police", 1], ["caught"]], solve: [["police", 16, 0, 4, 0, 5], ["tap", "bank"]] },
+    { id: "j4", icon: "balloonport", say: ["Fly up to the mountain! Put one balloon place down here and one on top.", "¡A volar a la montaña! Pon un viaje en globo aquí abajo y otro arriba."], pieces: ["balloonport"], land: [[24, 7, 11, 16]],
+      start: [["house", 2, 0, 4, 0, 1], ["tent", 9, 0, 3, 0, 2], ["tree", 3, 0, 20], ["pine", 16, 0, 20], ["flowers", 12, 0, 21]], goals: [["fly", 8]], solve: [["balloonport", 5, 0, 13, 0, 0], ["balloonport", 21, null, 4, 0, 5]] },
+    { id: "j5", icon: "lighttree", say: ["A party at night! Put 4 different lights and a bouncy castle. Then tap the sun.", "¡Fiesta de noche! Pon 4 luces distintas y un castillo hinchable. Luego toca el sol."], pieces: ["bouncy", "lighttree", "neon", "lanterns", "lightarch", "glowshroom", "searchlight"],
+      start: [["house", 1, 0, 2, 0, 5], ["icecream", 27, 0, 2, 0, 6], ["campfire", 25, 0, 18], ["tree", 2, 0, 19]], goals: [["kinds", ["lighttree", "neon", "lanterns", "lightarch", "glowshroom", "searchlight"], 4], ["count", "bouncy", 1], ["dark"]], solve: [["lighttree", 9, 0, 14, 0, 0], ["neon", 14, 0, 17, 0, 7], ["lanterns", 18, 0, 14, 0, 1], ["glowshroom", 6, 0, 18, 0, 6], ["bouncy", 12, 0, 4, 0, 6]] },
+  ] },
 ];
 const MISSIONS = GROUPS.flatMap((g) => g.missions);
 const missionBlock = ([s, x, y, z, r = 0, c]) => ({ id: ++lastId, s, x: x + INX, y: y ?? groundOf(s, r, x + INX, z + INZ), z: z + INZ, r, c: c ?? SHAPES[s].first ?? 0, m: 0 });
@@ -7917,9 +8592,22 @@ const GOALS = {
   gone({ blocks, M }, c) { const all = M.start.filter((b) => b[5] === c); return ["🟥", all.filter((b) => !blockAt(blocks, b)).length, all.length]; },
   stays: ({ blocks, M }, i) => [M.start[i][0], blockAt(blocks, M.start[i]) ? 1 : 0, 1],
   count: ({ blocks, fixed }, s, n) => [s, Math.min(n, blocks.filter((b) => b.s === s && !fixed.has(spotOf(b))).length), n],
-  kinds: ({ blocks }, list, n) => ["wheel", Math.min(n, list.filter((s) => blocks.some((b) => b.s === s)).length), n],
+  kinds: ({ blocks }, list, n) => [list.includes("wheel") ? "wheel" : list[0], Math.min(n, list.filter((s) => blocks.some((b) => b.s === s)).length), n],
   floors({ blocks }, high, n) { const has = new Set(blocks.filter((b) => b.s === "flats").map((b) => `${b.x} ${b.y} ${b.z}`)); return ["flats", Math.min(n, blocks.filter((b) => b.s === "flats" && grounded(b) && Array.from({ length: high }, (_, i) => has.has(`${b.x} ${i * 4} ${b.z}`)).every(Boolean)).length), n, high]; },
   dark: ({ now }) => ["🌙", now.dark ? 1 : 0, 1],
+  caught: ({ now }) => ["💰", now.caught ? 1 : 0, 1],
+  cabins: ({ blocks }) => ["skistation", liftPairs(blocks, "skistation").some(([low, high]) => high.y - low.y >= 8) ? 2 : Math.min(1, blocks.filter((b) => b.s === "skistation").length), 2],
+  fly({ blocks }, high) { const all = blocks.filter((b) => b.s === "balloonport").map((b) => b.y); return ["balloonport", all.length < 2 ? all.length : Math.max(...all) - Math.min(...all) >= high ? 2 : 1, 2]; },
+  shore({ blocks }, s) { const grid = gridOf(blocks); return [s, blocks.some((b) => { const at = b.s === s && shoreOf(b, grid); return at && (s !== "port" || at.way); }) ? 1 : 0, 1]; },
+  drive({ blocks }, s) { const b = blocks.find((o) => o.s === s); return [s, b && driveway(b, gridOf(blocks), kerbsOf(blocks)) ? 1 : 0, 1]; },
+  /* Down a mountain: from a piece of the start, over pieces of the same kind whose ends meet, to another piece of the start, or at least some half blocks lower. */
+  down({ blocks, M }, i, n, to) {
+    const first = blocks.find((b) => b.s === M.start[i][0] && b.x === M.start[i][1] + INX && b.z === M.start[i][3] + INZ), kind = SHAPES[M.start[i][0]].kind, end = to === undefined ? null : blocks.find((b) => b.s === M.start[to][0]);
+    if (!first) return [M.start[i][0], 0, 1];
+    const seen = new Set([first]), all = blocks.filter((b) => SHAPES[b.s].kind === kind);
+    for (const b of seen) for (const p of ports(b)) for (const o of all) if (!seen.has(o) && ports(o).some((q) => q.x === p.x && q.z === p.z && q.dx === -p.dx && q.dz === -p.dz && Math.abs(q.y - p.y) < 9)) seen.add(o);
+    return [M.start[i][0], (end ? seen.has(end) : first.y - Math.min(...[...seen].map((b) => b.y)) >= n && [...seen].some((b) => b.y < 2)) ? 1 : 0, 1];
+  },
   boom: ({ now }) => ["🌋", now.boom ? 1 : 0, 1],
   safe({ blocks }) { const all = blocks.filter((b) => b.s === "volcano"); return ["lava", all.filter((b) => { const { path, open } = lavaWays(blocks, b); return path.length > 1 && !open.length; }).length, all.length]; },
   need: ({ blocks }, k, n) => [NEEDS[k][0], Math.min(n, Math.max(0, ...neighbourhoods(blocks).list.map((one) => one.has[k]))), n],
@@ -7977,7 +8665,7 @@ const sayGoal = () => say(tr(...mission.M.say));
 function leaveMission() { mission = null; lookedAt = null; telling = []; clearTimeout(newsEnd); newsEnd = 0; clearTimeout(newsTimer); wished = null; wishTimer = performance.now() + 4000; $("news").hidden = $("wish").hidden = true; document.body.classList.remove("playing"); hero = null; stars = []; starCrowd.count = 0; $("goal").hidden = $("won").hidden = true; $("tray").hidden = $("build").hidden = false; $("hand").hidden = true; lesson = null; nextLesson = performance.now() + 8000; }
 /* The goals as pictures, with how many are done. */
 function showGoals() {
-  const list = goalsOf(mission.M, town.blocks, { fell: mission.fell, dark, boom: mission.boom });
+  const list = goalsOf(mission.M, town.blocks, { fell: mission.fell, dark, boom: mission.boom, caught: mission.caught });
   const html = list.map(([picture, have, need, high]) => `<span class="${have >= need ? "good" : ""}">${SHAPES[picture] ? `<img alt="" src="${pieceUrl(picture)}">` : picture}${high ? `<small>${high}</small>` : ""} ${have >= need ? "✓" : `${have}/${need}`}</span>`).join("");
   if (mission.html !== html) { const more = mission.html !== undefined && list.some(([, have], i) => have > mission.have[i]); mission.html = html; mission.have = list.map(([, have]) => have); $("goal-list").innerHTML = html; if (more && !falling) [0, 1].forEach((i) => sound(noteAt(12 + i * 4), noteAt(12 + i * 4), 0.2, 0.09, "sine", i * 0.09)); }
   return list.every(([, have, need]) => have >= need);
@@ -8063,9 +8751,16 @@ function help() {
   const grid = gridOf(town.blocks), away = (b) => { tool = "take"; setGhost(null); trayLabels(); burst(middle(b), 16, ["#ffd23f", "#ffffff"], 3); show(middle(b), tr("Take this one away!", "¡Quita esta pieza!")); };
   for (const one of M.solve) {
     if (one[0] === "boom") { setGhost(null); show($("go-boom"), tr("Now press Boom!", "¡Ahora pulsa Bum!")); return; }
+    if (one[0] === "tap") {
+      const b = town.blocks.find((o) => o.s === one[1]);
+      if (b && !robbery) { show(middle(b), tr("Now tap here!", "¡Ahora toca aquí!")); return; }
+      if (b) { show(robbery.p, tr("Tap the robber!", "¡Toca al ladrón!")); return; }
+      continue;
+    }
     if (one[0] === "land") {
       const [, x, z, , h] = one, now = hills ? hills[landAt(x + INX, z + INZ)] : 0, want = M.goals.find(([k]) => k === "high");
-      if (h > 0 ? now >= (want ? want[2] : h) : showGoals()) continue;
+      const dug = M.goals.find(([k]) => k === "ducks");
+      if (h > 0 ? now >= (want ? want[2] : h) : dug ? GOALS.ducks(null, dug[1])[1] >= dug[1] : showGoals()) continue;
       tool = "land"; shaping = h > 0 ? "up" : "down"; wideBrush = 2; setGhost(null); showPieces(); trayLabels();
       show(new V(x + INX - WIDE / 2, Math.max(0, now) * HALF, z + INZ - DEEP / 2), h > 0 ? tr("Hold your finger here!", "¡Deja el dedo aquí!") : tr("Dig here with your finger!", "¡Cava aquí con el dedo!"));
       return;
@@ -8103,16 +8798,19 @@ function missionHand() {
   hand.style.transform = `translate(${x - 28}px, ${Math.min(innerHeight - 76, y)}px)`;
 }
 /* ---------- the screen with all the missions ---------- */
-let showingMissions = false;
+let showingMissions = false, missionPage = null;   // five groups on each page
 function missionScreen() {
   home();
   showingMissions = true;
-  const done = new Set(save.missions.done);
-  $("home").innerHTML = `<div id="missions"><h2>${tr("Missions", "Misiones")} <span>⭐ ${missionsDone()}/${MISSIONS.length}</span></h2>${GROUPS.map((g) => `<section><h3>${tr(...g.name)}</h3>${g.missions.map((M, i) => {
+  const done = new Set(save.missions.done), pages = Math.ceil(GROUPS.length / 5), undone = GROUPS.findIndex((g) => !groupDone(g));
+  missionPage = Math.min(pages - 1, missionPage ?? Math.max(0, Math.floor((mission ? GROUPS.indexOf(groupOf(mission.M)) : undone) / 5)));
+  const turn = (way, words) => `<button class="turn" data-turn="${way}" aria-label="${words}" ${missionPage + way < 0 || missionPage + way >= pages ? 'style="visibility:hidden"' : ""}><svg viewBox="0 0 24 24"><path d="${way > 0 ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}"/></svg></button>`;
+  $("home").innerHTML = `<div id="missions"><h2>${turn(-1, tr("Back", "Atrás"))}${tr("Missions", "Misiones")} <span>⭐ ${missionsDone()}/${MISSIONS.length}</span>${turn(1, tr("More missions", "Más misiones"))}</h2>${GROUPS.slice(missionPage * 5, missionPage * 5 + 5).map((g) => `<section><h3>${tr(...g.name)}</h3>${g.missions.map((M, i) => {
     /* The first two are open. The others open when enough of the group is done. */
     const open = i < 2 || done.has(M.id) || g.missions.slice(0, i).filter((o) => done.has(o.id)).length >= i - 1;
     return `<button class="mission${done.has(M.id) ? " done" : ""}" data-mission="${M.id}" ${open ? "" : "disabled"} aria-label="${tr(...M.say)}"><i>${i + 1}</i><img alt="" src="${pieceUrl(M.icon)}"><b>${done.has(M.id) ? "⭐" : open ? "" : "🔒"}</b></button>`; }).join("")}${PRIZES[g.id].map((s, i) => `<button class="won${hasPrize(s) ? "" : " no"}" data-prize="${s}" aria-label="${tr(SHAPES[s].name, SPANISH_NAMES[s])}"><img alt="" src="${pieceUrl(s)}">${i ? `<em class="${groupDone(g) ? "" : "no"}">${g.hat}</em>` : ""}</button>`).join("")}</section>`).join("")}</div>`;
   sharp();
+  $("home").querySelectorAll("[data-turn]").forEach((el) => el.addEventListener("click", () => { missionPage += Number(el.dataset.turn); sound(520, 700, 0.09, 0.08); missionScreen(); }));
   $("home").querySelectorAll("[data-prize]").forEach((el) => el.addEventListener("click", () => { const s = el.dataset.prize; if (hasPrize(s)) { say(tr(`${SHAPES[s].name}! It is in your towns.`, `¡${SPANISH_NAMES[s]}! Está en tus ciudades.`)); giggle(); } else openPrize(s); }));
   $("home").querySelectorAll("[data-mission]").forEach((el) => el.addEventListener("click", () => openMission(MISSIONS.find((M) => M.id === el.dataset.mission))));
 }
@@ -8126,6 +8824,8 @@ const HATS = {
   f: (m) => m.add(new L.CylinderGeometry(0.44, 0.44, 0.05, 18), "#3b3a5a", [0, 1.02, 0]).add(new L.CylinderGeometry(0.29, 0.26, 0.5, 18), "#3b3a5a", [0, 1.27, 0]).add(new L.CylinderGeometry(0.275, 0.268, 0.12, 18), "#ea4f5c", [0, 1.11, 0]),
   g: (m) => m.add(new L.CylinderGeometry(0.54, 0.56, 0.05, 18), "#e8c98a", [0, 1.0, 0]).add(new L.SphereGeometry(0.32, 14, 10).scale(1, 0.72, 1), "#f0d59c", [0, 1.06, 0]).add(new L.CylinderGeometry(0.325, 0.33, 0.1, 18), "#2f9e5f", [0, 1.07, 0]),
   h: (m) => m.add(new L.CylinderGeometry(0.4, 0.46, 0.16, 18), "#4a4458", [0, 1.06, 0]).box(0, 1.08, -0.72, 0.12, 0.07, 0.6, "#ea4f5c", 0.03).add(new L.CylinderGeometry(0.22, 0.24, 0.05, 9), "#ffffff", [0.02, 1.16, 0.02]).add(new L.SphereGeometry(0.1, 8, 6), "#ffc02e", [0.02, 1.19, 0.02]),
+  i: (m) => m.add(new L.SphereGeometry(0.4, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), "#27b3a5", [0, 0.92, 0]).add(new L.SphereGeometry(0.12, 8, 6), "#ffffff", [0, 1.36, 0]).add(new L.CylinderGeometry(0.44, 0.44, 0.1, 18), "#ffffff", [0, 0.96, 0]).box(0, 1.04, 0.4, 0.6, 0.22, 0.12, "#ff9636", 0.05).box(0, 1.04, 0.47, 0.5, 0.14, 0.04, "#8fd8ff", 0.03),
+  j: (m) => { m.add(new L.CylinderGeometry(0.4, 0.42, 0.14, 18), "#ffffff", [0, 1.04, 0]).add(new L.CylinderGeometry(0.16, 0.18, 0.18, 12), "#3a86dc", [0, 1.18, 0]).add(new L.SphereGeometry(0.15, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#6fb8ff", [0, 1.26, 0]); return heart(m, 0, 1.05, 0.43, 0.16); },
 };
 const hatCrowds = GROUPS.map((g) => crowdOf(HATS[g.id](new Maker()).done(), MOST_BIPS + 2));
 let hatsWon = [];
@@ -8486,7 +9186,7 @@ function spotByStreet(s, n, home) {
   }
   return best;
 }
-const FRONT = new Set(["house", "flats", "shop", "mall", "school", "market", "firestation", "townhall", "skyscraper", "icecream", "police", "site", "castle", "stable", "garage", "mushroom"]);   // these have a door or a window for the street
+const FRONT = new Set(["house", "flats", "shop", "mall", "school", "market", "firestation", "townhall", "skyscraper", "icecream", "police", "site", "castle", "stable", "garage", "mushroom", "hospital", "bank", "farm", "bouncy"]);   // these have a door or a window for the street
 let turnedByHand = false;
 /* The turn that brings the front of a piece to the nearest street, or null. */
 function faceStreet(s, x, z) {
@@ -8885,7 +9585,7 @@ function lightShadows(on) {
 function frame(now) {
   requestAnimationFrame(frame);
   if (testing || document.hidden) return;
-  const busy = falling || stroke || sky.rain + sky.snow + sky.wind > 0 || cars.length || trains.length || gesture || brush || push || landing.size || eruptions.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
+  const busy = falling || stroke || robbery || watched || sky.rain + sky.snow + sky.wind > 0 || cars.length || trains.length || gesture || brush || push || landing.size || eruptions.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
   /* When only the Bips walk around, or nobody touches anything for a minute, half the pictures are enough. That keeps the laptop cool. */
   if (!busy && !skipped) { skipped = true; return; }
   skipped = false;
@@ -8893,10 +9593,10 @@ function frame(now) {
   lastFrame = now;
   if (townNow < 0) goal.turn += dt * 0.05;
   moveSky(dt, now);
-  movePad(dt); moveLand(dt); moveCamera(dt); aimSun(view);
+  movePad(dt); moveLand(dt); watchBalloon(); moveCamera(dt); aimSun(view);
   movePhysics(dt);
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
-  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveLake(dt); moveForest(dt); moveLifts(dt); moveFair(dt); moveVolcano(dt); moveWeather(dt); moveFireflies(now); moveMission(dt); moveBits(dt);
+  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveLake(dt); moveForest(dt); moveLifts(dt); moveFair(dt); moveVolcano(dt); moveRobbery(dt); moveWeather(dt); moveFireflies(now); moveGlimmers(now); moveMission(dt); moveBits(dt);
   dirty = true;   // the clouds always drift
   placeWish(now);
   if (ghost) { ghostBox.children[0].position.y = 0.16 + Math.sin(now / 260) * 0.1; dirty = true; }
