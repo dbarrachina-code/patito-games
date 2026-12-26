@@ -65,13 +65,13 @@
 
   #tray { left: 14px; right: 14px; bottom: 12px; height: 120px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #fffdf7; border-radius: 22px; box-shadow: 0 5px 0 rgba(40, 36, 80, .22); }
   #tabs { display: grid; gap: 7px; grid-template: 47px 47px / auto auto; grid-auto-flow: column; }
-  #tabs img { width: 62px; height: 47px; object-fit: contain; pointer-events: none; }
-  #tabs button, #take { width: 66px; height: 47px; font-size: 16px; background: #ece7da; box-shadow: none; border-radius: 13px; }
+  #tabs img { width: 56px; height: 47px; object-fit: contain; pointer-events: none; }
+  #tabs button, #take { width: 60px; height: 47px; font-size: 16px; background: #ece7da; box-shadow: none; border-radius: 13px; }
   #take:disabled { color: #b9b3a5; }
   #take { height: 101px; width: 74px; flex-direction: column; font-size: 14px; gap: 2px; line-height: 1.1; }
   #tabs .on, #take.on, .piece.on { background: #ffedd9; box-shadow: 0 0 0 4px #f0761f; }
   #pieces { flex: 1; display: flex; gap: 9px; min-width: 0; overflow: hidden; padding: 5px; }
-  .piece { flex: 1 0 74px; max-width: 104px; height: 91px; background: #f3efe5; box-shadow: none; border-radius: 15px; }
+  .piece { flex: 1 0 66px; max-width: 104px; height: 91px; background: #f3efe5; box-shadow: none; border-radius: 15px; }
   #more { flex-direction: column; background: #ffe3cc; color: #f0761f; gap: 0; } #more i { font: 13px/1 sans-serif; letter-spacing: 2px; }
   .piece img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
   #colours { display: grid; grid-template-columns: repeat(5, 46px); gap: 7px; }
@@ -179,6 +179,7 @@ const MOST_LOOSE = 150;     // blocks that can lie around or fall at once
 const MOST_RIDES = 36;      // things with seats, such as the big wheel
 /* w, d, h: size. empty: squares inside that size with nothing in them. bare: squares where nothing can stand on top.
    ports: where a road goes on, as [x, z, how much higher, side x, side z], seen from the middle. The last two are only needed when it isn't the middle of that side.
+   A sixth one, or kind for all of them, says what goes there: nothing for cars, "r" for trains.
    deck: for a road that goes up or down, how much higher it is, from 0 (first port) to 1 (second port).
    clear: squares where something can stand and cars don't go. twin: looks the same after half a turn. */
 const smooth = (t) => { const u = Math.max(0, Math.min(1, t)); return u + Math.sin(u * Math.PI * 2) * -0.055; };   // almost straight, with soft ends
@@ -229,6 +230,18 @@ const SHAPES = {
   fastclimb: { name: "Fast ramp", w: 5, d: 6, h: 5, wide: true, bare: () => true, empty: (x, y, z) => y > Math.ceil(((z + 1) * 4) / 6), ports: [[0, -1, 0], [0, 1, 4]], deck: (t) => 4 * smooth(t) },
   exit: { name: "Way out", w: 5, d: 5, h: 1, wide: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0], [1, 0, 0]] },
   sign: { name: "Sign", w: 1, d: 1, h: 5, bare: () => true, first: 0, solid: [[0, 0.8, 0, 0.25, 1.6, 0.25], [0, 1.85, 0, 0.9, 0.9, 0.3]] },
+  /* Trains and trams. */
+  rail: { name: "Train track", w: 3, d: 3, h: 1, kind: "r", twin: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0]] },
+  railcurve: { name: "Track curve", w: 5, d: 5, h: 1, kind: "r", arc: true, bare: () => true, empty: (x, y, z) => !onCurve(x, z), ports: [[0, -1, 0, -1, -2.5], [1, 0, 0, 2.5, 1]] },
+  railclimb: { name: "Track ramp", w: 3, d: 6, h: 5, kind: "r", bare: () => true, empty: (x, y, z) => y > Math.ceil(((z + 1) * 4) / 6), ports: [[0, -1, 0], [0, 1, 4]], deck: (t) => 4 * smooth(t) },
+  railbridge: { name: "Train bridge", w: 3, d: 14, h: 6, kind: "r", twin: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0]], deck: bridgeUp,
+    empty: (x, y, z) => { const up = bridgeUp((z + 0.5) / 14); return y > Math.ceil(up) + (x === 1 ? 0 : 1) || (z > 4 && z < 9 && y < 4); } },
+  railtunnel: { name: "Train tunnel", w: 5, d: 3, h: 6, kind: "r", twin: true, ports: [[0, -1, 0], [0, 1, 0]], empty: (x, y) => x > 0 && x < 4 && y > 0 && y < 5, clear: (x) => x < 1 || x > 3 },
+  railcross: { name: "Train crossing", w: 3, d: 3, h: 1, twin: true, bare: () => true, ports: [[0, -1, 0, 0, -1.5, "r"], [0, 1, 0, 0, 1.5, "r"], [1, 0, 0], [-1, 0, 0]] },
+  station: { name: "Train station", w: 7, d: 9, h: 8, kind: "r", bare: () => true, empty: (x, y) => x < 3 && y > 0, clear: (x) => x > 2, seats: 6, ports: [[0, -1, 0, -2, -4.5], [0, 1, 0, -2, 4.5]] },
+  tram: { name: "Tram road", w: 3, d: 3, h: 1, tram: true, twin: true, bare: () => true, ports: [[0, -1, 0], [0, 1, 0]] },
+  tramcurve: { name: "Tram curve", w: 5, d: 5, h: 1, tram: true, arc: true, bare: () => true, empty: (x, y, z) => !onCurve(x, z), ports: [[0, -1, 0, -1, -2.5], [1, 0, 0, 2.5, 1]] },
+  tramstop: { name: "Tram stop", w: 5, d: 6, h: 6, tram: true, bare: () => true, empty: (x, y) => x < 3 && y > 0, clear: (x) => x > 2, seats: 4, ports: [[0, -1, 0, -1, -3], [0, 1, 0, -1, 3]] },
 };
 const ready = (s) => !!(SHAPES[s] && SHAPES[s].solid);   // a ready-made thing, not a block, a road or the hand that takes away
 const isRide = (s) => !!SHAPES[s].seats && !SHAPES[s].ports;   // these count for MOST_RIDES
@@ -257,15 +270,15 @@ function cells(s, r) {
 }
 /* The ends of a road piece in the town: position of the middle of the edge, direction, and height. */
 function ports(b) {
-  const { ports: list, w, d } = SHAPES[b.s];
+  const { ports: list, w, d, kind = "" } = SHAPES[b.s];
   if (!list) return [];
   const [wide, deep] = size(b.s, b.r);
-  return list.map(([dx, dz, up, sx = (dx * w) / 2, sz = (dz * d) / 2]) => {
+  return list.map(([dx, dz, up, sx = (dx * w) / 2, sz = (dz * d) / 2, k = kind]) => {
     for (let i = 0; i < b.r; i++) { [dx, dz] = [-dz, dx]; [sx, sz] = [-sz, sx]; }
-    return { x: b.x + wide / 2 + sx, z: b.z + deep / 2 + sz, y: b.y + up, dx, dz };
+    return { x: b.x + wide / 2 + sx, z: b.z + deep / 2 + sz, y: b.y + up, dx, dz, k };
   });
 }
-const portKey = (p) => `${p.x * 2},${p.z * 2},${p.y}`;
+const portKey = (p) => `${p.x * 2},${p.z * 2},${p.y}${p.k}`;
 
 /* Which block is in each square. The same list of blocks always gives the same grid, so it is kept. */
 const grids = new WeakMap();
@@ -1174,7 +1187,7 @@ function drawFallen() {
 /* Every thing has a body that stands still, and parts that can move. Everything is measured from the middle of the floor.
    A part: make draws it, tint gives its colour, many says how often it is there, and move puts it in place at a moment t. */
 const WATER = "#4cc3f0", WOOD = "#a06c42", CREAM = "#fbf3df", GOLD = "#ffc93c", STONE = "#d8d3c8";
-const local = new L.Matrix4(), LP = new V(), LQ = new L.Quaternion(), LS = new V(1, 1, 1), AX = new V(1, 0, 0), AZ = new V(0, 0, 1);
+const M4 = new L.Matrix4(), local = new L.Matrix4(), LP = new V(), LQ = new L.Quaternion(), LS = new V(1, 1, 1), AX = new V(1, 0, 0), AZ = new V(0, 0, 1);
 const at = (x, y, z, axis = UP, angle = 0) => local.compose(LP.set(x, y, z), LQ.setFromAxisAngle(axis, angle), LS.set(1, 1, 1));
 const rnd3 = (i) => { const n = Math.sin(i * 127.1) * 43758.5; return n - Math.floor(n); };
 const sway = (t, seed, much) => Math.sin(t * 1.3 + seed) * much + Math.sin(t * 2.9 + seed * 2) * much * 0.35;
@@ -1303,6 +1316,33 @@ const THINGS = {
     ],
   },
 };
+/* The green hill of a tunnel, over a road or a track. */
+function mound(m) {
+  for (const e of [-1, 1]) m.box(e * 2, 1.45, 0, 0.98, 2.9, 2.985, "#7fcf68", 0.1).box(e * 1.55, 1.3, 0, 0.16, 2.5, 2.99, STONE, 0.02);
+  m.box(0, 2.75, 0, 4.98, 0.48, 2.985, "#8ed872", 0.1);
+  for (const z of [-1.42, 1.42]) { m.box(0, 2.42, z, 3.2, 0.24, 0.14, STONE, 0.03); for (const e of [-1, 1]) m.box(e * 1.55, 1.3, z, 0.3, 2.5, 0.16, STONE, 0.03); }
+  for (const [x, z] of [[-1.6, -0.6], [0.4, 0.5], [1.7, -0.2]]) m.peg(x, 2.99, z, true);
+  for (const [x, y, z, k] of [[-2.52, 0.9, 0.6, 0.5], [2.52, 1.5, -0.5, 0.6]]) m.box(x, y, z, 0.12, k, k, "#69bd55", 0.05);
+  return m;
+}
+/* A train track along the line of a piece: stones, wood and two rails. */
+function railway(m, s, low, from = 0, to = 1) {
+  const { w, d, arc } = SHAPES[s], long = (arc ? (w - 1.5) * 1.57 : d) * (to - from), line = roadLine(s, Math.max(4, Math.round(long * 1.6)), from, to), n = Math.max(2, Math.round(long / 0.75)), part = (i, k) => from + ((to - from) * (i + k)) / n;
+  const down = (by) => line.map((p) => ({ ...p, y: p.y - by }));
+  band(m, down(0.12), -1.25, 1.25, 0, "#c3bba9", low === undefined ? 0 : low, "#a9a290");
+  for (let i = 0; i < n; i++) band(m, roadLine(s, 1, part(i, 0.3), part(i, 0.7)), -0.95, 0.95, -0.05, "#9a6a45", (p) => p.y - 0.14, "#7e5536");
+  for (const e of [-0.56, 0.56]) band(m, line, e - 0.05, e + 0.05, 0.03, "#8f97ad", (p) => p.y - 0.05, "#6f778e");
+  return m;
+}
+/* Two pairs of rails in a normal road, for the tram. */
+function tramRails(m, s) { const line = roadLine(s); for (const e of [-1.01, -0.35, 0.35, 1.01]) band(m, line, e - 0.035, e + 0.035, 0.03, "#c3cadb"); return m; }
+/* A roof on posts, where Bips wait. picture: draws the sign. */
+function shelter(m, roof, picture) {
+  m.box(1.5, 0.3, 0, 1.98, 0.6, 5.97, "#efe6d2", 0.05).box(2.35, 1.6, 0, 0.12, 2, 3.4, "#bfe9f7", 0.03).box(1.75, 2.68, 0, 1.45, 0.14, 3.8, roof, 0.05);
+  for (const z of [-1.7, 1.7]) m.box(1.2, 1.6, z, 0.12, 2.1, 0.12, "#6a6d85", 0.02);
+  m.box(2.1, 0.95, 0, 0.4, 0.12, 2.6, WOOD, 0.03).box(0.75, 1.6, 2.6, 0.1, 2.1, 0.1, "#6a6d85", 0.02).box(0.75, 2.45, 2.6, 0.12, 0.8, 0.8, roof, 0.05);
+  return picture(m);
+}
 /* Road pieces. Some have parts that move, such as the traffic lights. */
 const POLES = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 Object.assign(THINGS, {
@@ -1326,12 +1366,7 @@ Object.assign(THINGS, {
   tunnel: {
     body(m) {
       m.box(0, 0.25, 0, 2.985, 0.5, 2.985, KERB, 0.02); stripe(m, -1.25, -1.5, 1.25, 1.5, 0.512, ROAD); dashes(m, "tunnel", 0);
-      for (const e of [-1, 1]) m.box(e * 2, 1.45, 0, 0.98, 2.9, 2.985, "#7fcf68", 0.1).box(e * 1.55, 1.3, 0, 0.16, 2.5, 2.99, STONE, 0.02);
-      m.box(0, 2.75, 0, 4.98, 0.48, 2.985, "#8ed872", 0.1);
-      for (const z of [-1.42, 1.42]) { m.box(0, 2.42, z, 3.2, 0.24, 0.14, STONE, 0.03); for (const e of [-1, 1]) m.box(e * 1.55, 1.3, z, 0.3, 2.5, 0.16, STONE, 0.03); }
-      for (const [x, z] of [[-1.6, -0.6], [0.4, 0.5], [1.7, -0.2]]) m.peg(x, 2.99, z, true);
-      for (const [x, y, z, k] of [[-2.52, 0.9, 0.6, 0.5], [2.52, 1.5, -0.5, 0.6]]) m.box(x, y, z, 0.12, k, k, "#69bd55", 0.05);
-      return m;
+      return mound(m);
     },
     parts: [{ make: (m) => m.box(0, 2.36, 0, 0.5, 0.1, 0.9, "#ffe9a8", 0.03), look: "glow" }],
   },
@@ -1377,10 +1412,63 @@ Object.assign(THINGS, {
     body(m) {
       m.box(-1, 0.25, 0, 2.985, 0.5, 5.97, KERB, 0.04); stripe(m, -2.25, -3, 0.25, 3, 0.512, ROAD); dashes(m, "busstop", 0);
       stripe(m, 0.18, -1.9, 0.26, 1.9, 0.53, EDGE);
-      m.box(1.5, 0.3, 0, 1.98, 0.6, 5.97, "#efe6d2", 0.05).box(2.35, 1.6, 0, 0.12, 2, 3.4, "#bfe9f7", 0.03).box(1.75, 2.68, 0, 1.45, 0.14, 3.8, "#ea4f5c", 0.05);
-      for (const z of [-1.7, 1.7]) m.box(1.2, 1.6, z, 0.12, 2.1, 0.12, "#6a6d85", 0.02);
-      m.box(2.1, 0.95, 0, 0.4, 0.12, 2.6, WOOD, 0.03).box(0.75, 1.6, 2.6, 0.1, 2.1, 0.1, "#6a6d85", 0.02).box(0.75, 2.45, 2.6, 0.12, 0.8, 0.8, "#3b86dd", 0.05);
-      return m.box(0.75, 2.47, 2.6, 0.16, 0.36, 0.5, "#ffffff", 0.04).box(0.75, 2.22, 2.42, 0.16, 0.12, 0.12, "#ffffff", 0.02).box(0.75, 2.22, 2.78, 0.16, 0.12, 0.12, "#ffffff", 0.02);   // a sign with a little bus
+      return shelter(m, "#3b86dd", (q) => q.box(0.75, 2.47, 2.6, 0.16, 0.36, 0.5, "#ffffff", 0.04).box(0.75, 2.22, 2.42, 0.16, 0.12, 0.12, "#ffffff", 0.02).box(0.75, 2.22, 2.78, 0.16, 0.12, 0.12, "#ffffff", 0.02));   // a sign with a little bus
+    }, parts: [],
+  },
+  rail: { body: (m) => railway(m, "rail"), parts: [] },
+  railcurve: { body: (m) => railway(m, "railcurve"), parts: [] },
+  railclimb: { body: (m) => railway(m, "railclimb"), parts: [] },
+  railbridge: {
+    body(m) {
+      railway(m, "railbridge", 0, 0, 0.352); railway(m, "railbridge", 0, 0.648, 1); railway(m, "railbridge", 2.02, 0.35, 0.65);
+      /* blue steel on both sides */
+      const line = roadLine("railbridge", 12, 0.2, 0.8);
+      for (const e of [-1.36, 1.36]) {
+        band(m, line.map((p) => ({ ...p, y: p.y + 0.5 })), e - 0.08, e + 0.08, 0, "#6fb1f0", (p) => p.y - 0.14, "#3b86dd"); band(m, line, e - 0.1, e + 0.1, 0, "#6fb1f0", (p) => p.y - 0.3, "#3b86dd");
+        for (let i = 0; i < line.length; i += 2) m.box(e, line[i].y + 0.2, line[i].z, 0.12, 0.5, 0.12, "#3b86dd", 0.02);
+      }
+      return m;
+    }, parts: [],
+  },
+  railtunnel: { body: (m) => mound(railway(m, "railtunnel")), parts: [{ make: (m) => m.box(0, 2.36, 0, 0.5, 0.1, 0.9, "#ffe9a8", 0.03), look: "glow" }] },
+  railcross: {
+    body(m) {
+      m.box(0, 0.25, 0, 2.985, 0.5, 2.985, KERB, 0.04); stripe(m, -1.5, -1.25, 1.5, 1.25, 0.512, ROAD);
+      for (const e of [-0.56, 0.56]) stripe(m, e - 0.05, -1.5, e + 0.05, 1.5, 0.535, "#c3cadb");
+      for (const e of [-1, 1]) stripe(m, e * 1.32 - 0.05, -1.2, e * 1.32 + 0.05, 1.2, 0.53, LINE), m.box(e * 1.36, 0.95, e * -1.36, 0.2, 1, 0.2, "#ffffff", 0.03).box(e * 1.36, 1.6, e * -1.36, 0.5, 0.13, 0.13, "#ea4f5c", 0.02).box(e * 1.36, 1.6, e * -1.36, 0.13, 0.5, 0.13, "#ea4f5c", 0.02);
+      return m;
+    },
+    parts: [
+      /* The two bars come down when a train is near. */
+      { many: 2, make(m) { for (let i = 0; i < 5; i++) m.box(0, 0, 0.25 + i * 0.5, 0.13, 0.13, 0.5, i % 2 ? "#ffffff" : "#ea4f5c", 0.02); return m.box(0, 0, -0.22, 0.24, 0.24, 0.3, "#5b5e78", 0.03); },
+        move: (t, i, n, b) => { const e = i ? 1 : -1; at(e * 1.36, 1.12, e * -1.36, UP, i ? 0 : Math.PI); return local.multiply(M4.makeRotationX(-1.45 * (1 - gateOf(b)))); } },
+      { many: 2, look: "drop", make: (m) => m.box(0, 0, 0, 0.26, 0.26, 0.26, "#ff4d4d", 0.06), move: (t, i, n, b) => { const e = i ? 1 : -1, on = gateOf(b) > 0.05 && Math.floor(rideTime * 4 + i) % 2 === 0; at(e * 1.36, 1.95, e * -1.36); return local.scale(LS.setScalar(on ? 1 : 0.55)); } },
+    ],
+  },
+  station: {
+    body(m) {
+      m.box(-2, 0.19, 0, 2.985, 0.38, 8.97, "#c3bba9", 0.02);
+      const track = new Maker();
+      railway(track, "station");
+      for (let i = 0; i < track.p.length; i++) m.p.push(track.p[i]);
+      m.n.push(...track.n); m.c.push(...track.c); m.u.push(...track.u);
+      m.box(1.5, 0.35, 0, 3.98, 0.7, 8.97, "#efe6d2", 0.06); stripe(m, -0.3, -4.3, -0.14, 4.3, 0.712, EDGE);
+      /* the house with a clock */
+      m.box(2.6, 1.75, 0.2, 1.5, 2.1, 4.4, CREAM, 0.08).box(2.6, 2.95, 0.2, 1.9, 0.4, 4.9, "#ea6a5e", 0.12).box(2.6, 3.3, 0.2, 1.2, 0.36, 4.2, "#ea6a5e", 0.12);
+      for (const z of [-1.2, 1.6]) m.box(1.82, 1.8, z, 0.08, 0.9, 0.9, "#ffffff", 0.03);
+      m.box(1.82, 1.35, 0.2, 0.08, 1.3, 0.8, WOOD, 0.03);
+      m.box(2.6, 2.3, -3.3, 1.2, 3.2, 1.2, CREAM, 0.08).box(2.6, 4.02, -3.3, 1.5, 0.3, 1.5, "#ea6a5e", 0.1).add(new L.CylinderGeometry(0.4, 0.4, 0.08, 20).rotateZ(Math.PI / 2), "#ffffff", [1.96, 3.2, -3.3]).box(1.9, 3.31, -3.3, 0.05, 0.28, 0.06, "#33354a", 0.01).box(1.9, 3.2, -3.2, 0.05, 0.06, 0.24, "#33354a", 0.01);
+      for (const z of [-1.9, 2.3, 4]) m.box(0.75, 1.75, z, 0.12, 2.1, 0.12, "#6a6d85", 0.02);
+      return m.box(1.25, 2.85, 1, 1.7, 0.12, 6.4, "#ffd98a", 0.04).box(1.5, 0.95, 3.5, 0.5, 0.12, 1.3, WOOD, 0.03);
+    },
+    parts: [{ make: (m) => m.box(1.79, 1.8, -1.2, 0.06, 0.66, 0.66, "#ffffff", 0.02).box(1.79, 1.8, 1.6, 0.06, 0.66, 0.66, "#ffffff", 0.02), look: "window" }],
+  },
+  tram: { body: (m) => tramRails(roadway(m, "tram", 0, 4), "tram"), parts: [] },
+  tramcurve: { body: (m) => tramRails(roadway(m, "tramcurve", 0), "tramcurve"), parts: [] },
+  tramstop: {
+    body(m) {
+      m.box(-1, 0.25, 0, 2.985, 0.5, 5.97, KERB, 0.04); stripe(m, -2.25, -3, 0.25, 3, 0.512, ROAD); dashes(m, "tramstop", 0); tramRails(m, "tramstop"); stripe(m, 0.18, -1.9, 0.26, 1.9, 0.53, EDGE);
+      return shelter(m, "#2fae8f", (q) => q.box(0.75, 2.42, 2.6, 0.16, 0.4, 0.42, "#ffffff", 0.05).box(0.75, 2.7, 2.6, 0.16, 0.06, 0.3, "#ffffff", 0.01).box(0.75, 2.17, 2.6, 0.16, 0.05, 0.6, "#ffffff", 0.01));
     }, parts: [],
   },
   fast: { body: (m) => fastway(m, "fast", 0), parts: [] },
@@ -1729,6 +1817,9 @@ function afterPut(b) {
       const next = (up && roadAt(end, b.s, turnNow, same)) || roadAt(end, b.s, turnNow);
       if (next) { setGhost(next); return; }
     }
+    /* At the edge of the island, or against something: go on at the nearest other end. */
+    const here = middle(b), others = openEnds(town.blocks).map((end) => [end, Math.hypot(end.x - WIDE / 2 - here.x, end.z - DEEP / 2 - here.z)]).sort((p, q) => p[1] - q[1]);
+    for (const [end] of others) { const next = roadAt(end, b.s, turnNow); if (next) { setGhost(next); return; } }
     setGhost(null);
     return;
   }
@@ -1753,7 +1844,7 @@ function roadAt(end, s, first, good = () => true) {
   for (let i = 0; i < 4; i++) {
     const r = (first + i) % 4;
     for (const p of ports({ s, r, x: 0, y: 0, z: 0 })) {
-      if (p.dx !== -end.dx || p.dz !== -end.dz) continue;
+      if (p.dx !== -end.dx || p.dz !== -end.dz || p.k !== end.k) continue;
       const piece = { s, r, x: end.x - p.x, y: end.y - p.y, z: end.z - p.z, c: colour, m: 0 };
       if (Number.isInteger(piece.x) && Number.isInteger(piece.z) && piece.y >= 0 && fits(grid, s, r, piece.x, piece.y, piece.z) && good(piece)) return piece;
     }
@@ -2118,6 +2209,14 @@ const wheelsOn = (m, x, list, r = 0.26) => { for (const e of [-1, 1]) for (const
 const lampsOn = (m, x, y, front, back) => { for (const e of [-1, 1]) m.add(new L.SphereGeometry(0.11, 8, 6), "#fff3a6", [e * x, y, front]).add(new L.SphereGeometry(0.08, 6, 5), "#ff5a5a", [e * x, y, back]); return m; };
 const driver = (m, y, z, colour = "#ff9f5a") => { m.add(new L.SphereGeometry(0.34, 12, 9).scale(1, 1.1, 0.95), colour, [0, y, z]); return drawFace(y, m, z - 0.02); };
 const PANE = "#b9ecfb";
+function drawTram(front) {
+  const body = new Maker().box(0, 0.56, 0, 1.14, 0.62, 2.4, "#ffffff", 0.12).box(0, 1.44, 0, 1.08, 0.12, 2.3, "#ffffff", 0.05), rest = new Maker().box(0, 1.1, 0, 1.0, 0.56, 2.26, "#fff8ea", 0.05).box(0, 0.18, 0, 0.9, 0.2, 1.9, "#4b4e66", 0.04);
+  const looks = ["#ffd23f", "#a4e38f", "#ff9fb5"];
+  for (const e of [-1, 1]) for (let i = 0; i < 3; i++) { const z = -0.76 + i * 0.76; rest.box(e * 0.52, 1.12, z, 0.05, 0.44, 0.58, "#7fc4de", 0.02).add(new L.SphereGeometry(0.17, 8, 6), looks[(i + (e > 0 ? 0 : 2) + (front ? 0 : 1)) % 3], [e * 0.48, 1.06, z]).box(e * 0.63, 1.1, z + 0.05, 0.05, 0.07, 0.05, "#22202e", 0.01); }
+  if (front) { rest.box(0, 1.12, 1.18, 0.92, 0.5, 0.08, PANE, 0.02).box(0, 0.62, 1.22, 0.3, 0.2, 0.06, "#ffe37a", 0.03); rest.box(0, 1.62, -0.4, 0.08, 0.3, 0.08, "#4b4e66", 0.01).box(0, 1.8, -0.4, 0.9, 0.06, 0.1, "#4b4e66", 0.01); }
+  else rest.box(0, 0.8, 1.24, 0.8, 1, 0.3, "#4b4e66", 0.05);
+  return [body.done(), rest.done()];
+}
 const VEHICLES = {
   car: { long: 2, base: 1.1, draw: drawCar },
   tow: { long: 2, base: 1.1, draw: drawCar, pull: "caravan" },
@@ -2147,16 +2246,18 @@ const VEHICLES = {
     rest.box(0, 1.08, 1.78, 1.0, 0.46, 0.08, PANE, 0.02).box(0, 0.62, 0, 1.22, 0.1, 3.5, "#fff3cf", 0.02);
     return [body.done(), lampsOn(wheelsOn(rest, 0.54, [-1.2, 1.15], 0.28), 0.4, 0.55, 1.86, -1.86).done()];
   } },
+  tram: { long: 4.6, base: 1.6, pull: "tramcar", tail: [0.95, 2.45], draw: () => drawTram(true) },
+  tramcar: { long: 2.4, base: 1.5, part: true, draw: () => drawTram(false) },
   caravan: { long: 2.3, base: 1.2, part: true, draw() {
     const body = new Maker().box(0, 0.5, 0, 1.1, 0.34, 2.1, "#ffffff", 0.1).box(0, 1.44, 0, 0.9, 0.1, 1.7, "#ffffff", 0.04), rest = new Maker().box(0, 0.98, 0, 1.1, 0.78, 2.1, "#fff8ea", 0.18).box(0, 0.36, 1.3, 0.08, 0.08, 0.7, "#6a6d85", 0.02);
     for (const e of [-1, 1]) rest.box(e * 0.55, 1.04, 0.42, 0.05, 0.36, 0.56, PANE, 0.02).box(e * 0.55, 1.04, -0.4, 0.05, 0.36, 0.56, PANE, 0.02).box(e * 0.57, 1.04, 0.42, 0.04, 0.36, 0.05, "#ff8b94", 0.01);
     return [body.done(), wheelsOn(rest, 0.52, [0]).done()];
   } },
 };
-for (const k of Object.values(VEHICLES)) k.crowds = k.draw().map((g) => crowdOf(g, MOST_CARS));
+for (const k of Object.values(VEHICLES)) k.crowds = k.draw().map((g) => crowdOf(g, MOST_CARS + 4));
 const bipCrowds = drawBip().map((g) => crowdOf(g, MOST_BIPS + 1));
 /* The light in front of a car, at night. */
-const carLights = crowdOf(new L.PlaneGeometry(2.6, 3.6).rotateX(-Math.PI / 2).translate(0, 0.1, 2.3), MOST_CARS);
+const carLights = crowdOf(new L.PlaneGeometry(2.6, 3.6).rotateX(-Math.PI / 2).translate(0, 0.1, 2.3), MOST_CARS + 4);
 carLights.material = PART_LOOKS.light;
 const CAR_COLOURS = ["#ea4f5c", "#ffd23f", "#3b86dd", "#57bf66", "#f78dba", "#fbf6ea", "#8c69d6", "#ff9636", "#27b3a5"].map((c) => new L.Color(c));
 
@@ -2169,7 +2270,7 @@ function readRoads() {
     for (const p of ports(b)) { const k = portKey(p); if (!roadEnds.has(k)) roadEnds.set(k, []); roadEnds.get(k).push({ b, p }); }
     for (const [x, y, z] of airOf(b.s, b.r)) { const o = grid.get(key(b.x + x, b.y + y, b.z + z)); if (o && o !== b) { blocked.add(b); break; } }
   }
-  if (alive) fillCars();
+  if (alive) { fillCars(); fillTrains(); }
 }
 /* The squares over a road that must be free for a car: one and a half squares high. */
 const airCache = {};
@@ -2257,8 +2358,18 @@ function park(car, b, port) {
 }
 /* On a fast road some cars take the outer lane, if the road stays wide. */
 const sideAt = (car, b, p) => { const next = joined(p); return SHAPES[b.s].wide && car.outer && (!next || SHAPES[next.b.s].wide) ? 1.72 : LANE; };
+const roadPorts = (b) => ports(b).filter((p) => !p.k);
+/* A tram needs rails in the road, but it can go straight over a crossing to more rails. */
+function tramWay(p) {
+  const next = joined(p);
+  if (!next) return false;
+  if (SHAPES[next.b.s].tram) return true;
+  const over = ports(next.b).find((q) => q.dx === p.dx && q.dz === p.dz && !q.k), then = over && joined(over);
+  return !!then && !!SHAPES[then.b.s].tram;
+}
 function drive(car, b, from) {
-  const own = ports(b).find((p) => portKey(p) === portKey(from)), ways = ports(b).filter((p) => portKey(p) !== portKey(from) && joined(p));
+  const own = ports(b).find((p) => portKey(p) === portKey(from)), rails = car.kind === "tram";
+  const ways = roadPorts(b).filter((p) => portKey(p) !== portKey(from) && (rails ? tramWay(p) && (SHAPES[b.s].tram || (p.dx === -own.dx && p.dz === -own.dz)) : joined(p)));
   car.before = car.path; car.beforeB = car.b;
   car.b = b; car.from = own; car.bay = undefined; car.stopped = false; car.plan = null; car.back = false; car.at = 0; car.stay = 0;
   car.to = ways.length ? pick(ways) : own;
@@ -2274,14 +2385,16 @@ function newCar(kind) {
 const KINDS = ["car", "car", "van", "car", "truck", "tow", "car", "ice"];
 let nextKind = 0;
 function fillCars() {
-  const free = roadList.filter((b) => !blocked.has(b)), ok = new Set(free);
+  const free = roadList.filter((b) => !blocked.has(b) && roadPorts(b).length), ok = new Set(free);
   for (const c of [...cars]) if (!ok.has(c.b)) dropCar(c);
   const most = verySlow ? 16 : slow ? 26 : MOST_CARS, long = free.reduce((n, b) => n + Math.max(SHAPES[b.s].w, SHAPES[b.s].d) * (SHAPES[b.s].wide ? 1.6 : 1), 0), want = Math.min(most, Math.ceil(long / 8.5)), stops = free.filter((b) => b.s === "busstop").length;
-  for (let tries = 0; cars.length < want && tries < 40; tries++) {
-    const b = pick(free), at = middle(b);
+  const tracks = free.filter((b) => SHAPES[b.s].tram), trams = Math.min(4, tracks.length > 2 ? Math.ceil(tracks.length / 12) : 0);
+  for (let tries = 0; cars.length < want + trams && tries < 40; tries++) {
+    const tram = cars.filter((c) => c.kind === "tram").length < trams, b = pick(tram ? tracks : free), at = middle(b);
+    if (!tram && cars.length >= want) break;
     if (b.s === "parking" || cars.some((c) => c.p.distanceTo(at) < 3.6)) continue;
-    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(buses < Math.min(4, stops) ? "bus" : KINDS[nextKind++ % KINDS.length]);
-    drive(car, b, pick(ports(b)));
+    const buses = cars.filter((c) => c.kind === "bus").length, car = newCar(tram ? "tram" : buses < Math.min(4, stops) ? "bus" : KINDS[nextKind++ % KINDS.length]);
+    drive(car, b, pick(roadPorts(b)));
     car.at = car.path.long * 0.5;
     poseCar(car);
     if (physics) {
@@ -2322,8 +2435,9 @@ function poseCar(c) {
   if (c.back) onWheels(B, F, c.p, c.q, c.hold); else onWheels(F, B, c.p, c.q, c.hold);
   if (F.distanceToSquared(B) > 0.001) c.way.subVectors(F, B).normalize();
   if (k.pull) {
+    const [a, b] = k.tail || [1.3, 2.5];
     c.tail = c.tail || { p: new V(), q: new L.Quaternion() };
-    behind(c, k.base + 1.3, F); behind(c, k.base + 2.5, B); onWheels(F, B, c.tail.p, c.tail.q, c.hold);
+    behind(c, k.base + a, F); behind(c, k.base + b, B); onWheels(F, B, c.tail.p, c.tail.q, c.hold);
   }
   c.hold = 1;
 }
@@ -2338,6 +2452,7 @@ function mustWait(c, next) {
   const { b, p } = next, me = b.s;
   if (me === "lights" && lightFor(b, p.dx ? 1 : 0) === "stop") return true;
   if (me === "zebra" && bipOn(b)) return true;
+  if (me === "railcross") { const out = joined(ports(b).find((q) => !q.k && q.dx === -p.dx && q.dz === -p.dz)); return gateOf(b) > 0.05 || (!!out && cars.some((o) => o !== c && o.b === out.b && o.at < 2.6 && o.speed < 2)); }
   if (me === "circle") return cars.some((o) => o !== c && o.b === b && o.from && portKey(o.from) !== portKey(p) && Math.hypot(o.p.x + WIDE / 2 - p.x + p.dx * 1.4, o.p.z + DEEP / 2 - p.z + p.dz * 1.4) < 2.6);
   if (me === "parking") return cars.some((o) => o !== c && o.b === b && o.plan && (o.back || o.plan.length === 1 && !o.stay));
   if (!CROSSINGS.has(me)) return false;
@@ -2359,10 +2474,10 @@ function moveCars(dt) {
     if (next && c.b !== next.b && left < 0.55 && mustWait(c, next)) want = 0;
     else if (next && wide && !SHAPES[next.b.s].wide && left < 3) want = Math.min(want, 4.4);
     /* A bus stops at the bus stop, on the side where the Bips wait. */
-    if (c.kind === "bus" && c.b.s === "busstop" && !c.stopped && c.from !== ports(c.b)[0] && portKey(c.from) === portKey(ports(c.b)[1]) && c.at > 3.9) { c.stopped = true; c.stay = 4; sound(700, 900, 0.12, 0.08); }
+    if (STOPS[c.kind] === c.b.s && !c.stopped && c.from !== ports(c.b)[0] && portKey(c.from) === portKey(ports(c.b)[1]) && c.at > 3.9) { c.stopped = true; c.stay = 4; sound(700, 900, 0.12, 0.08); }
     if (c.stay > 0) { c.stay -= dt; want = 0; c.wait = 0; if (c.speed < 0.1) c.speed = 0; }
     c.wait = want ? 0 : c.stay > 0 ? 0 : c.wait + dt;
-    if (c.wait > 4.5 && !(next && next.b.s === "zebra" && bipWalks(next.b))) { want = 3; if (c.wait > 6) c.wait = 0; if (Math.random() < 0.02) honk(); }   // nobody waits for ever
+    if (c.wait > 4.5 && !(next && (next.b.s === "zebra" && bipWalks(next.b) || next.b.s === "railcross" && gateOf(next.b) > 0))) { want = 3; if (c.wait > 6) c.wait = 0; if (Math.random() < 0.02) honk(); }   // nobody waits for ever
     c.speed += (want - c.speed) * Math.min(1, dt * (want < c.speed ? 9 : 3));
     c.at += c.speed * dt;
     if (c.at >= c.path.long) {
@@ -2389,22 +2504,151 @@ function moveCars(dt) {
   cars.forEach((c, i) => {
     const up = Math.sin((c.hop / 0.5) * Math.PI) * 0.9, bounce = 1 + Math.sin(performance.now() / 70 + i) * 0.015 * Math.min(1, c.speed);
     show(c.kind, c.p, c.q, c.c, up, bounce); carLights.setMatrixAt(i, M);
-    if (c.tail) show("caravan", c.tail.p, c.tail.q, c.c, up, 1);
+    if (c.tail) show(VEHICLES[c.kind].pull, c.tail.p, c.tail.q, c.c, up, 1);
   });
   carLights.count = cars.length; carLights.instanceMatrix.needsUpdate = true;
   for (const k of Object.values(VEHICLES)) for (const crowd of k.crowds) { crowd.count = k.shown; crowd.instanceMatrix.needsUpdate = true; crowd.instanceColor.needsUpdate = true; }
   dirty = true;
 }
+/* ---------- trains ---------- */
+/* A train is an engine and some open wagons on the middle line of the track. segs: the pieces it stands on, from its end to its front, and "at" is how far
+   the front is on the last one. At the end of a track it waits a moment and goes back the way it came (flip), with the engine behind. */
+let trains = [];
+const MOST_TRAINS = 6, MOST_WAGONS = 6, ENGINE = 2.6, WAGON = 2.45, gates = new Map();
+const gateOf = (b) => gates.get(b.id) || 0;
+function drawEngine() {
+  const body = new Maker().add(new L.CylinderGeometry(0.44, 0.44, 1.4, 18).rotateX(Math.PI / 2), "#ffffff", [0, 0.82, 0.4]).box(0, 0.98, -0.68, 1.12, 1.02, 0.9, "#ffffff", 0.1), rest = new Maker().box(0, 0.36, 0, 1.0, 0.22, 2.4, "#4b4e66", 0.04);
+  rest.box(0, 1.56, -0.68, 1.3, 0.12, 1.1, "#ffd23f", 0.04).add(new L.CylinderGeometry(0.2, 0.13, 0.42, 12), "#33354a", [0, 1.36, 0.75]).add(new L.CylinderGeometry(0.17, 0.17, 0.22, 12), "#ffd23f", [0, 1.3, 0.2]).add(new L.CylinderGeometry(0.46, 0.46, 0.08, 18).rotateX(Math.PI / 2), "#ffd23f", [0, 0.82, 1.12]);
+  rest.add(new L.SphereGeometry(0.13, 10, 8), "#fff3a6", [0, 1.2, 1.14]).box(0, 0.3, 1.24, 0.9, 0.24, 0.2, "#ea4f5c", 0.05);
+  drawFace(0.72, rest, 0.78);
+  for (const e of [-1, 1]) rest.box(e * 0.57, 1.14, -0.68, 0.05, 0.44, 0.5, PANE, 0.02);
+  return [body.done(), wheelsOn(rest, 0.5, [-0.8, -0.1, 0.6], 0.27).done()];
+}
+function drawWagon() {
+  const body = new Maker().box(0, 0.42, 0, 1.12, 0.2, 2.1, "#ffffff", 0.05), rest = new Maker().box(0, 0.36, 1.12, 0.12, 0.1, 0.4, "#4b4e66", 0.02);
+  for (const e of [-1, 1]) body.box(e * 0.52, 0.66, 0, 0.1, 0.42, 2.1, "#ffffff", 0.04).box(0, 0.7, e * 1.0, 1.12, 0.5, 0.1, "#ffffff", 0.04);
+  for (const z of [-0.62, 0.22]) rest.box(0, 0.62, z, 0.9, 0.24, 0.2, "#fff3cf", 0.04);
+  return [body.done(), wheelsOn(rest, 0.48, [-0.65, 0.65], 0.24).done()];
+}
+const engineCrowds = drawEngine().map((g) => crowdOf(g, MOST_TRAINS)), wagonCrowds = drawWagon().map((g) => crowdOf(g, MOST_TRAINS * MOST_WAGONS));
+const railPorts = (b) => ports(b).filter((p) => p.k === "r");
+const segment = (b, from, to) => ({ b, from, to, path: lane(b, from, to, 0, 0) });
+/* The next piece of track after this end. */
+function trackAfter(p) {
+  const next = joined(p);
+  if (!next) return null;
+  const to = railPorts(next.b).find((q) => portKey(q) !== portKey(next.p));
+  return to ? segment(next.b, next.p, to) : null;
+}
+const trainLong = (t) => ENGINE + WAGON * t.wagons + 0.2;
+/* A point on the track, this far behind the front of the train. */
+function trainPoint(t, far, out) {
+  let i = t.segs.length - 1, at = t.at - far;
+  while (at < 0 && i > 0) at += t.segs[--i].path.long;
+  return pointAt(t.segs[i].path, Math.max(0, at), out);
+}
+function turnBack(t) {
+  let i = t.segs.length - 1, at = t.at - trainLong(t);
+  while (at < 0 && i > 0) at += t.segs[--i].path.long;
+  const rest = t.segs.slice(i).reverse().map((g) => segment(g.b, g.to, g.from));
+  t.at = rest[rest.length - 1].path.long - Math.max(0, at);
+  t.segs = rest; t.flip = !t.flip;
+}
+/* Every railway gets one train. It is longer when there is more track. */
+function fillTrains() {
+  const free = new Set(roadList.filter((b) => !blocked.has(b) && railPorts(b).length)), seen = new Set();
+  for (const t of [...trains]) if (t.segs.some((g) => !free.has(g.b))) dropTrain(t);
+  for (const first of free) {
+    if (seen.has(first)) continue;
+    const all = [], todo = [first];
+    seen.add(first);
+    for (let b; (b = todo.pop());) { all.push(b); for (const p of railPorts(b)) { const n = joined(p); if (n && !seen.has(n.b)) { seen.add(n.b); todo.push(n.b); } } }
+    const long = all.reduce((n, b) => n + SHAPES[b.s].d * (SHAPES[b.s].arc ? 1.1 : 1), 0), wagons = Math.min(MOST_WAGONS, Math.floor((long * 0.62 - ENGINE) / WAGON)), there = trains.filter((t) => all.includes(t.segs[0].b)).sort((a, b) => b.wagons - a.wagons), here = there[0];
+    for (const t of there.slice(1)) dropTrain(t);   // two railways became one
+    if (here && here.wagons >= wagons) continue;
+    if (wagons < 1 || (!here && trains.length >= MOST_TRAINS)) continue;
+    if (here && wagons - here.wagons < 2 && wagons < 4) continue;   // it waits for more track before it grows
+    if (here) { trains.splice(trains.indexOf(here), 1); }
+    /* It starts at an open end, or anywhere on a closed line. */
+    const end = all.flatMap((b) => railPorts(b).filter((p) => !joined(p)).map((p) => [b, p]))[0], b = end ? end[0] : here ? here.segs[0].b : all[0], from = end ? end[1] : railPorts(b)[0];
+    const t = { wagons, segs: [segment(b, from, railPorts(b).find((p) => portKey(p) !== portKey(from)))], at: 0, speed: 0, stay: 1, flip: false, hop: 0, puff: 0, c: here ? here.c : CAR_COLOURS[(trains.length * 2) % CAR_COLOURS.length], rows: [] };
+    let have = t.segs[0].path.long;
+    while (have < trainLong(t) + 0.5) { const next = trackAfter(t.segs[t.segs.length - 1].to); if (!next) break; t.segs.push(next); have += next.path.long; }
+    while (have < trainLong(t) && t.wagons > 1) t.wagons--;
+    t.at = Math.min(t.segs[t.segs.length - 1].path.long, Math.max(0, trainLong(t) - (have - t.segs[t.segs.length - 1].path.long)));
+    for (let i = 0; i <= t.wagons; i++) t.rows.push({ p: new V(), q: new L.Quaternion() });
+    trains.push(t);
+    if (here) for (const o of bips) if (o.trip && o.trip.car === here) o.trip.car = t;
+    poseTrain(t); burst(t.rows[0].p, 10, PARTY, 3, 0.24);
+  }
+}
+function dropTrain(t) { for (const w of t.rows) burst(w.p.clone().add(new V(0, 0.5, 0)), 5, ["#ffffff", "#ffd23f"], 3); trains.splice(trains.indexOf(t), 1); }
+/* A free seat, as [which wagon, front or back]. */
+function seatIn(t) {
+  const used = new Set(bips.filter((b) => b.trip && b.trip.car === t).map((b) => b.trip.seat.join()));
+  for (let i = 1; i <= t.wagons; i++) for (const k of [0, 1]) if (!used.has(`${i},${k}`)) return [i, k];
+  return null;
+}
+function poseTrain(t) {
+  t.rows.forEach((w, i) => {
+    const mid = i ? ENGINE + WAGON * (i - 0.5) : ENGINE / 2, far = t.flip ? trainLong(t) - mid : mid;
+    trainPoint(t, far - 0.75, F); trainPoint(t, far + 0.75, B);
+    if (t.flip) onWheels(B, F, w.p, w.q); else onWheels(F, B, w.p, w.q);
+  });
+}
+function toot() { [[392, 0], [523, 0.02]].forEach(([n, late]) => { sound(n, n * 0.985, 0.28, 0.07, "triangle", late); sound(n, n * 0.98, 0.5, 0.07, "triangle", 0.36 + late); }); }
+function moveTrains(dt) {
+  if (!alive || !trains.length) { if (engineCrowds[0].count) { [...engineCrowds, ...wagonCrowds].forEach((c) => (c.count = 0)); dirty = true; } gates.clear(); return; }
+  for (const t of trains) {
+    const g = t.segs[t.segs.length - 1], left = g.path.long - t.at, next = joined(g.to), close = !next && left < 3.2, stop = g.b.s === "station" && !g.done;
+    let want = close || (stop && left < 3.6) ? Math.max(0.5, left * 1.7) : 5.6;
+    if (stop && left < 0.7) { g.done = true; t.stay = 6; t.speed = 0; toot(); }
+    if (t.stay > 0) { t.stay -= dt; want = 0; }
+    t.speed += (want - t.speed) * Math.min(1, dt * (want < t.speed ? 6 : 1.2));
+    t.at += t.speed * dt;
+    if (t.at >= g.path.long - (next ? 0 : 0.05)) {
+      const more = next && trackAfter(g.to);
+      if (more) { t.at -= g.path.long; t.segs.push(more); } else { t.at = g.path.long; t.speed = 0; t.stay = 1.6; turnBack(t); }
+      /* forget the track that the whole train has left */
+      let have = t.at + t.segs.slice(0, -1).reduce((n, q) => n + q.path.long, 0);
+      while (t.segs.length > 1 && have - t.segs[0].path.long > trainLong(t) + 1) have -= t.segs.shift().path.long;
+    }
+    poseTrain(t);
+    t.hop = Math.max(0, t.hop - dt);
+    t.puff += t.speed * dt;
+    if (t.puff > 1.7) { t.puff = 0; burst(LP.set(0, 1.7, 0.75).applyQuaternion(t.rows[0].q).add(t.rows[0].p).clone(), 2, ["#ffffff", "#e9e4f2"], 0.5, 0.42, -1.6); }
+  }
+  /* The bars of a crossing close when a train comes. */
+  for (const b of roadList) if (b.s === "railcross") {
+    const mid = middle(b), near = trains.some((t) => t.rows.some((w) => Math.hypot(w.p.x - mid.x, w.p.z - mid.z) < 9 && Math.abs(w.p.y - mid.y) < 3)), was = gateOf(b);
+    if (near && !was) { sound(740, 740, 0.12, 0.05); sound(587, 587, 0.12, 0.05, "sine", 0.2); }
+    gates.set(b.id, Math.max(0, Math.min(1, was + (near ? dt : -dt) * 1.6)));
+  }
+  let wagon = 0;
+  trains.forEach((t, k) => t.rows.forEach((w, i) => {
+    P.copy(w.p); P.y += Math.sin((Math.max(0, Math.min(0.5, t.hop - i * 0.08)) / 0.5) * Math.PI) * 0.5;
+    M.compose(P, w.q, S3.setScalar(0.95));
+    const n = i ? wagon++ : k, crowds = i ? wagonCrowds : engineCrowds;
+    crowds.forEach((c) => c.setMatrixAt(n, M));
+    crowds[0].setColorAt(n, i ? CAR_COLOURS[(i * 3 + k) % 8] : t.c); crowds[1].setColorAt(n, WHITE);
+  }));
+  engineCrowds.forEach((c) => (c.count = trains.length)); wagonCrowds.forEach((c) => (c.count = wagon));
+  for (const c of [...engineCrowds, ...wagonCrowds]) { c.instanceMatrix.needsUpdate = true; c.instanceColor.needsUpdate = true; }
+  dirty = true;
+}
+
 function setAlive(on, quiet) {
   alive = on;
-  if (on) { fillCars(); if (!quiet) { bipsCheer(null); for (let i = 0; i < 5; i++) burst(new V((i - 2) * 6, 3, 4), 12, PARTY, 6, 0.3); } }
+  if (!on) for (const t of [...trains]) dropTrain(t);
+  if (on) { fillCars(); fillTrains(); if (!quiet) { bipsCheer(null); for (let i = 0; i < 5; i++) burst(new V((i - 2) * 6, 3, 4), 12, PARTY, 6, 0.3); } }
   else for (const c of [...cars]) dropCar(c);
   labels();
 }
 function toggleLife() {
   if (alive) { setAlive(false); return; }
   setAlive(true);
-  if (cars.length) { honk(); say(pick(["Beep beep! Here come the cars!", "Your town is alive!", "Beep beep! Look at them go!"])); }
+  if (trains.length && Math.random() < 0.6) { toot(); say(pick(["Choo choo! Here comes the train!", "All aboard!"])); }
+  else if (cars.length) { honk(); say(pick(["Beep beep! Here come the cars!", "Your town is alive!", "Beep beep! Look at them go!"])); }
   else if (rides.size) { honk(); say(pick(["Your town is alive!", "Round and round! Up and down!"])); }
   else say("The cars need a road. Can you build one?");
 }
@@ -2456,6 +2700,8 @@ const PLANS = {
   },
   /* Waits for a bus, rides with it, and gets off at a bus stop. */
   busstop: (thing, i) => { const spot = [1.35, 0.6, -1.2 + i * 0.75, -Math.PI / 2]; return [{ to: spot, jump: 1.6, long: 0.7 }, { to: spot, long: 0.1, hold: () => !busAt(thing), most: 30 }, { board: true }]; },
+  tramstop: (thing, i) => PLANS.busstop(thing, i),
+  station: (thing, i) => { const spot = [0.4, 0.7, -2 + i * 0.85, -Math.PI / 2]; return [{ to: spot, jump: 2, long: 0.8 }, { to: spot, long: 0.1, hold: () => !busAt(thing), most: 45 }, { board: true }]; },
   any: (thing, i) => { const seat = (t) => THINGS[thing.s].seat(t, i); return [{ seat, jump: 2.4, long: 0.8 }, { seat, long: 14 + Math.random() * 12, stay: true }]; },
 };
 const SEAT_SIZE = { wheel: 0.78, banana: 0.85, carousel: 0.85 };
@@ -2483,7 +2729,7 @@ function rideOn(b, dt) {
   const r = b.ride, thing = rides.get(r.id);
   if (!thing) { getOff(b, 3); return 0; }   // it fell or was taken away
   const step = r.steps[r.n], t = clockOf(thing), before = r.t;
-  if (step.board) { const bus = busAt(thing); if (bus) { b.trip = { car: bus, t: 0, from: b.p.clone() }; b.ride = null; b.home = false; sound(520, 780, 0.1, 0.06); } else getOff(b); return 0; }
+  if (step.board) { const bus = busAt(thing); if (bus) { b.trip = { car: bus, t: 0, from: b.p.clone(), seat: bus.segs ? seatIn(bus) : null }; b.ride = null; b.home = false; sound(520, 780, 0.1, 0.06); } else getOff(b); return 0; }
   if (step.hold && r.t === 0 && step.hold() && (r.held = (r.held || 0) + dt) < (step.most || 6)) { b.p.copy(r.from); b.turn = step.to[3] - (thing.r * Math.PI) / 2; return Math.abs(Math.sin(r.held * 3)) * 0.06; }
   r.t += dt / step.long;
   const u = Math.min(1, r.t), [x, y, z, turn] = step.slide ? [...slideAt(u), 0] : step.seat ? step.seat(t) : step.to;
@@ -2508,11 +2754,20 @@ function rideOn(b, dt) {
   return step.jump ? Math.sin(u * Math.PI) * step.jump : step.hop ? Math.abs(Math.sin(u * Math.PI * step.hop)) * 0.22 : 0;
 }
 /* A bus that stands at this stop with its doors open. */
-const busAt = (stop) => cars.find((c) => c.kind === "bus" && c.b === stop && c.stay > 0.6);
+const STOPS = { bus: "busstop", tram: "tramstop" };
+const busAt = (stop) => (stop.s === "station" ? trains.find((t) => t.stay > 0.8 && t.segs.some((g) => g.b === stop) && seatIn(t)) : cars.find((c) => STOPS[c.kind] === stop.s && c.b === stop && c.stay > 0.6));
 /* A Bip that travels by bus. It can't be seen, and gets off at a stop, or after a while. */
 function travel(b, dt) {
   const T = b.trip, c = T.car;
   T.t += dt;
+  if (c.segs) {   // on a train they sit where everybody can see them
+    if (!trains.includes(c) || (c.stay > 1 && T.t > 12) || T.t > 60) { b.trip = null; getOff(b, 2.2); return 0; }
+    const w = c.rows[T.seat[0]], to = LP.set(0, 0.52, T.seat[1] ? 0.42 : -0.42).applyQuaternion(w.q).add(w.p);
+    b.turn = Math.atan2(2 * (w.q.x * w.q.z + w.q.w * w.q.y), 1 - 2 * (w.q.x * w.q.x + w.q.y * w.q.y)); b.size = 0.8;
+    if (T.t < 0.6) { b.p.lerpVectors(T.from, to, T.t / 0.6); return Math.sin((T.t / 0.6) * Math.PI) * 1.1; }
+    b.p.copy(to);
+    return 0;
+  }
   if (T.t < 0.6) { b.p.lerpVectors(T.from, c.p, T.t / 0.6); return Math.sin((T.t / 0.6) * Math.PI) * 1.1; }
   b.home = true; b.p.copy(c.p);
   if (!cars.includes(c) || (c.stay > 0.5 && T.t > 9) || T.t > 45) { b.trip = null; getOff(b, 2.2); }
@@ -2520,7 +2775,7 @@ function travel(b, dt) {
 }
 /* A thing with a free seat, for a Bip that wants to do something. At night they like to go home. */
 function wish() {
-  const free = [...rides.values()].filter((t) => (t.s !== "busstop" || alive) && bips.filter((b) => (b.ride && b.ride.id === t.id) || b.wants === t.id).length < SHAPES[t.s].seats);
+  const free = [...rides.values()].filter((t) => (!SHAPES[t.s].ports || alive) && bips.filter((b) => (b.ride && b.ride.id === t.id) || b.wants === t.id).length < SHAPES[t.s].seats);
   const homes = free.filter((t) => t.s === "house");
   return !free.length ? null : pick(dark && homes.length ? homes : free).id;
 }
@@ -2626,6 +2881,8 @@ function aimAt(x, y) {
 function play(x, y, hit) {
   const near = (p, size) => { const [a, b] = onScreen(p); return Math.hypot(a - x, b - y) < Math.max(24, (size * innerHeight) / (view.far * 0.6) / 2); };
   const front = (p) => !hit || camera.position.distanceTo(p) < camera.position.distanceTo(hit.at) + 1.5;
+  const train = trains.find((t) => t.rows.some((w) => near(w.p.clone().setY(w.p.y + 0.8), 1.8) && front(w.p)));
+  if (train) { train.hop = 1; toot(); return true; }
   const bip = bips.find((b) => !b.home && !b.sky && near(b.p.clone().setY(b.p.y + 0.6), 1.3) && front(b.p));
   if (bip) { if (!bip.trick) bip.trick = 1; giggle(); return true; }
   if (balloon.visible && near(balloon.position.clone().setY(balloon.position.y + 3), 5) && front(balloon.position)) {
@@ -2741,8 +2998,10 @@ on("take", () => { tool = "take"; setGhost(null); trayLabels(); });
 /* The groups in the tray: name, picture, pieces. The last two come when the first steps are done. */
 const PAGES = {
   blocks: ["Blocks", "short", SHAPE_IDS.filter((s) => !oneLook(s))], roads: ["Roads", "road", ["road", "curve", "hill", "climb", "spiral", "bridge", "tunnel", "cross", "tee", "lights", "circle", "zebra", "parking", "busstop", "fast", "fastcurve", "fastclimb", "exit"]],
+  tracks: ["Trains", "station", ["rail", "railcurve", "railclimb", "railbridge", "railtunnel", "railcross", "station", "tram", "tramcurve", "tramstop"]],
   fun: ["Fun", "wheel", ["wheel", "slide", "banana", "carousel", "pool", "fountain"]], nature: ["Homes and trees", "tree", ["tree", "house", "windmill", "flowers", "lamp", "sign"]],
 };
+const noColours = () => page === "roads" || page === "tracks";
 const ownColour = {};   // each ready-made thing keeps the colour he chose for it
 const colourOf = (s) => (ready(s) ? ownColour[s] ?? SHAPES[s].first : blockColour);
 let blockColour = 2;
@@ -2784,7 +3043,7 @@ function recolour() {
   if (ghost && !SHAPES[ghost.s].ports) setGhost({ ...ghost, c: colour, m: ready(ghost.s) ? 0 : material });
   sound(660, 760, 0.06, 0.07);
   if (tool === "take") { tool = "long"; page = "blocks"; }
-  if (page === "roads") { page = "blocks"; choose("long"); }   // roads have no colours, so he wants a block
+  if (noColours()) { page = "blocks"; choose("long"); }   // roads have no colours, so he wants a block
   showPieces();
   trayLabels();
 }
@@ -2814,9 +3073,9 @@ const shelf = {};   // which part of a long list of pieces is showing, for each 
 let turnedPage = false;
 function showPieces() {
   const list = PAGES[page][2], box = $("pieces");
-  $("colours").hidden = page === "roads"; $("materials").hidden = page !== "blocks";   // more room for pieces
+  $("colours").hidden = noColours(); $("materials").hidden = page !== "blocks";   // more room for pieces
   /* When not all of them fit, the last button shows the next ones, so nobody has to slide the list. */
-  const room = Math.max(3, Math.floor((box.clientWidth - 6) / 83)), many = list.length > room ? room - 1 : room, sets = Math.ceil(list.length / many);
+  const room = Math.max(3, Math.floor((box.clientWidth - 2) / 76)), many = list.length > room ? room - 1 : room, sets = Math.ceil(list.length / many);
   if (list.includes(tool) && !turnedPage) shelf[page] = Math.floor(list.indexOf(tool) / many);
   turnedPage = false;
   const from = Math.min(shelf[page] || 0, sets - 1) * many, now = `${page} ${from} ${many}`;
@@ -2839,7 +3098,7 @@ function trayLabels() {
   mark($("colours"), (el) => Number(el.dataset.c) === colour);
   mark($("materials"), (el) => Number(el.dataset.m) === material);
   $("take").classList.toggle("on", tool === "take");
-  for (const id of ["fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
+  for (const id of ["tracks", "fun", "nature"]) $("tabs").querySelector(`[data-page="${id}"]`).hidden = save.step < 5;
 }
 function labels() {
   showCount();
@@ -3078,7 +3337,7 @@ async function speedTest() {
     };
     requestAnimationFrame(frame);
   });
-  const stand = (n, sharp) => { newPhysics(); cars = []; bips = []; alive = false; falling = null; balloon.visible = false; town = { blocks: manyBlocks(n), loose: [] }; ratio = sharp; resize(); Object.assign(view, HOME_VIEW, { far: 60 }); refresh(); moveCars(0); moveBips(0); };
+  const stand = (n, sharp) => { newPhysics(); cars = []; trains = []; bips = []; alive = false; falling = null; balloon.visible = false; town = { blocks: manyBlocks(n), loose: [] }; ratio = sharp; resize(); Object.assign(view, HOME_VIEW, { far: 60 }); refresh(); moveCars(0); moveBips(0); };
   const sharp = Math.min(devicePixelRatio, 1.25);
   while (!physics) await new Promise((r) => setTimeout(r, 100));
   await run("first pictures", 1);
@@ -3097,7 +3356,7 @@ async function speedTest() {
   const kinds = ["wheel", "carousel", "banana", "slide", "house", "pool"], more = ["tree", "windmill", "fountain", "flowers", "lamp"];
   town = { blocks: [...exampleTown().filter((b) => SHAPES[b.s].ports), ...manyBlocks(850), ...Array.from({ length: 64 }, (_, i) => { const s = i < 24 ? kinds[i % 6] : more[i % 5]; return { id: ++lastId, s, x: INX + (i % 8) * 3, y: 16, z: INZ + Math.floor(i / 8) * 3, r: 0, c: i % 10, m: 0 }; })], loose: [] };
   refresh(); newPhysics(); setAlive(true, true); bipsArrive(true); setDark(true, true); balloon.visible = true;
-  await run(`lively town, ${town.blocks.length} blocks`, 6, () => { rush.clear(); moveSky(1 / 60, 0); moveThings(1 / 60); balloon.updateMatrix(); moveCars(1 / 60); moveBips(1 / 60); moveBits(1 / 60); });
+  await run(`lively town, ${town.blocks.length} blocks`, 6, () => { rush.clear(); moveSky(1 / 60, 0); moveThings(1 / 60); balloon.updateMatrix(); moveCars(1 / 60); moveTrains(1 / 60); moveBips(1 / 60); moveBits(1 / 60); });
   setDark(false, true);
   const big = manyBlocks(1000), one = big[big.length - 1], checkOne = time(() => findFalling(big, [one], true));
   for (const n of [100, 150, 200]) {
@@ -3136,7 +3395,7 @@ function lightShadows(on) {
 function frame(now) {
   requestAnimationFrame(frame);
   if (testing || document.hidden) return;
-  const busy = falling || cars.length || gesture || landing.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
+  const busy = falling || cars.length || trains.length || gesture || landing.size || bits.length || bodies.size || night !== (dark ? 1 : 0) || (wheels && now - quietSince < 60000);
   /* When only the Bips walk around, or nobody touches anything for a minute, half the pictures are enough. That keeps the laptop cool. */
   if (!busy && !skipped) { skipped = true; return; }
   skipped = false;
@@ -3147,7 +3406,7 @@ function frame(now) {
   moveCamera(dt); aimSun(view);
   movePhysics(dt);
   if (landing.size) { for (const [id, t] of landing) if (now - t > 600) landing.delete(id); drawBlocks(); }
-  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveBips(dt); moveBits(dt);
+  moveThings(dt); balloon.updateMatrix(); moveCars(dt); moveTrains(dt); moveBips(dt); moveBits(dt);
   dirty = true;   // the clouds always drift
   if (ghost) { ghostBox.children[0].position.y = 0.16 + Math.sin(now / 260) * 0.1; dirty = true; }
   draw();
