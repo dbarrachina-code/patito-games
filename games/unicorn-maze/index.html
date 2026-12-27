@@ -50,7 +50,7 @@
   .side { width: 238px; }
   .pad { display: grid; grid-template-columns: repeat(3, 74px); gap: 8px; justify-content: center; }
   .pad button { margin: 0; padding: 4px 0; height: 78px; font-size: 32px; line-height: 1; background: #8a55c8; }
-  .pad button.off { visibility: hidden; }   /* only the ways he can go are shown */
+  .pad button.off { visibility: hidden; }
   .pad small { display: block; margin-top: 4px; pointer-events: none; }
   .side p { font-size: 16px; }
   #help.glow { animation: glow 1s infinite alternate; }
@@ -74,11 +74,10 @@
     .chapter { flex-basis: 100%; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, #help.glow { animation: none; } #help.glow { outline: 6px solid #ffc93c; } }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -92,15 +91,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Unicorn Star Maze", "Laberinto del unicornio");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.3", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["2.2", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -113,12 +109,6 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: Sunny Meadow and Whisper Wood.", "Primera versión: Prado soleado y Bosque susurro.")],
 ];
 
-/* ---------- mazes ----------
-   Squares are on the odd rows and columns; what is between two squares is a wall (#), a gap or a door.
-   U start, G gate, S star, r b y keys, R B Y doors.
-   A dot is ice, and a small s is a star on ice. 1 1, 2 2 and 3 3 are pairs of cloud doors.
-   "snails" are lines that a snail walks, as [x, y, x, y] in squares from 0.
-   After any change run: node games/unicorn-maze/maze.test.js */
 const LEVELS = [
   { ch: 0, map: [
     "###############",
@@ -409,30 +399,23 @@ const LEVELS = [
     "#   #         # #1       G#",
     "###########################"] },
 ];
-/* The rules of walking. The test plays with these same functions. */
 const DIRS = { up: [0, -1], left: [-1, 0], down: [0, 1], right: [1, 0] };
 const square = (map, [x, y]) => map[2 * y + 1][2 * x + 1];
-/* What is between a square and the next one: "#" wall, " " gap, or a door letter. */
 const between = (map, [x, y], [dx, dy]) => map[2 * y + 1 + dy][2 * x + 1 + dx];
 const stepTo = ([x, y], dir) => [x + DIRS[dir][0], y + DIRS[dir][1]];
 const isIce = (c) => c === "." || c === "s";
 const isCloud = (c) => c >= "1" && c <= "3";
-/* The ways that are open now: no wall, no locked door, no closed gate. */
 function isWay(map, at, dir, keys, gateOpen) {
   const wall = between(map, at, DIRS[dir]);
   return wall !== "#" && (wall === " " || keys.includes(wall.toLowerCase())) && (gateOpen || square(map, stepTo(at, dir)) !== "G");
 }
-/* Ice carries the unicorn straight on until something stops it. */
 const slides = (map, at, dir, keys, gateOpen) => !!dir && isIce(square(map, at)) && isWay(map, at, dir, keys, gateOpen);
-/* The other cloud of a pair. */
 function otherCloud(map, at) {
   const c = square(map, at);
   for (let y = 0; 2 * y + 1 < map.length; y++) for (let x = 0; 2 * x + 1 < map[0].length; x++) {
     if (square(map, [x, y]) === c && (x !== at[0] || y !== at[1])) return [x, y];
   }
 }
-/* After a step: the way the unicorn goes on by itself, or null when it stops because there is a choice.
-   "dir" is null when it comes out of a cloud. "run" remembers where the press started and what was passed. */
 const BACK = { up: "down", down: "up", left: "right", right: "left" };
 function goesOn(map, at, dir, run, keys, gateOpen) {
   if (slides(map, at, dir, keys, gateOpen)) return dir;
@@ -442,7 +425,6 @@ function goesOn(map, at, dir, run, keys, gateOpen) {
   run.seen.add(id);
   return ways[0];
 }
-/* A snail walks up and down its line. It never walks onto the unicorn: it turns round. */
 function newSnail([x1, y1, x2, y2]) {
   const n = Math.abs(x2 - x1) + Math.abs(y2 - y1);
   return { line: Array.from({ length: n + 1 }, (_, i) => [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]), from: 0, to: 0, d: 1 };
@@ -455,14 +437,11 @@ function crawl(snail, taken) {
     snail.d = -snail.d;
   }
 }
-const SNAIL_STEPS = 5;   // steps of the unicorn in the time of one step of a snail
-/* Is the snail in this square? "part" says how much of its step is done, from 0 to 1. */
+const SNAIL_STEPS = 5;
 const isThere = (snail, id, part) => snail.line[snail.to].join() === id || (part < 0.6 && snail.line[snail.from].join() === id);
-/* end of mazes */
-const LEVEL_COUNT = 4;   // levels in each chapter
+const LEVEL_COUNT = 4;
 const COLORS = { r: [tr("red", "roja"), "#d8323c"], b: [tr("blue", "azul"), "#2867d8"], y: [tr("yellow", "amarilla"), "#f2b200"] };
 
-/* ---------- unicorns (original drawings) ---------- */
 const UNICORNS = {
   maple: {
     name: tr("Maple", "Arce"), coat: "#ffefcf", line: "#a8713d", mane: "#e8622a", mane2: "#c8323c", trail: ["#e8622a", "leaf"],
@@ -508,8 +487,6 @@ function unicornSvg(id, wear, size) {
     ${wear && wear !== "cape" ? WEAR[wear].art : ""}</svg>`;
 }
 
-/* ---------- chapters: look, story, reward and tune ----------
-   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
 const _ = null;
 const CHAPTERS = [
   {
@@ -569,15 +546,12 @@ const CHAPTERS = [
   },
 ];
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "unicorn-maze-v1";
 const fresh = () => ({ unicorn: "", wear: "", musicOff: false, done: [], open: false });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
   if (!Object.hasOwn(UNICORNS, s.unicorn)) s.unicorn = "";
-  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-5]-[1-4]$/.test(d)))] : [];
   if (!won(s).includes(s.wear)) s.wear = "";
   s.open = s.open === true;
@@ -589,21 +563,17 @@ const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.incl
 const won = (s) => CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.win);
 const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -617,16 +587,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -645,17 +611,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
@@ -671,16 +634,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -691,7 +654,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -700,13 +663,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -726,12 +688,10 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* ---------- background music ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   wood: ["sine", 0.45, [[1, 1, 1], [4, 0.3, 0.25]]],
@@ -754,13 +714,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
   if (quiet) return;
@@ -776,7 +735,6 @@ function playMusic() {
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -786,7 +744,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -798,7 +756,6 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 let game = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -814,7 +771,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -853,7 +809,6 @@ function map() {
   say(tr("Pick a maze.", "Elige un laberinto."));
 }
 
-/* The first level of a chapter starts with its story. */
 function begin(i) {
   const l = LEVELS[i], c = CHAPTERS[l.ch];
   chapterNow = l.ch;
@@ -886,17 +841,16 @@ function done(i) {
 }
 const starCount = (i) => LEVELS[i].map.join("").split(/s/i).length - 1;
 
-/* ---------- playing ---------- */
 const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
-const STEP = 170;  // time for one square, in ms
-const HIDE = 7000;  // time a shy snail stays in its shell
-const WARP = 650;  // time inside a cloud door
+const STEP = 170;
+const HIDE = 7000;
+const WARP = 650;
 
 function play(i) {
   const l = LEVELS[i];
   chapterNow = l.ch;
   const rows = l.map, w = (rows[0].length - 1) / 2, h = (rows.length - 1) / 2;
-  const items = new Map();   // "x,y" -> S or a key
+  const items = new Map();
   let start, gate;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = rows[2 * y + 1][2 * x + 1];
@@ -915,7 +869,6 @@ function play(i) {
   for (const b of app.querySelectorAll("[data-dir]")) {
     b.addEventListener("click", () => press(b.dataset.dir));
   }
-  /* The arrows next to the unicorn work like the buttons. */
   const maze = $("maze");
   maze.addEventListener("click", (e) => { const dir = arrowAt(e); if (dir) press(dir); });
   maze.addEventListener("pointermove", (e) => { maze.style.cursor = arrowAt(e) ? "pointer" : ""; });
@@ -934,8 +887,6 @@ function count() {
   $("count").textContent = tr(`⭐ ${game.total - n} of ${game.total} ${game.keys.map((k) => ({ r: "🔴", b: "🔵", y: "🟡" })[k] + "🔑").join(" ")}`, `⭐ ${game.total - n} de ${game.total} ${game.keys.map((k) => ({ r: "🔴", b: "🔵", y: "🟡" })[k] + "🔑").join(" ")}`);
 }
 
-/* One press walks on, round the corners too, until there is a choice to make.
-   A press while the unicorn is walking does nothing, so quick or long presses can't cause mistakes. */
 function press(dir) {
   if (!game || game.ended || game.run) return;
   const run = { dir, first: game.at.join(), start: game.at, seen: new Set() };
@@ -944,7 +895,7 @@ function press(dir) {
 document.addEventListener("keydown", (e) => {
   const dir = KEYS[e.key];
   if (!dir || !game || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.preventDefault();   // the arrows must not scroll the page
+  e.preventDefault();
   if (!e.repeat) press(dir);
 });
 
@@ -953,8 +904,7 @@ function showWays(ways) {
   game.ways = ways;
   for (const b of app.querySelectorAll("[data-dir]")) b.classList.toggle("off", !ways.includes(b.dataset.dir));
 }
-const ARROW = 0.62;   // how far the arrows are from the middle of the unicorn, in squares
-/* The arrow under the mouse or finger, or the nearest one if it is a near miss. */
+const ARROW = 0.62;
 function arrowAt(e) {
   const g = game, box = $("maze").getBoundingClientRect();
   const x = (e.clientX - box.left - g.edge) / g.size - 0.5 - g.at[0], y = (e.clientY - box.top - g.edge) / g.size - 0.5 - g.at[1];
@@ -962,16 +912,13 @@ function arrowAt(e) {
   const near = [...g.ways].sort((a, b) => far(a) - far(b))[0];
   return near && far(near) < 0.5 ? near : null;
 }
-/* The unicorn stands still: show where it can go. */
 function rest() {
   const g = game;
   g.run = null; g.sliding = false;
   showWays(Object.keys(DIRS).filter((dir) => canGo(g, dir)));
-  /* Sparkles only help from where they start. */
   if (g.path.length && Math.abs(g.path[0][0] - g.at[0]) + Math.abs(g.path[0][1] - g.at[1]) !== 1) g.path = [];
 }
 
-/* Tries one step. A wall, a locked door or the closed gate makes a bump instead. */
 function walk(dir) {
   const g = game, d = DIRS[dir], wall = between(g.rows, g.at, d), to = stepTo(g.at, dir);
   if (d[0]) g.face = d[0];
@@ -993,20 +940,18 @@ function walk(dir) {
   }
   g.from = g.at; g.at = to; g.busy = true; g.moved = performance.now(); g.pace = STEP;
   const ice = isIce(square(g.rows, g.from)) && isIce(square(g.rows, to));
-  if (ice && !g.sliding) chime([1568, 1760, 1976], 0.04);   // wheee
+  if (ice && !g.sliding) chime([1568, 1760, 1976], 0.04);
   g.sliding = ice;
   g.trail.push({ x: g.from[0], y: g.from[1], t: g.moved });
   if (g.trail.length > 40) g.trail.shift();
   passed(to);
   return true;
 }
-/* The sparkles go out where the unicorn has been. */
 function passed(to) {
   const seen = game.path.findIndex((p) => p.join() === to.join());
   if (seen >= 0) game.path.splice(0, seen + 1);
 }
 
-/* ---------- snails ---------- */
 const snailPart = (g) => Math.min(1, (performance.now() - g.crawled) / (STEP * SNAIL_STEPS));
 function moveSnails(g) {
   if (snailPart(g) < 1) return;
@@ -1018,8 +963,6 @@ function moveSnails(g) {
     crawl(s, (id) => taken.includes(id));
   }
 }
-/* The unicorn walked into a snail: it hops back to where this walk began. Nothing is lost.
-   The second time, the snail hides in its shell for a while and the unicorn can go past, so a snail never stops anybody for long. */
 function oops(d, snail) {
   const g = game;
   g.path = [];
@@ -1037,7 +980,7 @@ function oops(d, snail) {
 function arrive() {
   const g = game;
   if (g.run.home) { g.busy = false; g.from = g.at; rest(); return; }
-  if (isCloud(square(g.rows, g.at)) && !g.warp) {   // into one cloud and out of the other
+  if (isCloud(square(g.rows, g.at)) && !g.warp) {
     g.warp = performance.now();
     chime([523, 698, 880, 1175], 0.08);
     return;
@@ -1076,12 +1019,11 @@ function arrive() {
   const onward = goesOn(g.rows, g.at, g.run.dir, g.run, g.keys, !starsLeft(g));
   if (onward && walk(onward)) { g.run.dir = onward; return; }
   rest();
-  if (item) return;   // the voice is already telling what was found
+  if (item) return;
   const locked = Object.values(DIRS).map((d) => between(g.rows, g.at, d).toLowerCase()).find((c) => COLORS[c] && !g.keys.includes(c));
   if (locked) say(tr(`This door is ${COLORS[locked][0]}. Find the ${COLORS[locked][0]} key.`, `Esta puerta es ${COLORS[locked][0]}. Busca la llave ${COLORS[locked][0]}.`));
 }
 
-/* The way to the nearest square that "wanted" accepts, using only doors that can be opened now. */
 function route(g, wanted) {
   const first = { at: g.at, dir: null, back: null }, seen = new Set(), queue = [first];
   for (const now of queue) {
@@ -1104,7 +1046,6 @@ function route(g, wanted) {
 function help() {
   const g = game;
   if (g.ended || g.run) return;
-  /* A star, or the gate when it is open, or else a key that is needed to get there. */
   const way = route(g, (id) => (starsLeft(g) ? g.items.get(id) === "S" : id === g.gate.join())) || route(g, (id) => g.items.has(id));
   g.path = (way || []).slice(0, 10);
   g.progress = performance.now();
@@ -1114,8 +1055,6 @@ function help() {
   say(tr("Follow the sparkles.", "Sigue las chispas."));
 }
 
-/* ---------- drawing the maze ---------- */
-/* Makes the maze as big as the window allows, and draws the parts that don't move once. */
 function layout() {
   const g = game, canvas = $("maze"), narrow = innerWidth < 760;
   const wide = Math.min(innerWidth, 1440) - (narrow ? 48 : 330), tall = innerHeight - (narrow ? 420 : 168);
@@ -1134,7 +1073,6 @@ function layout() {
   c.translate(g.edge, g.edge);
   c.fillStyle = soil[1];
   for (let y = 0; y < g.h; y++) for (let x = y % 2; x < g.w; x += 2) c.fillRect(x * s, y * s, s, s);
-  /* ice: shiny squares that join into a lake */
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
     if (!isIce(square(g.rows, [x, y]))) continue;
     c.fillStyle = (x + y) % 2 ? "#8edcf6" : "#7fd2f0"; c.fillRect(x * s, y * s, s, s);
@@ -1154,12 +1092,10 @@ function layout() {
     c.strokeStyle = color; c.lineWidth = s * [0.24, 0.17, 0.06][k]; c.stroke(lines);
     c.restore();
   });
-  /* Flowers on the hedges, mushrooms by the logs, ice crystals, little clouds or moon flowers. */
   const ch = LEVELS[g.i].ch;
   for (let y = 0; y <= g.h; y++) for (let x = 0; x <= g.w; x++) {
     if ((x * 7 + y * 5) % 4) continue;
     const px = x * s, py = y * s;
-    /* In the middle of a lake there is no wall to stand on. */
     if (![[0, -1], [1, 0], [0, 1], [-1, 0]].some(([a, b]) => (g.rows[2 * y + b] || "")[2 * x + a] === "#")) continue;
     if (ch === 2) {
       c.fillStyle = "#fff"; c.strokeStyle = "#5b9bd0"; c.lineWidth = s * 0.02;
@@ -1205,7 +1141,6 @@ function drawCloud(c, x, y, n, s, now) {
   for (let k = 0; k < n; k++) { c.beginPath(); c.arc((k - (n - 1) / 2) * 0.17 * s, 0.02 * s, 0.065 * s, 0, 7); c.fill(); }
   c.restore();
 }
-/* A snail with a night cap, and its bed line of slime. */
 function drawSnail(c, snail, part, s, now) {
   const [a, b] = [snail.line[snail.from], snail.line[snail.to]], x = a[0] + (b[0] - a[0]) * part, y = a[1] + (b[1] - a[1]) * part;
   const [p, q] = [snail.line[0], snail.line.at(-1)];
@@ -1215,7 +1150,7 @@ function drawSnail(c, snail, part, s, now) {
   c.save(); c.translate((x + 0.5) * s, (y + 0.52) * s); c.scale((snail.face || 1) * s, s);
   const long = 0.03 * Math.sin(now / 160);
   c.lineJoin = "round"; c.strokeStyle = "#3d2a1c"; c.lineWidth = 0.03;
-  if (snail.hides) {   // only the shell, small and low, with two eyes that look out
+  if (snail.hides) {
     c.translate(0.02, 0.14); c.scale(0.7, 0.7);
     c.fillStyle = "#ff9d4a"; c.beginPath(); c.arc(0, 0, 0.26, 0, 7); c.fill(); c.stroke();
     c.beginPath(); for (let t = 0; t < 11; t += 0.3) c.lineTo(Math.cos(t) * t * 0.018, Math.sin(t) * t * 0.018); c.stroke();
@@ -1226,7 +1161,7 @@ function drawSnail(c, snail, part, s, now) {
   c.fillStyle = "#a8e08a"; c.beginPath(); c.moveTo(-0.38 - long, 0.3); c.quadraticCurveTo(-0.1, 0.12, 0.14, 0.14); c.quadraticCurveTo(0.12, -0.12, 0.28, -0.12); c.quadraticCurveTo(0.44, -0.1, 0.4, 0.1); c.quadraticCurveTo(0.38, 0.3, 0.2, 0.3); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = "#ff9d4a"; c.beginPath(); c.arc(-0.08, -0.02, 0.24, 0, 7); c.fill(); c.stroke();
   c.beginPath(); for (let t = 0; t < 11; t += 0.3) c.lineTo(-0.08 + Math.cos(t) * t * 0.017, -0.02 + Math.sin(t) * t * 0.017); c.stroke();
-  c.beginPath(); c.moveTo(0.23, 0.02); c.lineTo(0.29, 0.03); c.moveTo(0.34, 0.03); c.lineTo(0.4, 0.02); c.stroke();   // sleepy eyes
+  c.beginPath(); c.moveTo(0.23, 0.02); c.lineTo(0.29, 0.03); c.moveTo(0.34, 0.03); c.lineTo(0.4, 0.02); c.stroke();
   c.fillStyle = "#5b6ff0"; c.beginPath(); c.moveTo(0.17, -0.08); c.lineTo(0.42, -0.08); c.quadraticCurveTo(0.3, -0.4, 0.08, -0.3); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = "#fff"; c.beginPath(); c.arc(0.08, -0.28, 0.05, 0, 7); c.fill(); c.stroke();
   c.restore();
@@ -1245,7 +1180,6 @@ function draw(now) {
   c.drawImage(g.back, 0, 0);
   c.setTransform(g.scale, 0, 0, g.scale, g.edge * g.scale, g.edge * g.scale);
 
-  /* the gate */
   const [gx, gy] = g.gate, open = !starsLeft(g), x0 = mid(gx), y0 = gy * s;
   c.beginPath(); c.moveTo(x0 - s * 0.3, y0 + s * 0.88); c.lineTo(x0 - s * 0.3, y0 + s * 0.45);
   c.arc(x0, y0 + s * 0.45, s * 0.3, Math.PI, 0); c.lineTo(x0 + s * 0.3, y0 + s * 0.88);
@@ -1258,10 +1192,8 @@ function draw(now) {
   c.arc(x0, y0 + s * 0.45, s * 0.3, Math.PI, 0); c.lineTo(x0 + s * 0.3, y0 + s * 0.88);
   c.strokeStyle = open ? "#ffb400" : "#8a55c8"; c.lineWidth = s * 0.09; c.stroke();
 
-  /* cloud doors: the two of a pair have the same color and the same dots */
   g.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (isCloud(ch)) drawCloud(c, (x - 1) / 2, (y - 1) / 2, ch, s, now); }));
 
-  /* doors */
   g.rows.forEach((row, y) => [...row].forEach((ch, x) => {
     const color = ch >= "A" && COLORS[ch.toLowerCase()];
     if (!color || (x + y) % 2 === 0 || g.open.has(`${x},${y}`)) return;
@@ -1273,7 +1205,6 @@ function draw(now) {
     c.restore();
   }));
 
-  /* what the unicorn leaves behind */
   const [color, kind] = UNICORNS[save.unicorn || "maple"].trail;
   c.fillStyle = c.strokeStyle = color;
   for (const t of g.trail) {
@@ -1282,7 +1213,6 @@ function draw(now) {
     c.globalAlpha = Math.max(0, 1 - age) * 0.8;
     for (const [dx, dy] of [[-0.12, 0.2], [0.14, 0.28]]) { c.save(); c.translate(mid(t.x) + dx * s, mid(t.y) + dy * s); drawTrail(c, kind, s * 0.08); c.restore(); }
   }
-  /* sparkles from the Help button */
   g.path.forEach(([x, y], k) => {
     c.globalAlpha = 0.65 + 0.35 * Math.sin(now / 160 - k);
     c.fillStyle = "#ff4fa3"; starShape(c, mid(x), mid(y), s * 0.17); c.fill();
@@ -1290,7 +1220,6 @@ function draw(now) {
   });
   c.globalAlpha = 1;
 
-  /* stars and keys */
   for (const [id, item] of g.items) {
     const [x, y] = id.split(",").map(Number), px = mid(x), py = mid(y) + Math.sin(now / 350 + x) * s * 0.03;
     c.lineJoin = "round";
@@ -1303,7 +1232,6 @@ function draw(now) {
       c.strokeStyle = COLORS[item][1]; c.lineWidth = s * 0.075; shape();
     }
   }
-  /* a ring where something was picked up */
   g.pops = g.pops.filter((p) => now - p.t < 500);
   for (const p of g.pops) {
     const k = Math.max(0, now - p.t) / 500;
@@ -1313,7 +1241,6 @@ function draw(now) {
 
   for (const snail of g.snails) drawSnail(c, snail, snailPart(g), s, now);
 
-  /* arrows for the ways the unicorn can go */
   for (const dir of g.ways) {
     const [dx, dy] = DIRS[dir], far = ARROW + 0.05 * Math.sin(now / 200);
     c.save(); c.translate(mid(g.at[0] + dx * far), mid(g.at[1] + dy * far)); c.rotate(Math.atan2(dy, dx));
@@ -1323,7 +1250,6 @@ function draw(now) {
     c.restore();
   }
 
-  /* the unicorn */
   const k = g.busy ? Math.min(1, Math.max(0, (now - g.moved) / g.pace)) : 1;
   let ux = g.from[0] + (g.at[0] - g.from[0]) * k, uy = g.from[1] + (g.at[1] - g.from[1]) * k - (g.busy ? Math.sin(k * Math.PI) * (g.run.home ? 0.8 : g.sliding ? 0 : 0.09) : 0);
   if (g.bump) {
@@ -1332,7 +1258,7 @@ function draw(now) {
     else if (b > 0) { ux += g.bump.d[0] * Math.sin(b * Math.PI) * 0.1; uy += g.bump.d[1] * Math.sin(b * Math.PI) * 0.1; }
   }
   let size = s * 0.86;
-  if (g.warp) {   // smaller and smaller in one cloud, then bigger out of the other
+  if (g.warp) {
     const t = Math.min(1, Math.max(0, now - g.warp) / WARP);
     size *= Math.max(0.02, Math.abs(1 - 2 * t));
     if (t > 0.5) [ux, uy] = otherCloud(g.rows, g.at);
@@ -1343,7 +1269,6 @@ function draw(now) {
   requestAnimationFrame(draw);
 }
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "maze" : "mazes"}`, `${s.done.length} ${s.done.length === 1 ? "laberinto terminado" : "laberintos terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -1389,7 +1314,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
@@ -1401,7 +1325,6 @@ function grownUps() {
   });
 }
 
-/* Start with the tune of the newest chapter reached. */
 chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
 home();
 </script>

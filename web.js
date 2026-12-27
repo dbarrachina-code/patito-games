@@ -1,32 +1,23 @@
-/* Only for the copy on the web: build.sh puts it at the start of every page. The games on the computer never use it.
-   On a phone it shows the laptop page, smaller, and asks to hold the phone sideways.
-   The main page has a button to install the games, and a way to Chrome when the browser changes the colors. */
 (() => {
   const home = new URL(".", document.currentScript.src).href, page = document.documentElement;
-  /* Both languages are on the page, and the style below shows the one that the games use now. */
   const both = (english, spanish) => `<span class="web-en">${english}</span><span class="web-es">${spanish}</span>`;
 
-  /* ---- install it, and play without internet ---- */
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register(home + "sw.js", { scope: home }).catch(() => { /* play with internet */ });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register(home + "sw.js", { scope: home }).catch(() => {  });
 
-  /* ---- a phone browser keeps the music on when the page is not on the screen ---- */
   const sounds = new Set(), Real = window.AudioContext;
   if (Real) window.AudioContext = class extends Real { constructor(...a) { super(...a); sounds.add(this); } };
   document.addEventListener("visibilitychange", () => {
-    for (const s of sounds) (document.hidden ? s.suspend() : s.resume()).catch(() => { /* the next tap starts it */ });
+    for (const s of sounds) (document.hidden ? s.suspend() : s.resume()).catch(() => {  });
     if (document.hidden && "speechSynthesis" in window) speechSynthesis.cancel();
   });
 
-  /* ---- phones have English voices from many countries, some written en_GB: the games take the first one of their language.
-     A Spanish game (its page says lang="es") gets the voice from Spain first. ---- */
   if ("speechSynthesis" in window) {
     const voices = speechSynthesis.getVoices.bind(speechSynthesis), best = (v) => (page.lang === "es" ? /^es[-_]ES/i : /^en[-_]GB/i).test(v.lang);
     speechSynthesis.getVoices = () => { const all = voices(); return [...all.filter(best), ...all.filter((v) => !best(v))]; };
   }
 
-  const web = navigator.userAgent, android = /Android/.test(web), iphone = /iPhone|iPad/.test(web) || (/Macintosh/.test(web) && navigator.maxTouchPoints > 1);   // an iPad says that it is a Mac
+  const web = navigator.userAgent, android = /Android/.test(web), iphone = /iPhone|iPad/.test(web) || (/Macintosh/.test(web) && navigator.maxTouchPoints > 1);
   const main = new URL("./", location.href).href === home;
-  /* Asks for the system too: Samsung Internet, the first browser of many phones, can say that it has a mouse. */
   const touch = matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 0 && (android || iphone));
   const phone = touch && Math.min(screen.width, screen.height) < 600;
   const add = (id, html, role) => {
@@ -59,7 +50,6 @@
     #web-install { position: absolute; right: 14px; top: 10px; font-size: 19px; padding: 9px 14px; }`;
   document.head.append(style);
 
-  /* ---- phones: the page is as big as a small laptop window, so the games fit without scrolling ---- */
   if (phone) {
     const WIDTH = 1180, HEIGHT = 620;
     const upright = matchMedia("(orientation: portrait)"), view = document.querySelector("meta[name=viewport]");
@@ -76,10 +66,6 @@
     upright.addEventListener("change", fit);
   }
 
-  /* ---- a button to install the games, only on the main page ----
-     The browser says when it can open its install window (`install`). A phone that can't gets the steps.
-     No browser on an iPhone can: Apple only lets the person do it, from the share menu. So there the panel says so first, and shows the signs to look for.
-     Don't save that the games were installed: a page can't see that somebody has removed them. */
   let install = null, badColors = false;
   let asApp = navigator.standalone === true || ["fullscreen", "standalone"].some((m) => matchMedia(`(display-mode: ${m})`).matches);
   const offer = () => { for (const b of document.querySelectorAll(".web-install")) b.hidden = asApp || badColors || !(install || (touch && !/; wv\)/.test(web))); };
@@ -109,14 +95,12 @@
   const copy = steps.querySelector(".web-copy");
   if (copy) copy.onclick = async () => {
     try { await navigator.clipboard.writeText(home); copy.innerHTML = both("Copied!", "¡Copiado!"); }
-    catch (e) { copy.textContent = home; }   // then it can be read and typed
+    catch (e) { copy.textContent = home; }
   };
   const showSteps = (yes) => { steps.hidden = !yes; if (yes) steps.querySelector(".web-close").focus({ preventScroll: true }); };
   steps.querySelector(".web-close").onclick = () => showSteps(false);
   addEventListener("keydown", (e) => { if (e.key === "Escape") showSteps(false); });
 
-  /* ---- the dark mode of Samsung Internet repaints every page, drawings too, and a page can't stop it: offer Chrome ----
-     A drawing that comes back in another color gives it away. The margin is for browsers that change colors a little for privacy. */
   const repainted = async () => {
     try {
       const picture = new Image();
@@ -140,10 +124,9 @@
     document.body.append(button);
     for (const b of document.querySelectorAll(".web-install")) b.onclick = () => {
       if (!install) return showSteps(true);
-      install.prompt(); install = null; offer();   // each prompt works only once
+      install.prompt(); install = null; offer();
     };
     if (android) {
-      /* A link in another app can open in a small browser of that app, so there is always a way to Chrome. */
       const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.origin + location.pathname)};end`;
       for (const a of document.querySelectorAll(".web-chrome")) { a.href = chrome; a.hidden = asApp; }
       badColors = await repainted();

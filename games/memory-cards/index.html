@@ -50,7 +50,6 @@
   .play .bar { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
   .table { display: flex; justify-content: center; align-items: center; gap: 16px; }
   .board { position: relative; flex: none; }
-  /* A card turns over like a real one. Both sides are there; only one can be seen. */
   .card {
     position: absolute; width: var(--s); height: var(--s); left: calc(var(--col) * (var(--s) + 10px)); top: calc(var(--row) * (var(--s) + 10px));
     margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 16px; perspective: 700px; color: inherit; transition: left 1s, top 1s;
@@ -71,10 +70,8 @@
   @keyframes found { 40% { transform: rotateY(180deg) scale(1.14) rotate(4deg); } }
   .card.move { z-index: 2; }
   .card.move .back { border-color: #ffd23f; box-shadow: 0 0 0 5px #ffd23f; }
-  /* Giggling bugs: the twin of the open card can't stay still. */
   .card.giggle { animation: giggle .25s 5; z-index: 2; }
   @keyframes giggle { 25% { transform: rotate(-7deg) translateY(-4px); } 75% { transform: rotate(7deg) translateY(-4px); } }
-  /* Toy train: every card is a wagon. */
   .train .card::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -9px; height: 16px; background: radial-gradient(circle at 8px 8px, #ffd23f 0 3px, #3b2a4a 3.5px 8px, transparent 8.5px), radial-gradient(circle at calc(100% - 8px) 8px, #ffd23f 0 3px, #3b2a4a 3.5px 8px, transparent 8.5px); pointer-events: none; }
   .fizz { width: 180px; flex: none; }
   .bubble { background: #fff; border: 4px solid #9a63e0; border-radius: 24px; padding: 6px; font-size: 19px; font-weight: bold; }
@@ -104,11 +101,10 @@
     .bubble svg { width: 60px; height: 58px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .glow, .card.found .in, .card.giggle { animation: none; } .card.giggle .back { border-color: #ffd23f; box-shadow: 0 0 0 5px #ffd23f; } .glow { outline: 6px solid #ffc93c; } .card .in { transition: none; } }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -122,15 +118,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Funny Pairs", "Parejas divertidas");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -141,8 +134,6 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: five chapters, from the silly farm to monster moods.", "Primera versión: cinco capítulos, de la granja loca a las caras de monstruo.")],
 ];
 
-/* ---------- drawings (all original) ----------
-   Each one is drawn on a 100 x 100 square: [word, two of them, a funny line, drawing]. */
 const INK = "#3b2a4a";
 const eye = (x, y, r = 7, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${INK}" stroke="none"/>`;
 const smile = (x, y, w = 9, d = 7) => `<path d="M${x - w} ${y} Q${x} ${y + d * 2} ${x + w} ${y}" fill="none"/>`;
@@ -204,7 +195,6 @@ const SEA = {
   penguin: [tr("penguin", "pingüino"), tr("penguins", "pingüinos"), tr("Brr! A warm scarf!", "¡Brrr! ¡Una bufanda calentita!"), `<path d="M38 90 Q24 88 22 97 H46Z M62 90 Q76 88 78 97 H54Z" fill="#ff9d2e"/><path d="M22 54 Q2 58 4 76 Q18 78 26 66Z M78 54 Q98 40 94 26 Q80 30 74 50Z" fill="#3a4568"/><path d="M50 6 Q78 6 78 48 Q84 94 50 94 Q16 94 22 48 Q22 6 50 6Z" fill="#3a4568"/><path d="M50 24 Q70 10 70 34 Q68 46 72 66 Q72 88 50 88 Q28 88 28 66 Q32 46 30 34 Q30 10 50 24Z" fill="#fff" stroke="none"/>${eye(40, 31, 7, 3, 0)}${eye(60, 31, 7, -3, 0)}<path d="M41 40 H59 L50 50Z" fill="#ff9d2e"/><path d="M24 50 Q50 64 76 50 L77 60 Q50 74 23 60Z" fill="#e0353f"/><path d="M60 62 L64 86 H76 L72 58Z" fill="#e0353f"/><path d="M63 78 H75" stroke="#fff" stroke-width="3"/><circle cx="50" cy="3" r="5" fill="#fff"/><path d="M28 18 Q50 -4 72 18Z" fill="#4fc46a"/>`],
 };
 
-/* Chapter 5: three monsters, each with four feelings, so many cards look alike. */
 const BODIES = {
   red: `<path d="M24 24 L16 2 L38 16Z M76 24 L84 2 L62 16Z" fill="#ffd23f"/><path d="M30 86 V97 M70 86 V97" stroke-width="7"/><rect x="14" y="16" width="72" height="72" rx="16" fill="#f25a50"/><path d="M14 74 L4 62 M86 74 L96 62" stroke-width="6"/>`,
   blue: `<path d="M50 14 Q46 2 56 -1" fill="none" stroke-width="3"/><circle cx="58" cy="0" r="5" fill="#ff8fc4"/><path d="M36 90 V97 M64 90 V97" stroke-width="7"/><path d="M50 10 L58 17 L68 13 L73 22 L84 23 L84 34 L93 41 L89 51 L94 61 L85 67 L84 78 L73 80 L67 90 L57 86 L50 93 L43 86 L33 90 L27 80 L16 78 L15 67 L6 61 L11 51 L7 41 L16 34 L16 23 L27 22 L32 13 L42 17Z" fill="#5aa2f5"/>`,
@@ -217,7 +207,6 @@ const FEELINGS = {
   angry: [`${eye(36, 44, 9, 2, 1)}${eye(64, 44, 9, -2, 1)}<path d="M23 28 L45 38 M77 28 L55 38" stroke-width="6"/><path d="M33 62 H67 V74 H33Z M41 62 V74 M50 62 V74 M59 62 V74" fill="#fff" stroke-width="2.5"/>`, tr("Grr! Grr!", "¡Grrr! ¡Grrr!")],
   sleepy: [`<path d="M27 44 Q36 52 45 44 M55 44 Q64 52 73 44" fill="none" stroke-width="3.5"/><ellipse cx="50" cy="66" rx="6" ry="8" fill="#8c2f45"/><path d="M76 8 h12 l-12 12 h12" fill="none" stroke="#8a55c8" stroke-width="4"/>`, tr("Good night!", "¡Buenas noches!")],
 };
-/* Spanish: "rojo feliz", "monstruos rojos felices". */
 const COLOR_ES = { red: "rojo", blue: "azul", green: "verde" };
 const MOOD_ES = { happy: ["feliz", "felices"], sad: ["triste", "tristes"], angry: ["enfadado", "enfadados"], sleepy: ["con sueño", "con sueño"] };
 const MONSTERS = {};
@@ -248,7 +237,6 @@ const TOYS = {
   top: [tr("spinning top", "peonza"), tr("spinning tops", "peonzas"), tr("Round and round and round!", "¡Gira, gira y gira!"), `<path d="M50 24 V4" stroke-width="8"/><circle cx="50" cy="4" r="6" fill="#ffd23f"/><path d="M12 44 Q14 24 50 24 Q86 24 88 44 Q82 70 50 94 Q18 70 12 44Z" fill="#35bfb0"/><path d="M12 44 Q50 60 88 44 Q86 54 80 61 Q50 74 20 61 Q14 54 12 44Z" fill="#ffe14d"/>${eye(38, 38, 8, 3, 1)}${eye(62, 38, 8, 3, 1)}${smile(50, 74, 8, 4)}<path d="M2 84 q14 12 28 8 M98 84 q-14 12 -28 8" fill="none"/>`],
 };
 
-/* Chapter 8: ghosts in three colours with four funny things on, so many cards look alike. */
 const SHEETS = { white: "#fff", pink: "#ffb0d0", green: "#a8e8a0" };
 const sheet = (c) => `<path d="M16 88 V44 Q16 8 50 8 Q84 8 84 44 V88 Q78 98 71 88 Q64 80 57 90 Q50 98 43 90 Q36 80 29 88 Q22 98 16 88Z" fill="${c}"/><path d="M16 54 L2 46 M84 54 L98 46" stroke-width="7"/><path d="M16 54 L3 47 M84 54 L97 47" stroke="${c}" stroke-width="3"/>`;
 const WEARS = {
@@ -259,7 +247,6 @@ const WEARS = {
 };
 const SHEET_ES = { white: ["blanco", "blancos"], pink: ["rosa", "rosas"], green: ["verde", "verdes"] };
 const GHOSTS = {};
-/* The last one is what the voice says. */
 for (const c of Object.keys(SHEETS)) for (const w of Object.keys(WEARS)) {
   const [art, word, joke] = WEARS[w], a = w === "glasses" ? "" : "a ";
   GHOSTS[`${c}-${w}`] = [tr(`${c}, ${word}`, `${SHEET_ES[c][0]}, ${word}`), tr(`${c} ghosts with ${a}${word}`, `fantasmas ${SHEET_ES[c][1]} con ${word}`), joke, sheet(SHEETS[c]) + art, tr(`${c} ghost with ${a}${word}`, `fantasma ${SHEET_ES[c][0]} con ${word}`)];
@@ -267,10 +254,8 @@ for (const c of Object.keys(SHEETS)) for (const w of Object.keys(WEARS)) {
 
 const picture = (art, extra = "") => `<svg viewBox="-3 -7 106 108" aria-hidden="true" ${extra}><g stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 
-/* Fizz, the host. Fizz is always hungry. */
 const fizz = (mouth = "smile", size = 150) => picture(`<path d="M30 88 V97 M70 88 V97" stroke-width="8"/><path d="M14 62 Q2 56 4 42 M86 62 Q98 56 96 42" fill="none" stroke="#7a48c0" stroke-width="8"/><path d="M50 22 L58 26 L68 23 L73 32 L83 35 L82 46 L89 55 L84 64 L87 75 L77 80 L73 89 L62 87 L50 93 L38 87 L27 89 L23 80 L13 75 L16 64 L11 55 L18 46 L17 35 L27 32 L32 23 L42 26Z" fill="#9a63e0"/><path d="M34 24 L31 2 H64 L64 21Z" fill="#2f66c4"/><path d="M33 18 H65" stroke="#ffd23f" stroke-width="5"/><path d="M24 25 Q50 17 76 24" fill="none" stroke="#2f66c4" stroke-width="7"/>${eye(34, 42, 7, 2, 0)}${eye(50, 38, 8, 0, 1)}${eye(66, 42, 7, -2, 0)}${mouth === "eat" ? '<ellipse cx="50" cy="68" rx="18" ry="16" fill="#8c2f45"/><ellipse cx="50" cy="78" rx="10" ry="5" fill="#ff8fa3" stroke="none"/>' : laugh(50, 58, 17, 17)}<path d="M41 ${mouth === "eat" ? 54 : 58} h7 v6 h-7z" fill="#fff" stroke-width="2"/>${blush(24, 58, 76)}`, `width="${size}" height="${size}"`);
 
-/* ---------- backs of the cards: the first is free, the others are prizes ---------- */
 const back = (color, art) => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${color}"/><g fill="#fff" opacity=".3"><circle cx="12" cy="12" r="5"/><circle cx="88" cy="12" r="5"/><circle cx="12" cy="88" r="5"/><circle cx="88" cy="88" r="5"/><circle cx="50" cy="8" r="3"/><circle cx="50" cy="92" r="3"/><circle cx="8" cy="50" r="3"/><circle cx="92" cy="50" r="3"/></g><g stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 const around = (n, art) => Array.from({ length: n }, (x, i) => `<g transform="rotate(${i * 360 / n} 50 50)">${art}</g>`).join("");
 const BACKS = {
@@ -285,19 +270,6 @@ const BACKS = {
   ghost: [tr("Ghost", "Fantasma"), back("#3c4a8c", `<g transform="translate(18 16) scale(.64)">${sheet("#fff")}${WEARS.hat[0]}</g>`)],
 };
 
-/* ---------- chapters ----------
-   Every level has two cards of each drawing. "pairs" is the number of drawings in levels 1 to 4.
-   "way" is how the chapter plays:
-     plain  find the pairs
-     feed   Fizz asks for a food, and eats it when that pair is found
-     look   the cards start open; the player turns them down when ready
-     swap   after a pair, some cards change places
-     twins  the drawings look alike ("twins" lists the colours and feelings of each level)
-     giggle the twin of the first card giggles, in later levels with some others ("others")
-     train  after a pair the rows move one place, like a train ("rows": how many; "back": every second row goes the other way)
-     boo    like twins, and after every turn one card opens by itself for a moment
-   "open" is for a chapter that everybody can start.
-   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
 const _ = null;
 const CHAPTERS = [
   {
@@ -391,19 +363,15 @@ const CHAPTERS = [
       bass: [3, 11, 6, 1, 3, 11, 1, 6, 8, 3, 11, 1, 3, 11, 1, 6] },
   },
 ];
-const LEVEL_COUNT = 4;   // levels in each chapter
+const LEVEL_COUNT = 4;
 const LEVELS = CHAPTERS.flatMap((c, ch) => c.pairs.map((pairs) => ({ ch, pairs })));
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "memory-cards-v1";
 const fresh = () => ({ back: "star", musicOff: false, done: [], best: {}, open: false });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : [];
-  /* The fewest turns for each finished level. */
   s.best = Object.fromEntries(Object.entries(s.best || {}).filter(([id, n]) => s.done.includes(id) && Number.isInteger(n) && n > 0));
   if (!won(s).includes(s.back)) s.back = "star";
   s.open = s.open === true;
@@ -413,24 +381,19 @@ function clean(data) {
 const levelId = (i) => `${LEVELS[i].ch + 1}-${i % LEVEL_COUNT + 1}`;
 const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.includes(levelId(i)));
 const won = (s) => ["star", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
-/* Level 1 of a chapter also opens level 1 of the next, so a small child can see every chapter without the hard levels. */
 const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1)) || (i % LEVEL_COUNT === 0 && (CHAPTERS[LEVELS[i].ch].open || save.done.includes(levelId(i - LEVEL_COUNT))));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -444,16 +407,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -472,17 +431,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
@@ -498,16 +454,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -518,7 +474,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -527,13 +483,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -553,12 +508,10 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* ---------- background music ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
@@ -581,13 +534,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
   if (quiet) return;
@@ -596,14 +548,12 @@ function playMusic() {
   while (nextTime < audio.currentTime + 1.5) {
     const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
     if (n !== null) note(n, nextTime, volume, 1.5);
-    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
     if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
     if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
     tick++;
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -613,7 +563,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -625,7 +575,6 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 let game = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -641,7 +590,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -676,7 +624,6 @@ function map() {
   say(tr("Pick a game.", "Elige un juego."));
 }
 
-/* The first level of a chapter starts with its story. */
 function begin(i) {
   const c = CHAPTERS[LEVELS[i].ch];
   chapterNow = LEVELS[i].ch;
@@ -708,15 +655,13 @@ function done(i, turns) {
   say(text);
 }
 
-/* ---------- playing ---------- */
-const LOOK_TIME = 2800;   // how long two different cards stay open, in ms
-const GAP = 10;           // space between cards, as in the style sheet
+const LOOK_TIME = 2800;
+const GAP = 10;
 function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-/* The drawings of a level: any of the chapter, or with "twins" all the mixes of some colours and feelings (or hats). */
 function drawings(i) {
   const l = LEVELS[i], c = CHAPTERS[l.ch];
   if (!c.twins) return shuffle(Object.keys(c.cards)).slice(0, l.pairs);
@@ -747,7 +692,6 @@ function play(i) {
   else say(c.line);
 }
 
-/* The biggest cards that fit. The columns are chosen once, so the cards never change places by themselves. */
 function layout() {
   const board = $("board");
   if (!game || !board) return;
@@ -787,12 +731,11 @@ const nameOf = (k) => {
   const [word, , , , spoken] = game.c.cards[k.id];
   return spoken ? `${capital(spoken)}.` : game.c.way !== "twins" ? `${capital(word)}.` : tr(`${capital(word)} monster.`, `Monstruo ${word}.`);
 };
-/* Spanish: el queso, la pizza. Only the food needs it. */
 const the = (word) => `${["pizza", "manzana", "tarta", "zanahoria", "hamburguesa"].includes(word) ? "la" : "el"} ${word}`;
 
 function pick(k) {
   const g = game;
-  if (g.looking) return say(nameOf(k));   // before the game starts, a click only says the word
+  if (g.looking) return say(nameOf(k));
   if (g.busy || k.up) return;
   turn(k, true);
   g.picks.push(k);
@@ -808,7 +751,6 @@ function pick(k) {
     turn(a, false); turn(b, false);
     g.picks = []; g.busy = false;
     if (g.c.way === "boo") boo();
-    /* Many misses win one more peek. */
     if (g.misses % 6 === 0 && g.peeks < 3) { g.peeks++; count(); $("peek").classList.add("glow"); say(tr("You can peek!", "¡Puedes mirar un momento!")); }
   }, LOOK_TIME);
 }
@@ -838,7 +780,6 @@ function match(a, b) {
   if (g.c.way === "boo") boo();
 }
 
-/* Fizz asks for a food that is still hidden. */
 function newWish() {
   const left = shuffle(game.cards.filter((k) => !k.found));
   if (!$("fizz").innerHTML) $("fizz").innerHTML = fizz("smile", 170);
@@ -846,7 +787,6 @@ function newWish() {
   $("wish").innerHTML = game.wish ? `${tr("I want the", "Quiero")}<br>${picture(game.c.cards[game.wish][3])}${tr(game.c.cards[game.wish][0], the(game.c.cards[game.wish][0]))}!` : tr("Yum!", "¡Ñam!");
 }
 
-/* Two closed cards change places, slowly, so the player can follow them. */
 function swim(times) {
   const g = game, closed = shuffle(g.cards.filter((k) => !k.found));
   if (!times || closed.length < 4) { g.busy = false; return; }
@@ -857,7 +797,6 @@ function swim(times) {
   later(() => { a.el.classList.remove("move"); b.el.classList.remove("move"); swim(times - 1); }, 2150);
 }
 
-/* The twin of an open card giggles, and in later levels some others too. */
 function giggle(k) {
   const g = game, closed = shuffle(g.cards.filter((x) => !x.up)), twin = closed.find((x) => x.id === k.id);
   const all = [twin, ...closed.filter((x) => x !== twin).slice(0, g.c.others[g.i % LEVEL_COUNT])];
@@ -866,7 +805,6 @@ function giggle(k) {
   later(() => { for (const x of all) x.el.classList.remove("giggle"); }, 1300);
 }
 
-/* The train: whole rows move one place. The last wagon goes to the front. */
 function moveTrain() {
   const g = game, lv = g.i % LEVEL_COUNT, rows = g.cards.length / g.cols;
   const moving = shuffle([...Array(rows).keys()]).slice(0, g.c.rows[lv]);
@@ -877,14 +815,13 @@ function moveTrain() {
       const row = Math.floor(k.slot / g.cols), col = k.slot % g.cols, step = g.c.back[lv] && row % 2 ? g.cols - 1 : 1;
       if (!moving.includes(row)) continue;
       k.slot = row * g.cols + (col + step) % g.cols;
-      k.el.style.zIndex = Math.abs(k.slot % g.cols - col) > 1 ? -1 : "";   // it goes behind the others
+      k.el.style.zIndex = Math.abs(k.slot % g.cols - col) > 1 ? -1 : "";
       place(k);
     }
   }, 900);
   later(() => { g.busy = false; for (const k of g.cards) k.el.style.zIndex = ""; }, 2050);
 }
 
-/* One ghost opens its card by itself for a moment. */
 function boo() {
   const g = game, [k] = shuffle(g.cards.filter((x) => !x.up));
   if (!k) return;
@@ -901,7 +838,6 @@ function ready() {
   say(tr("Now find two that match.", "Ahora busca dos iguales."));
 }
 
-/* Shows all the cards for a moment. */
 function peek() {
   const g = game;
   if (g.busy || !g.peeks) return;
@@ -913,12 +849,11 @@ function peek() {
   later(() => { for (const k of closed) turn(k, false); g.busy = false; }, 1800 + g.pairs * 200);
 }
 
-/* The arrow keys go from card to card; Enter or Space turns the card. */
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 document.addEventListener("keydown", (e) => {
   const way = ARROWS[e.key];
   if (!way || !game || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.preventDefault();   // the arrows must not scroll the page
+  e.preventDefault();
   const now = game.cards.find((k) => k.el === document.activeElement), rows = game.cards.length / game.cols;
   let slot = 0;
   if (now) {
@@ -928,7 +863,6 @@ document.addEventListener("keydown", (e) => {
   game.cards.find((k) => k.slot === slot).el.focus();
 });
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`, `${s.done.length} ${s.done.length === 1 ? "juego terminado" : "juegos terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -974,7 +908,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
@@ -986,7 +919,6 @@ function grownUps() {
   });
 }
 
-/* Start with the tune of the newest chapter reached. */
 chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
 home();
 </script>
