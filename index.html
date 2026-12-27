@@ -6,8 +6,6 @@
 <title>All games</title>
 <style>
   * { box-sizing: border-box; }
-  /* Everything is sized in em, and 1em follows the window, so three rows of five games fit without scrolling.
-     It never gets smaller than 10px: on a very small window it is better to scroll a little. */
   body {
     margin: 0; min-height: 100dvh; padding: .7em; font-size: clamp(10px, min(1.86dvh, 1vw), 26px); text-align: center; color: #1d2b4f;
     font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
@@ -35,7 +33,6 @@
   .shop { border-color: #1f8a70; }
   .clock { border-color: #3f51b5; }
   .build { border-color: #a87048; }
-  /* The kind of game. Only screen readers get it: with many games there is no room to show it. */
   h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .game { display: inline-block; vertical-align: top; width: 16.4em; border-radius: 1em; overflow: hidden; background: #eef4ff; color: inherit; text-decoration: none; }
   .game + .game { margin-left: .4em; }
@@ -47,7 +44,6 @@
   a.game:focus-visible { outline: 6px solid #ffb400; outline-offset: 4px; }
   a.game span { background: #2e8b57; color: #fff; box-shadow: 0 5px 0 rgba(0, 0, 0, .25); }
   .soon span { background: #e6dcf5; color: #5b3391; }
-  /* How hard a game is: one to three stars. The empty ones are inside <u>. */
   .stars { margin-left: .3em; font-size: 1.4em; vertical-align: -.05em; font-style: normal; white-space: nowrap; }
   .stars u { text-decoration: none; filter: grayscale(1); opacity: .45; }
   #languages { position: absolute; left: .7em; top: .45em; display: flex; gap: .5em; }
@@ -61,14 +57,10 @@
 </head>
 <body>
 <h1 data-es="¡Elige un juego!">Pick a game!</h1>
-<!-- The language of all the games. Flags are drawings, because Windows has no flag emoji. -->
 <div id="languages" role="group" aria-label="Language / Idioma">
   <button data-lang="en" lang="en" aria-pressed="true"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#1f3f8f"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#cf2b3c" stroke-width="3"/><path d="M30 0 V40 M0 20 H60" stroke="#fff" stroke-width="13"/><path d="M30 0 V40 M0 20 H60" stroke="#cf2b3c" stroke-width="7"/></svg>English</button>
   <button data-lang="es" lang="es" aria-pressed="false"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#c8202f"/><rect y="10" width="60" height="20" fill="#ffc72c"/></svg>Español</button>
 </div>
-<!-- One section for each kind of game. To add a game, copy an <a class="game"> and change its link, picture, name and stars.
-     One star is easy (for a child who can't read yet), two is medium, three is hard. Easy games come first.
-     data-es is the same text in Spanish. -->
 <main>
   <section class="numbers">
     <h2 data-es="🔢 Números">🔢 Numbers</h2>
@@ -290,13 +282,12 @@
 </main>
 <script>
 "use strict";
-/* English or Spanish, for all the games. A game reads the choice from the storage, or from ?lang=es in its link. */
 const KEY = "games-language-v1", heading = document.title;
 const LABELS = { en: { title: heading, play: "▶ Play", Easy: "Easy", Medium: "Medium", Hard: "Hard" }, es: { title: "Todos los juegos", play: "▶ Jugar", Easy: "Fácil", Medium: "Medio", Hard: "Difícil" } };
 for (const e of document.querySelectorAll("[data-es]")) e.dataset.en = e.textContent;
 for (const e of document.querySelectorAll(".stars")) e.dataset.hard = e.title;
 const linked = new URLSearchParams(location.search).get("lang");
-const read = () => { let lang = linked; try { lang = localStorage.getItem(KEY) || lang; } catch (e) { /* the link says it */ } return lang === "es" ? "es" : "en"; };
+const read = () => { let lang = linked; try { lang = localStorage.getItem(KEY) || lang; } catch (e) {  } return lang === "es" ? "es" : "en"; };
 function paint(lang) {
   document.documentElement.lang = lang;
   document.title = LABELS[lang].title;
@@ -309,16 +300,15 @@ function paint(lang) {
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
 }
 for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => {
-  try { localStorage.setItem(KEY, b.dataset.lang); } catch (e) { /* the links say it */ }
+  try { localStorage.setItem(KEY, b.dataset.lang); } catch (e) {  }
   paint(b.dataset.lang);
 });
 addEventListener("storage", () => paint(read()));
 addEventListener("pageshow", (e) => { if (e.persisted) paint(read()); });
 paint(read());
-/* Opened as a file, Chromium sometimes gives an empty storage first, as in the games: look again. */
 const tries = Number((location.hash.match(/^#retry(\d)$/) || [])[1] || 0);
 let empty = false;
-try { empty = location.protocol === "file:" && localStorage.length === 0; } catch (e) { /* no storage at all */ }
+try { empty = location.protocol === "file:" && localStorage.length === 0; } catch (e) {  }
 if (empty && tries < 4) { location.replace(`#retry${tries + 1}`); location.reload(); } else if (tries) location.replace("#");
 </script>
 </body>

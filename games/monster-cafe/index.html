@@ -50,7 +50,6 @@
   .chapter .row { gap: 4px; } .chapter p { font-size: 16px; margin: 2px 0; }
   .level { width: 56px; padding: 7px 0; margin: 2px; line-height: 1.1; background: var(--main); }
 
-  /* The café: customers on the left, the work on the right, the food on the shelf below. */
   .play { max-width: 1240px; margin: 0 auto; }
   .play .bar { background: #fffdf6; border-radius: 18px; padding: 2px 8px; font-size: 21px; font-weight: bold; }
   .stage {
@@ -112,7 +111,7 @@
   .shelf .rider svg { height: clamp(74px, 14dvh, 110px); width: auto; }
   .shelf { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #a8672f; border-radius: 0 0 20px 20px; box-shadow: inset 0 7px 0 #7e4a1e; min-height: 90px; }
   .shelf button { color: #33254a; background: #fffdf6; padding: 3px 7px; margin: 0; width: clamp(116px, 16dvh, 138px); font-size: 16px; line-height: 1.15; }
-  .shelf:has(.bit:nth-child(9)) .bit { width: 84px; }   /* up to 12 pieces of a pizza stay in one row */
+  .shelf:has(.bit:nth-child(9)) .bit { width: 84px; }
   .shelf button svg { height: clamp(48px, 10dvh, 88px); width: auto; max-width: 100%; margin: 0 auto; }
   .shelf button:hover:enabled { background: #fff4c4; }
   .shelf button[aria-pressed=true] { background: #ffe48a; outline: 5px solid #ffb400; }
@@ -147,11 +146,10 @@
     .shelf button { width: 84px; font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .glow, .seat .who svg { animation: none !important; } .glow { outline: 6px solid #ffc93c; } }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -165,15 +163,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Monster Café", "Café de monstruos");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.3", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the monsters show what they want.", "Un botón quita y pone la voz en todos los juegos. Sin voz, los monstruos enseñan lo que quieren.")],
   ["2.2", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -184,14 +179,11 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: five chapters, from snack time to the monster party.", "Primera versión: cinco capítulos, de la merienda a la fiesta de monstruos.")],
 ];
 
-/* ---------- drawings (all original) ---------- */
 const INK = "#33254a";
 const COLORS = { red: "#e8433f", green: "#5dbb46", yellow: "#ffd23a", blue: "#4291ef", orange: "#ff9430", pink: "#ff8fc4", purple: "#a06be0", brown: "#94603a", white: "#fffdf6" };
 const eye = (x, y, r = 7, dx = 0, dy = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${INK}" stroke="none"/>`;
 const drawing = (box, art, extra = "") => `<svg viewBox="${box}" aria-hidden="true" ${extra}><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 
-/* Things to eat, on a 100 x 100 square: [one, two or more, usual colour, drawing in a colour].
-   Monsters eat socks and boots too. */
 const THINGS = {
   apple: [tr("apple", "manzana"), tr("apples", "manzanas"), "red", (c) => `<path d="M50 30 Q49 16 57 7" fill="none" stroke="#7a5233" stroke-width="5"/><path d="M56 20 Q70 5 84 14 Q74 29 56 20Z" fill="#4c9e3c"/><path d="M50 31 Q70 18 84 34 Q95 60 75 85 Q63 97 50 90 Q37 97 25 85 Q5 60 16 34 Q30 18 50 31Z" fill="${c}"/><path d="M25 44 Q22 54 26 64" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`],
   banana: [tr("banana", "plátano"), tr("bananas", "plátanos"), "yellow", (c) => `<path d="M22 12 L33 10 Q34 52 86 64 Q93 68 88 76 Q44 98 22 58 Q12 36 22 12Z" fill="${c}"/><path d="M28 24 Q32 66 80 71" fill="none" stroke-width="2.5"/><path d="M22 12 L33 10 L34 18 L21 20Z" fill="#7a5233"/>`],
@@ -215,7 +207,6 @@ const thingArt = (t) => {
 };
 const picture = (t) => drawing("0 0 100 100", thingArt(t));
 
-/* Ice cream from the bottom up: colours are scoops, the others go on top. */
 const SCOOP = (c, y) => `<path d="M22 ${y} Q20 ${y - 40} 60 ${y - 42} Q100 ${y - 40} 98 ${y} Q91 ${y + 9} 82 ${y + 1} Q74 ${y + 10} 64 ${y + 1} Q54 ${y + 10} 46 ${y + 1} Q34 ${y + 9} 22 ${y}Z" fill="${COLORS[c]}"/><path d="M36 ${y - 16} Q38 ${y - 26} 48 ${y - 30}" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`;
 function tower(list, room = list.length, extra = "") {
   const high = 100 + room * 31, base = high - 76;
@@ -223,7 +214,6 @@ function tower(list, room = list.length, extra = "") {
     COLORS[x] ? SCOOP(x, base - i * 31) : `<g transform="translate(36 ${base - i * 31 - 48}) scale(.48)">${thingArt({ kind: x })}</g>`).join("")}`, extra);
 }
 
-/* Soup: what the drops of colour make together. White only makes red lighter; three colours make brown. */
 const MIX = { "red yellow": "orange", "blue yellow": "green", "blue red": "purple" };
 const RECIPES = { orange: ["red", "yellow"], green: ["blue", "yellow"], purple: ["red", "blue"], pink: ["red", "white"] };
 function soupOf(drops) {
@@ -233,20 +223,16 @@ function soupOf(drops) {
   return strong.length === 0 ? "white" : strong.length === 1 ? strong[0] : MIX[strong.join(" ")] || "brown";
 }
 const DROP = (c) => `<path d="M50 8 Q84 50 80 68 Q74 94 50 94 Q26 94 20 68 Q16 50 50 8Z" fill="${COLORS[c]}"/><path d="M33 62 Q34 78 46 82" fill="none" stroke="#fff" stroke-width="6" opacity=".8"/>`;
-/* The pot, with the soup in its colour and the things that swim in it. */
 function pot(color, things = [], extra = "") {
   const spots = [[80, 52], [132, 50], [106, 66], [54, 62], [158, 62], [82, 78], [130, 78]];
   return drawing("0 -10 212 206", `<path d="M30 84 H12 Q4 84 4 96 V106 Q4 116 16 116 H32 M182 84 H200 Q208 84 208 96 V106 Q208 116 196 116 H180" fill="none" stroke-width="9"/><path d="M24 54 Q22 178 60 186 H152 Q190 178 188 54Z" fill="#6f7a96"/><path d="M38 96 Q40 158 62 170" fill="none" stroke="#fff" stroke-width="7" opacity=".45"/><ellipse cx="106" cy="54" rx="84" ry="36" fill="#4d5670"/><ellipse cx="106" cy="58" rx="74" ry="28" fill="${color ? COLORS[color] : "#39415a"}"/>${color ? `<g fill="#fff" stroke="none" opacity=".55"><circle cx="60" cy="54" r="5"/><circle cx="150" cy="66" r="6"/><circle cx="112" cy="40" r="4"/></g>` : ""}${things.map((t, i) => `<g transform="translate(${spots[i % 7][0] - 19} ${spots[i % 7][1] - 26}) scale(.38)">${thingArt(t)}</g>`).join("")}${eye(82, 118, 11)}${eye(130, 118, 11)}<path d="M84 142 Q106 ${color ? 164 : 148} 128 142" fill="none"/>`, extra);
 }
 const bowl = (color, things = []) => drawing("0 0 120 100", `<path d="M8 40 Q12 92 60 92 Q108 92 112 40Z" fill="#fffdf6"/><ellipse cx="60" cy="40" rx="52" ry="17" fill="${COLORS[color]}"/>${things.map((t, i) => `<g transform="translate(${[42, 14, 70, 42][i]} ${[14, 18, 18, 30][i]}) scale(.32)">${thingArt(t)}</g>`).join("")}`);
-/* The pizza has 12 places: 9 near the edge and 3 in the middle. */
 const PIZZA = drawing("0 0 200 200", '<circle cx="100" cy="100" r="96" fill="#d98f45"/><circle cx="100" cy="100" r="83" fill="#e2573f" stroke-width="2"/><path d="M100 22 Q124 12 140 32 Q172 38 168 66 Q190 90 174 116 Q178 148 148 156 Q130 184 102 174 Q72 186 56 160 Q24 152 30 120 Q12 96 32 72 Q30 42 62 36 Q78 14 100 22Z" fill="#ffd976" stroke-width="2"/>');
 const PLACES_ON_PIZZA = [...Array.from({ length: 9 }, (x, i) => [50 + 33 * Math.sin(i * Math.PI * 2 / 9), 50 - 33 * Math.cos(i * Math.PI * 2 / 9)]), [50, 39], [40, 57], [60, 57]];
-/* A house of the street. Parts that are not given are grey: that is how a clue looks. "inside" is who opens the door. */
 const house = ({ wall, door, roof }, inside = "") => drawing("0 0 150 190", `<path d="M104 46 V14 H122 V62" fill="#b9c4da"/><path d="M18 78 H132 V184 H18Z" fill="${COLORS[wall] || "#dfe3ec"}"/><path d="M6 82 L75 20 L144 82Z" fill="${roof || "#c3c9d6"}"/><path d="M57 184 V122 Q57 106 75 106 Q93 106 93 122 V184Z" fill="${inside ? "#2c2440" : COLORS[door] || "#aeb6c6"}"/>${inside || '<circle cx="86" cy="150" r="3" fill="#ffd23a"/>'}${inside ? `<path d="M93 122 L110 114 V178 L93 184Z" fill="${COLORS[door] || "#aeb6c6"}"/>` : ""}<g fill="#fff7c9"><rect x="26" y="98" width="24" height="26" rx="3"/><rect x="104" y="98" width="22" height="26" rx="3"/><circle cx="75" cy="58" r="11"/></g><path d="M38 98 v26 M26 111 h24 M115 98 v26 M104 111 h22" stroke-width="2"/>`);
 const HEN = '<g transform="translate(55 128) scale(.4)"><path d="M20 60 Q16 24 46 22 Q74 22 78 60 Q82 118 50 124 Q18 118 20 60Z" fill="#fff"/><path d="M36 24 Q32 6 44 12 Q50 0 56 12 Q68 6 62 24Z" fill="#e8433f"/><circle cx="38" cy="50" r="7"/><circle cx="62" cy="50" r="7"/><path d="M40 62 L50 58 L60 62 L50 76Z" fill="#ff9430"/></g>';
 
-/* The customers, on a 120 x 125 drawing: name, body, eyes, and where the mouth is. */
 const MONSTERS = {
   dobbo: ["Dobbo", `<path d="M30 28 Q12 22 14 8 Q32 6 40 22Z M90 28 Q108 22 106 8 Q88 6 80 22Z" fill="#f7b538"/><path d="M60 16 Q90 16 96 50 Q114 74 106 104 Q96 122 60 121 Q24 122 14 104 Q6 74 24 50 Q30 16 60 16Z" fill="#2fb5a6"/><path d="M60 76 Q90 78 88 100 Q82 116 60 116 Q38 116 32 100 Q30 78 60 76Z" fill="#c5f2e4" stroke="none"/><g fill="#17897e" stroke="none"><circle cx="22" cy="78" r="5"/><circle cx="98" cy="78" r="5"/><circle cx="34" cy="62" r="4"/><circle cx="87" cy="61" r="4"/></g>`, eye(40, 42, 8) + eye(60, 36, 8) + eye(80, 42, 8), 66],
   pim: ["Pim", `<path d="M44 40 Q40 22 28 16 M76 40 Q80 22 92 16" fill="none" stroke-width="6"/><path d="M60 26 Q86 48 92 82 Q92 112 60 112 Q28 112 28 82 Q34 48 60 26Z" fill="#ffb627"/><path d="M36 64 Q60 76 84 64 M30 84 Q60 98 90 84" fill="none" stroke="#e07a1f" stroke-width="7"/><path d="M60 112 Q58 118 40 118 Q34 124 46 124 H96 Q100 114 80 112Z" fill="#e07a1f"/>`, eye(28, 16, 11) + eye(92, 16, 11), 70],
@@ -257,18 +243,15 @@ const MONSTERS = {
   tuft: ["Tuft", `<path d="M60 34 Q40 2 22 14 M60 34 Q50 0 42 2 M60 34 Q62 0 66 2 M60 34 Q76 0 88 6 M60 34 Q88 8 100 20" fill="none" stroke="#e8433f" stroke-width="6"/><path d="M34 48 Q34 28 60 28 Q86 28 86 48 L90 112 Q90 121 60 121 Q30 121 30 112Z" fill="#f4f1e4"/><path d="M33 72 L31 86 Q60 94 89 86 L87 72 M32 98 L31 110 Q60 118 90 110 L89 98" fill="#6ea8d8"/><path d="M32 76 Q10 84 12 104 M88 76 Q110 84 108 104" fill="none" stroke-width="6"/>`, eye(48, 48, 9) + eye(72, 48, 9), 62],
   nib: ["Nib", `<path d="M32 52 Q2 40 4 14 Q18 24 26 18 Q32 28 46 34Z M88 52 Q118 40 116 14 Q102 24 94 18 Q88 28 74 34Z" fill="#a8324a"/><path d="M60 30 Q96 30 96 72 Q96 116 60 116 Q24 116 24 72 Q24 30 60 30Z" fill="#e0526a"/><path d="M42 114 Q34 124 28 120 M78 114 Q86 124 92 120" fill="none" stroke-width="7"/><path d="M88 100 Q112 104 110 84 L116 88 M110 84 L103 88" fill="none"/>`, eye(46, 58, 10) + eye(74, 58, 10), 77],
 };
-/* The mouth: smile (waiting), eat (happy) and hmm (not right yet). */
 const MOUTHS = {
   smile: (y) => `<path d="M44 ${y} Q60 ${y + 17} 76 ${y}" fill="none" stroke-width="4"/><path d="M50 ${y + 5} l3 7 l5 -4Z M70 ${y + 5} l-3 7 l-5 -4Z" fill="#fff" stroke-width="2"/>`,
   eat: (y) => `<path d="M38 ${y - 3} Q60 ${y - 9} 82 ${y - 3} Q84 ${y + 26} 60 ${y + 27} Q36 ${y + 26} 38 ${y - 3}Z" fill="#7c2440"/><path d="M46 ${y - 5} l4 9 l5 -10Z M74 ${y - 5} l-4 9 l-5 -10Z" fill="#fff" stroke-width="2"/><ellipse cx="60" cy="${y + 20}" rx="12" ry="6" fill="#ff8fa3" stroke="none"/><g fill="#dc9a55" stroke-width="1.5"><circle cx="30" cy="${y + 12}" r="3"/><circle cx="91" cy="${y + 8}" r="3"/><circle cx="88" cy="${y + 22}" r="2.5"/></g>`,
   hmm: (y) => `<path d="M46 ${y + 6} q7 -8 14 0 q7 8 14 0" fill="none" stroke-width="4"/>`,
 };
 const monster = (id, face = "smile", extra = "") => { const [, body, eyes, y] = MONSTERS[id]; return drawing("-2 -8 124 134", body + eyes + MOUTHS[face](y), extra); };
-/* After the soup, a monster has the colour of the soup. */
 const SKIN = { dobbo: "#2fb5a6", pim: "#ffb627", grumbo: "#8a5bd0", wuzz: "#ff86a8", olla: "#e4703a", ziggo: "#a4d13a", tuft: "#f4f1e4", nib: "#e0526a" };
 const painted = (id, color, face) => monster(id, face).replaceAll(SKIN[id], COLORS[color]);
 
-/* Chef Pock, the cook. The hats are prizes; the first is free. */
 const HATS = {
   chef: [tr("Cook", "Cocinero"), `<path d="M36 40 V24 Q18 20 24 6 Q34 -6 44 0 Q58 -14 74 0 Q90 -6 96 8 Q100 20 84 24 V40Z" fill="#fff"/><path d="M36 32 H84" stroke-width="2"/>`],
   apple: [tr("Apple", "Manzana"), `<g transform="translate(30 -20) scale(.62)">${THINGS.apple[3](COLORS.red)}</g>`],
@@ -282,12 +265,10 @@ const HATS = {
 };
 const chef = (hat, face = "smile", extra = "") => drawing("0 -26 120 150", `<path d="M60 30 Q104 30 104 78 Q104 118 60 118 Q16 118 16 78 Q16 30 60 30Z" fill="#f2c9a1"/><g fill="#6fbf73" stroke="none"><circle cx="28" cy="66" r="6"/><circle cx="92" cy="62" r="7"/><circle cx="84" cy="48" r="4"/></g><path d="M38 86 H82 L86 114 Q60 122 34 114Z" fill="#fff"/><path d="M38 86 Q24 84 18 80 M82 86 Q96 84 102 80" fill="none"/><path d="M58 104 h12 v7 h-12Z" fill="${COLORS.red}"/>${eye(46, 56, 10)}${eye(74, 56, 10)}<g transform="translate(18 21) scale(.7)">${MOUTHS[face](70)}</g>${HATS[hat][1]}`, extra);
 
-/* ---------- words ---------- */
 const NUMBERS = tr(["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
   ["ningún", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"]);
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 const keyOf = (t) => [t.size, t.color, t.kind].filter(Boolean).join(" ");
-/* Spanish: "una bota roja grande", "dos botas rojas grandes". The orders keep the English colors and sizes. */
 const COLOR_ES = { red: "rojo", green: "verde", yellow: "amarillo", blue: "azul", orange: "naranja", pink: "rosa", purple: "morado", brown: "marrón", white: "blanco" };
 const SIZE_ES = { big: "grande", small: "pequeño" };
 const isLa = (kind) => ["apple", "cookie", "carrot", "strawberry", "boot", "star", "candle", "cherry"].includes(kind);
@@ -304,7 +285,6 @@ const some = (t) => (t.n === 1 && !spanish ? `${/^[aeiou]/.test(nameOf(t)) ? "an
 const listed = (parts) => (parts.length < 3 ? parts.join(tr(" and ", " y ")) : tr(`${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`, `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}`));
 const PLACES = [tr("on the top", "arriba"), tr("in the middle", "en el medio"), tr("at the bottom", "abajo")];
 
-/* ---------- orders ---------- */
 function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -314,13 +294,10 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const PLAIN = ["apple", "banana", "egg", "cookie", "carrot", "strawberry", "fish", "sock"];
 const PAINTED = { apple: ["red", "green", "yellow"], sock: ["red", "blue", "green", "purple"], boot: ["yellow", "red", "blue"], fish: ["blue", "orange", "pink"], cake: ["pink", "green", "brown"], drink: ["orange", "red", "blue"] };
 const paint = (kind, n) => shuffle(PAINTED[kind]).slice(0, n).map((color) => ({ kind, color }));
-/* Shares the things out: "each" things for every customer, never the same order twice at one table. */
 function shareOut(shelf, customers, each, most) {
   const all = shuffle(shelf);
   return Array.from({ length: customers }, (x, i) => all.slice(i * each, (i + 1) * each).map((t) => ({ ...t, n: rnd(1, most) })));
 }
-/* Each way of playing makes a round for a level (0 to 3) and a round number (0 is the first):
-   shelf: what the player can use. orders: one for each customer. */
 const MAKE = {
   serve(level, round) {
     const [a, b] = shuffle(["apple", "sock", "boot", "fish"]);
@@ -328,14 +305,13 @@ const MAKE = {
       : level === 1 ? [...paint(a, 3), ...paint(b, 2)]
       : [...paint(a, 3), ...paint(b, 3), ...shuffle(PLAIN.filter((k) => !PAINTED[k])).slice(0, 2).map((kind) => ({ kind }))];
     const order = shareOut(shelf, 1, [1, 1, 2, 3][level], [2, 3, 3, 4][level])[0];
-    if (level === 0) order[0].n = round < 2 ? 1 : 2;   // the first customers want only one thing
+    if (level === 0) order[0].n = round < 2 ? 1 : 2;
     return { shelf, orders: [order] };
   },
   tower(level, round) {
     const scoops = shuffle(["pink", "blue", "green", "yellow", "brown", "white", "orange"]).slice(0, [3, 4, 5, 6][level]);
     const tops = level > 1 ? shuffle(["cherry", "star", "fish", "sock"]).slice(0, level) : [];
     const order = Array.from({ length: [round < 2 ? 1 : 2, round < 2 ? 2 : 3, 3, round < 2 ? 4 : 5][level] }, () => scoops[rnd(0, scoops.length - 1)]);
-    /* Two different colours at the start, so that the place matters. */
     if (order.length > 1 && order[0] === order[1]) order[1] = scoops.find((c) => c !== order[0]);
     if (tops.length) order.push(tops[0]);
     return { shelf: [...scoops, ...shuffle(tops)], orders: [order] };
@@ -344,7 +320,7 @@ const MAKE = {
     const [a, b] = shuffle(Object.keys(PAINTED));
     if (level === 0) { const shelf = shuffle([...PLAIN, "cake", "drink"]).slice(0, 2).map((kind) => ({ kind })); return { shelf, orders: shareOut(shelf, 2, 1, 1) }; }
     if (level === 1) { const shelf = paint(a, 3); return { shelf, orders: shareOut(shelf, 3, 1, 1) }; }
-    if (level === 2) {   // the same thing in other numbers and colours
+    if (level === 2) {
       const [x, y] = paint(a, 2);
       return { shelf: [x, y], orders: shuffle([{ ...x, n: 1 }, { ...x, n: 2 }, { ...y, n: 1 }, { ...y, n: 2 }]).slice(0, 3).map((t) => [t]) };
     }
@@ -363,17 +339,15 @@ const MAKE = {
       : kinds.slice(0, 2).flatMap((kind) => paint(kind, 2).flatMap((t) => sizes.map((size) => ({ ...t, size }))));
     return { shelf, orders: shareOut(shelf, level < 2 ? 2 : 3, level < 3 ? 1 : 2, [1, 2, 2, 2][level]) };
   },
-  /* The soup: a colour, and at the end things to put in it. */
   soup(level) {
     const plain = ["red", "yellow", "blue"], drops = level < 2 ? plain : [...plain, "white"];
     const color = shuffle(level === 0 ? plain : level === 1 ? ["orange", "green", "purple"] : Object.keys(RECIPES))[0];
     const things = level < 3 ? [] : shuffle(["star", "sock", "fish", "egg"]).slice(0, 2).map((kind) => ({ kind }));
     return { shelf: [...drops, ...things], orders: [[color, ...(things.length ? [{ ...things[0], n: rnd(1, 3) }] : [])]] };
   },
-  /* The pizza comes with everything on it. The order says what must go ("no") or what can stay ("only"). */
   pizza(level, round) {
     const two = (list) => shuffle(list.flatMap((t) => [t, t]));
-    if (level === 3 && round % 2 === 0) {   // "No red things": two kinds have that colour
+    if (level === 3 && round % 2 === 0) {
       const no = shuffle(["red", "blue"])[0], other = no === "red" ? "blue" : "red";
       const [a, b] = shuffle(["sock", "boot", "drink"]);
       return { shelf: shuffle([...two([{ kind: a, color: no }, { kind: b, color: no }, { kind: a, color: other }]), { kind: b, color: other }, { kind: "banana", color: "yellow" }, { kind: "banana", color: "yellow" }]), orders: [{ no: [{ color: no }] }] };
@@ -383,7 +357,6 @@ const MAKE = {
     const only = { ...kinds[0], n: level === 2 ? 3 : rnd(1, 2) };
     return { shelf: shuffle([...two(kinds), ...kinds]), orders: [{ only, count: level === 3 }] };
   },
-  /* The street: "orders" has the clue to find the house. */
   street(level) {
     const [a, b, c, d, e, f] = shuffle(["red", "yellow", "blue", "green", "pink", "purple"]), roofs = shuffle(["#8a5a3c", "#5d6b86", "#a8495a", "#4d7a62", "#75599a"]);
     const build = (list) => list.map(([wall, door], i) => ({ wall, door, roof: roofs[i] }));
@@ -391,17 +364,14 @@ const MAKE = {
     if (level === 1) { const shelf = build(shuffle([[a, c], [a, d], [b, c], [b, d]])), at = rnd(0, 3); return { shelf, orders: [{ wall: shelf[at].wall, door: shelf[at].door, at }] }; }
     const walls = [a, b, c, d, e], at = rnd(1, 3);
     if (level === 2) return { shelf: build(walls.map((w) => [w, "brown"])), orders: [{ between: shuffle([walls[at - 1], walls[at + 1]]), at }] };
-    /* The two houses beside one house have different doors; the same doors are in the street again. */
     const doors = shuffle(["red", "yellow", "blue", "green", "white"]), door = walls.map((w, i) => doors[i % 2]), side = at + shuffle([-1, 1])[0];
     door[at] = doors[2]; door[at - 1] = doors[0]; door[at + 1] = doors[1];
     return { shelf: build(walls.map((w, i) => [w, door[i]])), orders: [{ next: walls[at], door: door[side], at: side }] };
   },
 };
-/* What a customer says. */
-const she = (color) => COLOR_ES[color].replace(/o$/, "a");   // Spanish: la sopa roja, la casa roja, la puerta roja
+const she = (color) => COLOR_ES[color].replace(/o$/, "a");
 const soupName = (color) => tr(`${color} soup`, `sopa ${she(color)}`);
 const manyOf = (t) => (t.kind ? nameOf(t, 2) : tr(`${t.color} things`, `cosas ${agree(COLOR_ES[t.color], "boot", 2)}`));
-/* The houses that a clue is about: always one. */
 const housesFor = (clue, houses) => houses.map((h, i) => i).filter((i) => {
   const beside = [houses[i - 1], houses[i + 1]].filter(Boolean).map((h) => h.wall);
   return (!clue.wall || houses[i].wall === clue.wall) && (!clue.door || houses[i].door === clue.door) && (!clue.next || beside.includes(clue.next)) && (!clue.between || clue.between.every((w) => beside.includes(w)));
@@ -429,19 +399,6 @@ function lineOf(way, order) {
   return tr(`${capital(listed(order.map(some)))}, please.`, `${capital(listed(order.map(some)))}, por favor.`);
 }
 
-/* ---------- chapters ----------
-   "way" is how the chapter plays:
-     serve  put the right food on the plate
-     tower  build an ice cream in the right order
-     who    listen to everybody, then find who wants each dish
-     cake   put things in the right place on a cake
-     party  fill the plates of two or three customers, with big and small food
-     soup   mix colours in the pot
-     pizza  the pizza has too many things: take off what the customer doesn't want
-     street bring the pizza to the right house
-   "open" is for a chapter that everybody can start.
-   Every chapter has 4 levels; "rounds" is how many orders each one has.
-   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
 const _ = null;
 const CHAPTERS = [
   {
@@ -533,16 +490,13 @@ const CHAPTERS = [
       bass: [2, 2, 7, 2, 4, 9, 2, 9, 7, 9, 6, 11, 2, 7, 9, 2] },
   },
 ];
-const LEVEL_COUNT = 4;   // levels in each chapter
+const LEVEL_COUNT = 4;
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "monster-cafe-v1";
 const fresh = () => ({ hat: "chef", musicOff: false, done: [], open: false });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : [];
   if (!won(s).includes(s.hat)) s.hat = "chef";
   s.open = s.open === true;
@@ -553,24 +507,19 @@ const levelId = (ch, lv) => `${ch + 1}-${lv + 1}`;
 const isDone = (ch, lv, s = save) => s.done.includes(levelId(ch, lv));
 const chapterDone = (s, ch) => [0, 1, 2, 3].every((lv) => isDone(ch, lv, s));
 const won = (s) => ["chef", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
-/* Level 1 of a chapter also opens level 1 of the next, so a small child can see every chapter without the hard levels. */
 const isOpen = (ch, lv) => save.open || isDone(ch, lv) || (!lv && CHAPTERS[ch].open) || (lv ? isDone(ch, lv - 1) : ch === 0 || isDone(ch - 1, 0));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -584,16 +533,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -612,17 +557,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
@@ -638,16 +580,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -658,7 +600,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -667,13 +609,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -693,12 +634,10 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* ---------- background music ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
@@ -721,13 +660,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
   if (quiet) return;
@@ -736,14 +674,12 @@ function playMusic() {
   while (nextTime < audio.currentTime + 1.5) {
     const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
     if (n !== null) note(n, nextTime, volume, 1.5);
-    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
     if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
     if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
     tick++;
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -753,7 +689,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -765,11 +701,9 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 let game = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-/* Runs when the voice has finished. Not every computer reports that, so voiceUntil is the limit. */
 function afterVoice(fn, atLeast = 900) {
   const wait = () => (performance.now() < voiceUntil ? later(wait, 150) : fn());
   later(wait, atLeast);
@@ -786,7 +720,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -818,7 +751,6 @@ function map() {
   say(tr("Pick a game.", "Elige un juego."));
 }
 
-/* The first level of a chapter starts with its story. */
 function begin(ch, lv) {
   const c = CHAPTERS[ch];
   chapterNow = ch;
@@ -849,7 +781,6 @@ function finish() {
 }
 const happyFace = () => monster(shuffle(Object.keys(MONSTERS))[0], "eat", 'width="150"');
 
-/* ---------- playing ---------- */
 const YUM = [tr("Yum! Thank you!", "¡Ñam! ¡Gracias!"), tr("Mmm! So good!", "¡Mmm! ¡Qué rico!"), tr("Yum, yum, yum!", "¡Ñam, ñam, ñam!"), tr("Burp! Oh, sorry!", "¡Burp! ¡Uy, perdón!"), tr("My tummy is happy!", "¡Mi barriga está contenta!"), tr("Wow! Thank you, chef!", "¡Guau! ¡Gracias, chef!")];
 function play(ch, lv) {
   const c = CHAPTERS[ch];
@@ -858,7 +789,6 @@ function play(ch, lv) {
   nextRound();
 }
 
-/* A round is one table: one customer, or some customers who order together. */
 function nextRound() {
   const g = game;
   let made, tries = 0;
@@ -867,7 +797,7 @@ function nextRound() {
   if (g.line.length < made.orders.length) g.line = [...g.line, ...shuffle(Object.keys(MONSTERS).filter((m) => !g.line.includes(m)))];
   const seats = made.orders.map((order) => ({ id: g.line.shift(), order, line: lineOf(g.way, order), got: g.way === "cake" ? [[], [], []] : g.way === "pizza" ? made.shelf.map((t, at) => ({ ...t, at })) : [], face: "smile", done: false }));
   Object.assign(g, { seats, shelf: made.shelf, single: seats.length === 1, at: 0, tool: null, misses: 0, busy: true, dish: null, off: [],
-    shown: !voiceOn || (g.lv === 0 && (g.ch === 0 || g.way === "soup")),   // the very first orders show their pictures at once, and all of them when there is no voice
+    shown: !voiceOn || (g.lv === 0 && (g.ch === 0 || g.way === "soup")),
     again: () => (g.dish ? tr("Who wants this?", "¿Quién quiere esto?") : g.seats[g.at].line) });
   const count = g.c.rounds[g.lv];
   show("play", `<div class="play"><div class="bar"><span class="back-room"></span><span>${g.c.name} ${g.lv + 1}</span>
@@ -889,7 +819,6 @@ function nextRound() {
   hear(0);
 }
 
-/* The customers order one by one. Then the player can start. */
 function hear(i) {
   const g = game;
   all("[data-seat]", (el, n) => el.classList.toggle("talk", n === i));
@@ -913,7 +842,6 @@ function ask(i) {
   say(s.done ? tr("Yum!", "¡Ñam!") : s.line);
 }
 
-/* What the customer wants, in pictures. */
 function wanted(s) {
   if (game.way === "tower") return tower(s.order, s.order.length, 'class="tall"');
   if (game.way === "soup") return `${(RECIPES[s.order[0]] || [s.order[0]]).map((c) => drawing("0 0 100 100", DROP(c))).join("")}<big>➜</big>${bowl(s.order[0], s.order[1] ? Array(s.order[1].n).fill(s.order[1]) : [])}`;
@@ -979,7 +907,6 @@ function drawWork() {
 const SPONGE = drawing("0 0 100 100", `<rect x="12" y="34" width="76" height="46" rx="12" fill="#ffd23a"/><g fill="#e0a51a" stroke="none"><circle cx="30" cy="50" r="5"/><circle cx="52" cy="62" r="6"/><circle cx="72" cy="48" r="4"/></g><g fill="#eafaff"><circle cx="28" cy="26" r="9"/><circle cx="50" cy="18" r="12"/><circle cx="72" cy="27" r="8"/></g>`);
 function drawShelf() {
   const g = game;
-  /* Under the pizza: the things that were taken off. A click puts one back. */
   if (g.way === "pizza") {
     $("shelf").innerHTML = g.off.length ? g.off.map((t, n) => `<button class="bit" data-back="${n}" aria-label="${tr(`Put back the ${nameOf(t)}`, `Volver a poner: ${nameOf(t)}`)}">${picture(t)}</button>`).join("") : `<p>${tr("👆 Click a thing to take it off.", "👆 Toca una cosa para quitarla.")}</p>`;
     return all("[data-back]", (b, n) => b.addEventListener("click", () => {
@@ -994,8 +921,7 @@ function drawShelf() {
   all("[data-item]", (b) => b.addEventListener("click", () => use(g.shelf[b.dataset.item] || "clean", b)));
 }
 
-/* A click on the shelf: into the hand for a cake, or right onto the plate or the cone. */
-const FULL = 14;   // the most food one plate holds
+const FULL = 14;
 function use(x, button) {
   const g = game, s = g.seats[g.at];
   if (g.busy || s.done) return;
@@ -1013,7 +939,6 @@ function use(x, button) {
   if (g.way === "tower") return say(`${capital(COLORS[x] ? tr(x, COLOR_ES[x]) : nameOf({ kind: x }))}.`);
   say(`${capital(counted(x, s.got.filter((t) => keyOf(t) === keyOf(x)).length))}.`);
 }
-/* A drop or a thing falls into the pot. The voice says what the colours make. */
 function drop(x, s) {
   const color = COLORS[x], before = s.got.filter((c) => COLORS[c]);
   if (!color && s.got.length - before.length >= 7) return say(tr("It is full!", "¡Está lleno!"));
@@ -1038,11 +963,8 @@ function decorate(place) {
   say(`${capital(counted(g.tool, layer.filter((t) => t.kind === g.tool.kind).length))}.`);
 }
 
-/* A thing that the customer doesn't want on the pizza. */
 const offPizza = ({ no, only }, x) => (only ? x.kind !== only.kind : no.some((t) => (!t.kind || t.kind === x.kind) && (!t.color || t.color === x.color)));
-/* Everything that should stay on a pizza is still there. */
 const missing = (order, shelf, got) => order.only ? [] : shelf.filter((x) => !offPizza(order, x) && got.filter((y) => keyOf(y) === keyOf(x)).length < shelf.filter((y) => keyOf(y) === keyOf(x)).length);
-/* What is not right yet, in the customer's words. Empty when everything is right. */
 function problem(way, order, got) {
   if (way === "soup") {
     const color = soupOf(got.filter((x) => COLORS[x])), things = got.filter((x) => !COLORS[x]), t = order[1];
@@ -1082,13 +1004,12 @@ function problem(way, order, got) {
   return extra ? tr(`No ${nameOf(extra, 2)}, please.`, `Sin ${nameOf(extra, 2)}, por favor.`) : "";
 }
 
-/* The bell: every customer looks at the food. */
 function ring() {
   const g = game;
   if (g.busy) return;
   chime([1319, 1319], 0.12);
   const answers = g.seats.map((s) => (s.done ? "" : problem(g.way, s.order, s.got)));
-  if (g.way === "pizza" && !answers[0]) {   // good things were taken off too
+  if (g.way === "pizza" && !answers[0]) {
     const [lost] = missing(g.seats[0].order, g.shelf, g.seats[0].got);
     if (lost) answers[0] = tr(`Where is my ${nameOf(lost)}?`, `¿Dónde está mi ${nameOf(lost)}?`);
     else if (g.seats[0].order.only && !g.seats[0].got.length) answers[0] = tr("The pizza is empty!", "¡La pizza está vacía!");
@@ -1096,7 +1017,6 @@ function ring() {
   g.seats.forEach((s, i) => { s.face = answers[i] ? "hmm" : "smile"; if (!answers[i]) s.done = true; });
   const bad = answers.findIndex(Boolean);
   if (bad < 0) return happy(g.yum[g.round % g.yum.length]);
-  /* Never lost: show the order in pictures and keep what is already right. */
   g.at = bad;
   g.shown = true;
   g.misses++;
@@ -1108,7 +1028,6 @@ function ring() {
   later(() => { for (const x of g.seats) x.face = "smile"; drawSeats(); }, 3000);
   say(answers[bad]);
 }
-/* After two mistakes the right food lights up. */
 function glow(s) {
   if (game.way === "pizza") {
     all("[data-off]", (b, n) => b.classList.toggle("glow", offPizza(s.order, s.got[n])));
@@ -1128,7 +1047,6 @@ function happy(text) {
   afterVoice(() => { g.round++; if (g.round < g.c.rounds[g.lv]) nextRound(); else finish(); }, 2400);
 }
 
-/* Monster Street: the houses, and the cook with the pizza. */
 function drawStreet() {
   const g = game;
   $("houses").innerHTML = g.shelf.map((h, i) => `<button data-house="${i}" aria-label="${tr(`The ${h.wall} house`, `La casa ${she(h.wall)}`)}">${house(h)}</button>`).join("");
@@ -1143,7 +1061,6 @@ function knock(i, b) {
     b.innerHTML = house(g.shelf[i], `<g transform="translate(53 128) scale(.37)">${MONSTERS[s.id][1]}${MONSTERS[s.id][2]}${MOUTHS.eat(MONSTERS[s.id][3])}</g>`);
     return happy(g.yum[g.round % g.yum.length]);
   }
-  /* The wrong house: a hen opens the door. After two, the clue is shown and the right house lights up. */
   b.innerHTML = house(g.shelf[i], HEN);
   b.classList.add("oops");
   later(() => { b.innerHTML = house(g.shelf[i]); b.classList.remove("oops"); }, 2200);
@@ -1158,7 +1075,6 @@ function knock(i, b) {
   say(tr(`Cluck! Not here! ${s.line}`, `¡Coc, coc! ¡Aquí no! ${s.line}`));
 }
 
-/* "Who wants this?": the kitchen sends one dish at a time. */
 function nextDish() {
   const g = game;
   g.dish = g.seats[g.dishes[0]];
@@ -1191,12 +1107,11 @@ function give(i) {
   afterVoice(() => { g.busy = false; nextDish(); }, 1500);
 }
 
-/* The arrow keys go to the nearest button on that side; Enter or Space presses it. */
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 document.addEventListener("keydown", (e) => {
   const way = ARROWS[e.key];
   if (!way || !game || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.preventDefault();   // the arrows must not scroll the page
+  e.preventDefault();
   const buttons = [...app.querySelectorAll("button:enabled")], middle = (b) => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   const now = document.activeElement;
   if (!buttons.includes(now)) return (app.querySelector("#shelf button:enabled, [data-off], [data-house], [data-who]") || buttons[0]).focus();
@@ -1209,7 +1124,6 @@ document.addEventListener("keydown", (e) => {
   if (best) best.focus();
 });
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "level" : "levels"}`, `${s.done.length} ${s.done.length === 1 ? "nivel terminado" : "niveles terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -1255,7 +1169,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
@@ -1267,7 +1180,6 @@ function grownUps() {
   });
 }
 
-/* Start with the tune of the newest chapter reached. */
 if (!save.open) chapterNow = CHAPTERS.reduce((last, c, ch) => (save.done.length && isOpen(ch, 0) ? ch : last), 0);
 home();
 </script>

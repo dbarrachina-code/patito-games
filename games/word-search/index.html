@@ -43,7 +43,6 @@
   .chapter h2 { display: flex; justify-content: center; align-items: center; gap: 10px; } .face { width: 72px; height: 72px; }
   .level { width: 76px; padding: 6px 0; line-height: 1.15; background: #0f7f8c; }
 
-  /* the level: pictures, letters, and the farm or the monster */
   .play { background: #fffdf6; border-radius: 22px; padding: 4px 14px 12px; display: inline-block; max-width: 100%; }
   .play > .bar { font-size: 22px; font-weight: bold; margin-bottom: 4px; }
   .board { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px; }
@@ -132,11 +131,10 @@
     .hint { animation: none; box-shadow: inset 0 0 0 7px #ff9d00; }
     #help.glow { animation: none; outline: 6px solid #ffc93c; }
   }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -150,15 +148,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Find the Words!", "¡Busca las palabras!");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -169,10 +164,6 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: Animals and Food.", "Primera versión: Animales y Comida.")],
 ];
 
-/* ---------- levels and letter grids ----------
-   "tricky" is how often a spare letter is taken from the words to find, which makes them harder to see.
-   With "cross", words can share a letter. "secret" is spelled with letters of the words: it opens the treasure chest.
-   After any change run: node games/word-search/words.test.js */
 const LEVELS = spanish ? [
   { ch: 0, size: 5, tricky: 0, words: ["gato", "vaca", "pato"] },
   { ch: 0, size: 6, tricky: 0, words: ["perro", "rana", "cerdo"] },
@@ -216,13 +207,10 @@ const LEVELS = spanish ? [
   { ch: 4, size: 9, tricky: 0.4, cross: true, secret: "crown", words: ["anchor", "whale", "seal", "boat", "dolphin", "octopus"] },
   { ch: 4, size: 9, tricky: 0.5, cross: true, secret: "robot", words: ["octopus", "shark", "boat", "turtle", "anchor", "crab"] },
 ];
-/* The directions words can go in, for each chapter, as [across, down]. */
 const DIRECTIONS = [[[1, 0], [0, 1]], [[1, 0], [0, 1]], [[1, 0], [0, 1], [1, 1]], [[1, 0], [0, 1], [1, -1]], [[1, 0], [0, 1], [1, 1], [1, -1]]];
-/* Spare letters must never spell one of these by accident, in English or Spanish. (GLASSES, and GAFAS backwards, have one inside, and that is fine.) */
-const SPARE = tr("ABCDEFGHIKLMNOPRSTUWY", "ABCDEFGHIJLMNOPQRSTUVYZABCDEFGHIJLMNOPQRSTUVYZABCDEFGHIJLMNOPQRSTUVYZÑÁÉÍÓÚ");   // letters for the empty places
+const SPARE = tr("ABCDEFGHIKLMNOPRSTUWY", "ABCDEFGHIJLMNOPQRSTUVYZABCDEFGHIJLMNOPQRSTUVYZABCDEFGHIJLMNOPQRSTUVYZÑÁÉÍÓÚ");
 const NEVER = "ASS SEX TIT CUM FUC FUK FAG SHIT PISS CRAP COCK DICK CUNT SLUT DAMN RAPE NAZI KILL PUTA PUTO CULO CACA PEDO TETA COJO POLLA MIERD COÑO PENE JODE JODA".split(" ");
 
-/* How many times a word can be read in the grid, in all 8 directions. */
 function countWord(grid, word) {
   let n = 0;
   for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid.length; x++) {
@@ -232,7 +220,6 @@ function countWord(grid, word) {
   }
   return n;
 }
-/* The squares of the gold letters, in the order of the secret word: from as many words as possible. Null if two would be the same square. */
 function goldLetters(level, places) {
   const used = [], from = [];
   for (const c of level.secret.toUpperCase()) {
@@ -263,23 +250,18 @@ function makeGrid(level) {
       }
     }
     if (Object.keys(places).length < words.length) continue;
-    /* Every direction of the chapter is used at least once. */
     if (!dirs.every(([dx, dy]) => Object.values(places).some((p) => p[2] === dx && p[3] === dy))) continue;
-    if (level.cross && cells.flat().filter((c) => c).length === words.join("").length) continue;   // no words cross
+    if (level.cross && cells.flat().filter((c) => c).length === words.join("").length) continue;
     if (level.secret && !goldLetters(level, places)) continue;
     const grid = cells.map((row) => row.map((c) => c || (Math.random() < tricky ? pick(words.join("")) : pick(SPARE))).join(""));
     if (words.every((w) => countWord(grid, w) === 1) && !others.some((w) => countWord(grid, w)) &&
       !NEVER.some((bad) => countWord(grid, bad) > words.filter((w) => w.includes(bad) || [...w].reverse().join("").includes(bad)).length)) return { grid, places };
   }
 }
-/* end of grids */
-const LEVEL_COUNT = 4;   // levels in each chapter
+const LEVEL_COUNT = 4;
 
-/* ---------- pictures (original drawings) ----------
-   "ask" is how the monster asks for a food. */
 const eye = (x, y, r = 4.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#222"/><circle cx="${x + r * .35}" cy="${y - r * .35}" r="${r * .35}" fill="#fff"/>`;
 const smile = (x, y, w = 7) => `<path d="M${x - w} ${y} q${w} ${w} ${w * 2} 0" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>`;
-/* A pot of paint. */
 const PAINTS = { red: "#e5323c", blue: "#2f6fe0", green: "#3fae49", yellow: "#ffd92e", white: "#ffffff", pink: "#ff86bd", black: "#26262e", orange: "#ff8a1f", brown: "#8a5228", purple: "#8b45c9" };
 const pot = (color) => `<path d="M18 40 V84 Q18 94 50 94 Q82 94 82 84 V40Z" fill="#b9c4cf" stroke="#66737f" stroke-width="2.5"/><path d="M18 42 Q-2 10 50 6 Q102 10 82 42" fill="none" stroke="#66737f" stroke-width="3"/><path d="M14 38 Q14 24 50 24 Q86 24 86 38 Q86 48 78 50 V66 q-6 9 -12 0 V56 q-6 -3 -10 0 V78 q-7 10 -14 0 V56 q-6 -4 -11 -1 V62 q-5 8 -10 0 V50 Q14 48 14 38Z" fill="${PAINTS[color]}" stroke="#4d5a66" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="50" cy="35" rx="27" ry="6" fill="#fff" opacity=".35"/>`;
 const PICTURES = {
@@ -328,7 +310,6 @@ const PICTURES = {
   robot: { art: `<path d="M50 14 V6" stroke="#5a6b7d" stroke-width="4"/><circle cx="50" cy="6" r="5" fill="#e0303c"/><rect x="24" y="14" width="52" height="36" rx="9" fill="#7fc4d8" stroke="#3a6b7d" stroke-width="3"/><circle cx="39" cy="30" r="8" fill="#fff"/><circle cx="61" cy="30" r="8" fill="#fff"/>${eye(40, 31, 4.5)}${eye(60, 31, 4.5)}<path d="M38 43 H62" stroke="#3a6b7d" stroke-width="4" stroke-dasharray="4 3"/><path d="M28 60 L10 72 M72 60 L90 48" stroke="#5a6b7d" stroke-width="7" stroke-linecap="round"/><circle cx="9" cy="74" r="6" fill="#ffb400"/><circle cx="91" cy="46" r="6" fill="#ffb400"/><rect x="28" y="53" width="44" height="32" rx="6" fill="#f28a3c" stroke="#9c4c10" stroke-width="3"/><path d="M50 78 q-14 -9 -7 -15 q5 -3 7 3 q2 -6 7 -3 q7 6 -7 15Z" fill="#fff"/><path d="M36 86 V96 M64 86 V96" stroke="#5a6b7d" stroke-width="8"/>` },
   ...Object.fromEntries(Object.keys(PAINTS).map((c) => [c, { art: pot(c) }])),
 };
-/* The same drawings with the Spanish words. */
 const SPANISH = { cat: "gato", dog: "perro", pig: "cerdo", cow: "vaca", hen: "gallina", duck: "pato", goat: "cabra", frog: "rana", bird: "pájaro",
   egg: "huevo", milk: "leche", cake: "tarta", rice: "arroz", pear: "pera", soup: "sopa", apple: "manzana", bread: "pan", pizza: "pizza", cheese: "queso",
   red: "rojo", blue: "azul", green: "verde", yellow: "amarillo", white: "blanco", pink: "rosa", black: "negro", orange: "naranja", brown: "marrón", purple: "morado",
@@ -338,7 +319,6 @@ for (const id of Object.keys(PICTURES)) PICTURES[id].id = id;
 if (spanish) for (const [en, es] of Object.entries(SPANISH)) PICTURES[es] = PICTURES[en];
 const picture = (word, cls = "", style = "") => `<svg class="${cls}" style="${style}" viewBox="0 0 100 100" aria-hidden="true">${PICTURES[word].art}</svg>`;
 
-/* Mombo, the hungry monster */
 const MONSTER = `<path d="M54 60 Q30 22 48 8 Q66 22 72 50Z M100 48 Q86 12 100 0 Q114 12 100 48Z M146 60 Q170 22 152 8 Q134 22 128 50Z" fill="#f28a3c" stroke="#b85a14" stroke-width="3"/>
   <path d="M40 130 Q8 118 10 148 Q22 158 44 150Z M160 130 Q192 118 190 148 Q178 158 156 150Z" fill="#23998f"/>
   <path d="M100 40 Q156 40 164 104 Q178 184 142 190 H58 Q22 184 36 104 Q44 40 100 40Z" fill="#35b8a8" stroke="#1c7d74" stroke-width="3"/>
@@ -351,18 +331,15 @@ const FARM = `<svg class="back" viewBox="0 0 300 270" preserveAspectRatio="xMidY
 const KITCHEN = `<svg class="back" viewBox="0 0 300 270" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="270" fill="#ffe9c9"/><path d="M0 50 H300 M0 100 H300 M0 150 H300 M50 0 V200 M100 0 V200 M150 0 V200 M200 0 V200 M250 0 V200" stroke="#ffdba6" stroke-width="3"/></svg>`;
 const TABLE = `<svg class="back" viewBox="0 0 300 270" preserveAspectRatio="none" aria-hidden="true"><rect y="184" width="300" height="86" fill="#b8733a"/><rect y="184" width="300" height="12" fill="#d99452"/></svg>`;
 
-/* Four paintings without color. Each part has the color that paints it: "data-p" for the inside, "data-l" for a line. */
 const PAINTINGS = [
   { name: tr("It is a balloon!", "¡Es un globo!"), art: `<path data-p="green" d="M0 200 V160 Q80 128 160 160 T300 146 V200Z"/><path data-p="white" d="M20 62 a16 16 0 0 1 24 -18 a20 20 0 0 1 36 4 a14 14 0 0 1 2 28 H34 a14 14 0 0 1 -14 -14Z M222 92 a13 13 0 0 1 20 -14 a17 17 0 0 1 30 4 a12 12 0 0 1 2 24 H234 a12 12 0 0 1 -12 -14Z"/><path d="M122 104 L136 140 M178 104 L164 140" stroke="#5c5470" stroke-width="2.5"/><path data-p="red" d="M150 8 Q206 10 204 62 Q198 96 170 112 H130 Q102 96 96 62 Q94 10 150 8Z"/><path data-p="yellow" d="M150 8 Q124 20 122 62 Q124 96 138 112 H162 Q176 96 178 62 Q176 20 150 8Z"/><path data-p="blue" d="M132 138 H168 L164 166 H136Z"/>` },
   { name: tr("It is a bird with boots!", "¡Es un pájaro con botas!"), art: `<circle data-p="orange" cx="250" cy="44" r="30"/><path data-p="brown" d="M20 182 Q150 166 280 182 V200 H20Z"/><path data-l="pink" d="M138 130 V160 M166 130 V160" stroke-width="7"/><path data-p="pink" d="M106 104 Q110 74 150 78 Q196 78 214 104 Q196 140 150 138 Q104 138 106 104Z"/><path data-l="pink" d="M116 104 Q86 92 98 66 Q112 44 92 34" stroke-width="16"/><circle data-p="pink" cx="90" cy="34" r="17"/><path data-p="black" d="M78 26 Q54 28 56 52 Q66 54 80 44Z"/><circle cx="90" cy="30" r="4" fill="#222"/><path d="M150 96 Q174 92 188 106 Q172 120 152 112Z" fill="#fff" opacity=".45"/><path data-p="red" d="M128 152 H146 V170 Q148 182 140 184 H112 Q110 172 128 170Z M156 152 H174 V170 Q176 182 168 184 H140 Q140 172 156 170Z"/>` },
   { name: tr("It is a rocket!", "¡Es un cohete!"), art: `<g fill="#ffe98a"><circle cx="30" cy="40" r="4"/><circle cx="262" cy="30" r="5"/><circle cx="240" cy="130" r="4"/><circle cx="54" cy="136" r="5"/><circle cx="90" cy="20" r="3"/></g><path data-p="yellow" d="M132 146 Q128 176 150 198 Q172 176 168 146Z"/><path data-p="orange" d="M116 88 Q82 108 86 150 L118 136Z M184 88 Q218 108 214 150 L182 136Z"/><path data-p="purple" d="M150 2 Q192 44 184 148 H116 Q108 44 150 2Z"/><circle data-p="white" cx="150" cy="76" r="27"/><path data-p="green" d="M132 88 Q128 62 150 62 Q172 62 168 88 Q150 104 132 88Z"/><path data-l="green" d="M142 64 L136 54 M158 64 L164 54" stroke-width="3"/><circle cx="143" cy="76" r="4" fill="#222"/><circle cx="157" cy="76" r="4" fill="#222"/><path d="M143 86 q7 6 14 0" fill="none" stroke="#222" stroke-width="2.5"/>` },
   { name: tr("It is a bear on a wheel!", "¡Es un oso en una rueda!"), art: `<path data-l="black" d="M150 126 a34 34 0 1 0 .1 0Z" stroke-width="9"/><path d="M150 128 V194 M117 160 H183 M127 137 L173 184 M173 137 L127 184" stroke="#b9b1c9" stroke-width="2"/><path data-p="brown" d="M118 118 Q112 70 132 66 H168 Q188 70 182 118Z"/><path data-l="brown" d="M124 80 Q96 84 82 62 M176 80 Q204 84 218 64" stroke-width="13"/><path data-p="blue" d="M116 104 H184 V122 L176 154 H158 L150 128 L142 154 H124 L116 122Z"/><circle data-p="brown" cx="126" cy="26" r="10"/><circle data-p="brown" cx="174" cy="26" r="10"/><circle data-p="brown" cx="150" cy="44" r="29"/><path data-p="purple" d="M150 -2 L166 22 H134Z"/><circle data-p="pink" cx="150" cy="50" r="7"/><circle cx="139" cy="38" r="4" fill="#222"/><circle cx="161" cy="38" r="4" fill="#222"/><path d="M141 60 q9 7 18 0" fill="none" stroke="#222" stroke-width="2.5"/><path data-p="yellow" d="M222 20 l8 17 l18 2 l-13 13 l3 18 l-16 -9 l-16 9 l3 -18 l-13 -13 l18 -2Z"/><circle data-p="pink" cx="72" cy="38" r="20"/>` },
 ];
-/* The painter: a chameleon that takes the color of the last word. */
 const painter = (color) => `<svg class="painter" id="painter" viewBox="0 0 120 80" role="img" aria-label="${tr("Splat the chameleon", "Plof, el camaleón")}"><path d="M4 74 H116" stroke="#8a5228" stroke-width="8" stroke-linecap="round"/><g class="skin" style="fill:${color}"><path d="M30 52 Q4 48 8 26 Q16 10 28 22 Q34 34 22 36" fill="none" style="stroke:${color}" stroke-width="9" stroke-linecap="round"/><path d="M24 58 Q30 26 62 28 Q70 6 92 16 Q112 24 110 40 Q104 50 88 48 Q82 66 58 66 Q34 68 24 58Z" stroke="#3b3550" stroke-width="2.5"/><path d="M42 60 V72 M66 60 V72" style="stroke:${color}" stroke-width="8" stroke-linecap="round"/></g><circle cx="88" cy="28" r="11" fill="#fff" stroke="#3b3550" stroke-width="2.5"/>${eye(91, 28, 5)}<path d="M94 42 Q104 42 108 38" fill="none" stroke="#3b3550" stroke-width="2.5" stroke-linecap="round"/><path d="M72 52 L104 60" stroke="#c98d4a" stroke-width="4" stroke-linecap="round"/><path class="skin" style="fill:${color}" d="M102 55 L118 58 L104 66Z"/></svg>`;
 const easel = (level) => `<svg class="back" viewBox="0 0 300 270" aria-hidden="true"><rect width="300" height="270" fill="#fff4e2"/><rect x="5" y="5" width="290" height="200" rx="8" fill="#fff" stroke="#b98549" stroke-width="6"/><svg x="10" y="8" width="280" height="194" viewBox="0 0 300 206"><g class="painting">${PAINTINGS[level].art}</g></svg></svg>${painter("#cfcad9")}`;
 
-/* Flop the snowman, with all the clothes. Only the ones with the class "on" can be seen. */
 const FLOP = `<g fill="#fff" stroke="#9db8d6" stroke-width="3"><circle cx="150" cy="202" r="56"/><circle cx="150" cy="130" r="42"/><path d="M112 124 L62 96 M188 124 L238 96" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="66" r="35"/></g><path d="M70 100 l-12 2 M70 100 l-4 -14 M230 100 l12 2 M230 100 l4 -14" stroke="#7a5233" stroke-width="5" stroke-linecap="round"/>
   ${eye(138, 58, 5)}${eye(162, 58, 5)}<path d="M134 82 q16 12 32 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M146 66 L182 74 L146 77Z" fill="#ff8a1f"/>
   <g class="wear" data-w="boots" stroke="#5a1020" stroke-width="3" fill="#d8324a"><path d="M104 226 H138 V246 Q140 262 130 262 H92 Q90 248 104 246Z M162 226 H196 V246 Q210 248 208 262 H170 Q160 262 162 246Z"/><path d="M101 222 H141 V233 H101Z M159 222 H199 V233 H159Z" fill="#fff"/></g>
@@ -376,7 +353,6 @@ const FLOP = `<g fill="#fff" stroke="#9db8d6" stroke-width="3"><circle cx="150" 
   <g class="wear" data-w="sock" stroke="#8a6200" stroke-width="2.5"><path d="M146 58 Q172 60 194 72 Q206 80 200 96 Q190 108 182 96 Q182 86 174 83 L146 82Z" fill="#ffd54a"/><path d="M158 60 L157 82 M172 63 L170 82" stroke="#2f9e6b" stroke-width="5"/><path d="M146 57 H154 V83 H146Z" fill="#e0405a"/></g>
   <g class="wear" data-w="hat" stroke="#93203a" stroke-width="3"><path d="M118 42 Q118 2 150 0 Q182 2 182 42Z" fill="#e0405a"/><rect x="110" y="36" width="80" height="16" rx="8" fill="#ffd2dc"/><circle cx="150" cy="2" r="10" fill="#fff"/></g>`;
 const FLOP_SCENE = `<svg class="back" viewBox="0 -14 300 284" role="img" aria-label="${tr("Flop the snowman", "Flop, el muñeco de nieve")}"><rect y="-14" width="300" height="284" fill="#bcdcf5"/><ellipse cx="150" cy="286" rx="240" ry="70" fill="#f4faff"/><g fill="#fff"><circle cx="30" cy="30" r="4"/><circle cx="262" cy="22" r="5"/><circle cx="24" cy="150" r="4"/><circle cx="280" cy="150" r="5"/><circle cx="82" cy="20" r="3"/><circle cx="226" cy="190" r="4"/></g>${FLOP}<g class="cold" id="cold"><circle r="22" fill="#2f86e0" stroke="#fff" stroke-width="3"/><path d="M0 -13 V13 M-11 -6.5 L11 6.5 M-11 6.5 L11 -6.5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></svg>`;
-/* Where Flop is cold, and what he says. */
 const COLD = {
   hat: [150, 22, tr("My head is cold!", "¡Tengo frío en la cabeza!")], scarf: [150, 104, tr("My neck is cold!", "¡Tengo frío en el cuello!")],
   gloves: [58, 92, tr("My hands are cold!", "¡Tengo frío en las manos!")], boots: [118, 246, tr("My feet are cold!", "¡Tengo frío en los pies!")],
@@ -385,14 +361,9 @@ const COLD = {
   shirt: [96, 112, tr("My arms are cold!", "¡Tengo frío en los brazos!")], button: [150, 138, tr("My tummy is cold!", "¡Tengo frío en la barriga!")],
 };
 
-/* The sea, with the treasure chest. */
 const chest = (open) => `<g stroke="#5a3314" stroke-width="3" stroke-linejoin="round">${open ? `<path d="M88 176 Q90 128 150 126 Q210 128 212 176Z" fill="#8a5228"/><path d="M96 176 Q98 138 150 136 Q202 138 204 176Z" fill="#4a2810"/><path d="M96 192 Q110 166 126 180 Q150 160 172 180 Q190 166 204 192Z" fill="#ffd54a" stroke="#b58a10"/>` : `<path d="M84 194 Q84 152 150 150 Q216 152 216 194Z" fill="#a8682f"/><path d="M118 153 V192 M182 153 V192" stroke="#ffc93c" stroke-width="8"/>`}<path d="M84 190 H216 V244 H84Z" fill="#b8733a"/><path d="M84 190 H216 V200 H84Z" fill="#ffc93c"/><path d="M138 192 H162 V214 H138Z" fill="#ffc93c"/><circle cx="150" cy="202" r="4" fill="#5a3314"/></g>`;
 const SEA = `<svg class="back" viewBox="0 0 300 270" aria-hidden="true"><rect width="300" height="270" fill="#4fb4e6"/><path d="M0 0 H300 V60 Q220 90 150 60 T0 70Z" fill="#7fd0f2"/><path d="M0 238 Q80 222 160 236 T300 230 V270 H0Z" fill="#f2dca0"/><path d="M34 244 Q20 220 34 200 Q46 180 34 162 M264 240 Q278 218 264 198 Q254 182 264 166" fill="none" stroke="#2f9e5b" stroke-width="8" stroke-linecap="round"/><g fill="none" stroke="#dff5ff" stroke-width="2.5"><circle cx="62" cy="150" r="5"/><circle cx="70" cy="132" r="3"/><circle cx="238" cy="146" r="4"/></g><g id="chest">${chest(false)}</g></svg>`;
 
-/* ---------- chapters: look, words, and tune ----------
-   "hero" is the picture of the story, "scene" is what is next to the letters, and "put" shows a found word there.
-   "asks" is for a chapter where somebody asks for one word at a time: "wish" shows it.
-   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
 const _ = null;
 const CHAPTERS = [
   {
@@ -421,7 +392,6 @@ const CHAPTERS = [
     hero: () => `<svg class="big" viewBox="0 0 200 200" role="img" aria-label="${tr("Mombo the monster", "Mombo, el monstruo")}">${MONSTER}</svg>`,
     scene: () => `${KITCHEN}<svg class="monster" id="monster" viewBox="0 0 200 200" role="img" aria-label="${tr("Mombo the monster", "Mombo, el monstruo")}">${MONSTER}</svg>${TABLE}<div class="wish" id="wish"></div>`,
     asks: true,
-    /* The food also shows next to the monster, for when the subtitles are off or gone. */
     wish(next) { $("wish").innerHTML = next ? picture(next) : ""; },
     put(word, n, k) { if (game.now.later.includes(word)) $("scene").insertAdjacentHTML("beforeend", picture(word, "plate", `left:${6 + k * 58}px`)); },
     tune: { beat: 0.21, bar: 8, volume: 0.17, voice: "horn", up: 0, minor: [0, 5],
@@ -463,7 +433,6 @@ const CHAPTERS = [
     hero: () => `<div class="scene hero">${FLOP_SCENE}</div>`,
     scene: () => FLOP_SCENE,
     asks: true,
-    /* A blue mark shows where he is cold. */
     wish(next) {
       const at = next && COLD[PICTURES[next].id];
       $("cold").style.display = at ? "" : "none";
@@ -503,27 +472,23 @@ const CHAPTERS = [
 ];
 const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "word-search-v1";
-const NOW = tr("now", "nowSpanish");   // each language has its own half-finished level
+const NOW = tr("now", "nowSpanish");
 const fresh = () => ({ name: "", musicOff: false, done: [], open: false, now: null, nowSpanish: null });
 let save = fresh();
 const levelId = (i) => `${LEVELS[i].ch + 1}-${i % LEVEL_COUNT + 1}`;
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
   s.name = cleanName(s.name).trim();
-  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-5]-[1-4]$/.test(d)))] : [];
   s.open = s.open === true;
   s.musicOff = s.musicOff === true;
   try { if (!goodGrid(s[NOW])) s[NOW] = null; } catch (e) { s[NOW] = null; }
-  if (s[NOW] && !Array.isArray(s[NOW].later)) s[NOW].later = [];   // food on the monster's table
-  if (s[NOW] && !(Number.isInteger(s[NOW].spelled) && s[NOW].spelled >= 0 && s[NOW].found.length === LEVELS.find((l, i) => levelId(i) === s[NOW].level).words.length)) s[NOW].spelled = 0;   // letters of the secret word
+  if (s[NOW] && !Array.isArray(s[NOW].later)) s[NOW].later = [];
+  if (s[NOW] && !(Number.isInteger(s[NOW].spelled) && s[NOW].spelled >= 0 && s[NOW].found.length === LEVELS.find((l, i) => levelId(i) === s[NOW].level).words.length)) s[NOW].spelled = 0;
   return s;
 }
 const cleanName = (n) => (typeof n === "string" ? n.replace(/[<>&"]/g, "").slice(0, 16) : "");
-/* The half-finished level is only kept if it still fits the level it was made for. */
 function goodGrid(now) {
   const l = now && LEVELS.find((l, i) => levelId(i) === now.level);
   return !!l && now.grid.length === l.size && now.grid.every((r) => /^[A-ZÑÁÉÍÓÚ]+$/.test(r) && r.length === l.size) &&
@@ -538,21 +503,17 @@ function spots(now, word) {
 const chapterDone = (ch) => LEVELS.every((l, i) => l.ch !== ch || save.done.includes(levelId(i)));
 const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -566,16 +527,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -594,17 +551,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
@@ -620,16 +574,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -640,7 +594,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -649,13 +603,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -675,12 +628,10 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* ---------- background music ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   flute: ["sine", 0.55, [[1, 1, 1], [2, 0.2, 0.8], [3, 0.06, 0.5]]],
@@ -703,13 +654,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
   if (quiet) return;
@@ -725,7 +675,6 @@ function playMusic() {
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -735,7 +684,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -747,7 +696,6 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 let game = null, timers = [];
 const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
@@ -763,7 +711,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -795,7 +742,6 @@ function map() {
   say(tr(`Hello${save.name ? `, ${save.name}` : ""}! Pick a level.`, `¡Hola${save.name ? `, ${save.name}` : ""}! Elige un nivel.`));
 }
 
-/* The first level of a chapter starts with its story. */
 function begin(i) {
   const l = LEVELS[i], c = CHAPTERS[l.ch];
   chapterNow = l.ch;
@@ -822,9 +768,8 @@ function done(i) {
   say(text);
 }
 
-/* ---------- playing ---------- */
-const PEEK = 4000;         // how long a name can be seen, in ms
-const DOUBLE_CLICK = 350;  // a second click this soon on the same letter is an accident
+const PEEK = 4000;
+const DOUBLE_CLICK = 350;
 const HELP_AFTER = 45000;
 
 function play(i) {
@@ -850,16 +795,13 @@ function play(i) {
   say(spelling() ? spellIt() : c.start(wanted()));
 }
 const missing = () => game.l.words.filter((w) => !game.now.found.includes(w));
-const wanted = () => missing()[0];   // the food the monster asks for
+const wanted = () => missing()[0];
 function wish() { if (game.c.wish) game.c.wish(wanted()); }
 
-/* ---------- the secret word: gold letters open the treasure chest ---------- */
 const golds = () => goldLetters(game.l, game.now.places);
 const spelling = () => !!game.l.secret && !missing().length && game.now.spelled < game.l.secret.length;
 const spellIt = () => tr(`Now click the gold letters. Spell: ${game.l.secret}!`, `Ahora pulsa las letras doradas. Escribe: ¡${game.l.secret}!`);
-/* Which gold square was used for each letter of the word. The same letter can be there twice. */
 const goldUsed = () => (game.used || (game.used = golds().slice(0, game.now.spelled)));
-/* A letter turns gold when its word is found. */
 function showGold() {
   const g = game, { l, now } = g;
   const seen = new Set(now.found.flatMap(cells));
@@ -868,7 +810,7 @@ function showGold() {
     b.textContent = k < now.spelled ? l.secret[k].toUpperCase() : "";
     b.className = k < now.spelled ? "in" : k === now.spelled && spelling() ? "next" : "";
   });
-  if (spelling()) $("wish").innerHTML = picture(l.secret);   // what to write, also without the voice
+  if (spelling()) $("wish").innerHTML = picture(l.secret);
 }
 function goldLetter(at) {
   const g = game, { l, now } = g, c = l.secret[now.spelled].toUpperCase();
@@ -896,7 +838,6 @@ const cell = (at) => app.querySelector(`[data-at="${at}"]`);
 const card = (word) => app.querySelector(`[data-word="${game.l.words.indexOf(word)}"]`);
 const cells = (word) => spots(game.now, word).map((s) => s.join());
 
-/* The letters are as big as the window allows. */
 function layout() {
   if (!game) return;
   const n = game.l.size, rows = Math.ceil(game.l.words.length / 2), high = Math.max(330, window.innerHeight - 172);
@@ -913,7 +854,6 @@ function waitForHelp() {
   game.slow = later(() => $("help").classList.add("glow"), HELP_AFTER);
 }
 
-/* Clicking a picture shows its name for a moment and says it. */
 function peek(word) {
   const g = game, el = card(word);
   g.picked = word;
@@ -935,7 +875,6 @@ function light(list) {
   list.forEach((at) => cell(at).classList.add("lit"));
 }
 
-/* Is this letter the next one in the line? The first two letters choose the direction. */
 function follows(at) {
   const xy = (s) => s.split(",").map(Number), { lit, l } = game;
   const [x, y] = xy(lit.at(-1)), [a, b] = xy(at), dx = a - x, dy = b - y;
@@ -953,7 +892,7 @@ function letter(at) {
   if (at === lit.at(-1)) { light(lit.slice(0, -1)); return; }
   if (lit.length && !lit.includes(at) && follows(at)) light([...lit, at]);
   else if (lit.length < 2 || g.retry === at) light([at]);
-  else {   // out of line: nothing is lost, and a second click starts a new word here
+  else {
     wobble(cell(at));
     g.retry = at;
     chime([220], 0.08);
@@ -964,7 +903,7 @@ function letter(at) {
   const line = game.lit.join(" ");
   for (const w of g.l.words) {
     if (line === cells(w).join(" ")) return found(w);
-    if (line === cells(w).reverse().join(" ") && !g.now.found.includes(w)) {   // clicked from the end
+    if (line === cells(w).reverse().join(" ") && !g.now.found.includes(w)) {
       light([]);
       glow([cell(cells(w)[0])]);
       say(tr("Good! Now start here.", "¡Bien! Ahora empieza aquí."));
@@ -974,7 +913,7 @@ function letter(at) {
 }
 function wobble(el) {
   el.classList.remove("wobble");
-  void el.offsetWidth;   // starts the animation again
+  void el.offsetWidth;
   el.classList.add("wobble");
 }
 function glow(list) {
@@ -982,7 +921,6 @@ function glow(list) {
   list.forEach((el) => el.classList.add("hint"));
 }
 
-/* Shows a found word in the grid, under its picture and in the scene. */
 function mark(word, moving) {
   const g = game, el = card(word), n = g.now.found.indexOf(word), k = g.l.words.indexOf(word);
   cells(word).forEach((at) => cell(at).classList.add("found", `f${n}`));
@@ -1017,7 +955,6 @@ function found(word) {
   if (next || spelling()) { store(); waitForHelp(); if (l.secret) showGold(); }
   else {
     finish();
-    /* The monster eats what is on the table. */
     if (l.ch === 1) later(() => { app.querySelectorAll(".plate").forEach((p) => p.remove()); eat(); }, 1200);
   }
   chime([523, 659, 784]);
@@ -1033,7 +970,6 @@ function finish() {
   later(() => done(i), 3200);
 }
 
-/* First press: the first letter glows. Second press: the whole word. The child still clicks it. */
 function help() {
   const g = game, again = g.helped && missing().includes(g.helped);
   if (spelling()) {
@@ -1052,7 +988,6 @@ function help() {
   say(again ? tr("Click all the letters.", "Pulsa todas las letras.") : tr("It starts here.", "Empieza aquí."));
 }
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "level" : "levels"}`, `${s.done.length} ${s.done.length === 1 ? "nivel terminado" : "niveles terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -1098,7 +1033,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
@@ -1110,7 +1044,6 @@ function grownUps() {
   });
 }
 
-/* Start with the tune of the newest chapter reached. */
 chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
 home();
 </script>

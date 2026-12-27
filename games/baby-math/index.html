@@ -40,7 +40,6 @@
   .pick { width: 92px; height: 92px; background: #fff; border: 5px solid #d9cdef; padding: 4px; color: #33254d; font-size: 34px; }
   .pick.on { border-color: #ffb400; background: #fff4d0; }
   .pick svg { width: 100%; height: 100%; }
-  /* The map: two rows of four, without scrolling on a small laptop. */
   .chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 0; }
   .chapter { border-radius: 22px; padding: 6px; background: #ffe7a8; }
   .chapter.sky { background: #d3eeff; } .chapter.road { background: #dcf3cf; } .chapter.pond { background: #bfeae6; } .chapter.farm { background: #ffdcc4; }
@@ -50,7 +49,6 @@
   .chapter .face svg { height: clamp(76px, calc(50dvh - 224px), 190px); max-width: 88%; margin: 0 auto; }
   .level { flex: 0 1 62px; min-width: 0; height: 62px; padding: 0; margin: 3px; font-size: 27px; line-height: 1.05; background: #7a55c8; }
   .level small { display: block; font-size: 20px; }
-  /* Playing: bar, scene and answers fill the window, above the subtitles. */
   .play { height: calc(100dvh - 100px); min-height: 380px; display: flex; flex-direction: column; }
   .sum { background: #fffdf6; border-radius: 18px; padding: 0 22px; font-size: 40px; font-weight: bold; line-height: 1.35; white-space: nowrap; }
   .sum i { font-style: normal; color: #d8433f; }
@@ -71,7 +69,6 @@
   @keyframes glow { to { filter: drop-shadow(0 0 12px #ff9d00) drop-shadow(0 0 4px #ff9d00); } }
   .hop { display: inline-block; animation: hop .5s 5; }
   @keyframes hop { 50% { transform: translateY(-20px); } }
-  /* 1: feed */
   .eater { position: absolute; left: 50%; bottom: 0; height: 100cqh; width: 40cqw; transform: translateX(-50%); }
   .eater svg { width: 100%; height: 100%; }
   .plate { position: absolute; bottom: 6cqh; width: 29cqw; height: 84cqh; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; padding-bottom: 5cqh; }
@@ -82,7 +79,6 @@
   .food.gone { opacity: 0; pointer-events: none; }
   .wiggle { animation: wiggle .4s; }
   @keyframes wiggle { 25% { transform: rotate(-3deg) scale(1.03); } 75% { transform: rotate(3deg) scale(1.03); } }
-  /* 2: balloons */
   .fly { position: absolute; inset: 0; transition: transform .7s; }
   .fly .strings { position: absolute; inset: 0; width: 100%; height: 100%; }
   .fly .rider { position: absolute; left: 50%; bottom: 12cqh; height: 44cqh; width: 44cqh; transform: translateX(-50%); }
@@ -93,7 +89,6 @@
   @keyframes fart { 20% { transform: translate(6cqw, -4cqh) rotate(120deg) scale(.8); } 45% { transform: translate(-7cqw, 6cqh) rotate(300deg) scale(.6); } 70% { transform: translate(8cqw, -8cqh) rotate(560deg) scale(.4); } 100% { transform: translate(-3cqw, -40cqh) rotate(800deg) scale(.1); opacity: 0; } }
   .pins { position: absolute; z-index: 2; left: 0; bottom: 4cqh; background: #fffdf6; border-radius: 18px; padding: 4px 10px; display: flex; flex-wrap: wrap; max-width: 25cqw; }
   .pins svg { width: 44px; height: 44px; } .pins .used { opacity: .2; }
-  /* 3: bus */
   .queue { position: absolute; top: 0; left: 0; right: 0; height: 36cqh; display: flex; justify-content: center; align-items: flex-end; gap: 4cqw; }
   .queue div { display: flex; background: rgba(255, 253, 246, .75); border-radius: 20px; padding: 4px 8px; min-width: 6cqw; }
   .queue svg { width: min(8cqw, 27cqh); height: min(8cqw, 27cqh); }
@@ -103,7 +98,6 @@
   .bus svg { width: 100%; height: 100%; }
   .bus:hover:enabled { filter: brightness(1.07); }
   .scene .bus.drive { transform: translateX(110vw); }
-  /* 4: frog */
   .pads { position: absolute; left: 0; right: 0; bottom: 3cqh; height: 34cqh; display: flex; }
   .pad { flex: 1; min-width: 0; height: 100%; color: #17402b; position: relative; transition: transform .8s, opacity .8s; }
   .pad svg { width: 100%; height: 100%; }
@@ -116,14 +110,12 @@
   @keyframes jump { 50% { transform: translateY(-24cqh) scale(1.08, .95); } }
   .way { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 28cqh; background: #fffdf6; border-radius: 24px; padding: 6px 24px; display: flex; align-items: center; gap: 12px; }
   .way svg { height: 100%; width: auto; } .way .used { opacity: .2; }
-  /* 5: eggs */
   .hen { position: absolute; left: 0; bottom: 0; width: 27cqw; height: 92cqh; }
   .hen svg { width: 100%; height: 100%; }
   .boxes { position: absolute; right: 0; top: 0; bottom: 0; width: 72cqw; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; }
   .box { display: grid; grid-template-columns: repeat(5, min(6.4cqw, 34cqh)); grid-auto-rows: min(7.6cqw, 40cqh); background: #b98652; border: 5px solid #8a5d32; border-radius: 16px; padding: 4px; }
   .cell { border-radius: 40%; box-shadow: inset 0 0 0 3px #a06f3f; background: #a97744; padding: 2px; }
   .scene .cell button, .cell svg { width: 100%; height: 100%; }
-  /* 6: the crocodile and the piles */
   .piles { position: absolute; right: 0; top: 0; bottom: 0; width: 70cqw; display: flex; align-items: center; justify-content: center; gap: 1.5cqw; }
   .scene .pile { flex: 1; max-width: 34cqw; height: 84cqh; background: #fffdf6; border: 6px solid #6f9a3c; border-radius: 26px; color: #33254d; position: relative; padding: 4px; }
   .scene .pile:hover:enabled { background: #fff1c4; }
@@ -133,12 +125,10 @@
   .pile b { position: absolute; left: 0; right: 0; bottom: 0; height: 20%; font-size: min(15cqh, 60px); line-height: 1.1; }
   .snap { position: absolute; left: 0; bottom: 0; width: 28cqw; height: 100cqh; }
   .snap svg { width: 100%; height: 100%; }
-  /* 7: the number train */
   .train { position: absolute; left: 0; right: 0; bottom: 6cqh; height: 82cqh; display: flex; justify-content: center; align-items: flex-end; gap: .6cqw; border-bottom: 1.6cqh dashed #7b5a3a; transition: transform 1.7s ease-in; }
   .train > div { height: 100%; width: 15.4cqw; } .train > .engine { width: 20cqw; }
   .train svg { width: 100%; height: 100%; }
   .train.away { transform: translateX(-120vw); }
-  /* 8: the same for everybody */
   .stock { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 34cqh; min-width: 34cqw; background: #fffdf6; border-radius: 22px; padding: 4px 14px; display: grid; grid-template-columns: repeat(10, min(5.6cqw, 15cqh)); grid-auto-rows: 15cqh; justify-content: center; align-content: center; }
   .stock svg, .dish svg { width: 100%; height: 100%; }
   .guests { position: absolute; left: 0; right: 0; bottom: 0; height: 64cqh; display: flex; justify-content: center; gap: 1cqw; }
@@ -168,11 +158,10 @@
     .buses { flex-wrap: wrap; } .bus { width: 48cqw; height: 48%; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .glow, .wiggle, .pop-in, .frog.jump { animation: none; } .glow { outline: 6px solid #ffb400; } }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -186,15 +175,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Baby Math", "Mates para peques");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -204,13 +190,11 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: five chapters, adding and taking away from 0 to 20.", "Primera versión: cinco capítulos, sumas y restas del 0 al 20.")],
 ];
 
-/* ---------- drawings (all original) ---------- */
 const INK = "#33254d";
 const svg = (box, body) => `<svg viewBox="${box}" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
 const eye = (x, y, r = 8, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${INK}" stroke="none"/>`;
 const smile = (x, y, w = 9, d = 7) => `<path d="M${x - w} ${y} Q${x} ${y + d * 2} ${x + w} ${y}" fill="none"/>`;
 
-/* Hats sit on a head whose top is at 0,0. The first is free, the others are prizes. */
 const HATS = {
   none: [tr("No hat", "Sin gorro"), ""],
   party: [tr("A party hat", "Un gorro de fiesta"), `<path d="M-20 4 L0 -44 L20 4Z" fill="#ff5c9a"/><path d="M-14 -10 L9 -22 M-18 1 L15 -8" stroke="#ffe14d" stroke-width="5"/><circle cx="0" cy="-45" r="7" fill="#ffe14d"/>`],
@@ -223,7 +207,6 @@ const HATS = {
   crown: [tr("A crown", "Una corona"), `<path d="M-30 6 L-36 -34 L-15 -14 L0 -42 L15 -14 L36 -34 L30 6Z" fill="#ffd23f"/><circle cx="0" cy="-8" r="6" fill="#e8455b"/><circle cx="-18" cy="-4" r="4" fill="#3f9fe0"/><circle cx="18" cy="-4" r="4" fill="#3f9fe0"/>`],
 };
 
-/* Tubs the hippo. "belly" holds the food that can be seen inside. */
 function tubs(mood = "smile", hat = "none", belly = "", fat = 0) {
   const wide = 62 + fat, open = mood === "open", worry = mood === "worry";
   const arms = worry ? `<path d="M52 128 Q30 100 62 66 M148 128 Q170 100 138 66" fill="none" stroke-width="19"/><path d="M52 128 Q30 100 62 66 M148 128 Q170 100 138 66" fill="none" stroke="#a583e0" stroke-width="13"/>`
@@ -239,7 +222,6 @@ function tubs(mood = "smile", hat = "none", belly = "", fat = 0) {
     <g transform="translate(100 21) scale(.8)">${HATS[hat][1]}</g></g>`);
 }
 
-/* Food on a 100 x 100 square: [one, many, what Tubs says, drawing]. */
 const FOOD = {
   cookie: [tr("cookie", "una galleta"), tr("cookies", "galletas"), tr("Crunch, crunch!", "¡Cronch, cronch!"), `<circle cx="50" cy="50" r="42" fill="#dfa25c"/><g fill="#6b3f22" stroke="none"><circle cx="24" cy="46" r="6"/><circle cx="50" cy="18" r="6"/><circle cx="78" cy="42" r="6"/><circle cx="32" cy="74" r="6"/><circle cx="70" cy="76" r="6"/></g>${eye(38, 42, 8)}${eye(62, 42, 8)}${smile(50, 58)}`],
   apple: [tr("apple", "una manzana"), tr("apples", "manzanas"), tr("Yum, yum!", "¡Ñam, ñam!"), `<path d="M50 26 Q32 12 17 27 Q3 44 16 72 Q28 97 44 92 Q50 89 56 92 Q74 97 85 72 Q97 44 83 27 Q68 12 50 26Z" fill="#e5444b"/><path d="M50 26 Q48 12 56 5" fill="none" stroke="#6b4426" stroke-width="6"/><path d="M57 16 Q68 2 84 9 Q74 24 57 16Z" fill="#5fb85a"/>${eye(36, 48, 8)}${eye(62, 48, 8)}${smile(49, 64)}`],
@@ -248,7 +230,6 @@ const FOOD = {
   cake: [tr("cake", "una tarta"), tr("cakes", "tartas"), tr("Cake! I love cake!", "¡Tarta! ¡Me encanta la tarta!"), `<path d="M20 52 H80 L72 92 H28Z" fill="#5f9df0"/><path d="M36 54 L39 91 M50 54 V91 M64 54 L61 91" stroke-width="2.500"/><path d="M14 54 Q8 36 26 34 Q28 14 50 14 Q72 14 74 34 Q92 36 86 54Z" fill="#ff9cc4"/><circle cx="50" cy="11" r="8" fill="#e5383f"/>${eye(39, 36, 7)}${eye(61, 36, 7)}${smile(50, 45, 6, 3)}`],
 };
 
-/* Friends for the bus, as heads: [one, many, drawing]. */
 const FRIENDS = {
   pig: [tr("pig", "un cerdo"), tr("pigs", "cerdos"), `<path d="M22 32 L16 8 L42 20Z M78 32 L84 8 L58 20Z" fill="#ff8fa8"/><circle cx="50" cy="54" r="38" fill="#ffb9c9"/>${eye(34, 44, 8, 2, 0)}${eye(66, 44, 8, -2, 0)}<ellipse cx="50" cy="60" rx="14" ry="10" fill="#ff8fa8"/><path d="M45 58 v4 M55 58 v4" stroke-width="4"/>${smile(50, 76, 9, 4)}`],
   cow: [tr("cow", "una vaca"), tr("cows", "vacas"), `<path d="M26 24 Q10 20 14 4 Q28 8 36 20 M74 24 Q90 20 86 4 Q72 8 64 20" fill="#f3dfb4"/><circle cx="50" cy="52" r="37" fill="#fff"/><path d="M60 17 Q88 24 86 58 Q62 54 60 17Z" fill="#6a5a78" stroke="none"/>${eye(36, 42, 8, 0, 2)}${eye(66, 42, 8, 0, 2)}<ellipse cx="50" cy="73" rx="30" ry="17" fill="#ffc3cf"/><path d="M40 69 v4 M60 69 v4" stroke-width="4"/>${smile(50, 79, 8, 3)}`],
@@ -261,7 +242,6 @@ const balloon = (color) => svg("0 0 100 140", `<path d="M44 102 L50 92 L56 102Z"
 const PIN = svg("0 0 50 50", `<path d="M8 44 L32 18"/><circle cx="35" cy="14" r="10" fill="#e8455b"/>`);
 const BALLOONS = ["#ff5c6c", "#ffb52e", "#5fc46a", "#4aa8f0", "#b06be0", "#ff86c0"];
 
-/* A bus with some seats. The first ones can have a friend in them. */
 function bus(seats, color, inside = []) {
   const cols = Math.ceil(seats / (seats > 5 ? 2 : 1)), size = 44, left = 24 + (5 - cols) * 25;
   const windows = Array.from({ length: seats }, (_, i) => {
@@ -282,7 +262,6 @@ const HEN = svg("0 0 200 220", `<path d="M80 176 V204 M120 176 V204" stroke="#e8
 const egg = (color) => svg("0 0 80 100", `<path d="M40 7 C58 7 70 38 70 60 C70 82 57 94 40 94 C23 94 10 82 10 60 C10 38 22 7 40 7Z" fill="${color}"/><path d="M22 50 Q24 34 32 26" fill="none" stroke="#fff" stroke-width="5"/>`);
 const CHICK = svg("0 0 80 100", `<circle cx="40" cy="48" r="29" fill="#ffd83d"/>${eye(30, 44, 7, 1, 0)}${eye(50, 44, 7, -1, 0)}<path d="M33 54 H47 L40 63Z" fill="#ff8a2a"/><path d="M14 28 L22 20 L30 28 L40 18 L50 28 L58 20 L66 28 Q58 2 40 3 Q22 2 14 28Z" fill="#fff6e6"/><path d="M10 66 L20 74 L30 66 L40 74 L50 66 L60 74 L70 66 Q66 95 40 95 Q14 95 10 66Z" fill="#fff6e6"/>`);
 
-/* Snap the crocodile. */
 function croc(mood = "open") {
   const open = mood === "open", full = mood === "full", up = open ? -17 : 0, teeth = (y, way) => [96, 118, 140, 162].map((x) => `<path d="M${x - 7} ${y} h14 l-7 ${way * 13}z" fill="#fff"/>`).join("");
   return svg("0 0 210 230", `<path d="M40 190 Q-6 196 10 150 Q18 176 48 160Z" fill="#5bb04a"/><path d="M12 158 l-12 -4 l8 -10 M8 176 l-12 2 l4 -12" fill="#ffb03c"/>
@@ -292,22 +271,15 @@ function croc(mood = "open") {
     <g transform="rotate(${up} 50 96)"><path d="M36 98 Q30 48 72 48 Q96 48 108 66 L176 70 Q198 74 192 98Z" fill="#6cc75a"/>${open ? teeth(98, 1) : ""}<circle cx="178" cy="78" r="3.500" fill="${INK}"/><circle cx="58" cy="44" r="17" fill="#6cc75a"/><circle cx="92" cy="44" r="17" fill="#6cc75a"/>${full ? `<path d="M48 44 q10 8 20 0 M82 44 q10 8 20 0" fill="none"/>` : eye(59, 43, 12, 4, 2) + eye(93, 43, 12, 4, 2)}</g>
     <path d="M52 140 Q30 150 40 168 M128 140 Q152 146 146 164" fill="none" stroke-width="17"/><path d="M52 140 Q30 150 40 168 M128 140 Q152 146 146 164" fill="none" stroke="#5bb04a" stroke-width="11"/>`);
 }
-/* The number train. A wagon has its number, the same number of dots, and a friend on top. */
 const ENGINE = svg("0 0 170 190", `<rect x="84" y="46" width="76" height="104" rx="8" fill="#e8455b"/><rect x="100" y="60" width="44" height="38" rx="8" fill="#d9f0ff"/><path d="M76 46 H168 V32 H76Z" fill="#ffc93c"/><rect x="16" y="82" width="80" height="68" rx="22" fill="#4aa8f0"/><path d="M34 83 L28 42 H64 L58 83Z" fill="#6a5a78"/><path d="M22 42 H70" stroke-width="9"/><g fill="#fff"><circle cx="46" cy="20" r="11"/><circle cx="66" cy="8" r="8"/></g>${eye(36, 106, 10, -2, 1)}${eye(66, 106, 10, -2, 1)}${smile(50, 124, 11, 6)}<path d="M4 172 L18 144 H40 V172Z" fill="#ffc93c"/><path d="M20 150 H164" stroke-width="7"/><circle cx="62" cy="166" r="18" fill="#4a4358"/><circle cx="62" cy="166" r="7" fill="#fff"/><circle cx="126" cy="162" r="23" fill="#4a4358"/><circle cx="126" cy="162" r="9" fill="#fff"/>`);
 const wagon = (n, color, friend) => svg("0 0 130 190", n === null ? `<rect x="6" y="66" width="118" height="84" rx="14" fill="rgba(255,255,255,.7)" stroke-dasharray="9 9"/><text x="65" y="130" font-size="62" font-weight="bold" text-anchor="middle" fill="#d8433f" stroke="none">?</text>`
   : `<g transform="translate(30 0) scale(.7)">${FRIENDS[friend][2]}</g><rect x="4" y="62" width="122" height="88" rx="14" fill="${color}"/><rect x="14" y="70" width="102" height="72" rx="10" fill="#fffdf6"/><text x="65" y="115" font-size="46" font-weight="bold" text-anchor="middle" fill="${INK}" stroke="none">${n}</text>${dots(n).replace("<svg ", '<svg x="18" y="119" width="94" height="21" stroke="none" ')}<circle cx="34" cy="164" r="17" fill="#4a4358"/><circle cx="34" cy="164" r="6" fill="#fff"/><circle cx="96" cy="164" r="17" fill="#4a4358"/><circle cx="96" cy="164" r="6" fill="#fff"/>`);
 
-/* Numbers as dots, in rows of 5, so they can be counted. */
 function dots(n) {
   const all = Array.from({ length: n }, (_, i) => `<circle cx="${8 + (i % 5) * 14 + (i >= 10 ? 76 : 0)}" cy="${8 + Math.floor((i % 10) / 5) * 14}" r="5.500" fill="${i >= 10 ? "#e8622a" : "#7a55c8"}"/>`).join("");
   return `<svg viewBox="0 0 ${n > 10 ? 148 : 72} 30" aria-hidden="true">${all}</svg>`;
 }
 
-/* ---------- chapters ----------
-   Each level: [smallest answer, biggest answer, biggest number in the sum, signs, choices]. Nothing goes over 20.
-   more:  { most: the biggest pile, piles, gap: how different the right pile is, ask: more, or less too }
-   train: { from, to, steps: how the numbers go, choices }
-   share: { friends: how many there can be, each: [least, most] for one friend, choices } */
 const CHAPTERS = [
   { name: tr("Feed Tubs!", "¡Dale de comer a Tripón!"), way: "feed", body: "lunch", prize: "party", art: () => tubs("open", save.hat),
     story: tr("This is Tubs. Tubs is hungry! Click the food.", "Este es Tripón. ¡Tripón tiene hambre! Toca la comida."),
@@ -366,7 +338,6 @@ function shuffle(list) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-/* All the sums a level can ask. The small number stays small: 5 jumps, 6 eggs. */
 function sums(i) {
   const { ch, rule: [low, high, big, signs] } = LEVELS[i], way = CHAPTERS[ch].way, all = [];
   const most = { feed: 5, pop: 7, bus: 5, jump: 5, eggs: 6 }[way];
@@ -376,7 +347,6 @@ function sums(i) {
   }
   return all;
 }
-/* The chapters without sums. "id" is what makes a question different from the others. */
 const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const MAKE = {
   more({ most, piles, gap, ask }, n) {
@@ -392,7 +362,6 @@ const MAKE = {
     return people * each <= MAX && { people, each, c: each, id: `${people}x${each}` };
   },
 };
-/* Five different sums, with different answers while there are enough, and both signs if the level has both. */
 function questions(i) {
   const make = MAKE[CHAPTERS[LEVELS[i].ch].way];
   if (make) {
@@ -410,21 +379,17 @@ function questions(i) {
   }
   return out;
 }
-/* The right answer and some near it, from small to big. */
 function choicesFor(c, count, low = 0, high = MAX) {
   const near = [];
   for (let n = Math.max(low, c - 3); n <= Math.min(high, c + 3); n++) if (n !== c) near.push(n);
   return [c, ...shuffle(near).slice(0, count - 1)].sort((x, y) => x - y);
 }
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "baby-math-v1";
 const fresh = () => ({ hat: "none", musicOff: false, done: [], open: false });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : [];
   if (!won(s).includes(s.hat)) s.hat = "none";
   s.open = s.open === true;
@@ -436,21 +401,17 @@ const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.incl
 const won = (s) => ["none", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
 const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -464,16 +425,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -492,17 +449,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
@@ -518,16 +472,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -538,7 +492,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -547,13 +501,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -573,10 +526,9 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* Silly noises: each sound slides from one note to another. */
 function slide(wave, from, to, length, volume, wait = 0) {
   try {
     audio = audio || new AudioContext();
@@ -588,7 +540,7 @@ function slide(wave, from, to, length, volume, wait = 0) {
     g.gain.exponentialRampToValueAtTime(0.001, t + length);
     o.connect(g).connect(audio.destination);
     o.start(t); o.stop(t + length);
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 const noise = {
   gulp: () => { slide("sine", 420, 120, 0.12, 0.25); slide("sine", 160, 480, 0.1, 0.2, 0.12); },
@@ -601,9 +553,7 @@ const noise = {
   crack: () => { slide("square", 1500, 300, 0.04, 0.12); slide("sine", 1300, 2100, 0.1, 0.12, 0.1); slide("sine", 1500, 2300, 0.1, 0.12, 0.24); },
 };
 
-/* ---------- background music ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
@@ -626,13 +576,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
   if (quiet) return;
@@ -641,14 +590,12 @@ function playMusic() {
   while (nextTime < audio.currentTime + 1.5) {
     const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
     if (n !== null) note(n, nextTime, volume, 1.5);
-    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
     if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
     if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
     tick++;
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -658,7 +605,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("pointerdown", wakeMusic);
@@ -671,13 +618,10 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 let game = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-/* A wait ends only if the screen is still the same: show() clears the timers. */
 const wait = (ms) => new Promise((ok) => later(ok, ms));
-/* Speaks a line and waits until it should be finished, also on voices that never say so. */
 async function talk(text) {
   say(text);
   const start = performance.now(), least = 500 + text.length * 45, most = 900 + text.length * 85;
@@ -695,7 +639,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -704,8 +647,6 @@ document.getElementById("go-back").addEventListener("click", () => {
   else home();
 });
 const on = (id, fn) => $(id).addEventListener("click", fn);
-/* Small children often move the mouse while they click, so a press counts at once.
-   The keyboard sends a click with detail 0. */
 function press(el, fn) {
   el.addEventListener("pointerdown", (e) => { e.preventDefault(); fn(e.target); });
   el.addEventListener("click", (e) => { if (e.detail === 0) fn(e.target); });
@@ -733,7 +674,6 @@ function map() {
     <div class="chapters">${CHAPTERS.map((c, ch) => `<div class="chapter ${c.body}"><button class="face" data-chapter="${ch}">${c.art()}${c.name}</button><div class="row">${LEVELS.map((l, i) => l.ch !== ch ? "" :
       `<button class="level ${i === next ? "glow" : ""}" data-level="${i}" ${isOpen(i) ? "" : "disabled"}>${i % LEVEL_COUNT + 1}<small>${save.done.includes(levelId(i)) ? "⭐" : isOpen(i) ? "▶" : "🔒"}</small></button>`).join("")}</div></div>`).join("")}</div></div>`);
   for (const b of app.querySelectorAll("[data-level]")) b.addEventListener("click", () => begin(Number(b.dataset.level)));
-  /* The picture opens the first game of the chapter that isn't finished. */
   for (const b of app.querySelectorAll("[data-chapter]")) b.addEventListener("click", () => {
     const mine = LEVELS.map((l, i) => i).filter((i) => LEVELS[i].ch === Number(b.dataset.chapter) && isOpen(i));
     if (mine.length) begin(mine.find((i) => !save.done.includes(levelId(i))) ?? mine[0]);
@@ -742,7 +682,6 @@ function map() {
   say(tr("Pick a game!", "¡Elige un juego!"));
 }
 
-/* The first level of a chapter starts with its story. */
 function begin(i) {
   const c = CHAPTERS[LEVELS[i].ch];
   chapterNow = LEVELS[i].ch;
@@ -769,8 +708,6 @@ function done(i) {
   say(prize ? tr(`You did it! You win ${HATS[c.prize][0].toLowerCase()} for Tubs!${last ? " You are a number star!" : ""}`, `¡Lo has conseguido! ¡Ganas ${HATS[c.prize][0].toLowerCase()} para Tripón!${last ? " ¡Eres una estrella de los números!" : ""}`) : tr("You did it! Five stars!", "¡Lo has conseguido! ¡Cinco estrellas!"));
 }
 
-/* ---------- playing ---------- */
-/* In Spanish the word for one thing has its own "un" or "una". */
 const many = (n, [one, more]) => (spanish && n === 1 ? one : `${n} ${n === 1 ? one : more}`), capital = (text) => text[0].toUpperCase() + text.slice(1);
 const oneOf = (list) => list[Math.floor(Math.random() * list.length)];
 const YES = [tr("Yes!", "¡Sí!"), tr("Great!", "¡Genial!"), tr("Wow!", "¡Guau!"), tr("Super!", "¡Súper!")], AGAIN = [tr("Oops! Let's count.", "¡Uy! Vamos a contar."), tr("Hmm. Let's count.", "Mmm. Vamos a contar."), tr("Almost! Let's count.", "¡Casi! Vamos a contar.")];
@@ -792,7 +729,6 @@ function ask() {
   g.busy = false; g.line = ""; g.hint = null; g.nudges = 0; g.last = 0;
   $("steps").textContent = "⭐".repeat(g.at) + "⚪".repeat(QUESTIONS - g.at);
   sumText("?");
-  /* A new scene element each time, so the old question's clicks are gone. */
   const old = $("scene"), scene = old.cloneNode(false);
   old.replaceWith(scene);
   $("answers").replaceChildren();
@@ -803,7 +739,6 @@ function ask() {
 }
 const sumText = (end) => { if (game.q.sum) { $("sum").innerHTML = game.q.sum(end); return; } const { a, b, sign } = game.q; $("sum").innerHTML = `${a} ${sign === "+" ? "+" : "−"} ${b} = <i>${end}</i>`; };
 
-/* What to do now. "hint" gives the things to click, which glow if nothing happens for a while. */
 function task(line, hint) { game.line = line; game.hint = hint; game.busy = false; game.nudges = 0; touched(); say(line); }
 const touched = () => { if (game) game.touch = performance.now(); };
 function nudge() {
@@ -817,14 +752,12 @@ function nudge() {
     nudge();
   }, 1000);
 }
-/* Two quick clicks count as one, so a fast finger doesn't count too much. */
 function free() {
   const now = performance.now();
   if (!game || game.busy || now - game.last < 230) return false;
   game.last = now; touched();
   return true;
 }
-/* A press anywhere in the scene goes to the nearest thing. */
 function nearest(e, list) {
   let best = null, least = Infinity;
   for (const el of list) {
@@ -838,7 +771,6 @@ function pressNear(scene, list, fn) {
   scene.addEventListener("click", (e) => { const el = e.target.closest("button"); if (e.detail === 0 && list().includes(el) && free()) fn(el); });
 }
 
-/* Counts things one by one. Over 10, the first 10 are counted together. */
 async function countUp(things) {
   let n = 0;
   if (!things.length) return talk(tr("Zero! Nothing here!", "¡Cero! ¡Aquí no hay nada!"));
@@ -846,7 +778,6 @@ async function countUp(things) {
   for (; n < things.length; n++) { replay(things[n], "counted"); chime([392 + n * 24], 0.06); say(`${n + 1}`); await wait(880); }
 }
 
-/* The big number buttons. "things" gives what to count after a wrong answer, or counts by itself. */
 function choose(line, count, things) {
   const g = game, { c } = g.q;
   $("answers").innerHTML = choicesFor(c, count).map((n) => `<button class="answer pop-in" data-n="${n}" aria-label="${n}">${n}${dots(n)}</button>`).join("");
@@ -866,7 +797,6 @@ function choose(line, count, things) {
   task(line, left);
 }
 
-/* The right answer: say the sum ("tell" in the chapters without sums), a joke, then go on. */
 async function right(joke = "") {
   const g = game, { a, b, c, sign, tell } = g.q;
   g.busy = true;
@@ -883,7 +813,6 @@ async function right(joke = "") {
 }
 
 const WAYS = {
-  /* 1: feed Tubs from two plates. The food can be seen and counted in the belly. */
   feed(q, scene) {
     const g = game, food = FOOD[oneOf(Object.keys(FOOD))], item = `<button class="food" aria-label="${food[0]}">${svg("0 0 100 100", food[3])}</button>`;
     g.belly = ""; g.fat = 0;
@@ -900,7 +829,7 @@ const WAYS = {
       $("eater").innerHTML = tubs("open", save.hat, g.belly, g.fat);
       noise.gulp();
       const last = !left().length;
-      if (last) g.busy = true;   // before the first wait, so nothing else can be pressed
+      if (last) g.busy = true;
       say(`${eaten}`);
       if (!last) return;
       await wait(1000);
@@ -911,7 +840,6 @@ const WAYS = {
     task(tr(`${many(q.a, food)} and ${many(q.b, food)}. Feed Tubs!`, `${capital(many(q.a, food))} y ${many(q.b, food)}. ¡Dale de comer a Tripón!`), left);
   },
 
-  /* 2: pop some balloons; Tubs comes down a little each time. */
   pop(q, scene) {
     const g = game, step = Math.min(9.6, 92 / q.a), start = 50 - (q.a * step) / 2, colors = shuffle(BALLOONS);
     const x = (n) => start + (n + 0.5) * step;
@@ -938,7 +866,6 @@ const WAYS = {
     task(tr(`${many(q.a, ["balloon", "balloons"])}. Pop ${q.b}!`, `${capital(many(q.a, ["un globo", "globos"]))}. ¡Explota ${q.b}!`), left);
   },
 
-  /* 3: pick the bus with the right number of seats. The friends try the bus, so a wrong one shows why. */
   bus(q, scene) {
     const g = game, [one, two] = shuffle(Object.keys(FRIENDS)), who = [...Array(q.a).fill(one), ...Array(q.b).fill(two)];
     const colors = shuffle(["#ffc93c", "#ff7d6b", "#6cb8f5", "#8bd17c"]), head = (id) => svg("0 0 100 100", FRIENDS[id][2]);
@@ -977,7 +904,6 @@ const WAYS = {
     task(line, left);
   },
 
-  /* 4: a line of numbers. Click where the frog lands. */
   jump(q, scene) {
     const g = game, way = q.sign === "+" ? 1 : -1, small = Math.min(q.a, q.c), big = Math.max(q.a, q.c);
     const first = big <= 10 ? 0 : Math.max(0, Math.min(MAX - 10, small, big - 10 + Math.floor(Math.random() * (11 - (big - small)))));
@@ -1015,7 +941,6 @@ const WAYS = {
     task(line, left);
   },
 
-  /* 5: make the sum with eggs in boxes of ten: the hen lays more, or eggs open. Then say how many. */
   eggs(q, scene) {
     const g = game, more = q.sign === "+", things = more ? [tr("blue egg", "un huevo azul"), tr("blue eggs", "huevos azules")] : [tr("chick", "un pollito"), tr("chicks", "pollitos")];
     let extra = 0, open = new Set();
@@ -1075,7 +1000,6 @@ const WAYS = {
   },
 };
 
-/* 6: the crocodile eats the biggest pile, or the smallest. */
 WAYS.more = (q, scene) => {
   const g = game, more = q.want === "more", food = FOOD[oneOf(Object.keys(FOOD))], piece = svg("0 0 100 100", food[3]);
   q.sum = (end) => (end === "?" ? (more ? piece.repeat(3) : piece) : `${end} <i>${more ? "↑" : "↓"}</i>`);
@@ -1084,7 +1008,6 @@ WAYS.more = (q, scene) => {
   const all = [...scene.querySelectorAll(".pile")], left = () => all.filter((b) => !b.disabled);
   const line = more ? tr("Snap is hungry! Which has more?", "¡Ñaca tiene hambre! ¿Dónde hay más?") : tr("Snap is full! Which has less?", "¡Ñaca está llena! ¿Dónde hay menos?");
   q.tell = more ? tr(`${q.c} is more!`, `¡${q.c} es más!`) : tr(`${q.c} is less!`, `¡${q.c} es menos!`);
-  /* Says how many there are in a pile, and leaves the number there. */
   const tellPile = async (el) => { el.querySelector("b").textContent = el.dataset.n; for (const it of el.querySelectorAll(".heap svg")) replay(it, "counted"); await talk(el.dataset.n); };
   pressNear(scene, left, async (el) => {
     g.busy = true;
@@ -1108,7 +1031,6 @@ WAYS.more = (q, scene) => {
   task(line, left);
 };
 
-/* 7: one number of the train is missing. */
 WAYS.train = (q, scene) => {
   const g = game, colors = shuffle(["#ffc93c", "#ff7d6b", "#6cb8f5", "#8bd17c", "#c79af0"]), friends = shuffle(Object.keys(FRIENDS)), { list, hole } = q;
   q.sum = (end) => list.map((n, k) => (k === hole ? `<i>${end}</i>` : n)).join(" ");
@@ -1118,7 +1040,6 @@ WAYS.train = (q, scene) => {
   const count = async (upTo) => { for (let k = 0; k < upTo; k++) { replay(all[k].firstChild, "counted"); chime([392 + k * 40], 0.06); say(k === hole ? tr("Hmm?", "¿Mmm?") : `${list[k]}`); await wait(880); } };
   q.tell = `${tr("", "¡")}${list.join(", ")}!`;
   const known = list.slice(0, hole).join(", "), line = tr(`${known}... What is next?`, `${known}... ¿Cuál va ahora?`);
-  /* The right wagon comes in, and the train goes. */
   q.done = () => {
     all[hole].innerHTML = wagon(q.c, colors[hole], friends[hole]);
     replay(all[hole].firstChild, "pop-in");
@@ -1128,10 +1049,9 @@ WAYS.train = (q, scene) => {
   choose(line, LEVELS[g.i].rule.choices, () => count(hole + 1));
 };
 
-/* 8: give the food to the friends until all have the same. */
 WAYS.share = (q, scene) => {
   const g = game, food = FOOD[oneOf(Object.keys(FOOD))], piece = svg("0 0 100 100", food[3]), who = shuffle(Object.keys(FRIENDS)).slice(0, q.people), total = q.people * q.each, has = who.map(() => 0);
-  let stock = total, sharing = true, taking = false;   // taking: somebody has too much
+  let stock = total, sharing = true, taking = false;
   q.sum = (end) => `${piece} ${total} → ${q.people} × <i>${end}</i>`;
   sumText("?");
   q.tell = tr(`${q.c} for each friend!`, `¡${q.c} para cada amigo!`);
@@ -1166,7 +1086,6 @@ WAYS.share = (q, scene) => {
       return choose(tr("How many for each friend?", "¿Qué número tiene cada amigo?"), LEVELS[g.i].rule.choices, () => [...dishes[0].children]);
     }
     if (!greedy().includes(el)) return say(tr(`${name(greedy()[0])} has more. Click there!`, `${name(greedy()[0])} tiene más. ¡Toca ahí!`));
-    /* Too much here: what is over goes back to the middle, one by one. */
     has[k]--; stock++;
     dishes[k].lastChild.remove();
     noise.boing();
@@ -1178,7 +1097,6 @@ WAYS.share = (q, scene) => {
   task(line, () => all);
 };
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`, `${s.done.length} ${s.done.length === 1 ? "juego terminado" : "juegos terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -1224,7 +1142,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
@@ -1236,7 +1153,6 @@ function grownUps() {
   });
 }
 
-/* Start with the tune of the newest chapter reached. */
 chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
 home();
 </script>

@@ -35,7 +35,6 @@
   .row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; }
   svg { display: block; }
 
-  /* Two rows of four, without scrolling on a small laptop. */
   .doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
   .door { margin: 0; padding: 5px; color: #33254a; border: 5px solid #fff; line-height: 1.2; font-size: 19px; }
   .door svg { width: 100%; height: clamp(90px, calc(50dvh - 194px), 220px); }
@@ -120,11 +119,10 @@
     .strip { flex-wrap: wrap; } .many .pip { width: 30px; height: 32px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .peep, .bit, .no { animation: none; } .bit { opacity: 0; } }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -138,15 +136,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Letter Animals", "Letras animales");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -156,9 +151,6 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: big and little letters that turn into animals.", "Primera versión: letras grandes y pequeñas que se convierten en animales.")],
 ];
 
-/* ---------- letters ----------
-   Each letter is a list of strokes, in the order and direction of writing.
-   Capitals fit in x 30-170, y 30-170. Little letters stand on y 165 and can go down to y 225. */
 const BIG = {
   A: ["M100 30L45 170", "M100 30L155 170", "M66 118H134"],
   B: ["M60 30V170", "M60 30H100A34 34 0 0 1 100 98H60", "M60 98H107A36 36 0 0 1 107 170H60"],
@@ -212,7 +204,6 @@ const DIGITS = {
   8: ["M138 56C128 20 66 22 66 62C68 100 142 98 142 136C140 180 58 180 58 136C60 98 134 100 138 56"],
   9: ["M142 74A42 42 0 1 0 142 76L134 170"],
 };
-/* Pictures to draw with the magic pencil: { word, color, wide: how wide the road is, strokes, front, joke }. */
 const face = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${eye(-17, 0, 12, 1, 1)}${eye(17, 0, 12, -1, 1)}${laugh(0, 14)}</g>`;
 const drawings = () => ({
   d1: { word: tr("egg", "huevo"), color: "#fff6e0", joke: tr("Oops! Who is in there?", "¡Uy! ¿Quién hay ahí dentro?"), strokes: ["M100 30C60 30 44 90 44 118A56 52 0 0 0 156 118C156 90 140 30 100 30"],
@@ -233,22 +224,17 @@ const drawings = () => ({
     front: "" },
 });
 
-/* Whole words: the name of an animal, in big letters. The animal comes from ANIMALS, by its letter. */
 const WORDS = Object.fromEntries(tr([["CAT", "C"], ["PIG", "P"], ["DOG", "D"], ["FOX", "X"], ["OWL", "O"], ["YAK", "Y"], ["ANT", "A"]], [["ÑU", "Ñ"], ["OSO", "O"], ["FOCA", "F"], ["GATO", "G"], ["VACA", "V"], ["RANA", "R"], ["MONO", "M"]]).map(([text, animal], i) => [`w${i + 1}`, { text, animal }]));
-const NEXT_LETTER = 172;   // from one letter of a word to the next
-/* The same stroke further to the right. */
+const NEXT_LETTER = 172;
 const moved = (d, by) => d.replace(/([MLHVAC])([^MLHVAC]*)/g, (all, cmd, rest) => {
   const n = rest.match(/-?[\d.]+/g).map(Number), arc = cmd === "A";
   return cmd + (cmd === "V" ? n : n.map((v, i) => (cmd === "H" || (arc ? i % 7 === 5 : i % 2 === 0) ? v + by : v))).join(" ");
 });
 
-/* What an id is: a letter ("A", "a"), a number ("3"), a drawing ("d1") or a word ("w1"). The save keeps these ids. */
 const kindOf = (id) => (WORDS[id] ? "word" : DRAWINGS[id] ? "drawing" : DIGITS[id] ? "number" : "letter");
 const isBig = (id) => kindOf(id) !== "letter" || id === id.toUpperCase();
 const strokesOf = (id) => ({ word: () => [...WORDS[id].text].flatMap((l, i) => BIG[l].map((d) => moved(d, i * NEXT_LETTER))), drawing: () => DRAWINGS[id].strokes, number: () => DIGITS[id], letter: () => (isBig(id) ? BIG : LITTLE)[id] })[kindOf(id)]();
 
-/* ---------- drawings (all original) ----------
-   The letter is the body of the animal. "back" is behind the letter and "front" is over it. */
 const INK = "#33254a";
 const ball = (x, y, r, fill, r2 = r, turn = 0) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r2}" fill="${fill}"${turn ? ` transform="rotate(${turn} ${x} ${y})"` : ""}/>`;
 const eye = (x, y, r = 9, dx = 0, dy = 0) => `${ball(x, y, r, "#fff")}<circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.52}" fill="${INK}" stroke="none"/><circle cx="${x + dx - r * 0.16}" cy="${y + dy - r * 0.2}" r="${r * 0.17}" fill="#fff" stroke="none"/>`;
@@ -262,7 +248,6 @@ const ring = (x, y, r, n, size, fill) => Array.from({ length: n }, (_, i) => bal
 
 const DRAWINGS = drawings();
 
-/* word, colour, funny line, back, front, and stripes: [colour, long, space] */
 const ANIMALS = {
   A: { word: "ant", color: "#e2543f", joke: "Look at my big boots!",
     back: tube("M72 92Q40 92 26 70", "#e2543f") + tube("M128 92Q160 92 174 70", "#e2543f") + tube("M90 10Q80 -14 62 -10", INK, 1) + tube("M110 10Q120 -14 138 -10", INK, 1),
@@ -344,7 +329,6 @@ const ANIMALS = {
     front: tube("M66 0Q92 8 94 34", INK, 8) + shape("M44 6L50 -18L64 6Z", "#fff") + ball(50, 28, 29, "#fff", 26) + ball(25, 42, 20, "#8d8798", 15, -14) + eye(50, 22, 10, -2, 1) + `<circle cx="15" cy="40" r="2.5" fill="${INK}"/>` + smile(25, 48, 8, 3) + shape("M42 176H74V196H42ZM128 176H160V196H128Z", "#5c5470") },
 };
 
-/* Spanish has one more letter, and most animals start with another letter there. */
 if (spanish) {
   BIG["Ñ"] = ["M55 170V82L145 170V82", "M66 24C78 6 92 10 102 18S124 28 137 10"];
   LITTLE["ñ"] = ["M58 75V165", "M58 115A40 40 0 0 1 138 115V165", "M62 28C74 10 88 14 98 21S122 32 135 14"];
@@ -403,7 +387,6 @@ if (spanish) {
   });
 }
 
-/* The numbers are monsters with as many eyes as the number says. "eyes" and "mouth" are places, and without them the eyes are spread along the number. */
 const NUMBERS = {
   0: { word: tr("zero", "cero"), color: "#8f7be0", joke: tr("No eyes! Who turned off the light?", "¡No tiene ojos! ¿Quién ha apagado la luz?"), extra: `<path d="M40 74H160" stroke-width="7"/>` + shape("M54 70H94V84Q90 100 74 100Q56 98 54 84ZM106 70H146V84Q144 98 126 100Q110 100 106 84Z", INK) + `<path d="M62 78l10 0M114 78l10 0" stroke="#fff" stroke-width="5"/>` + laugh(100, 160, 13, 13) },
   1: { word: tr("one", "uno"), color: "#ff8a5c", joke: tr("One big eye! I see you!", "¡Un ojo muy grande! ¡Te veo!"), extra: laugh(108, 116, 11, 12) + eye(108, 62, 27, 3, 2) },
@@ -431,7 +414,6 @@ const magic = (id) => {
   return `<path d="${d.strokes.join("")}Z" fill="${d.color}" stroke-width="7"/>${d.front}`;
 };
 
-/* The baby has the colour of its mother. These are the places for its face. */
 const FACE = {
   a: [100, 78], b: [104, 80], c: [92, 78], d: [98, 80], e: [98, 78], f: [104, 26], g: [100, 78], h: [100, 82], i: [100, 94], j: [115, 94], k: [62, 40], l: [100, 40], m: [100, 86],
   n: [100, 82], ...tr({}, { "ñ": [100, 92] }), o: [100, 78], p: [104, 80], q: [98, 80], r: [80, 92], s: [98, 78], t: [95, 50], u: [58, 86], v: [100, 140], w: [100, 100], x: [100, 118], y: [98, 146], z: [100, 78],
@@ -460,7 +442,6 @@ function animal(id) {
 const animalPicture = (id) => frame(animal(id), isBig(id) ? SMALL_BOX : BABY_BOX);
 const letterPicture = (id, color = INK) => frame(`<g ${pen}>${line(id, color, kindOf(id) === "drawing" ? 13 : 30)}</g>`, kindOf(id) === "word" ? `0 -10 ${NEXT_LETTER * WORDS[id].text.length + 48} 220` : id === "Ñ" ? "-10 -20 220 212" : isBig(id) ? "0 0 200 200" : "0 -10 200 260");
 
-/* Blot, the snail with a pot of paint for a shell. */
 const blot = (paint = "#ff7f9c") => `<g ${pen} stroke="${INK}" stroke-width="3">
   <path d="M-30 20Q-34 10 -20 10H12Q18 10 18 -4Q18 -20 30 -20Q42 -19 41 -4Q40 20 22 20Z" fill="#ffe08a"/>
   <circle cx="-6" cy="-5" r="21" fill="${paint}"/><path d="M-6 -5q5 -4 6 2t-9 6t-9 -11t15 -8t11 18" fill="none" stroke="#fff" stroke-width="4"/>
@@ -474,11 +455,6 @@ const bush = `<svg viewBox="0 0 420 220" aria-hidden="true"><g stroke="${INK}" s
   <path d="M30 210Q-10 170 40 146Q44 96 100 112Q130 72 172 102Q210 78 250 102Q292 74 322 112Q380 98 384 148Q430 172 390 210Z" fill="#58a94a"/>
   <g fill="none" stroke="#3e8436"><path d="M90 160q14 -14 28 0M180 140q14 -14 28 0M280 164q14 -14 28 0M230 184q12 -12 24 0M140 190q12 -12 24 0"/></g></g></svg>`;
 
-/* ---------- chapters ----------
-   way: rub = clean the mud in any order, follow = help the snail, stars = join the stars,
-   find = find the letter and then follow, watch = the snail writes first, then the player,
-   magic = draw a picture that wakes up, count = as much fruit as the number says, words = a whole word.
-   near: how far from the road the mouse can be. wide: how wide the road looks. */
 const _ = null;
 const CHAPTERS = [
   { name: tr("Muddy letters", "Letras con barro"), body: "mud", way: "rub", near: 27, wide: 40, letters: [..."LTIHEF"],
@@ -523,11 +499,9 @@ const CHAPTERS = [
         14, _, 17, _, 14, 12, 9, _, 10, _, 14, _, 17, _, _, _, 16, _, 12, _, 16, 14, 12, _, 17, _, _, _, 5, _, _, _] } },
 ];
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "letter-tracing-v1";
-const fresh = () => ({ musicOff: false, done: [] });   // done: finished letters, such as "C" and "c", numbers ("3"), drawings ("d1") and words ("w1")
+const fresh = () => ({ musicOff: false, done: [] });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^([A-Za-zÑñ0-9]|[dw][1-9])$/.test(d)))] : [];
@@ -537,21 +511,17 @@ function clean(data) {
 const has = (id) => save.done.includes(id);
 const chapterOf = (id) => CHAPTERS.findIndex((c) => c.letters.includes(id));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -565,16 +535,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -593,17 +559,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? "🔊" : "💬");
@@ -619,16 +582,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -639,7 +602,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -648,13 +611,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.8;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -675,15 +637,12 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
-/* Each strawberry or star sounds a little higher than the one before. */
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
 const ding = (n) => chime([SCALE[n % SCALE.length]], 0.1);
 
-/* ---------- background music (original tunes) ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
@@ -705,13 +664,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.2 : 0.55, audio.currentTime, 0.15);
   if (quiet) return;
@@ -720,14 +678,12 @@ function playMusic() {
   while (nextTime < audio.currentTime + 1.5) {
     const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
     if (n !== null) note(n, nextTime, volume, 1.5);
-    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
     if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
     if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
     tick++;
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -737,7 +693,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -749,7 +705,6 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 let game = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -765,7 +720,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -774,7 +728,6 @@ document.getElementById("go-back").addEventListener("click", () => {
 });
 const on = (id, fn) => $(id).addEventListener("click", fn);
 
-/* The little pictures on the first screen show what to do in each chapter. */
 function doorPicture(c) {
   const g = (body) => frame(`<g ${pen}>${body}</g>`, "-20 -20 240 230");
   if (c.way === "rub") return g(line("L", "#f4b73a", 36) + spots("L").filter((p) => p.y > 90).map((p) => mud(p)).join("") + `<g transform="translate(76 84)">${sponge}</g>`);
@@ -803,9 +756,8 @@ function home() {
   say(tr("Hello! I am Blot. Pick a picture!", "¡Hola! Soy Pinto. ¡Elige un dibujo!"));
 }
 
-/* All the animals. A grey letter is an animal to find. */
 function zoo() {
-  const all = Object.keys(ANIMALS).sort((a, b) => a.localeCompare(b, "es"));   // Ñ goes after N
+  const all = Object.keys(ANIMALS).sort((a, b) => a.localeCompare(b, "es"));
   show("zoo", `<div class="panel"><div class="bar"><span class="back-room"></span><h1>${tr("My zoo", "Mi zoo")}</h1><b>${tr(`${all.filter(has).length} of ${all.length}`, `${all.filter(has).length} de ${all.length}`)}</b></div>
     <div class="cages">${all.map((l) => `<button class="cage ${has(l) ? "" : "empty"}" data-letter="${l}" aria-label="${has(l) ? ANIMALS[l].word : l}">${has(l) ? animalPicture(l) + ANIMALS[l].word : letterPicture(l, "#a9a3b5")}</button>`).join("")}</div></div>`);
   for (const b of app.querySelectorAll("[data-letter]")) b.addEventListener("click", () => {
@@ -818,7 +770,6 @@ function zoo() {
   say(tr("This is your zoo! Click an animal.", "¡Este es tu zoo! Toca un animal."));
 }
 
-/* ---------- playing ---------- */
 const cap = (text) => text[0].toUpperCase() + text.slice(1);
 function hello(id) {
   const kind = kindOf(id);
@@ -830,7 +781,6 @@ function hello(id) {
   return id === "X" ? `${name}! ${joke}` : tr(`${id} is for ${word}! ${joke}`, `¡${id} de ${word}! ${joke}`);
 }
 
-/* Points on the strokes of a letter, 2 apart. */
 const measure = document.createElementNS("http://www.w3.org/2000/svg", "path");
 function pointsOf(d) {
   measure.setAttribute("d", d);
@@ -840,7 +790,6 @@ function pointsOf(d) {
 const spots = (id) => strokesOf(id).flatMap((d) => pointsOf(d).filter((p, i) => i % 5 === 0));
 const mud = (p, i = 0) => { const r = 23 + (i * 7) % 6; return `<g class="mud"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${i % 3 ? "#8a5a34" : "#7c4f2c"}"/></g>`; };
 const sponge = `<g stroke="${INK}" stroke-width="3" ${pen}><rect x="-30" y="-20" width="60" height="40" rx="12" fill="#ffe14d"/><g fill="#e6bd1f" stroke="none"><circle cx="-14" cy="-6" r="4"/><circle cx="6" cy="6" r="5"/><circle cx="16" cy="-9" r="3"/><circle cx="-12" cy="10" r="3"/></g><g fill="#fff" stroke-width="2"><circle cx="-28" cy="20" r="9"/><circle cx="-12" cy="25" r="7"/><circle cx="28" cy="18" r="10"/><circle cx="12" cy="25" r="8"/></g></g>`;
-/* The stars are on the corners of the letter, with more between them. */
 function starsOf(d) {
   const pts = pointsOf(d), corners = [0];
   for (let i = 3; i < pts.length - 3; i++) {
@@ -877,7 +826,7 @@ function play(id, first) {
     <div class="stage ${c.way}" id="stage"><svg id="board" viewBox="${word ? `-30 -28 ${word.length * NEXT_LETTER + 108} 226` : isBig(id) ? "-90 -28 380 226" : "-90 -14 380 258"}" aria-label="${kind === "letter" ? tr(`The letter ${id}`, `La letra ${id}`) : nameOf(id)}"></svg></div>`);
   for (const b of app.querySelectorAll("[data-letter]")) b.addEventListener("click", () => play(b.dataset.letter));
   game = { id, c, color: colorOf(id), strokes: strokesOf(id).map(pointsOf), s: 0, p: 0, seen: 0, phase: "", last: null, moved: 0, progress: performance.now(), asked: 0, eaten: 0, loose: 1 };
-  if (word) game.lastOf = [...word].flatMap((l) => BIG[l].map((d, i) => (i === BIG[l].length - 1 ? l : "")));   // the letter that ends with this stroke
+  if (word) game.lastOf = [...word].flatMap((l) => BIG[l].map((d, i) => (i === BIG[l].length - 1 ? l : "")));
   if (game.color === "#fff" || id === "U") game.color = "#c79af0";
   const stage = $("stage"), g = game;
   stage.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") g.last = null; move(e); });
@@ -889,7 +838,6 @@ function play(id, first) {
   requestAnimationFrame(frameLoop);
 }
 
-/* Mouse and finger. The mouse needs no button. Points between two events are filled in, so a fast hand works too. */
 function move(e) {
   const g = game;
   if (!g || !g.touch) return;
@@ -904,7 +852,6 @@ const far = (a, x, y) => Math.hypot(a.x - x, a.y - y);
 const did = () => { game.progress = performance.now(); game.asked = 0; game.loose = 1; };
 const place = (el, p, more = "") => el.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) ${more}`);
 
-/* Chapter 1: rub off the mud, in any order. */
 function startRub() {
   const g = game, points = spots(g.id);
   $("board").innerHTML = `<g ${pen}>${line(g.id, INK, 46)}${line(g.id, g.color, 38)}${line(g.id, "#fff", 5, 'opacity=".5" stroke-dasharray="14 30"')}<g id="muds">${points.map(mud).join("")}</g></g><g id="sponge" transform="translate(${points[0].x} ${points[0].y})"><g class="wave">${sponge}</g></g>`;
@@ -925,7 +872,6 @@ function startRub() {
   };
 }
 
-/* Chapters 2, 4 and 5: the snail follows the mouse along the road. */
 function startRoad() {
   const g = game, { food, way } = g.c, wide = DRAWINGS[g.id]?.wide || g.c.wide;
   $("board").innerHTML = `<g ${pen}>${way === "magic" ? line(g.id, "#fffdf6", wide) + line(g.id, "#b9a9d6", 5, 'stroke-dasharray="1 14"') : line(g.id, INK, wide + 6) + line(g.id, "#fff6d8", wide)}
@@ -941,7 +887,7 @@ function stroke(s) {
   const g = game, pts = g.strokes[s];
   g.s = s; g.p = 0; g.seen = 0; g.items = [];
   let html = "";
-  if (g.c.way === "count") {   // as many cherries as the number says, on all the strokes together
+  if (g.c.way === "count") {
     const n = Number(g.id), before = g.strokes.slice(0, s).reduce((sum, l) => sum + l.length, 0), total = g.strokes.reduce((sum, l) => sum + l.length, 0);
     for (let k = 0; k < n; k++) {
       const i = Math.round((k + 0.6) / n * total) - before;
@@ -950,7 +896,7 @@ function stroke(s) {
       g.items.push({ i, isFood: true });
     }
   }
-  if (g.food) for (let i = 10; i < pts.length; i += 10) {   // food and arrows, one after the other
+  if (g.food) for (let i = 10; i < pts.length; i += 10) {
     const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[i - 1], isFood = (i / 10) % 2 === 1 || pts.length < 12;
     const turn = Math.atan2(q.y - o.y, q.x - o.x) * 57.2958;
     html += isFood ? `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">${g.food}</g>`
@@ -960,15 +906,13 @@ function stroke(s) {
   $("items").innerHTML = html;
   g.items.forEach((it, n) => { it.el = $("items").children[n]; });
   $(`trail${s}`).setAttribute("visibility", "visible");
-  g.ghost = true;   // a star shows the way until the snail moves
+  g.ghost = true;
   drawSnail();
 }
-/* Goes to the nearest place a little further along the road. It never goes back and never starts again. */
 function follow(x, y) {
   const g = game, pts = g.strokes[g.s];
   let best = -1, near = g.c.near * g.loose;
   for (let i = g.p; i <= Math.min(g.p + 20, pts.length - 1); i++) { const d = far(pts[i], x, y); if (d < near - 0.01) { near = d; best = i; } }
-  /* Close to the end is good enough. */
   if (best >= pts.length - 14) best = pts.length - 1;
   if (best > g.p) { g.p = best; g.ghost = false; did(); }
 }
@@ -980,7 +924,6 @@ function drawSnail() {
   $(`trail${g.s}`).setAttribute("stroke-dasharray", `${i * 2 + 0.1} 9999`);
 }
 
-/* Chapter 3: touch the stars, one after the other. */
 function startStars() {
   const g = game, lists = strokesOf(g.id).map(starsOf), stars = lists.flatMap((l, s) => l.map((p, k) => ({ ...p, first: k === 0, s })));
   const sky = Array.from({ length: 26 }, (_, i) => `<circle cx="${(-110 + (i * 0.618 % 1) * 420).toFixed(0)}" cy="${(-20 + (i * 0.7549 % 1) * 215).toFixed(0)}" r="${1 + i % 2}"/>`).join("");
@@ -1005,7 +948,6 @@ function startStars() {
   };
 }
 
-/* Chapter 4: first find the letter, then write it. */
 function startFind() {
   const g = game, others = shuffle(Object.keys(BIG).filter((l) => l !== g.id && !(LOOKS_LIKE[g.id] || "").includes(l))).slice(0, 2);
   $("stage").insertAdjacentHTML("beforeend", `<div class="seek" id="find">${bush}<div class="cards">${shuffle([g.id, ...others]).map((l) => `<button data-card="${l}" aria-label="${l}">${letterPicture(l)}</button>`).join("")}</div></div>`);
@@ -1027,7 +969,6 @@ function startFind() {
   });
 }
 
-/* Chapter 5: Blot writes the letter first. Then the player does it, without food or arrows. */
 function startWatch() {
   startRoad();
   game.touch = null;
@@ -1072,7 +1013,6 @@ function frameLoop(now) {
     ghost.setAttribute("visibility", g.ghost ? "visible" : "hidden");
     if (g.ghost) place(ghost, pts[Math.min(pts.length - 1, g.p + Math.floor((now / 22) % 60))]);
   }
-  /* No progress for a while: show the way, say it again a few times, and make the road wider for a hand that is trying. */
   const idle = now - g.progress;
   if (idle > 3500 && g.hint && !g.hinted) { g.hinted = true; g.hint(); }
   if (idle < 3500) g.hinted = false;
@@ -1084,7 +1024,7 @@ const COLORS = ["#ff5f7e", "#ffd23f", "#5bc4f5", "#69c24e", "#c79af0"];
 function finish() {
   const g = game, { id, c } = g, kind = kindOf(id), a = { letter: ANIMALS[id.toUpperCase()], number: NUMBERS[id], drawing: DRAWINGS[id], word: ANIMALS[WORDS[id]?.animal] }[kind];
   g.phase = "done"; g.touch = null;
-  const again = has(id);   // done before: "next" goes along the row
+  const again = has(id);
   if (!again) save.done.push(id);
   store();
   $("stage").classList.remove("rub");
@@ -1096,7 +1036,6 @@ function finish() {
   const pip = app.querySelector(`.pip[data-letter="${id}"]`);
   pip.classList.add("done");
   pip.innerHTML = animalPicture(id);
-  /* First the letters that are not done yet. When all are done, the next one in the row. */
   const i = c.letters.indexOf(id), rest = [...c.letters.slice(i + 1), ...c.letters.slice(0, i)];
   const next = rest.find((l) => !has(l)) || (again ? c.letters[i + 1] : null);
   on("next", () => (next ? play(next) : party()));
@@ -1117,7 +1056,6 @@ function party() {
   say(c.end);
 }
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.filter((l) => BIG[l]).length} of ${Object.keys(BIG).length} big letters and ${s.done.filter((l) => LITTLE[l]).length} of ${Object.keys(LITTLE).length} little letters`, `${s.done.filter((l) => BIG[l]).length} de ${Object.keys(BIG).length} letras grandes y ${s.done.filter((l) => LITTLE[l]).length} de ${Object.keys(LITTLE).length} letras pequeñas`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -1164,7 +1102,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);

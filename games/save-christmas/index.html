@@ -146,11 +146,10 @@
     body { padding-bottom: 150px; }
     #subtitles { left: 8px; right: 8px; bottom: 62px; font-size: 20px; }
   }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -163,15 +162,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Save Christmas! A math adventure", "¡Salva la Navidad! Una aventura de mates");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -182,12 +178,10 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: four chapters, from the toy workshop to Christmas night.", "Primera versión: cuatro capítulos, del taller de juguetes a la noche de Navidad.")],
 ];
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "christmas-math-v1";
 const CHAPTER_COUNT = 8;
 const fresh = () => ({ name: "", puppy: "biscuit", musicOff: false, level: { add: 2, sub: 1 }, recent: { add: [], sub: [] }, stickers: [], done: [], open: false });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data), base = fresh();
   s.name = String(s.name || "").slice(0, 14);
@@ -200,28 +194,23 @@ function clean(data) {
   }
   s.stickers = Array.isArray(s.stickers) ? s.stickers.filter((x) => typeof x === "string" && x.length <= 8 && !x.includes("<")) : [];
   s.done = Array.isArray(s.done) ? s.done.filter((n) => Number.isInteger(n) && n >= 0 && n < CHAPTER_COUNT) : [];
-  /* Players from before chapters 2 to 4 have already finished chapter 1. */
   if (s.stickers.length && !s.done.length) s.done.push(0);
   s.open = s.open === true;
   s.musicOff = s.musicOff === true;
-  delete s.music;   // old setting: everyone starts with music on again
+  delete s.music;
   return s;
 }
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 function sync() {
   try {
     const stored = localStorage.getItem(KEY);
@@ -236,7 +225,6 @@ window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
 
-/* ---------- characters (original drawings) ---------- */
 const svg = (label, body, size) => `<svg viewBox="0 0 120 130" width="${size || 120}" role="img" aria-label="${label}">${body}</svg>`;
 const eyes = (y) => `<circle cx="46" cy="${y}" r="6" fill="#222"/><circle cx="74" cy="${y}" r="6" fill="#222"/><circle cx="48" cy="${y - 2}" r="2" fill="#fff"/><circle cx="76" cy="${y - 2}" r="2" fill="#fff"/>`;
 const smile = (y) => `<path d="M48 ${y} q12 14 24 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>`;
@@ -249,8 +237,6 @@ const ART = {
   santa: (s) => svg(tr("Santa Claus", "Papá Noel"), `<path d="M24 50 Q58 -10 102 40 L96 54Z" fill="#c8323c"/><circle cx="103" cy="42" r="9" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><circle cx="60" cy="68" r="34" fill="#f6c9a0"/><rect x="22" y="40" width="76" height="14" rx="7" fill="#fff" stroke="#d5dbe5" stroke-width="2"/><path d="M26 76 Q22 126 60 128 Q98 126 94 76 Q78 92 60 82 Q42 92 26 76Z" fill="#fff" stroke="#d5dbe5" stroke-width="2"/>${eyes(66)}<circle cx="46" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><circle cx="74" cy="66" r="11" fill="none" stroke="#8a6d1d" stroke-width="2"/><path d="M57 66h6" stroke="#8a6d1d" stroke-width="2"/><circle cx="60" cy="78" r="6" fill="#ee9a86"/><path d="M50 98 q10 9 20 0" fill="none" stroke="#a33" stroke-width="3" stroke-linecap="round"/>`, s),
 };
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const subtitles = document.getElementById("subtitles");
 function subtitle(text) {
   subtitles.replaceChildren();
@@ -261,12 +247,10 @@ function subtitle(text) {
     return { el, start: m.index };
   });
 }
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -285,17 +269,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 function setVoice(on) {
@@ -309,20 +290,20 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null;   // when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null;
 function say(text) {
   const words = subtitle(text);
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -331,13 +312,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -355,19 +335,16 @@ function chime(notes) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* ---------- background music (an original tune, played with simple bells) ---------- */
-/* One number per eighth note, as steps from middle C. null is a rest. */
 const TUNE = [
   7, null, 4, 7, 9, null, 7, null,   5, null, 9, 12, 11, null, 9, null,
   7, 9, 7, 4, 0, null, 4, null,      2, 4, 5, 2, 7, null, null, null,
   12, null, 11, 9, 7, null, 4, null, 9, null, 7, 5, 4, null, 0, null,
   2, null, 5, 9, 7, 5, 4, 2,         0, null, 4, 7, 12, null, null, null,
 ];
-const BASS = [0, 5, 0, 7, 0, 5, 7, 0];   // one chord per bar
-/* The party tune of the New Year chapters. */
+const BASS = [0, 5, 0, 7, 0, 5, 7, 0];
 const PARTY = [
   0, 4, 7, null, 12, null, 7, 4,        5, 9, 12, null, 9, null, 5, null,
   7, 11, 14, null, 11, null, 7, 11,     12, null, 7, null, 4, null, null, null,
@@ -375,7 +352,6 @@ const PARTY = [
   7, 9, 11, 14, 17, null, 14, 11,       12, null, 12, null, 12, null, null, null,
 ];
 const PARTY_BASS = [0, 5, 7, 0, 9, 5, 7, 0];
-/* Each chapter plays its tune in its own key and speed. */
 let chapterNow = 0;
 let musicOut, tick = 0, nextTime = 0;
 function bell(step, t, volume, length) {
@@ -392,7 +368,6 @@ function bell(step, t, volume, length) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const talking = voiceOn && performance.now() < voiceUntil;
   const volume = save.musicOff || document.hidden ? 0 : talking ? 0.25 : 0.6;
   musicOut.gain.setTargetAtTime(volume, audio.currentTime, 0.15);
@@ -408,7 +383,6 @@ function playMusic() {
     nextTime += speed;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -418,7 +392,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -430,17 +404,16 @@ const labelMusic = () => {
 musicButton.addEventListener("click", () => { save.musicOff = !save.musicOff; store(); labelMusic(); musicButton.blur(); });
 labelMusic();
 
-/* ---------- questions ---------- */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 function makeQuestion(op, level) {
   let a, b;
-  if (level === 1) {            // up to 20
+  if (level === 1) {
     if (op === "add") { a = rnd(2, 10); b = rnd(2, 10); }
     else { a = rnd(6, 20); b = rnd(2, a - 2); }
-  } else if (level === 2) {     // whole tens
+  } else if (level === 2) {
     b = rnd(1, 5) * 10;
     a = op === "add" ? rnd(11, 99 - b) : rnd(b + 5, 99);
-  } else {                      // 3: no carry or borrow, 4: with carry or borrow
+  } else {
     const hard = level === 4;
     if (op === "add") {
       const au = hard ? rnd(2, 9) : rnd(1, 8);
@@ -459,7 +432,6 @@ function makeQuestion(op, level) {
   return { op, level, a, b, answer: op === "add" ? a + b : a - b };
 }
 
-/* Level goes up after 7 of the last 8 right first time, down under 4 of 8. */
 function record(op, firstTry) {
   const r = save.recent[op];
   r.push(firstTry ? 1 : 0);
@@ -472,7 +444,6 @@ function record(op, firstTry) {
   store();
 }
 
-/* ---------- blocks to count ---------- */
 const units = (n, cls) => Array.from({ length: n }, (_, i) => `<div class="u ${cls(i)}" data-v="1"></div>`).join("");
 function blocks(tens, ones, group, goneTens, goneOnes, freshTens, freshOnes) {
   let h = `<div class="group g${group}">`;
@@ -492,19 +463,17 @@ function picture(q, helped) {
     return op === "add" ? balls(a, 1, 0) + '<div class="plus">+</div>' + balls(b, 2, 0) : balls(a, 1, b);
   }
   if (op === "add") {
-    if (helped && U(a) + U(b) >= 10) {   // ten ones become one new ten
+    if (helped && U(a) + U(b) >= 10) {
       return blocks(1 + T(a) + T(b), U(a) + U(b) - 10, 1, 0, 0, 1, false);
     }
     return blocks(T(a), U(a), 1, 0, 0, 0, false) + '<div class="plus">+</div>' + blocks(T(b), U(b), 2, 0, 0, 0, false);
   }
   if (U(a) >= U(b)) return blocks(T(a), U(a), 1, T(b), U(b), 0, false);
-  if (helped) return blocks(T(a) - 1, U(a) + 10, 1, T(b), U(b), 0, true);   // one ten becomes ten ones
+  if (helped) return blocks(T(a) - 1, U(a) + 10, 1, T(b), U(b), 0, true);
   return blocks(T(a), U(a), 1, 0, 0, 0, false);
 }
-/* A "gone" unit must not be counted. */
 const countable = () => [...document.querySelectorAll("#blocks [data-v]:not(.gone)")].sort((x, y) => y.dataset.v - x.dataset.v);
 
-/* ---------- screens ---------- */
 const app = document.getElementById("app");
 let mission = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -519,9 +488,8 @@ function show(html, goBack) {
 }
 const on = (id, fn) => document.getElementById(id).addEventListener("click", fn);
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
-let back = null;   // each screen says where its button goes
+let back = null;
 on("go-back", () => back());
 
 function home() {
@@ -546,10 +514,8 @@ function home() {
   on("grown", grownUps);
 }
 
-/* ---------- chapters ---------- */
 const NAMES = [tr("Dot", "Lunares"), tr("Clover", "Trébol"), tr("Maple", "Arce"), tr("Fern", "Helecho"), tr("Hazel", "Avellana"), tr("Bramble", "Zarza"), tr("Poppy", "Amapola"), tr("Moss", "Musgo")];
 const shuffle = (list) => list.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-/* The right number plus believable wrong ones: near misses, a ten away, swapped digits. */
 function choices(answer, count) {
   const swapped = (answer % 10) * 10 + Math.floor(answer / 10);
   const wrong = [...new Set([answer + 10, answer - 10, answer + 1, answer - 1, answer + 2, answer - 2, swapped])];
@@ -560,7 +526,6 @@ const howMany = (q) => (q.op === "add" ? tr("How many now?", "¿Cuántos hay aho
 const helpRow = '<div class="blocks" id="blocks" style="min-height:0"></div><p id="msg" aria-live="polite"></p>';
 const msg = (text) => { document.getElementById("msg").textContent = text; };
 
-/* The number buttons, for the chapters where the answer is typed. */
 const PAD = {
   pad: () => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button class="blue" data-k="${n}">${n}</button>`).join("")}
           <button data-k="del" style="background:#888" aria-label="${tr("Delete", "Borrar")}">⌫</button><button class="blue" data-k="0">0</button><button data-k="ok">OK</button></div>`,
@@ -584,9 +549,6 @@ const PAD = {
   },
 };
 
-/* Each chapter says how a question looks (view), what its controls do (setup),
-   what help to count (help) and what to say after counting (tell).
-   "make" changes the question, and "hint" is for a chapter with its own way to help. */
 const CHAPTERS = [
   {
     title: tr("The toy workshop", "El taller de juguetes"), icon: "🧸", key: 0, beat: 0.27,
@@ -610,7 +572,6 @@ const CHAPTERS = [
     story: [["jingle", tr("The bridge is broken!", "¡El puente está roto!")], ["santa", tr("My sleigh is over there!", "¡Mi trineo está al otro lado!")], ["puppy", tr("Let's fix it! Find the planks.", "¡Vamos a arreglarlo! Busca las tablas.")]],
     steps: Array(8).fill("🕳️"), ready: "🪵",
     end: tr("The bridge is ready.", "El puente está listo."), friends: ["jingle", "santa"],
-    /* The missing number is the one the plank must match. */
     make(q) { q.total = q.answer; q.answer = q.b; },
     lines: (q) => [q.op === "add" ? tr(`Go from ${q.a} to ${q.total}.`, `Ve del ${q.a} al ${q.total}.`) : tr(`Go back from ${q.a} to ${q.total}.`, `Vuelve del ${q.a} al ${q.total}.`), tr("Which plank fits?", "¿Qué tabla encaja?")],
     view: (q, lines) => `<p>${lines.join(" ")}</p>
@@ -636,7 +597,6 @@ const CHAPTERS = [
         later(() => wrong(n < q.answer ? tr("Too short! Count the jumps.", "¡Muy corta! Cuenta los saltos.") : tr("Too long! Count the jumps.", "¡Muy larga! Cuenta los saltos.")), 1310);
       }));
     },
-    /* Jumps along the number line: tens first, then ones. */
     help(q) {
       let at = q.a, h = `<div class="jumps"><b>${at}</b>`;
       for (let left = q.b; left > 0;) {
@@ -681,7 +641,6 @@ const CHAPTERS = [
         wrong(n < q.answer ? tr("Not enough! Let's count.", "¡Faltan! Vamos a contar.") : tr("Too many! Let's count.", "¡Sobran! Vamos a contar."));
       });
     },
-    /* Ten carrots always make one bag. */
     fill() {
       const n = mission.count;
       document.getElementById("bowl").innerHTML = '<span class="bag">🎒<i>10</i></span>'.repeat(Math.floor(n / 10)) + '<span class="carrot">🥕</span>'.repeat(n % 10);
@@ -738,7 +697,6 @@ const CHAPTERS = [
     steps: Array(8).fill("🍽️"), ready: "🍪",
     end: tr("So many cookies! Yum!", "¡Cuántas galletas! ¡Ñam!"), friends: ["nutmeg", "jingle"],
     ops: Array(8).fill("add"),
-    /* Two of the five trays make the number, and no other two do. */
     make(q) {
       const pair = [q.a, q.b];
       for (;;) {
@@ -776,7 +734,6 @@ const CHAPTERS = [
       app.querySelectorAll(".tray").forEach((el) => el.classList.toggle("on", list.includes(el)));
       ["one", "two"].forEach((id, i) => { document.getElementById(id).textContent = list[i] ? list[i].dataset.n : "?"; });
     },
-    /* The first help shows one of the trays, the second one both. */
     hint(text) {
       const { q, tries } = mission, tray = (n, not) => [...app.querySelectorAll(".tray")].find((el) => Number(el.dataset.n) === n && el !== not);
       const first = tray(q.a);
@@ -792,7 +749,6 @@ const CHAPTERS = [
     story: [["jingle", tr("The party lights are over the lake!", "¡Las luces de la fiesta están al otro lado del lago!")], ["reindeer", tr("The stones make a pattern.", "Las piedras siguen un orden.")], ["puppy", tr("Hop, hop! What comes next?", "¡Hop, hop! ¿Cuál es la siguiente?")]],
     steps: Array(8).fill("🧊"), ready: "💡",
     end: tr("We have the party lights!", "¡Ya tenemos las luces de la fiesta!"), friends: ["jingle", "reindeer"],
-    /* Three stones and the next one. The jump is always the same. */
     make(q) {
       const jump = [rnd(2, 3), [5, 10][rnd(0, 1)], rnd(2, 6), rnd(6, 12)][q.level - 1], up = q.op === "add";
       const a = up ? rnd(2 * jump + 1, Math.min(99, q.level === 1 ? 20 : 99) - jump) : rnd(jump + 1, 99 - 2 * jump);
@@ -822,7 +778,6 @@ const CHAPTERS = [
         later(() => { el.disabled = true; mission.locked = false; gap.classList.remove("sink"); gap.textContent = "?"; wrong(tr("Splash! Look at the jumps.", "¡Chof! Mira los saltos.")); }, 1200);
       }));
     },
-    /* The jumps that are already there, and then the last one to count. */
     help(q) {
       const jump = `${sign(q)}${q.b}`;
       return `<div class="jumps"><b>${q.stones[0]}</b><span class="jump j10">${jump}</span><b>${q.stones[1]}</b><span class="jump j10">${jump}</span><b>${q.stones[2]}</b><span class="jump j10 fresh">${jump}</span><b>?</b></div>`;
@@ -835,7 +790,6 @@ const CHAPTERS = [
     story: [["nutmeg", tr("The party train is here!", "¡El tren de la fiesta ya está aquí!")], ["jingle", tr("Oh no! What a mess of presents!", "¡Oh, no! ¡Qué lío de regalos!")], ["puppy", tr("Small first, big last. Let's go!", "Primero el pequeño, al final el grande. ¡Vamos!")]],
     steps: Array(8).fill("🎁"), ready: "🚃",
     end: tr("Choo choo! The train can go.", "¡Chu, chu! El tren ya puede salir."), friends: ["nutmeg", "jingle"],
-    /* Three presents with sums, all with a different answer. */
     make(q) {
       const all = [{ ...q }];
       while (all.length < 3) {
@@ -869,7 +823,6 @@ const CHAPTERS = [
         right();
       }));
     },
-    /* The first help shows the answers, the second one the present to take. */
     hint(text) {
       const { q, tries, loaded } = mission;
       app.querySelectorAll(".box").forEach((el, i) => { el.querySelector("i").textContent = `= ${q.boxes[i].answer}`; });
@@ -885,7 +838,6 @@ const CHAPTERS = [
     story: [["santa", tr("I am awake! Is it time?", "¡Ya estoy despierto! ¿Es la hora?")], ["nutmeg", tr("Each rocket needs a number.", "Cada cohete necesita un número.")], ["puppy", tr("Two steps! Then... boom!", "¡Dos pasos! Y luego... ¡pum!")]],
     steps: Array(8).fill("🧨"), ready: "🎆",
     end: tr("Happy New Year! What a party!", "¡Feliz Año Nuevo! ¡Qué fiesta!"), friends: ["santa", "jingle", "nutmeg", "reindeer"],
-    /* A second, smaller step after the first one. */
     make(q) {
       q.mid = q.answer;
       const most = q.level === 1 ? 5 : 9, tens = q.level > 2 && Math.random() < 0.4;
@@ -974,7 +926,6 @@ function wrong(text) {
   say(text);
 }
 
-/* Lights up what there is to count (tens first), then tells the answer. */
 function countAloud() {
   const answer = mission.q.answer;
   mission.locked = true;
@@ -1096,7 +1047,6 @@ function grownUps() {
   on("home", home);
   on("version", whatsNew);
   on("open", () => { save.open = true; store(); map(); });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     document.getElementById("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);

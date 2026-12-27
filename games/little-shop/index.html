@@ -55,7 +55,6 @@
   .chapter p { font-size: 17px; margin: 2px 0; }
   .level { width: 56px; padding: 5px 0; margin: 3px 0; line-height: 1.1; background: var(--main); }
 
-  /* The shop: who talks, the things to buy, the desk where the money goes, and the wallet below. */
   .play { max-width: 1240px; margin: 0 auto; }
   .play .bar { background: #fffdf6; border-radius: 18px; padding: 2px 8px; font-size: 21px; font-weight: bold; }
   .stage {
@@ -70,14 +69,12 @@
   .thing { color: inherit; font-weight: bold; font-size: 17px; line-height: 1.15; }
   .goods .thing svg { height: clamp(80px, 18dvh, 150px); width: auto; margin: 0 auto; }
   .tag { display: inline-block; margin-top: 3px; padding: 1px 14px; border: 3px solid #2c2540; border-radius: 6px 16px 16px 6px; background: #ffe14d; font-size: 25px; color: #2c2540; }
-  /* Some of the same thing, and the prices of the sale. */
   .copies { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; max-width: 150px; margin: 0 auto; }
   .stage:last-child { border-radius: 20px; }
   .goods .copies svg { height: clamp(52px, 10.5dvh, 70px); margin: 0; }
   .goods .copies .free { opacity: .55; }
   .tag s { color: #8a6a48; font-size: 21px; }
   .offer { display: inline-block; margin: 3px 0 0 6px; padding: 1px 12px; border: 3px solid #2c2540; border-radius: 14px; background: #d6295e; color: #fff; font-size: 24px; transform: rotate(-4deg); }
-  /* The auction: everybody shows how much they pay. */
   .bidders { display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
   .bidder { width: 158px; margin: 0; padding: 6px 4px; background: #fffdf6; color: #2c2540; border: 4px solid var(--main); font-size: 17px; line-height: 1.2; }
   .bidders.four .bidder { width: 148px; }
@@ -97,7 +94,6 @@
   .tray .thing { background: #fffdf6; color: #2c2540; padding: 4px 8px; font-size: 15px; } .tray .thing svg { height: clamp(48px, 10dvh, 80px); margin: 0 auto; } .tray .tag { font-size: 18px; }
   .under { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; }
   #total { background: #1d2b24; color: #8dffb0; min-width: 118px; font-size: 25px; padding: 7px 12px; }
-  /* 1em is a coin of 50 units: every coin and note keeps its size next to the others. */
   .money svg { width: calc(var(--w) * 1em); font-size: clamp(46px, 9.2dvh, 72px); }
   .lots .money svg { font-size: clamp(32px, 6dvh, 48px); }
   .paid .money svg { font-size: clamp(38px, 7dvh, 54px); }
@@ -133,11 +129,10 @@
     .wallet .money { min-width: 62px; } .wallet .thing { width: 100px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .glow, .who.talk svg { animation: none !important; } .glow { outline: 6px solid #ffc93c; } }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -151,15 +146,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Penny's Oops Shop", "La tienda ¡Uy! de Perla");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the words are on the screen.", "Un botón quita y pone la voz en todos los juegos. Sin voz, las frases salen en la pantalla.")],
   ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -169,14 +161,11 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: five chapters with euro coins, notes and change.", "Primera versión: cinco capítulos con monedas, billetes y cambio en euros.")],
 ];
 
-/* ---------- drawings (all original) ---------- */
 const INK = "#2c2540";
 const eye = (x, y, r = 7, dx = 0, dy = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${INK}" stroke="none"/>`;
 const smile = (x, y, w = 9) => `<path d="M${x - w} ${y} Q${x} ${y + w} ${x + w} ${y}" fill="none"/>`;
 const drawing = (box, art, extra = "") => `<svg viewBox="${box}" aria-hidden="true" ${extra}><g stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 
-/* The things in the shop, on a 100 x 100 square. All of them are a bit wrong: that is the joke.
-   Each level gives one as a prize, in this order. */
 const THINGS = {
   fishhat: [tr("fish hat", "sombrero pez"), `<path d="M22 60 Q24 22 58 22 Q84 24 84 60Z" fill="#4db3e6"/><path d="M26 44 L6 28 Q10 46 6 62Z" fill="#ff9a4d"/><path d="M50 23 Q56 8 70 12 L68 25" fill="#ff9a4d"/><path d="M12 60 H94 Q96 74 80 74 H26 Q10 74 12 60Z" fill="#2f7fb5"/><path d="M44 36 q7 8 0 16" fill="none"/>${eye(67, 42, 8)}`],
   runcup: [tr("running cup", "taza corredora"), `<path d="M36 70 L22 84 H12 M60 70 L72 88 L82 84" fill="none" stroke-width="5"/><path d="M4 90 Q4 82 14 82 L24 84 L22 92Z M70 92 L82 78 Q92 82 88 92Z" fill="#e8433f"/><path d="M70 30 Q92 28 88 46 Q84 58 68 56" fill="none" stroke-width="7"/><path d="M22 22 H72 L68 70 Q48 78 28 70Z" fill="#ffcf3f"/><ellipse cx="47" cy="22" rx="25" ry="7" fill="#8a5432"/>${eye(39, 42)}${eye(56, 42)}${smile(48, 55)}`],
@@ -212,12 +201,10 @@ const THINGS = {
   sausageboat: [tr("hot dog boat", "barco perrito"), `<path d="M50 48 V4" stroke-width="5"/><path d="M54 6 Q82 18 80 42 H54Z" fill="#fff"/><path d="M46 14 Q28 24 26 42 H46Z" fill="#ffd23a"/><path d="M6 56 Q8 46 20 48 H80 Q92 46 94 56Z" fill="#c2502e"/><path d="M2 58 H98 Q92 88 66 88 H34 Q8 88 2 58Z" fill="#e0a45c"/><path d="M12 54 q7 -8 14 0 t14 0 t14 0 t14 0 t14 0" fill="none" stroke="#ffd23a" stroke-width="5"/><path d="M-2 94 q9 -8 17 0 t17 0 t17 0 t17 0 t17 0 t17 0" fill="none" stroke="#3f7fe0" stroke-width="5"/>${eye(40, 70, 5)}${eye(58, 70, 5)}${smile(49, 77, 6)}`],
 };
 const ids = Object.keys(THINGS);
-/* "la taza corredora": the thing with its article, for the Spanish lines. */
 const the = (id) => { const word = THINGS[id][0]; return `${/^gafas/.test(word) ? "las" : /^(taza|lámpara|pelota|tetera|guitarra|sartén|almohada|cometa|planta|caja|campana|silla|tele|mochila|bici|trompeta) /.test(word) ? "la" : "el"} ${word}`; };
 const The = (id) => the(id).replace(/^./, (c) => c.toUpperCase());
 const picture = (id) => drawing("-4 -6 108 108", THINGS[id][1]);
 
-/* Penny the snail. Her shell is the till. The shells are prizes; the first is free. */
 const SHELLS = {
   orange: [tr("Orange", "Naranja"), "#ff9f5a", ""],
   dots: [tr("Dots", "Lunares"), "#ff86b3", `<g fill="#fff" stroke="none"><circle cx="50" cy="62" r="7"/><circle cx="78" cy="46" r="7"/><circle cx="108" cy="64" r="7"/><circle cx="42" cy="90" r="7"/><circle cx="114" cy="92" r="7"/></g>`],
@@ -240,7 +227,6 @@ const penny = (shell, face = "smile", extra = "") => drawing("0 0 204 156", `<pa
   <circle cx="78" cy="84" r="50" fill="${SHELLS[shell][1]}"/>${SHELLS[shell][2]}<path d="M78 92 q-9 -2 -7 -11 q4 -11 16 -8 q14 6 9 22 q-8 16 -28 11" fill="none"/>
   <path d="M34 108 H122 V136 H34Z" fill="#7b4a2b"/><path d="M34 118 H122" /><circle cx="78" cy="127" r="4" fill="#ffd23a"/><path d="M52 12 H104 V38 H52Z" fill="#1d2b24"/><text x="78" y="33" text-anchor="middle" font-size="24" font-weight="bold" font-family="Trebuchet MS, Arial, sans-serif" fill="#8dffb0" stroke="none">€</text>${FACES[face](0)}`, extra);
 
-/* The customers, on a 120 x 125 drawing. */
 const CUSTOMERS = {
   hop: [tr("Mr. Hop", "Don Salto"), (m) => `<path d="M24 121 Q20 62 60 60 Q100 62 96 121Z" fill="#5fb85a"/><path d="M60 78 L50 88 L60 118 L70 88Z" fill="#e8433f"/><path d="M12 52 Q14 26 60 26 Q106 26 108 52 Q106 78 60 78 Q14 78 12 52Z" fill="#7ed36f"/><circle cx="36" cy="24" r="16" fill="#7ed36f"/><circle cx="84" cy="24" r="16" fill="#7ed36f"/>${eye(36, 23, 10)}${eye(84, 23, 10)}<path d="M26 54 Q60 ${m ? 82 : 70} 94 54${m ? "Z" : ""}" fill="${m ? "#7c2440" : "none"}"/>`],
   goat: [tr("Granny Goat", "Abuela Cabra"), (m) => `<path d="M22 121 Q24 80 60 78 Q96 80 98 121Z" fill="#b06bd0"/><path d="M38 24 Q30 4 14 8 Q26 14 30 34Z M82 24 Q90 4 106 8 Q94 14 90 34Z" fill="#d9c7a6"/><path d="M28 40 L6 48 L28 56Z M92 40 L114 48 L92 56Z" fill="#fff"/><path d="M30 34 Q36 18 60 18 Q84 18 90 34 L80 78 Q60 94 40 78Z" fill="#fff"/><path d="M48 88 Q60 112 72 88" fill="#e8e2f0"/><circle cx="45" cy="44" r="12" fill="#e8f7ff"/><circle cx="75" cy="44" r="12" fill="#e8f7ff"/><path d="M57 44 H63"/>${eye(45, 44, 6)}${eye(75, 44, 6)}<ellipse cx="60" cy="66" rx="8" ry="5" fill="#ff9fc0"/>${m ? '<ellipse cx="60" cy="80" rx="8" ry="6" fill="#7c2440"/>' : smile(60, 76, 8)}`],
@@ -250,13 +236,9 @@ const CUSTOMERS = {
 };
 const customer = (id, happy = false, extra = "") => drawing("0 -4 120 128", CUSTOMERS[id][1](happy), extra);
 
-/* Beepo, the toy machine of chapter 3. */
 const machine = (id, happy = false, extra = "") => drawing("0 0 150 180", `<path d="M75 22 V8" stroke-width="5"/><circle cx="75" cy="8" r="7" fill="#e8433f"/><rect x="14" y="22" width="122" height="148" rx="18" fill="#5b8def"/><path d="M30 170 V178 M120 170 V178" stroke-width="8"/>${eye(54, 44, 12)}${eye(96, 44, 12)}
   <path d="M62 60 Q75 ${happy ? 78 : 68} 88 60${happy ? "Z" : ""}" fill="${happy ? "#7c2440" : "none"}"/><rect x="28" y="74" width="66" height="66" rx="8" fill="#e8f7ff"/><g transform="translate(34 80) scale(.54)">${THINGS[id][1]}</g><rect x="104" y="78" width="20" height="28" rx="5" fill="#1d2b24"/><path d="M114 84 V100" stroke="#ffd23a"/><circle cx="114" cy="124" r="9" fill="#ffd23a"/><rect x="32" y="148" width="86" height="14" rx="6" fill="#33415f"/>`, extra);
 
-/* ---------- money ----------
-   All amounts are whole cents, so sums are exact. Cartoon money with the real values, colours and
-   order of size of euros, but not their designs. */
 const COINS = { 5: 42, 10: 39, 20: 44, 50: 49, 100: 47, 200: 52 };
 const NOTES = { 500: ["#aeb6bd", 90], 1000: ["#ef7f74", 95], 2000: ["#6da8ea", 100], 5000: ["#f7a648", 105], 10000: ["#7ccf7c", 110] };
 function moneyArt(v) {
@@ -269,7 +251,6 @@ function moneyArt(v) {
   return `<svg viewBox="0 0 60 60" aria-hidden="true" style="--w:${COINS[v] / 50}"><g stroke="${INK}" stroke-width="2.5"><circle cx="30" cy="30" r="28" fill="${ring}"/><circle cx="30" cy="30" r="${euro ? 20 : 23}" fill="${middle}" stroke-width="1.5"/></g>${euro ? text(30, 39, 24, `€${v / 100}`) : text(30, 34, 24, v) + text(30, 46, 11, "cent")}</svg>`;
 }
 const tag = (c) => spanish ? (c < 100 && c > 0 ? `${c} c` : `${(c / 100).toFixed(c % 100 ? 2 : 0).replace(".", ",")} €`) : (c < 100 && c > 0 ? `${c}c` : `€${c % 100 ? (c / 100).toFixed(2) : c / 100}`);
-/* The amount as the voice says it. */
 function amount(c) {
   const e = Math.floor(c / 100), rest = c % 100, parts = [];
   if (e || !rest) parts.push(`${e} ${e === 1 ? "euro" : "euros"}`);
@@ -278,13 +259,11 @@ function amount(c) {
 }
 const pieceName = (v) => (v < 100 ? tr(`${v} cent coin`, `moneda de ${v} céntimos`) : tr(`${v / 100} euro ${NOTES[v] ? "note" : "coin"}`, `${NOTES[v] ? "billete" : "moneda"} de ${v / 100} ${v === 100 ? "euro" : "euros"}`));
 const add = (list) => list.reduce((a, b) => a + b, 0);
-/* The amount in as few pieces as possible, from pieces that never run out. */
 function split(value, set) {
   const out = [];
   for (const v of [...set].sort((a, b) => b - a)) while (value >= v) { out.push(v); value -= v; }
   return value ? null : out;
 }
-/* Which of these pieces (by number) make the amount? null if they can't. */
 function solve(values, need, from = 0) {
   if (need === 0) return [];
   for (let i = from; i < values.length; i++) {
@@ -295,7 +274,6 @@ function solve(values, need, from = 0) {
   return null;
 }
 
-/* ---------- the sums ---------- */
 function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -305,8 +283,6 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (list) => list[rnd(0, list.length - 1)];
 const priced = (prices) => { const names = shuffle(ids); return prices.map((price, i) => ({ id: names[i], price })); };
 const euros = (...list) => list.map((e) => e * 100);
-/* Each way of playing makes a round for a level (0 to 3) and a round number (0 is the first).
-   things: what is sold. need: the right amount. set: money that never runs out. hand: only these pieces. */
 const MAKE = {
   pay(level, round) {
     const prices = level === 0 ? [round ? rnd(4, 9) : rnd(2, 4)] : level === 1 ? [rnd(11, 29)] : level === 2 ? [rnd(3, 19), rnd(4, 19)] : [rnd(21, 48), rnd(12, 48)];
@@ -315,7 +291,7 @@ const MAKE = {
   spend(level) {
     const size = [3, 4, 5, 6][level], count = [2, 2, 3, 3][level], [low, high] = [[1, 7], [3, 15], [2, 15], [8, 33]][level], prices = new Set();
     while (prices.size < size) prices.add(rnd(low, high));
-    const things = priced(euros(...prices));   // the order is random, so the first ones can be the answer
+    const things = priced(euros(...prices));
     const need = add(things.slice(0, count).map((t) => t.price));
     return { things: shuffle(things), need, count };
   },
@@ -323,7 +299,6 @@ const MAKE = {
     const prices = level === 0 ? [rnd(3, 9) * 10] : level === 1 ? [rnd(11, 29) * 10] : level === 2 ? [rnd(7, 19) * 5, rnd(7, 19) * 5] : [rnd(12, 48) * 5, rnd(12, 48) * 5];
     const need = add(prices), coins = [5, 10, 20, 50, 100, 200].slice(level > 1 ? 0 : 1, level ? 6 : 4);
     let hand = split(need, coins);
-    /* Sometimes there is no big coin, so the shortest way does not always work. */
     const big = hand.findIndex((v) => v === 50 || v === 200);
     if (level && big >= 0 && rnd(0, 1)) hand.splice(big, 1, ...(hand[big] === 50 ? [20, 20, 10] : [100, 50, 50]));
     for (let i = 0; i < level + 2 && hand.length < 11; i++) hand.push(pick(coins));
@@ -339,26 +314,23 @@ const MAKE = {
     const paid = level === 0 ? pick([5, 10]) : level === 1 ? 20 : level === 2 ? 50 : pick([5, 10]);
     const price = level === 3 ? rnd(1, paid - 2) * 100 + 50 : rnd(level ? 4 : 1, paid - (level ? 3 : 1)) * 100;
     const need = paid * 100 - price, step = level === 3 ? 50 : 100;
-    /* The change that Penny gives, and two wrong answers for "What is the right change?". */
     const near = shuffle([-10, -2, -1, 1, 2, 10].filter((n) => level === 2 || Math.abs(n) < 10).map((n) => need + n * step).filter((v) => v > 0 && v < paid * 100));
     if (near.length < 3) for (const v of [need + 3 * step, need + 4 * step, need + 5 * step]) near.push(v);
     const given = right ? need : near[0];
     return { things: priced([price]), paid: paid * 100, need, given, choices: shuffle([need, near[1], near[2]]) };
   },
-  /* Some customers want the same thing: "bids" is what each one pays, and "need" the most. With "pile" the money must be counted. */
   auction(level) {
     let values;
-    if (level === 0) {   // 38 and 83
+    if (level === 0) {
       const a = rnd(2, 8), b = rnd(a + 1, 9);
       values = euros(a * 10 + b, b * 10 + a, pick([a * 10 + b + 1, b * 10 + a - 1]));
       if (new Set(values).size < 3) values[2] = (b * 10 + a + 1) * 100;
     } else if (level === 1) values = shuffle(Array.from({ length: 27 }, (x, i) => (i + 7) * 100)).slice(0, 3);
-    else if (level === 2) { const e = rnd(2, 8) * 100, c = rnd(2, 9); values = [e + c * 10, e + 5, e - 5]; }   // €4.50, €4.05 and €3.95
+    else if (level === 2) { const e = rnd(2, 8) * 100, c = rnd(2, 9); values = [e + c * 10, e + 5, e - 5]; }
     else { const e = rnd(4, 11) * 100; values = shuffle(Array.from({ length: 14 }, (x, i) => e + i * 10)).slice(0, 4); }
     const need = Math.max(...values), pile = level % 2 === 1, set = level === 3 ? [10, 20, 50, 100, 200, 500] : euros(1, 2, 5, 10, 20);
     const bids = shuffle(values).map((value) => {
       const pieces = pile ? split(value, set) : null;
-      /* The one who pays least has many small pieces: more coins is not always more money. */
       if (pile && value === Math.min(...values)) {
         const n = pieces.findIndex((v) => v >= 500);
         if (n >= 0) pieces.splice(n, 1, ...{ 500: [200, 200, 100], 1000: [500, 200, 200, 100], 2000: [1000, 500, 200, 200, 100] }[pieces[n]]);
@@ -367,14 +339,12 @@ const MAKE = {
     });
     return { things: priced([need]), need, bids, pile };
   },
-  /* "n" of the same thing; "price" is for one. */
   many(level) {
     const lots = level === 0 ? [[rnd(2, 3), rnd(2, 5) * 100]] : level === 1 ? [[rnd(3, 5), pick([2, 3, 4, 5, 6, 10]) * 100]]
       : level === 2 ? [[rnd(2, 3), rnd(2, 6) * 100], [rnd(2, 3), rnd(2, 6) * 100]] : [[rnd(3, 6), pick([20, 50, 150, 250, 120])]];
     const things = priced(lots.map(([, price]) => price)).map((t, i) => ({ ...t, n: lots[i][0] }));
     return { things, need: add(things.map((t) => t.n * t.price)), set: level === 3 ? [10, 20, 50, 100, 200, 500, 1000] : euros(1, 2, 5, 10, 20) };
   },
-  /* "was" is the old price, "price" what it costs in the end, and "offer" what is special today. */
   sale(level, round) {
     const less = () => { const was = rnd(6, 20), off = rnd(2, Math.min(9, was - 2)); return { offer: "less", was: was * 100, off: off * 100, price: (was - off) * 100 }; };
     const half = (was) => ({ offer: "half", was, price: was / 2 }), three = (one) => ({ offer: "three", was: one, price: one * 2, n: 3 });
@@ -384,7 +354,6 @@ const MAKE = {
     return { things, need: add(list.map((t) => t.price)), set: level === 3 ? [50, 100, 200, 500, 1000] : euros(1, 2, 5, 10, 20) };
   },
 };
-/* What the shop says at the start of a round. */
 function lineOf(way, r) {
   const name = (t) => THINGS[t.id][0], [a, b] = r.things;
   if (way === "auction") return tr(`Who pays the most for the ${name(a)}?`, `¿Quién paga más por ${the(a.id)}?`);
@@ -400,7 +369,6 @@ function lineOf(way, r) {
   if (way === "check") return tr(`You give me ${amount(r.paid)}. Here is your change. Is it right?`, `Me das ${amount(r.paid)}. Toma tu cambio. ¿Está bien?`);
   return b ? tr(`The ${name(a)} is ${amount(a.price)}. The ${name(b)} is ${amount(b.price)}. How much is it?`, `${The(a.id)}: ${amount(a.price)}. ${The(b.id)}: ${amount(b.price)}. ¿Cuánto es todo?`) : tr(`The ${name(a)} is ${amount(a.price)}, please.`, `${The(a.id)}: ${amount(a.price)}, por favor.`);
 }
-/* The sum as it is written on the screen. */
 function sumOf(way, r, answer) {
   const end = answer ? tag(r.need) : "?";
   if (way === "change" || way === "check") return `${tag(r.paid)} − ${tag(r.things[0].price)} = ${end}`;
@@ -410,7 +378,6 @@ function sumOf(way, r, answer) {
   return r.things.length > 1 ? `${r.things.map((t) => tag(t.price)).join(" + ")} = ${end}` : answer ? tr(`You need ${end}`, `Necesitas ${end}`) : "";
 }
 
-/* The first help in the party and in the sale. */
 function howTo(way, r) {
   const [a, b] = r.things, then = b ? tr(` Then add ${amount(b.price)}.`, ` Luego suma ${amount(b.price)}.`) : "";
   if (way === "many") return b ? tr(`First ${a.n} times ${amount(a.price)}. Then ${b.n} times ${amount(b.price)}. Add them.`, `Primero ${a.n} veces ${amount(a.price)}. Luego ${b.n} veces ${amount(b.price)}. Súmalo todo.`)
@@ -420,19 +387,6 @@ function howTo(way, r) {
     three: tr(`One is free! Pay ${amount(a.was)}, two times.`, `¡Uno es gratis! Paga ${amount(a.was)}, dos veces.`) }[a.offer] + then;
 }
 
-/* ---------- chapters ----------
-   "way" is how the chapter plays:
-     pay      put the right money on the desk
-     spend    pick things until all the money is spent
-     machine  pay a machine in cents, with only the coins in your pocket
-     change   be the shopkeeper and give change
-     check    Penny gives change: is it right?
-     auction  who pays the most?
-     many     buy some of the same thing
-     sale     the prices are lower today
-   Every chapter has 4 levels; "rounds" is how many customers each one has.
-   A tune has parts A, B and C, played A B A C. Each bar is a chord and one place per short note:
-   steps from middle C, or a dot for a rest. "m" is a minor chord. */
 function song(settings, parts) {
   const bars = ["A", "B", "A", "C"].flatMap((p) => parts[p]).map((b) => b.split(":"));
   return { ...settings, bass: bars.map(([chord]) => parseInt(chord, 10)), minor: [...new Set(bars.filter(([c]) => c.endsWith("m")).map(([c]) => parseInt(c, 10)))],
@@ -508,17 +462,14 @@ const HAMMER = drawing("0 0 100 100", `<path d="M48 46 L88 86" stroke-width="13"
 const CAKE = drawing("0 0 100 100", `<path d="M50 34 V16" stroke="#3f7fe0" stroke-width="6"/><path d="M50 2 q8 9 0 14 q-8 -5 0 -14Z" fill="#ffb02e"/><rect x="26" y="34" width="48" height="26" rx="5" fill="#fff0c9"/><rect x="10" y="58" width="80" height="34" rx="6" fill="#ff86b3"/><path d="M10 64 Q18 78 26 66 Q34 80 42 66 Q50 80 58 66 Q66 80 74 66 Q82 78 90 64 V58 H10Z" fill="#fff"/><circle cx="38" cy="46" r="4" fill="#e8433f"/><circle cx="62" cy="46" r="4" fill="#e8433f"/>`);
 const LABEL = drawing("0 0 100 100", `<path d="M8 50 L38 14 H88 Q94 14 94 20 V80 Q94 86 88 86 H38Z" fill="#d6295e"/><circle cx="32" cy="50" r="7" fill="#fff"/><path d="M50 50 H82 M66 34 V34.5 M66 66 V66.5" stroke="#fff" stroke-width="11"/>`);
 const PIG = drawing("0 0 120 110", `<path d="M30 88 V102 H42 V92 M78 92 V102 H90 V86" fill="#ff9fc0"/><ellipse cx="60" cy="62" rx="46" ry="34" fill="#ff9fc0"/><path d="M34 34 L30 14 L52 28Z" fill="#ff86ad"/><path d="M106 60 q10 -4 6 -12 q-6 -4 -6 4" fill="none"/><ellipse cx="26" cy="66" rx="13" ry="11" fill="#ff86ad"/><path d="M22 63 v6 M30 63 v6"/>${eye(44, 50, 7)}<path d="M62 30 H84" stroke-width="6"/><path d="M36 82 Q44 88 52 82" fill="none"/>`);
-const LEVEL_COUNT = 4;   // levels in each chapter
+const LEVEL_COUNT = 4;
 const prizeOf = (ch, lv) => ids[ch * LEVEL_COUNT + lv];
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "little-shop-v1";
 const fresh = () => ({ shell: "orange", musicOff: false, done: [], open: false });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : [];
   if (!won(s).includes(s.shell)) s.shell = "orange";
   s.open = s.open === true;
@@ -529,24 +480,19 @@ const levelId = (ch, lv) => `${ch + 1}-${lv + 1}`;
 const isDone = (ch, lv, s = save) => s.done.includes(levelId(ch, lv));
 const chapterDone = (s, ch) => [0, 1, 2, 3].every((lv) => isDone(ch, lv, s));
 const won = (s) => ["orange", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
-/* Level 2 of a chapter also opens the next chapter, so a hard level never stops the player. */
 const isOpen = (ch, lv) => save.open || isDone(ch, lv) || (lv ? isDone(ch, lv - 1) : ch === 0 || isDone(ch - 1, 1));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -560,16 +506,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -588,17 +530,14 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
@@ -614,16 +553,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -634,7 +573,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -643,13 +582,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -669,12 +607,10 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* ---------- background music ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
@@ -697,13 +633,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
   if (quiet) return;
@@ -712,14 +647,12 @@ function playMusic() {
   while (nextTime < audio.currentTime + 1.5) {
     const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
     if (n !== null) note(n, nextTime, volume, 1.5);
-    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
     if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
     if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
     tick++;
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -729,7 +662,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -741,11 +674,9 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 let game = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-/* Runs when the voice has finished. Not every computer reports that, so voiceUntil is the limit. */
 function afterVoice(fn, atLeast = 900) {
   const wait = () => (performance.now() < voiceUntil ? later(wait, 150) : fn());
   later(wait, atLeast);
@@ -762,7 +693,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -796,7 +726,6 @@ function map() {
   say(tr("Pick a game.", "Elige un juego."));
 }
 
-/* The first level of a chapter starts with its story. */
 function begin(ch, lv) {
   const c = CHAPTERS[ch];
   chapterNow = ch;
@@ -831,24 +760,21 @@ function finish() {
   say(text);
 }
 
-/* ---------- playing ---------- */
 function play(ch, lv) {
   const c = CHAPTERS[ch];
   chapterNow = ch;
   game = { ch, lv, c, way: c.way, round: 0, line: shuffle(Object.keys(CUSTOMERS)), last: 0,
-    right: shuffle([true, true, false, false, false]) };   // chapter 5: which times Penny is right
+    right: shuffle([true, true, false, false, false]) };
   nextRound();
 }
 
 const DONE = { pay: tr("💶 Pay", "💶 Pagar"), spend: tr("🛒 Buy", "🛒 Comprar"), machine: tr("🔘 Push", "🔘 Pulsar"), change: tr("🤝 Give", "🤝 Dar") };
 DONE.many = DONE.sale = DONE.pay;
-/* One of the things on the table, with its price. */
 function good(t) {
   const name = THINGS[t.id][0], copies = t.n ? `<div class="copies">${picture(t.id).repeat(t.offer ? 2 : t.n)}${t.offer ? picture(t.id).replace("<svg", '<svg class="free"') : ""}</div>` : picture(t.id);
   if (t.offer) return `<div class="thing">${copies}${name}<br><span class="tag">${t.offer === "three" ? tag(t.was) : `<s>${tag(t.was)}</s>`}</span><span class="offer">${{ less: `−${tag(t.off || 0)}`, half: "½", three: tr("3 for 2", "3 x 2") }[t.offer]}</span></div>`;
   return `<div class="thing">${copies}${name}<br><span class="tag">${t.n ? `${t.n} × ` : ""}${tag(t.price)}</span></div>`;
 }
-/* A round is one sale. "tray" holds the pieces of money (or things) on the desk: v is the value, i the place in the wallet. */
 function nextRound() {
   const g = game;
   let r, tries = 0;
@@ -876,7 +802,6 @@ function nextRound() {
   wallet(); draw();
   say(g.said);
 }
-/* The customers of the auction, each with a price or with a pile of money. */
 function bidders() {
   const g = game, r = g.r;
   r.bids.forEach((b, i) => { b.who = g.line[(g.round + i) % g.line.length]; });
@@ -904,7 +829,6 @@ function face(mood) {
     : penny(save.shell, g.way === "check" && mood === "smile" ? "sleepy" : mood);
 }
 
-/* The money to click, the things to pick, or the answers of chapter 5. */
 function wallet() {
   const g = game, r = g.r;
   if (g.way === "check") {
@@ -935,24 +859,22 @@ function draw() {
     if (g.shown) say(`${amount(total())}.`);
   }));
   $("total").textContent = g.shown ? tag(total()) : tr("🔢 Count", "🔢 Contar");
-  /* Money and things that can be used only once leave the wallet. */
   if (!r.set) all("[data-put]", (b, i) => b.classList.toggle("gone", g.tray.some((p) => p.i === i)));
 }
 
-const FULL = 16;   // the most pieces on the desk
+const FULL = 16;
 function put(i) {
   const g = game, v = g.hand[i];
   if (g.busy || (!g.r.set && g.tray.some((p) => p.i === i))) return;
   if (g.tray.length >= FULL) return say(tr("The desk is full! Take some back.", "¡La mesa está llena! Quita algo."));
   g.tray.push({ v, i });
-  if (g.way !== "spend") g.tray.sort((a, b) => b.v - a.v);   // big money first is easier to count
+  if (g.way !== "spend") g.tray.sort((a, b) => b.v - a.v);
   all("[data-put].glow", (b) => b.classList.remove("glow"));
   chime([392 + Math.min(g.tray.length, 12) * 40], 0.08);
   draw();
   say(g.shown ? `${amount(total())}.` : g.way === "spend" ? tr(`The ${THINGS[g.r.things[i].id][0]}. ${amount(v)}.`, `${The(g.r.things[i].id)}. ${amount(v)}.`) : `${tr("A", NOTES[v] ? "Un" : "Una")} ${pieceName(v)}.`);
 }
 
-/* What is not right yet. Empty when the amount is right. */
 function problem(way, have, need) {
   if (have === need) return "";
   if (!have) return way === "spend" ? tr("First pick some things.", "Primero elige algunas cosas.") : tr("First click some money.", "Primero toca algo de dinero.");
@@ -966,7 +888,6 @@ function check() {
   if (g.busy) return;
   const text = problem(g.way, total(), g.r.need);
   if (!text) return win(WIN[g.way] || tr(`Thank you! Have fun with the ${THINGS[g.r.things[0].id][0]}!`, `¡Gracias! ¡Disfruta de tu compra! ¡${The(g.r.things[0].id)}!`));
-  /* Never lost: the money stays on the desk. After two mistakes the right money lights up. */
   if (total()) g.misses++;
   oops();
   if (g.misses > 1) glow();
@@ -982,7 +903,6 @@ function oops() {
   later(() => { if (!g.busy) face("smile"); }, 2500);
 }
 
-/* Takes back what can't be part of the answer, and lights up what is missing. */
 function missing(hand, forever, tray, need) {
   const left = need - add(tray.map((p) => p.v));
   if (left < 0) return null;
@@ -997,13 +917,12 @@ function glow() {
   all("[data-put]", (b, i) => b.classList.toggle("glow", next.includes(i)));
 }
 
-/* The Help button: first the sum, then the answer. */
 function help() {
   const g = game, r = g.r;
   if (g.busy) return;
   g.hint = Math.min(g.hint + 1, 2);
   g.shown = true;
-  if (g.way === "auction") {   // first the amounts, then the one who pays the most
+  if (g.way === "auction") {
     all("[data-bid]", (el, i) => { if (r.pile) el.querySelector(".tag").textContent = tag(r.bids[i].value); if (g.hint > 1) el.classList.toggle("glow", r.bids[i].value === r.need); });
     return say(g.hint > 1 ? tr(`${amount(r.need)} is the biggest number.`, `${amount(r.need)} es el número más grande.`) : tr("Look at the euros first. The biggest number pays the most.", "Mira primero los euros. El número más grande es el que paga más."));
   }
@@ -1031,7 +950,6 @@ function win(text) {
   afterVoice(() => { g.round++; if (g.round < g.c.rounds[g.lv]) nextRound(); else finish(); }, 2200);
 }
 
-/* Chapter 5: is the change right? If not, what is the right change? */
 function judge(yes) {
   const g = game, right = g.r.given === g.r.need;
   if (g.busy) return;
@@ -1054,12 +972,11 @@ function choose(v, button) {
   win(tr("Yes! Thank you! Now it is right!", "¡Sí! ¡Gracias! ¡Ahora está bien!"));
 }
 
-/* The arrow keys go to the nearest button on that side; Enter or Space presses it. */
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 document.addEventListener("keydown", (e) => {
   const way = ARROWS[e.key];
   if (!way || !game || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.preventDefault();   // the arrows must not scroll the page
+  e.preventDefault();
   const buttons = [...app.querySelectorAll("button:enabled")], middle = (b) => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   const now = document.activeElement;
   if (!buttons.includes(now)) return (app.querySelector("#wallet button:enabled") || buttons[0]).focus();
@@ -1072,7 +989,6 @@ document.addEventListener("keydown", (e) => {
   if (best) best.focus();
 });
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "level" : "levels"}`, `${s.done.length} ${s.done.length === 1 ? "nivel terminado" : "niveles terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -1118,7 +1034,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
@@ -1130,7 +1045,6 @@ function grownUps() {
   });
 }
 
-/* Start with the tune of the newest chapter reached. */
 if (!save.open) chapterNow = CHAPTERS.reduce((last, c, ch) => (save.done.length && isOpen(ch, 0) ? ch : last), 0);
 home();
 </script>

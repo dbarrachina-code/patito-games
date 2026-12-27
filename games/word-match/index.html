@@ -48,7 +48,6 @@
   .level { width: 66px; padding: 6px 0; margin: 3px; line-height: 1.15; background: #0f7f81; }
   .level small { font-size: 20px; }
 
-  /* Playing: Bo on the left, the question and the big answers on the right. */
   .play { background: rgba(255, 253, 246, .93); border-radius: 24px; padding: 6px 14px 10px; max-width: 1240px; margin: 0 auto; }
   .dots { font-size: 26px; letter-spacing: 3px; }
   .dots i { font-style: normal; opacity: .25; } .dots i.on { opacity: 1; }
@@ -123,11 +122,10 @@
     h1 { font-size: 28px; } .level { width: 56px; }
   }
   @media (prefers-reduced-motion: reduce) { .hop, .opt.yes, .glow { animation: none; } .glow { outline: 7px solid #ffc93c; } .word .fly { animation-duration: .01s; } }
-  #switches button { background: #fff; color: #1d2b4f; }   /* light, so that every icon can be seen */
-  /* The way back: the same button, in the same corner, on every screen of every game. */
+  #switches button { background: #fff; color: #1d2b4f; }
   #go-back { position: fixed; z-index: 6; left: 10px; top: 8px; width: 58px; height: 58px; margin: 0; padding: 0; display: grid; place-items: center; border: 4px solid #fff; border-radius: 50%; background: #e8590c; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); cursor: pointer; }
   #go-back svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-  .back-room { flex: none; width: 60px; height: 42px; }   /* the place of that button in a bar */
+  .back-room { flex: none; width: 60px; height: 42px; }
   .changes { max-width: 860px; max-height: calc(100dvh - 170px); overflow: auto; touch-action: pan-y; margin: 0 auto 14px; text-align: left; font-size: 18px; line-height: 1.35; }
   .changes li { margin: 0 0 9px; }
 </style>
@@ -141,15 +139,12 @@
 <script>
 "use strict";
 
-/* ---------- language: chosen on the main page, one setting for all the games ---------- */
-/* Every text is written in both languages: tr("Hello!", "¡Hola!"). The main page also puts the language in the link, for when the browser gives the page an empty storage. */
 let spanish = new URLSearchParams(location.search).get("lang") === "es";
-try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) { /* the link says it */ }
+try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Bo's Silly Words", "Las palabras locas de Bo");
 
-/* ---------- version: what is new, the newest first. The first one is the version of the game (see CLAUDE.md) ---------- */
 const CHANGES = [
   ["2.2", "2026-12-26", tr("A button turns the voice off and on in all the games. Without the voice, the right answer lights up after a while.", "Un botón quita y pone la voz en todos los juegos. Sin voz, la respuesta correcta se ilumina después de un rato.")],
   ["2.1", "2026-12-26", tr("The game has a version number, and this list of what is new.", "El juego tiene un número de versión y esta lista de novedades.")],
@@ -159,9 +154,6 @@ const CHANGES = [
   ["1.0", "2026-12-24", tr("First version: five chapters with funny pictures and short words.", "Primera versión: cinco capítulos con dibujos divertidos y palabras cortas.")],
 ];
 
-/* ---------- drawings (all original) ----------
-   Each one is drawn on a 100 x 100 square: { word, joke, art, extra, seat }.
-   "extra" is the funny part that is left out when an animal sits on the thing in chapter 5; "seat" is where it sits. */
 const INK = "#33294a";
 const eye = (x, y, r = 6, dx = 0, dy = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + dx}" cy="${y + dy}" r="${r * 0.5}" fill="${INK}" stroke="none"/>`;
 const eyes = (x, x2, y, r = 6, dx = 0, dy = 0) => eye(x, y, r, dx, dy) + eye(x2, y, r, dx, dy);
@@ -170,7 +162,6 @@ const laugh = (x, y, w = 9, d = 11) => `<path d="M${x - w} ${y} H${x + w} Q${x +
 const wheel = (x, y, r = 10) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#4a4358"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#fff"/>`;
 const legs = (x, x2, y, c = INK) => `<path d="M${x} ${y} V94 h-7 M${x2} ${y} V94 h7" fill="none" stroke="${c}" stroke-width="4.5"/>`;
 const windowBox = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d6f1ff"/>`;
-/* An animal sitting down: body, tummy and two feet. */
 const sit = (c, tummy) => `<ellipse cx="50" cy="76" rx="25" ry="20" fill="${c}"/><ellipse cx="50" cy="79" rx="15" ry="14" fill="${tummy}" stroke="none"/><ellipse cx="35" cy="93" rx="10" ry="5" fill="${c}"/><ellipse cx="65" cy="93" rx="10" ry="5" fill="${c}"/>`;
 
 const ANIMALS = {
@@ -217,7 +208,6 @@ const HOUSE = {
   pot: { word: tr("pot", "olla"), joke: tr("The pot has noodle hair!", "¡La olla tiene pelo de fideos!"), art: `<path d="M20 44 Q8 40 12 24 Q18 6 34 14 Q42 0 56 8 Q72 0 78 14 Q94 20 84 44Z" fill="#ffe08a"/><path d="M22 42 Q20 26 32 24 Q40 26 38 42 M40 42 Q36 16 52 18 Q62 20 58 42 M62 42 Q62 24 74 26 Q82 30 78 42 M12 40 Q4 52 12 62 M88 40 Q98 50 90 60" fill="none" stroke="#e0a800" stroke-width="3.500"/><path d="M14 44 H86 V80 Q86 94 72 94 H28 Q14 94 14 80Z" fill="#7d8aa5"/><path d="M14 54 H4 V64 H14 M86 54 H96 V64 H86" fill="#54465e"/><circle cx="44" cy="9" r="7" fill="#c95a3a"/>${eyes(38, 62, 60, 8, 0, 1)}${laugh(50, 73, 10, 11)}` },
 };
 
-/* Chapter 7: things that rhyme with the others. Chapter 8: things in the garden. */
 const RHYMING = {
   spoon: { word: "spoon", art: `<path d="M44 46 H56 L60 94 H40Z" fill="#c9ccd8"/><ellipse cx="50" cy="28" rx="25" ry="27" fill="#e4e7f0"/>${eyes(41, 59, 24, 7, 0, 1)}${laugh(50, 34, 9, 10)}` },
   star: { word: "star", art: `<path d="M50 4 L63 36 L97 39 L71 61 L79 95 L50 77 L21 95 L29 61 L3 39 L37 36Z" fill="#ffd23f"/>${eyes(41, 59, 46, 7, 0, 1)}${laugh(50, 57, 9, 10)}` },
@@ -242,18 +232,14 @@ const GARDEN = {
   cloud: { word: tr("cloud", "nube"), joke: tr("Oops! The cloud made rain!", "¡Uy! ¡La nube hace pipí!"), art: `<path d="M20 64 Q2 62 6 46 Q8 34 22 34 Q24 12 46 14 Q62 14 66 28 Q90 24 94 46 Q94 64 76 64Z" fill="#fff"/>${eyes(40, 60, 40, 7, 0, 1)}<ellipse cx="50" cy="54" rx="5" ry="5" fill="#8c2f45"/><g fill="#5bc4f5" stroke-width="2"><path d="M24 74 q-7 11 0 13 q7 -2 0 -13Z M44 80 q-7 11 0 13 q7 -2 0 -13Z M64 74 q-7 11 0 13 q7 -2 0 -13Z M82 80 q-7 11 0 13 q7 -2 0 -13Z"/></g>` },
 };
 
-/* Spanish: el gato, la vaca; un gato, una vaca. */
 const LA = ["gallina", "vaca", "abeja", "rana", "mermelada", "empanada", "nuez", "tarta", "leche", "pera", "furgoneta", "bici", "cama", "taza", "caja", "bolsa", "llave", "olla", "hoja", "luna", "roca", "nube", "campana", "calabaza", "boca"];
 const the = (word) => `${LA.includes(word.split(" ")[0]) ? "la" : "el"} ${word}`, a = (word) => `${LA.includes(word.split(" ")[0]) ? "una" : "un"} ${word}`;
-/* The drawings by their word in the chosen language. The first levels use the first words, so in Spanish the short words go first. */
 const byWord = (list) => Object.fromEntries((spanish ? Object.values(list).sort((x, y) => x.word.length - y.word.length) : Object.values(list)).map((d) => [d.word, d]));
 
 const draw = (art) => `<svg viewBox="-3 -5 106 106" aria-hidden="true"><g stroke="${INK}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
 const picture = (d) => draw(d.art + (d.extra || ""));
-/* An animal on a thing, for chapter 5. */
 const mixed = (a, thing) => draw(`<g transform="translate(19 39) scale(.62)">${thing.art}</g><g transform="translate(23 ${39 + thing.seat * 0.62 - 96 * 0.54 + 3}) scale(.54)">${a.art}</g>`);
 
-/* Words that sound the same at the end, and a line for each pair. */
 const RHYMES = spanish ? [
   [ANIMALS.cat, RHYMING.pato, "¡El gato y el pato!"], [HOUSE.sock, RHYMING["delfín"], "¡Un delfín con calcetín!"], [ANIMALS.fox, RHYMING.gorro, "¡Un zorro con gorro!"], [GARDEN.rock, RHYMING.boca, "¡Una roca en la boca!"],
   [GARDEN.sun, RHYMING.caracol, "¡Un caracol al sol!"], [FOOD.ham, RHYMING["camión"], "¡Un jamón en el camión!"], [ANIMALS.frog, RHYMING.campana, "¡La rana toca la campana!"], [HOUSE.cup, RHYMING.calabaza, "¡Una taza en la calabaza!"],
@@ -262,7 +248,6 @@ const RHYMES = spanish ? [
   [ANIMALS.frog, GARDEN.log, "A frog on a log!"], [GARDEN.moon, RHYMING.spoon, "The moon has a spoon!"], [GO.car, RHYMING.star, "A car on a star!"], [FOOD.cake, RHYMING.snake, "A cake for a snake!"],
 ];
 
-/* Chapter 6: the colors, and the animals without their color. In Spanish the word changes: gato rojo, vaca roja. */
 const PAINTS = { red: "#f0474f", blue: "#4a8df0", green: "#4fb94a", yellow: "#ffd92e", pink: "#ff8fc4", purple: "#9a62dd" };
 const PAINT_ES = { red: ["rojo", "roja"], blue: ["azul", "azul"], green: ["verde", "verde"], yellow: ["amarillo", "amarilla"], pink: ["rosa", "rosa"], purple: ["morado", "morada"] };
 const paintWord = (color, animal) => tr(color, PAINT_ES[color][LA.includes(animal) ? 1 : 0]);
@@ -271,7 +256,6 @@ const TO_PAINT = byWord(Object.fromEntries(Object.keys(COATS).map((id) => [id, {
 const painted = (d, color) => draw(COATS[d.id].reduce((art, coat) => art.replaceAll(coat, color || "#fff"), d.art));
 const paintPot = (color) => draw(`<path d="M18 36 Q50 -20 82 36" fill="none" stroke-width="5"/><path d="M14 36 H86 L78 92 H22Z" fill="#e4e9f4"/><ellipse cx="50" cy="36" rx="36" ry="11" fill="${color}"/><path d="M24 42 V66 Q29 76 34 66 V56 Q39 50 44 56 V76 Q50 86 56 76 V44Z" fill="${color}"/>`);
 
-/* Bo, a small shaggy yak in yellow boots. */
 const WEAR = {
   none: "",
   party: `<path d="M44 24 L60 -10 L76 24Z" fill="#ff5c9a"/><path d="M50 12 H70 M54 2 H66" stroke="#fff" stroke-width="4"/><circle cx="60" cy="-11" r="6" fill="#ffd23f"/>`,
@@ -298,19 +282,6 @@ const bo = (face, wear, width) => `<svg class="bo" width="${width}" viewBox="0 -
   <path d="M60 12 Q34 14 30 42 L36 56 L41 48 L46 60 L52 48 L58 56 Q58 40 72 30 Q80 26 84 24 Q76 10 60 12Z" fill="#0f8b8d"/>
   ${WEAR[wear]}</g></svg>`;
 
-/* ---------- chapters ----------
-   "way" is how the chapter plays:
-     find    see a word, click its picture
-     feed    see a picture, click its word
-     pairs   put every word with its picture
-     letter  a letter of the word is gone, click it
-     mix     read a few words ("cat on a bus"), click the right silly picture
-     paint   read "blue pig", click the paint; with "words", see a blue pig and click the word
-     rhyme   click the picture that sounds the same at the end; "pool" counts pairs
-     spell   click the letters of the word in order; "ghost" shows them in grey, "more" adds letters that are not in the word
-   Each level: pool = how many words of the chapter it uses, rounds, n = how many answers to choose from.
-   "read" levels don't say the word at once: the child tries to read first. "close" levels use words that look alike.
-   A tune has one number per short note, as steps from middle C; null is a rest. "bass" has one chord per bar. */
 const _ = null;
 const tune = (parts, order, rest) => ({ ...rest, notes: [...order].flatMap((p) => parts[p][0]), bass: [...order].flatMap((p) => parts[p][1]) });
 const CHAPTERS = [
@@ -390,25 +361,21 @@ const CHAPTERS = [
     }, "ABA", { beat: 0.18, bar: 8, volume: 0.3, voice: "wood", minor: [11], low: [0, 4], chord: [2, 6] }),
   },
 ];
-const LEVEL_COUNT = 4;   // levels in each chapter
+const LEVEL_COUNT = 4;
 const LEVELS = CHAPTERS.flatMap((c, ch) => c.levels.map((l) => ({ ch, ...l })));
 
-/* ---------- questions ---------- */
 function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-/* How much two words look alike. */
 const alike = (a, b) => (a[0] === b[0] ? 2 : 0) + (a.at(-1) === b.at(-1) ? 1 : 0) + ([...a].some((x, i) => i && x === b[i]) ? 1 : 0);
-/* The words of one question: the right one and others. Easy levels use words that look very different. */
 function choose(word, l, pool) {
   const others = shuffle(pool.filter((w) => w !== word));
   others.sort((a, b) => (l.close ? alike(b, word) - alike(a, word) : (alike(a, word) > 1) - (alike(b, word) > 1)));
   return shuffle([word, ...others.slice(0, l.n - 1)]);
 }
 const gapAt = (word, spot) => (spot === "first" ? 0 : spot === "last" ? word.length - 1 : [...word].findIndex((x) => "aeiou".includes(x)));
-/* Letters that look or sound alike are never offered together, and some letters would make a bad word. */
 const TWINS = ["bdpq", "mn", "cks", "gj", "vw", "xs", ...tr([], ["bv", "csz"])];
 const BAD = tr({ hat: "f", sock: "c", bag: "f", cup: "m" }, { caja: "opr", bolsa: "o", llave: "c", "calcetín": "u" });
 function letters(word, l) {
@@ -419,12 +386,10 @@ function letters(word, l) {
   }
   return shuffle(out);
 }
-/* Silly pictures: the wrong ones have another animal, another thing, or both. */
 function mixes(animal, thing, l, c) {
   const a2 = shuffle(Object.keys(c.words).slice(0, l.pool).filter((x) => x !== animal))[0], t2 = shuffle(Object.keys(c.things).filter((x) => x !== thing))[0];
   return shuffle([[animal, thing], ...[[a2, thing], [animal, t2], [a2, t2]].slice(0, l.n - 1)]);
 }
-/* All the questions of a level: { word, options } for each one. */
 function questions(l) {
   const c = CHAPTERS[l.ch], pool = Object.keys(c.words).slice(0, l.pool), order = shuffle(pool);
   if (c.way === "pairs") return Array.from({ length: l.rounds }, () => {
@@ -458,14 +423,11 @@ function questions(l) {
   });
 }
 
-/* ---------- saved progress (stays on this computer) ---------- */
 const KEY = "word-match-v1";
 const fresh = () => ({ wear: "none", musicOff: false, done: [], open: false });
 let save = fresh();
-/* Fills in anything missing or damaged, so an old or edited save still opens. */
 function clean(data) {
   const s = Object.assign(fresh(), data);
-  /* Levels are saved as "chapter-level", so later chapters don't change old saves. */
   s.done = Array.isArray(s.done) ? [...new Set(s.done.filter((d) => /^[1-9]-[1-4]$/.test(d)))] : [];
   if (!won(s).includes(s.wear)) s.wear = "none";
   s.open = s.open === true;
@@ -477,21 +439,17 @@ const chapterDone = (s, ch) => LEVELS.every((l, i) => l.ch !== ch || s.done.incl
 const won = (s) => ["none", ...CHAPTERS.filter((c, ch) => chapterDone(s, ch)).map((c) => c.prize)];
 const isOpen = (i) => save.open || i === 0 || save.done.includes(levelId(i)) || save.done.includes(levelId(i - 1));
 
-/* When the game is opened as a file, Chromium sometimes gives the page an empty, temporary storage.
-   The real save is still there, so if nothing is found, reload up to 4 times before starting new.
-   The count is in the address (#retry1) because nothing else is sure to survive the reload. */
 const RETRIES = 4;
 let stored = null;
-try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+try { stored = localStorage.getItem(KEY); } catch (e) {  }
 const retry = Number((location.hash.match(/^#retry(\d+)$/) || [])[1]) || 0;
 if (!stored && location.protocol === "file:" && retry < RETRIES) {
   location.replace(`#retry${retry + 1}`);
   location.reload();
 } else if (retry) location.replace("#");
-try { save = clean(JSON.parse(stored || "{}")); } catch (e) { /* start new */ }
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* play without saving */ } };
+try { save = clean(JSON.parse(stored || "{}")); } catch (e) {  }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {  } };
 
-/* If the game is open in two tabs, take the other tab's progress instead of saving over it. */
 let screenNow = "";
 function sync() {
   try {
@@ -505,16 +463,12 @@ function sync() {
 window.addEventListener("storage", sync);
 window.addEventListener("focus", sync);
 
-/* ---------- voice and sounds ---------- */
-/* Every spoken line goes through say(), so every spoken line has a subtitle. */
 const $ = (id) => document.getElementById(id);
 const subtitles = $("subtitles");
-/* ---------- subtitles: on or off, and how long they stay ---------- */
-/* One setting for all the games. Only the subtitle bar hides; its text stays in the page. */
 const SUBTITLES_KEY = "games-subtitles-v1";
 const subtitlesButton = document.getElementById("subtitles-button");
 let subtitlesOn = true, subtitleUntil = 0, subtitleTimer = 0;
-const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);   // never less than 5 seconds
+const subtitleTime = (text) => Math.max(5000, 1500 + text.length * 120);
 function keepSubtitle(ms) {
   subtitleUntil = Math.max(subtitleUntil, performance.now() + ms);
   subtitles.classList.remove("old");
@@ -533,24 +487,21 @@ function readSubtitles() {
 }
 subtitlesButton.addEventListener("click", () => {
   setSubtitles(!subtitlesOn);
-  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) { /* not remembered */ }
-  if (subtitlesOn) newSubtitle(subtitles.textContent);   // shows the last line again
+  try { localStorage.setItem(SUBTITLES_KEY, subtitlesOn ? "on" : "off"); } catch (e) {  }
+  if (subtitlesOn) newSubtitle(subtitles.textContent);
   subtitlesButton.blur();
 });
 window.addEventListener("storage", readSubtitles);
 window.addEventListener("focus", readSubtitles);
 readSubtitles();
 
-/* ---------- voice: on or off ---------- */
-/* One setting for all the games. Without the voice, the line is in the subtitles and the game still waits, so that there is time to read it.
-   Nobody can hear the line then, so a game must show what to do without it, for a child who can't read too. */
 const VOICE_KEY = "games-voice-v1", voiceButton = document.getElementById("voice-button");
 let voiceOn = true;
 const labelAgain = () => document.getElementById("again").replaceChildren(voiceOn ? tr("🔊 Say again", "🔊 Repetir") : tr("💬 Read again", "💬 Repetir"));
 function setVoice(on) {
   if (!on && voiceOn && "speechSynthesis" in window) speechSynthesis.cancel();
   voiceOn = on;
-  document.documentElement.classList.toggle("no-voice", !on);   // no ear buttons then
+  document.documentElement.classList.toggle("no-voice", !on);
   voiceButton.textContent = on ? tr("🗣️ on", "🗣️ sí") : tr("🤫 off", "🤫 no");
   voiceButton.setAttribute("aria-label", on ? tr("Voice on", "Voz: sí") : tr("Voice off", "Voz: no"));
   labelAgain();
@@ -560,16 +511,16 @@ function readVoice() {
 }
 voiceButton.addEventListener("click", () => {
   setVoice(!voiceOn);
-  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) { /* not remembered */ }
+  try { localStorage.setItem(VOICE_KEY, voiceOn ? "on" : "off"); } catch (e) {  }
   if (!voiceOn && subtitlesOn) newSubtitle(subtitles.textContent);
-  else if (!voiceOn) subtitlesButton.click();   // no voice, so the subtitles come back; they can be turned off again
+  else if (!voiceOn) subtitlesButton.click();
   voiceButton.blur();
 });
 window.addEventListener("storage", readVoice);
 window.addEventListener("focus", readVoice);
 readVoice();
 
-let voiceUntil = 0, voice = null, lastLine = "";   // voiceUntil: when the voice should be finished, at the latest
+let voiceUntil = 0, voice = null, lastLine = "";
 function say(text) {
   lastLine = text;
   subtitles.replaceChildren();
@@ -580,7 +531,7 @@ function say(text) {
     return { el, start: m.index };
   });
   newSubtitle(text);
-  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }   // time to read
+  if (!voiceOn) { voiceUntil = performance.now() + 1500 + text.length * 120; return; }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -589,13 +540,12 @@ function say(text) {
   u.voice = voices.find((v) => v.lang.replace("_", "-") === lang) || voices.find((v) => v.lang.startsWith(lang.slice(0, 2))) || null;
   u.lang = u.voice ? u.voice.lang : lang;
   u.rate = 0.85;
-  /* Highlights the word being said, on voices that report it. */
   const mark = (at) => words.forEach((w, i) => w.el.classList.toggle("now", at >= w.start && !(words[i + 1] && at >= words[i + 1].start)));
   u.onboundary = (e) => {
     if (e.name === "word") mark(e.charIndex);
-    if (voice === u) keepSubtitle(2500);   // a slow voice is still speaking
+    if (voice === u) keepSubtitle(2500);
   };
-  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };   // a voice can start late
+  u.onstart = () => { if (voice === u) keepSubtitle(subtitleTime(text)); };
   u.onend = u.onerror = () => { mark(-1); if (voice === u) voiceUntil = 0; };
   voice = u;
   voiceUntil = performance.now() + 1500 + text.length * 120;
@@ -615,12 +565,10 @@ function chime(notes, volume = 0.15) {
       o.connect(g).connect(audio.destination);
       o.start(t); o.stop(t + 0.3);
     });
-  } catch (e) { /* no sound */ }
+  } catch (e) {  }
 }
 
-/* ---------- background music ---------- */
 let chapterNow = 0, tuneNow = -1, musicOut, tuneOut, tick = 0, nextTime = 0;
-/* Overtones as [times the note, how loud, how long], played with a wave shape. */
 const VOICES = {
   pluck: ["triangle", 0.5, [[1, 1, 1], [2, 0.35, 0.6], [3, 0.15, 0.35]]],
   box: ["sine", 0.7, [[1, 1, 1], [2, 0.3, 0.8], [5, 0.12, 0.3]]],
@@ -643,13 +591,12 @@ function note(step, t, volume, longer = 1) {
 }
 function playMusic() {
   if (!musicOut || audio.state !== "running") return;
-  if (tuneNow !== chapterNow) {   // a new chapter: drop the old tune at once and start its own
+  if (tuneNow !== chapterNow) {
     if (tuneOut) tuneOut.disconnect();
     tuneOut = audio.createGain();
     tuneOut.connect(musicOut);
     tuneNow = chapterNow; tick = 0; nextTime = 0;
   }
-  /* speechSynthesis.speaking can stay true after the voice stops, so the game keeps its own time. */
   const quiet = save.musicOff || document.hidden;
   musicOut.gain.setTargetAtTime(quiet ? 0 : voiceOn && performance.now() < voiceUntil ? 0.25 : 0.6, audio.currentTime, 0.15);
   if (quiet) return;
@@ -658,14 +605,12 @@ function playMusic() {
   while (nextTime < audio.currentTime + 1.5) {
     const n = notes[tick % notes.length], at = tick % bar, root = bass[Math.floor(tick / bar) % bass.length];
     if (n !== null) note(n, nextTime, volume, 1.5);
-    /* "low" and "chord" are the places in the bar with a low note and with the rest of the chord. */
     if (low.includes(at)) note(root - 12 - (low.indexOf(at) % 2 ? 5 : 0), nextTime, volume * 0.9, 1.6);
     if (chord.includes(at)) { note(root + (minor.includes(root) ? 3 : 4) - (root > 6 ? 12 : 0), nextTime, volume * 0.3); note(root + 7 - (root > 6 ? 12 : 0), nextTime, volume * 0.3); }
     tick++;
     nextTime += beat;
   }
 }
-/* Browsers only allow sound after the first click or key. */
 function wakeMusic() {
   if (musicOut) { if (audio.state !== "running") audio.resume(); return; }
   try {
@@ -675,7 +620,7 @@ function wakeMusic() {
     musicOut.connect(audio.destination);
     audio.resume();
     setInterval(playMusic, 200);
-  } catch (e) { /* no music */ }
+  } catch (e) {  }
 }
 document.addEventListener("click", wakeMusic);
 document.addEventListener("keydown", wakeMusic);
@@ -687,12 +632,10 @@ const labelMusic = () => {
 $("music").addEventListener("click", (e) => { save.musicOff = !save.musicOff; store(); labelMusic(); playMusic(); e.currentTarget.blur(); });
 labelMusic();
 
-/* ---------- screens ---------- */
 const app = $("app");
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 let game = null, timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-/* Runs fn when the voice has finished (or should have), but not before "least" ms. */
 function afterVoice(fn, least) {
   const start = performance.now();
   const look = () => (performance.now() > voiceUntil || performance.now() - start > 7000 ? fn() : later(look, 150));
@@ -710,7 +653,6 @@ function show(name, html) {
   window.scrollTo(0, 0);
 }
 
-/* ---------- the way back: one screen, and from the first screen to the page with all the games ---------- */
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
 document.getElementById("go-back").addEventListener("click", () => {
   if (screenNow === "home") location.href = `../../${tr("", "?lang=es")}`;
@@ -719,7 +661,6 @@ document.getElementById("go-back").addEventListener("click", () => {
   else home();
 });
 const on = (id, fn) => $(id).addEventListener("click", fn);
-/* The first game that is not finished yet, so that Play always goes on from there. */
 const nextLevel = () => Math.max(0, LEVELS.findIndex((l, i) => !save.done.includes(levelId(i))));
 
 function home() {
@@ -748,7 +689,6 @@ function map() {
   say(tr("Pick a game.", "Elige un juego."));
 }
 
-/* The first level of a chapter starts with its story. */
 function begin(i) {
   const c = CHAPTERS[LEVELS[i].ch];
   chapterNow = LEVELS[i].ch;
@@ -780,7 +720,6 @@ function done(i) {
   say(tr(`You did it!${prize ? " Bo has a new hat!" : ""}${next ? "" : " You are a word star!"}`, `¡Lo has conseguido!${prize ? " ¡Bo tiene un gorro nuevo!" : ""}${next ? "" : " ¡Eres una estrella de las palabras!"}`));
 }
 
-/* ---------- playing ---------- */
 function play(i) {
   const l = LEVELS[i], c = CHAPTERS[l.ch];
   chapterNow = l.ch;
@@ -791,7 +730,6 @@ function play(i) {
   ask();
 }
 const face = (name) => { $("bo").innerHTML = bo(name, save.wear, 190); };
-/* Finds the drawing of an answer: a word, or "cat on a bus" ("gato en un bus"). */
 function pictureOf(answer) {
   const [animal, thing] = answer.split(tr(" on a ", / en una? /));
   return thing ? mixed(game.c.words[animal], game.c.things[thing]) : picture(game.c.words[animal]);
@@ -831,7 +769,7 @@ function ask() {
     bottom = q.options.map((x) => option(x, x)).join("");
     line = g.hint = tr(`${capital(q.word)}. Make the word!`, `${capital(q.word)}. ¡Haz la palabra!`);
   } else if (c.way === "letter") {
-    const at = gapAt(q.word, l.spot);   // the first level shows the letter for a moment before it flies away
+    const at = gapAt(q.word, l.spot);
     top = `${pictureOf(q.word)}<span class="word">${q.word.slice(0, at)}<span class="gap" id="gap">&nbsp;${l.n === 2 ? `<span class="fly">${q.right}</span>` : ""}</span>${q.word.slice(at + 1)}</span>${ear}`;
     bottom = q.options.map((x) => option(x, x)).join("");
     line = g.hint = tr(`${capital(q.word)}. Which letter is gone?`, `${capital(q.word)}. ¿Qué letra falta?`);
@@ -853,13 +791,12 @@ function ask() {
   for (const b of app.querySelectorAll(".opt")) {
     b.addEventListener("click", () => pick(b));
     b.addEventListener("pointerdown", () => { g.down = b; });
-    if (b.dataset.answer.length > 4) b.style.setProperty("--letters", b.dataset.answer.length);   // a long word gets smaller letters
+    if (b.dataset.answer.length > 4) b.style.setProperty("--letters", b.dataset.answer.length);
     if (g.c.way === "spell") b.setAttribute("aria-label", b.dataset.answer);
     else if (g.c.way !== "letter" && !b.querySelector("svg")) b.setAttribute("aria-label", b.dataset.answer);
     else if (b.querySelector("svg")) b.setAttribute("aria-label", tr(`picture: ${b.dataset.answer}`, `dibujo: ${b.dataset.answer}`));
   }
   say(line);
-  /* A child who can't read the word hears it after a while. Without the voice, the right answer lights up. */
   later(() => {
     if (voiceOn || game !== g || g.q !== q || g.busy || c.way === "pairs") return;
     if (c.way === "spell") say(g.hint);
@@ -868,14 +805,12 @@ function ask() {
   if (l.read) later(() => { if (voiceOn && game === g && g.q === q && !g.busy && !g.misses) { $("ear").classList.add("glow"); say(g.hint); } }, 9000);
 }
 
-/* Small hands move the mouse while they click. The browser then makes no click, so this counts it anyway.
-   It also lets the player drag a word to its picture. */
 document.addEventListener("pointerup", (e) => {
   const g = game, from = g && g.down;
   if (!from) return;
   g.down = null;
   const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(".opt");
-  if (to === from) return;   // a normal click
+  if (to === from) return;
   if (g.c.way !== "pairs") return pick(from);
   if (g.picked !== from) pick(from);
   if (to && to.dataset.kind !== from.dataset.kind) pick(to);
@@ -890,7 +825,6 @@ function good(b, line, notes = [523, 659, 784]) {
 
 function pick(b) {
   const g = game;
-  /* The short wait stops a double click from answering the next question. */
   if (!g || g.busy || b.disabled || performance.now() - g.since < 400) return;
   if (g.c.way === "pairs") return pair(b);
   if (g.c.way === "spell") return spell(b);
@@ -935,7 +869,6 @@ function forward() {
   afterVoice(() => { g.at++; if (g.at < g.list.length) ask(); else done(g.i); }, 2300);
 }
 
-/* Chapter 8: the letters of a word, one after the other. A wrong letter only shakes. */
 function spell(b) {
   const g = game, { word } = g.q, want = word[g.typed], letter = b.dataset.answer, slots = $("slots").children;
   if (b.classList.contains("gone")) return;
@@ -964,13 +897,12 @@ function spell(b) {
   forward();
 }
 
-/* Chapter 3: a word and a picture, in any order. */
 function pair(b) {
   const g = game, a = g.picked, word = b.dataset.answer;
   if (b.classList.contains("yes")) return;
   if (!a || a.dataset.kind === b.dataset.kind) {
     if (a) a.classList.remove("pick");
-    else for (const x of app.querySelectorAll("[data-kind=word].glow")) x.classList.remove("glow");   // the glow only shows where to start
+    else for (const x of app.querySelectorAll("[data-kind=word].glow")) x.classList.remove("glow");
     g.picked = b;
     b.classList.add("pick");
     chime([440], 0.08);
@@ -996,16 +928,14 @@ function pair(b) {
   if (!g.left) forward();
 }
 
-/* The arrow keys go from answer to answer; Enter or Space clicks. */
 document.addEventListener("keydown", (e) => {
   const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
   if (!step || !game || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.preventDefault();   // the arrows must not scroll the page
+  e.preventDefault();
   const all = [...app.querySelectorAll(".opt:not(:disabled):not(.yes)")];
   if (all.length) all[(all.indexOf(document.activeElement) + step + all.length + (all.includes(document.activeElement) || step > 0 ? 0 : 1)) % all.length].focus();
 });
 
-/* ---------- grown-ups ---------- */
 const summary = (s) => tr(`${s.done.length} finished ${s.done.length === 1 ? "game" : "games"}`, `${s.done.length} ${s.done.length === 1 ? "juego terminado" : "juegos terminados"}`);
 function saveBackup() {
   const d = new Date(), two = (n) => String(n).padStart(2, "0"), link = document.createElement("a");
@@ -1051,7 +981,6 @@ function grownUps() {
   on("backup", saveBackup);
   on("load", () => $("file").click());
   $("file").addEventListener("change", (e) => { loadBackup(e.target.files[0]); e.target.value = ""; });
-  /* Says why the music can or can't be heard. */
   later(() => {
     const state = !musicOut ? tr("waiting for a click", "esperando un clic") : audio.state !== "running" ? tr(`blocked (${audio.state})`, `bloqueada (${audio.state})`) : tr(`volume ${Math.round(musicOut.gain.value * 100)}%`, `volumen ${Math.round(musicOut.gain.value * 100)}%`);
     $("sound-note").textContent = tr(`Music: ${save.musicOff ? "off" : "on"}, ${state}.`, `Música: ${save.musicOff ? "no" : "sí"}, ${state}.`);
@@ -1063,7 +992,6 @@ function grownUps() {
   });
 }
 
-/* Start with the tune of the newest chapter reached. */
 chapterNow = LEVELS.reduce((ch, l, i) => (save.done.length && isOpen(i) && !save.open ? l.ch : ch), 0);
 home();
 </script>
