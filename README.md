@@ -1,6 +1,6 @@
 # Patito Games
 
-15 little games for children, in simple English or Spanish. Free, without ads, and nothing to sign up for.
+14 little games for children, in simple English or Spanish. Free, without ads, and nothing to sign up for.
 
 **[Play them in the browser](https://dbarrachina-code.github.io/patito-games/)**, on a phone, a tablet or a computer.
 
@@ -34,7 +34,8 @@ Play with a finger or the mouse. The mazes also work with the arrow keys.
 | Go, Waffle, Go! | ⭐⭐⭐ | Make a plan with arrows to bring the robot home |
 | Penny's Oops Shop | ⭐⭐⭐ | Pay with euro coins and notes, and check the change |
 | Wake Up, Pillow! | ⭐⭐⭐ | Set the clock and wake up a sleepy owl |
-| Plonk Town | ⭐⭐⭐ | Build a town in 3D, or play its missions |
+
+Plonk Town has its own page now: [play Plonk Town](https://dbarrachina-code.github.io/plonk-town/).
 
 ## Install
 
@@ -47,7 +48,3 @@ Progress stays in the browser of each device. Nothing is sent anywhere. To move 
 ## What's new
 
 Each game has its own version. [CHANGELOG.md](CHANGELOG.md) says what changed, and so does each game, under Grown-ups.
-
-## Credits
-
-Plonk Town uses [three.js](https://github.com/mrdoob/three.js) (MIT) and [Rapier](https://github.com/dimforge/rapier.js) (Apache 2.0). Their licences are in `games/plonk-town/lib/`.
