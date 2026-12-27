@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100dvh; padding: .7em; font-size: clamp(10px, min(1.86dvh, 1vw), 26px); text-align: center; color: #1d2b4f;
+    margin: 0; min-height: 100dvh; padding: .7em; font-size: clamp(10px, min(1.78dvh, 1vw), 26px); text-align: center; color: #1d2b4f;
     font-family: "Comic Sans MS", "Comic Neue", "Trebuchet MS", sans-serif;
     background:
       radial-gradient(ellipse 62vw 130px at 18% 100%, #5fb85a 99%, transparent),
@@ -51,6 +51,12 @@
   #languages button[aria-pressed=true] { border-color: #2e8b57; background: #e3f7e8; opacity: 1; }
   #languages button:focus-visible { outline: 5px solid #ffb400; outline-offset: 2px; }
   #languages svg { width: 1.9em; border-radius: .2em; }
+  #about { margin: .35em 0 0; padding: .1em .9em; border: 0; border-radius: .7em; background: rgba(255, 253, 246, .85); color: inherit; font: 1.15em/1.35 "Trebuchet MS", Verdana, sans-serif; cursor: pointer; }
+  #about:focus-visible { outline: 3px solid #ffb400; outline-offset: 1px; }
+  #about-box { max-width: min(34em, 90vw); padding: 1.2em; border: .2em solid #2f66c4; border-radius: 1em; background: #fffdf6; color: inherit; font: 22px/1.45 "Trebuchet MS", Verdana, sans-serif; }
+  #about-box p { margin: 0 0 1em; }
+  #about-box button { padding: .4em 1.6em; border: 0; border-radius: .7em; background: #2e7d4f; color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+  #about-box button:focus-visible { outline: 5px solid #ffb400; outline-offset: 3px; }
   @media (max-width: 640px) { #languages { position: static; justify-content: center; margin-bottom: .6em; } body { font-size: 17px; } .game + .game { margin: .6em 0 0; } }
   @media (prefers-reduced-motion: reduce) { a.game { transition: none; } }
 </style>
@@ -283,14 +289,18 @@
     </a>
   </section>
 </main>
+<button id="about"></button>
+<dialog id="about-box" aria-labelledby="about-title"><p><b id="about-title">Patito Games</b><br><span id="about-by"></span></p><p id="about-text"></p><button>OK</button></dialog>
 <script>
 "use strict";
+const ABOUT = {"by":"dbarrachina-code","en":"© 2026 dbarrachina-code. All rights reserved. Free to play, not for commercial use. Personal project, shared as is, with no warranty or support. It may change or disappear at any time.","es":"© 2026 dbarrachina-code. Todos los derechos reservados. Gratis para jugar, prohibido el uso comercial. Proyecto personal, se ofrece tal cual, sin garantía ni soporte. Puede cambiar o desaparecer en cualquier momento."};
 const KEY = "games-language-v1", heading = document.title;
-const LABELS = { en: { title: heading, play: "▶ Play", Easy: "Easy", Medium: "Medium", Hard: "Hard" }, es: { title: "Todos los juegos", play: "▶ Jugar", Easy: "Fácil", Medium: "Medio", Hard: "Difícil" } };
+const LABELS = { en: { title: heading, play: "▶ Play", about: "About", by: "Made by", Easy: "Easy", Medium: "Medium", Hard: "Hard" }, es: { title: "Todos los juegos", play: "▶ Jugar", about: "Acerca de", by: "Hecho por", Easy: "Fácil", Medium: "Medio", Hard: "Difícil" } };
 for (const e of document.querySelectorAll("[data-es]")) e.dataset.en = e.textContent;
 for (const e of document.querySelectorAll(".stars")) e.dataset.hard = e.title;
 const linked = new URLSearchParams(location.search).get("lang");
 const read = () => { let lang = linked; try { lang = localStorage.getItem(KEY) || lang; } catch (e) {  } return lang === "es" ? "es" : "en"; };
+const $ = (id) => document.getElementById(id);
 function paint(lang) {
   document.documentElement.lang = lang;
   document.title = LABELS[lang].title;
@@ -300,12 +310,17 @@ function paint(lang) {
     e.href = e.getAttribute("href").split("?")[0] + (lang === "es" ? "?lang=es" : "");
   }
   for (const e of document.querySelectorAll(".stars")) { e.title = LABELS[lang][e.dataset.hard]; e.setAttribute("aria-label", e.title); }
+  $("about").textContent = `${LABELS[lang].about} · © ${ABOUT.by}`;
+  $("about-by").textContent = `${LABELS[lang].by} ${ABOUT.by}`;
+  $("about-text").textContent = ABOUT[lang];
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
 }
 for (const b of document.querySelectorAll("[data-lang]")) b.addEventListener("click", () => {
   try { localStorage.setItem(KEY, b.dataset.lang); } catch (e) {  }
   paint(b.dataset.lang);
 });
+$("about").addEventListener("click", () => $("about-box").showModal());
+$("about-box").addEventListener("click", (e) => { if (e.target === $("about-box") || e.target.closest("button")) $("about-box").close(); });
 addEventListener("storage", () => paint(read()));
 addEventListener("pageshow", (e) => { if (e.persisted) paint(read()); });
 paint(read());
