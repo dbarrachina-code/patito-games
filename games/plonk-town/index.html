@@ -24,13 +24,13 @@
 <main id="notice"></main>
 <script>
 "use strict";
-let spanish = new URLSearchParams(location.search).get("lang") === "es", towns = null;
+let spanish = /^es\b/i.test(new URLSearchParams(location.search).get("lang") || navigator.language), towns = null;
 try { const chosen = localStorage.getItem("games-language-v1"); if (chosen) spanish = chosen === "es"; towns = localStorage.getItem("plonk-town-v1"); } catch (e) {  }
 const tr = (en, es) => (spanish ? es : en);
 document.documentElement.lang = tr("en", "es");
 document.title = tr("Plonk Town has moved", "Plonk Town se ha mudado");
 const file = location.protocol === "file:", address = "https://dbarrachina-code.github.io/plonk-town/";
-const link = (file ? address : address) + tr("", "?lang=es");
+const link = (file ? address : address) + tr("?lang=en", "?lang=es");
 document.getElementById("notice").innerHTML = `<h1>🚚 ${tr("Plonk Town has moved!", "¡Plonk Town se ha mudado!")}</h1>
   <p>${tr("It has a new home:", "Tiene casa nueva:")}<br><span id="address">${file ? address : address}</span></p>
   <p><a id="open" href="${link}">▶ ${tr("Go there", "Ir allí")}</a></p>
@@ -44,7 +44,7 @@ if (towns) document.getElementById("backup").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(save.href), 10000);
 });
 document.getElementById("go-back").setAttribute("aria-label", tr("Back", "Atrás"));
-document.getElementById("go-back").addEventListener("click", () => location.assign(`../../${tr("", "?lang=es")}`));
+document.getElementById("go-back").addEventListener("click", () => location.assign(`../../?lang=${tr("en", "es")}`));
 </script>
 </body>
 </html>

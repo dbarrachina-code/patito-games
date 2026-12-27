@@ -7,7 +7,7 @@
 ## How to play
 
 1. Open the link. On a phone, hold it sideways.
-2. Choose English or Spanish at the top. It changes all the games.
+2. The games open in Spanish in a Spanish browser, and in English in any other. Choose the other language at the top if you want: it changes all the games, and it is remembered.
 3. Pick a game. The stars show how hard it is: ⭐ easy, for a child who can't read yet; ⭐⭐ medium; ⭐⭐⭐ hard.
 
 Play with a finger or the mouse. The mazes also work with the arrow keys.
