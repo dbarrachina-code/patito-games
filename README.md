@@ -48,3 +48,9 @@ Progress stays in the browser of each device. Nothing is sent anywhere. To move 
 ## What's new
 
 Each game has its own version. [CHANGELOG.md](CHANGELOG.md) says what changed, and so does each game, under Grown-ups.
+
+## Notice
+
+© 2026 dbarrachina-code. All rights reserved. Free to play, not for commercial use. Personal project, shared as is, with no warranty or support. It may change or disappear at any time.
+
+**Español:** © 2026 dbarrachina-code. Todos los derechos reservados. Gratis para jugar, prohibido el uso comercial. Proyecto personal, se ofrece tal cual, sin garantía ni soporte. Puede cambiar o desaparecer en cualquier momento.

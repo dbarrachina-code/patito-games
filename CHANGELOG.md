@@ -4,6 +4,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Baby Math
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: more and less with a crocodile, the number train, and sharing.
@@ -13,6 +14,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Bo's Silly Words
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the right answer lights up after a while.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: colors, rhymes, and making words from letters.
@@ -22,6 +24,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Wobbly Shapes
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: shadows, rows that repeat, and the two wings of a butterfly.
@@ -31,6 +34,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Letter Animals
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: magic drawings, numbers and whole words.
@@ -40,6 +44,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Funny Pairs
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: twins that giggle, cards on a moving train, and ghosts that open their cards.
@@ -50,6 +55,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Find the Differences
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: snow to wipe away, a curtain that hides each change, and three painters.
@@ -60,6 +66,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Unicorn maze
 
+- **2.4** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.3** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.2** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.1** (2026-12-26): The mazes are bigger on a tablet.
@@ -72,6 +79,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Monster Café
 
+- **2.4** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.3** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the monsters show what they want.
 - **2.2** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.1** (2026-12-26): All the pieces taken off a pizza stay in one row.
@@ -82,6 +90,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## The Puddle Band
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: rain drums, find the wrong note, and sing together.
@@ -91,6 +100,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Save Christmas!
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Four new chapters: the cookie kitchen, the ice stones, the present train and fireworks night.
@@ -101,6 +111,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Find the Words!
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters with 12 levels: Colours, Clothes and Under the sea.
@@ -111,6 +122,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Go, Waffle, Go!
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: tunnels, a friend in the mirror, and a trick inside the plan.
@@ -120,6 +132,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Penny's Oops Shop
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: an auction, a party and a sale, with 12 new silly things.
@@ -129,6 +142,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Wake Up, Pillow!
 
+- **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
 - **2.0** (2026-12-26): Three new chapters: times in numbers, how long a nap is, and a time machine.
