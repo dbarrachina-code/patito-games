@@ -4,6 +4,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Baby Math
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -14,6 +15,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Bo's Silly Words
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the right answer lights up after a while.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -24,6 +26,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Wobbly Shapes
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -34,6 +37,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Letter Animals
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -44,6 +48,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Funny Pairs
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -55,6 +60,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Find the Differences
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -66,6 +72,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Unicorn maze
 
+- **2.5** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.4** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.3** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.2** (2026-12-26): The game has a version number, and this list of what is new.
@@ -79,6 +86,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Monster Café
 
+- **2.5** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.4** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.3** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the monsters show what they want.
 - **2.2** (2026-12-26): The game has a version number, and this list of what is new.
@@ -90,6 +98,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## The Puddle Band
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -100,6 +109,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Save Christmas!
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -111,6 +121,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Find the Words!
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -122,6 +133,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Go, Waffle, Go!
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -132,6 +144,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Penny's Oops Shop
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.
@@ -142,6 +155,7 @@ The newest version comes first. This file is made from the games, so don't edit 
 
 ## Wake Up, Pillow!
 
+- **2.4** (2026-12-27): The game opens in the language of the browser, Spanish or English. The choice on the main page still wins, and it is remembered.
 - **2.3** (2026-12-27): An About button under Grown-ups: who made the game, and how it may be used.
 - **2.2** (2026-12-26): A button turns the voice off and on in all the games. Without the voice, the words are on the screen.
 - **2.1** (2026-12-26): The game has a version number, and this list of what is new.

@@ -299,7 +299,7 @@ const LABELS = { en: { title: heading, play: "▶ Play", about: "About", by: "Ma
 for (const e of document.querySelectorAll("[data-es]")) e.dataset.en = e.textContent;
 for (const e of document.querySelectorAll(".stars")) e.dataset.hard = e.title;
 const linked = new URLSearchParams(location.search).get("lang");
-const read = () => { let lang = linked; try { lang = localStorage.getItem(KEY) || lang; } catch (e) {  } return lang === "es" ? "es" : "en"; };
+const read = () => { let lang = linked || navigator.language; try { lang = localStorage.getItem(KEY) || lang; } catch (e) {  } return /^es\b/i.test(lang) ? "es" : "en"; };
 const $ = (id) => document.getElementById(id);
 function paint(lang) {
   document.documentElement.lang = lang;
@@ -307,7 +307,7 @@ function paint(lang) {
   for (const e of document.querySelectorAll("[data-es]")) e.textContent = e.dataset[lang];
   for (const e of document.querySelectorAll("a.game")) {
     e.querySelector("span").textContent = LABELS[lang].play;
-    e.href = e.getAttribute("href").split("?")[0] + (lang === "es" ? "?lang=es" : "");
+    e.href = e.getAttribute("href").split("?")[0] + `?lang=${lang}`;
   }
   for (const e of document.querySelectorAll(".stars")) { e.title = LABELS[lang][e.dataset.hard]; e.setAttribute("aria-label", e.title); }
   $("about").textContent = `${LABELS[lang].about} · © ${ABOUT.by}`;
