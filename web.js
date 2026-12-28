@@ -11,6 +11,19 @@
     if (document.hidden && "speechSynthesis" in window) speechSynthesis.cancel();
   });
 
+  const part = (/\/games\/([a-z-]+)\//.exec(location.pathname) || [])[1];
+  if (location.origin === "https://dbarrachina-code.github.io" && navigator.sendBeacon && !navigator.globalPrivacyControl && part && part !== "plonk-town") {
+    let first = 1, seconds = 0, used = Date.now();
+    for (const e of ["pointerdown", "pointermove", "keydown"]) addEventListener(e, () => { used = Date.now(); }, { passive: true, capture: true });
+    setInterval(() => { if (!document.hidden && Date.now() - used < 60000) seconds += 5; }, 5000);
+    const send = () => {
+      try { if (seconds && navigator.sendBeacon("https://game-stats.dbarrachina-code.workers.dev/hit", JSON.stringify({ game: "patito-games", part, version: CHANGES[0][0], lang: page.lang === "es" ? "es" : "en", first, seconds }))) first = seconds = 0; }
+      catch (e) {  }
+    };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) send(); });
+    addEventListener("pagehide", send);
+  }
+
   if ("speechSynthesis" in window) {
     const voices = speechSynthesis.getVoices.bind(speechSynthesis), best = (v) => (page.lang === "es" ? /^es[-_]ES/i : /^en[-_]GB/i).test(v.lang);
     speechSynthesis.getVoices = () => { const all = voices(); return [...all.filter(best), ...all.filter((v) => !best(v))]; };

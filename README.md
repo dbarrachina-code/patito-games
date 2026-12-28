@@ -43,7 +43,11 @@ Press **Install** on the main page, best in Chrome. On an iPhone or iPad it show
 
 ## Progress
 
-Progress stays in the browser of each device. Nothing is sent anywhere. To move it to another device, open a game there and here: Grown-ups, **Save backup** here, then **Load backup** there, one file for each game.
+Progress stays in the browser of each device. It is never sent anywhere. To move it to another device, open a game there and here: Grown-ups, **Save backup** here, then **Load backup** there, one file for each game.
+
+## What is counted
+
+To know how much the games are played, the web page counts visits and playing time, with the game, the country, browser, operating system, language and version. They are only totals for each day, kept for up to 25 months in a database at Cloudflare. There are no cookies, your IP address isn't kept, and names, progress and anything else that you type are never sent. If your browser has Global Privacy Control on, you aren't counted.
 
 ## What's new
 
